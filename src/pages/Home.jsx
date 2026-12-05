@@ -73,13 +73,17 @@ const Home = () => {
     const handleStorage = () => load()
     window.addEventListener('storage', handleStorage)
     window.addEventListener('focus', handleStorage)
+    window.addEventListener('gb:remote', handleStorage)
     return () => {
       window.removeEventListener('storage', handleStorage)
       window.removeEventListener('focus', handleStorage)
+      window.removeEventListener('gb:remote', handleStorage)
     }
   }, [])
 
-  const flashProducts = products.filter((p) => p.oldPrice > p.price).slice(0, 4)
+  const flashProducts = products
+    .filter((p) => p.flashSale === true || p.badges?.includes('Flash Sale'))
+    .slice(0, 4)
   const topProducts = products.filter((p) => p.topSelling).slice(0, 4)
   const featured = products.filter((p) => p.featured).slice(0, 5)
   const organicItems = products.filter((p) => p.badges?.includes('Organic')).slice(0, 5)
@@ -92,26 +96,20 @@ const Home = () => {
     .slice(0, 8)
 
   const freeDeliveryThreshold = Number(settings.freeDeliveryThreshold || 0)
-  const savedCtaAmount = Number(
-    String(settings.siteContent?.ctaSubtitle || '').replace(/[^\d০-৯]/g, '').replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d))
-  )
   const savedCta = settings.siteContent?.ctaSubtitle || ''
   const savedCtaBn = settings.siteContent?.ctaSubtitleBn || ''
   const claimsFreeDelivery = /free\s*delivery|ফ্রি\s*ডেলিভারি/i.test(
     `${savedCta} ${savedCtaBn}`
   )
-  // Same rule as the top bar: a saved CTA that advertises free delivery must not
-  // survive when the delivery setting has the offer switched off (0).
-  const showSavedCta = !(claimsFreeDelivery && freeDeliveryThreshold <= 0)
+  // Free-delivery copy is generated from the live threshold so it matches the
+  // checkout rule exactly (৳2,000 or more ships free).
   const ctaSubtitle =
-    freeDeliveryThreshold > 0 && (!savedCtaAmount || savedCtaAmount !== freeDeliveryThreshold)
+    claimsFreeDelivery && freeDeliveryThreshold > 0
       ? tx(
-          `Free delivery on orders above ${formatTaka(freeDeliveryThreshold)} · Cash on delivery available`,
-          `${formatTaka(freeDeliveryThreshold)} টাকার বেশি অর্ডারে ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি আছে`
+          `Free delivery on orders of ${formatTaka(freeDeliveryThreshold)} or more · Cash on delivery available`,
+          `${formatTaka(freeDeliveryThreshold)} টাকা বা তার বেশি অর্ডারে ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি আছে`
         )
-      : showSavedCta
-        ? tx(savedCta || 'Cash on delivery available', savedCtaBn || 'ক্যাশ অন ডেলিভারি আছে')
-        : tx('Cash on delivery available', 'ক্যাশ অন ডেলিভারি আছে')
+      : tx(savedCta || 'Cash on delivery available', savedCtaBn || 'ক্যাশ অন ডেলিভারি আছে')
 
   const trustItems = [
     { icon: ShieldCheck, title: t('home.trustAuthentic'), text: t('home.trustAuthenticSub') },
@@ -138,24 +136,26 @@ const Home = () => {
       case 'hero':
         return (
           <section key={section.id} className="container-gb pt-3 sm:pt-4">
-            <div className="grid gap-3 lg:grid-cols-[1fr_300px]">
+            <div className={`grid gap-3 ${sideBanners.length ? 'lg:grid-cols-[1fr_300px]' : ''}`}>
               <HeroSlider />
-              <div className="hidden grid-rows-2 gap-3 lg:grid">
-                {sideBanners.map((banner) => (
-                  <Link
-                    key={banner.id}
-                    to={safeHref(banner.href)}
-                    className="group relative overflow-hidden rounded-lg bg-cream"
-                  >
-                    <img
-                      src={banner.image}
-                      alt={banner.alt || 'Banner'}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                      loading="lazy"
-                    />
-                  </Link>
-                ))}
-              </div>
+              {sideBanners.length > 0 && (
+                <div className="hidden grid-rows-2 gap-3 lg:grid">
+                  {sideBanners.map((banner) => (
+                    <Link
+                      key={banner.id}
+                      to={safeHref(banner.href)}
+                      className="group relative overflow-hidden rounded-lg bg-cream"
+                    >
+                      <img
+                        src={banner.image}
+                        alt={banner.alt || 'Banner'}
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                        loading="lazy"
+                      />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )
@@ -382,15 +382,17 @@ const Home = () => {
         <>
           {/* Fallback if layout missing */}
           <section className="container-gb pt-3 sm:pt-4">
-            <div className="grid gap-3 lg:grid-cols-[1fr_300px]">
+            <div className={`grid gap-3 ${sideBanners.length ? 'lg:grid-cols-[1fr_300px]' : ''}`}>
               <HeroSlider />
-              <div className="hidden grid-rows-2 gap-3 lg:grid">
-                {sideBanners.map((banner) => (
-                  <Link key={banner.id} to={safeHref(banner.href)} className="group relative overflow-hidden rounded-lg bg-cream">
-                    <img src={banner.image} alt={banner.alt || 'Banner'} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
-                  </Link>
-                ))}
-              </div>
+              {sideBanners.length > 0 && (
+                <div className="hidden grid-rows-2 gap-3 lg:grid">
+                  {sideBanners.map((banner) => (
+                    <Link key={banner.id} to={safeHref(banner.href)} className="group relative overflow-hidden rounded-lg bg-cream">
+                      <img src={banner.image} alt={banner.alt || 'Banner'} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         </>

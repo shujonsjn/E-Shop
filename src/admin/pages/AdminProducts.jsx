@@ -5,7 +5,7 @@ import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 
 const categoryName = (slug) =>
-  getMergedCategories().find((category) => category.slug === slug)?.name || slug
+  getMergedCategories({ includeEmpty: true }).find((category) => category.slug === slug)?.name || slug
 
 const AdminProducts = () => {
   const { products, deleteProduct } = useProducts()

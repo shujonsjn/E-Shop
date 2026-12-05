@@ -22,20 +22,11 @@ import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
+import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
 import CartDrawer from './CartDrawer'
 
 const HIDE_ON = ['/login', '/register', '/admin']
-
-// Reads "৳2,000" or "২০০০" back into a number so the top bar can be checked
-// against the live free-delivery setting.
-const readAmount = (value) => {
-  if (typeof value !== 'string') return null
-  const digits = value.replace(/[^\d০-৯]/g, '')
-  if (!digits) return null
-  const amount = Number(digits.replace(/[০-৯]/g, (d) => '০১২৩৪৫৬৭৮৯'.indexOf(d)))
-  return Number.isFinite(amount) ? amount : null
-}
 
 const Navbar = () => {
   const { user } = useAuth()
@@ -45,6 +36,7 @@ const Navbar = () => {
   const { t, tx, lang, toggle } = useLanguage()
   const { settings } = useSettings()
   const [categories, setCategories] = useState([])
+  const [brands, setBrands] = useState([])
   const navigate = useNavigate()
   const location = useLocation()
 
@@ -55,8 +47,8 @@ const Navbar = () => {
   const autoTopBar =
     freeDeliveryThreshold > 0
       ? tx(
-          `Free delivery on orders above ${formatTaka(freeDeliveryThreshold)}`,
-          `${formatTaka(freeDeliveryThreshold)} টাকার বেশি অর্ডারে ফ্রি ডেলিভারি`
+          `Free delivery on orders of ${formatTaka(freeDeliveryThreshold)} or more`,
+          `${formatTaka(freeDeliveryThreshold)} টাকা বা তার বেশি অর্ডারে ফ্রি ডেলিভারি`
         )
       : t('topbar.delivery')
   const customTopBar = (
@@ -64,17 +56,11 @@ const Navbar = () => {
     settings.topBarText ||
     ''
   ).trim()
-  const savedAmount = readAmount(customTopBar)
-  // If free delivery is switched off (threshold 0) the saved announcement may
-  // still advertise an old amount. Never promise an offer checkout will not
-  // honour — fall back to the generic delivery line instead.
+  // Free-delivery wording is always generated from the live setting, so the
+  // bar can never promise an old amount or say "above" when ৳2,000 itself
+  // already qualifies.
   const claimsFreeDelivery = /free\s*delivery|ফ্রি\s*ডেলিভারি/i.test(customTopBar)
-  const topBarText =
-    !customTopBar ||
-    (claimsFreeDelivery && freeDeliveryThreshold <= 0) ||
-    (freeDeliveryThreshold > 0 && savedAmount !== null && savedAmount !== freeDeliveryThreshold)
-      ? autoTopBar
-      : customTopBar
+  const topBarText = !customTopBar || claimsFreeDelivery ? autoTopBar : customTopBar
 
   useEffect(() => {
     const loadCats = () => {
@@ -96,14 +82,21 @@ const Navbar = () => {
       } catch {
         setCategories([])
       }
+      try {
+        setBrands(getMergedBrands())
+      } catch {
+        setBrands([])
+      }
     }
     loadCats()
     const handleStorage = () => loadCats()
     window.addEventListener('storage', handleStorage)
     window.addEventListener('focus', handleStorage)
+    window.addEventListener('gb:remote', handleStorage)
     return () => {
       window.removeEventListener('storage', handleStorage)
       window.removeEventListener('focus', handleStorage)
+      window.removeEventListener('gb:remote', handleStorage)
     }
   }, [location.pathname])
 
@@ -434,12 +427,14 @@ const Navbar = () => {
             >
               {t('nav.offerZone')}
             </Link>
-            <Link
-              to="/brands"
-              className="px-3 py-2 text-[13px] font-semibold text-ink transition hover:text-brand"
-            >
-              {t('nav.brands')}
-            </Link>
+            {brands.length > 0 && (
+              <Link
+                to="/brands"
+                className="px-3 py-2 text-[13px] font-semibold text-ink transition hover:text-brand"
+              >
+                {t('nav.brands')}
+              </Link>
+            )}
             <Link
               to="/track"
               className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-brand"
@@ -584,13 +579,15 @@ const Navbar = () => {
                 >
                   {t('nav.offerZone')}
                 </Link>
-                <Link
-                  to="/brands"
-                  onClick={() => setMenuOpen(false)}
-                  className="rounded-md bg-cream px-3 py-2.5 text-sm font-semibold text-ink"
-                >
-                  {t('nav.brands')}
-                </Link>
+                {brands.length > 0 && (
+                  <Link
+                    to="/brands"
+                    onClick={() => setMenuOpen(false)}
+                    className="rounded-md bg-cream px-3 py-2.5 text-sm font-semibold text-ink"
+                  >
+                    {t('nav.brands')}
+                  </Link>
+                )}
                 <Link
                   to="/track"
                   onClick={() => setMenuOpen(false)}

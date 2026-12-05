@@ -70,7 +70,7 @@ const AdminProductForm = () => {
     }
   }, [])
 
-  const mergedCategories = getMergedCategories()
+  const mergedCategories = getMergedCategories({ includeEmpty: true })
 
   const selectedCategory = mergedCategories.find((category) => category.slug === formData.category)
 

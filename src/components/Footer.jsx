@@ -41,9 +41,11 @@ const Footer = () => {
     const handleStorage = () => loadCats()
     window.addEventListener('storage', handleStorage)
     window.addEventListener('focus', handleStorage)
+    window.addEventListener('gb:remote', handleStorage)
     return () => {
       window.removeEventListener('storage', handleStorage)
       window.removeEventListener('focus', handleStorage)
+      window.removeEventListener('gb:remote', handleStorage)
     }
   }, [])
 
@@ -96,7 +98,7 @@ const Footer = () => {
       <div className="border-b border-white/10">
         <div className="container-gb flex flex-col gap-4 py-7 md:flex-row md:items-center md:justify-between">
           <div>
-            <h3 className="text-base font-bold sm:text-lg">{t('footer.newsletterTitle')}</h3>
+            <h2 className="text-base font-bold sm:text-lg">{t('footer.newsletterTitle')}</h2>
             <p className="mt-1 text-xs text-white/60 sm:text-sm">
               {tx(
                 settings.siteContent?.newsletterText,
@@ -113,7 +115,12 @@ const Footer = () => {
               placeholder={t('footer.emailPlaceholder')}
               className="h-10 w-full rounded-md border border-white/15 bg-white/10 px-3 text-sm text-white placeholder:text-white/40 focus:border-brand focus:outline-none"
             />
-            <button type="submit" disabled={subscribing} className="btn-primary h-10 shrink-0 px-4 disabled:opacity-60">
+            <button
+              type="submit"
+              disabled={subscribing}
+              aria-label={t('footer.subscribe')}
+              className="btn-primary h-10 shrink-0 px-4 disabled:opacity-60"
+            >
               <Send size={15} />
               <span className="hidden sm:inline">{t('footer.subscribe')}</span>
             </button>
@@ -200,7 +207,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold">{t('footer.information')}</h4>
+          <h3 className="mb-3 text-sm font-bold">{t('footer.information')}</h3>
           <ul className="space-y-2">
             {information.map(([to, label]) => (
               <li key={to}>
@@ -213,7 +220,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold">{t('footer.shopBy')}</h4>
+          <h3 className="mb-3 text-sm font-bold">{t('footer.shopBy')}</h3>
           <ul className="space-y-2">
             {categories.slice(0, 7).map((category) => (
               <li key={category.slug}>
@@ -234,7 +241,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="mb-3 text-sm font-bold">{t('footer.support')}</h4>
+          <h3 className="mb-3 text-sm font-bold">{t('footer.support')}</h3>
           <ul className="space-y-2">
             {support.map(([to, label]) => (
               <li key={to}>
@@ -247,7 +254,7 @@ const Footer = () => {
         </div>
 
         <div>
-          <h4 className="mb-2 text-sm font-bold">{t('footer.paymentMethods')}</h4>
+          <h3 className="mb-2 text-sm font-bold">{t('footer.paymentMethods')}</h3>
           <div className="flex flex-wrap gap-1.5">
             {Object.entries(settings.paymentMethods || {})
               .filter(([, method]) => method?.enabled)

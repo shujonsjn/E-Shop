@@ -124,8 +124,9 @@ const ProductDetail = () => {
 
   const rawPhone = settings?.whatsappNumber || settings?.callOrderNumber || settings?.sitePhone || '+8801321208940'
   const waPhone = String(rawPhone).replace(/[^0-9]/g, '')
+  const unitLabel = String(product.unit || '').trim()
   const whatsappUrl = `https://api.whatsapp.com/send/?phone=${waPhone}&text=${encodeURIComponent(
-    `Hello ${settings?.siteName || ''}, I want to order: ${product.name} (${product.unit})`
+    `Hello ${settings?.siteName || ''}, I want to order: ${product.name}${unitLabel ? ` (${unitLabel})` : ''}`
   )}`
 
   return (
@@ -179,7 +180,7 @@ const ProductDetail = () => {
                   />
                 </div>
               </button>
-              <span className="absolute bottom-2 right-2 hidden items-center gap-1 rounded bg-black/40 px-2 py-1 text-[10px] text-white sm:flex">
+              <span className="absolute bottom-2 right-2 hidden items-center gap-1 rounded bg-black/75 px-2 py-1 text-[10px] text-white sm:flex">
                 <ZoomIn size={12} /> {tx('Click to zoom', 'জুম করতে ক্লিক করুন')}
               </span>
             </div>
@@ -190,6 +191,7 @@ const ProductDetail = () => {
                   <button
                     key={`${image}-${index}`}
                     type="button"
+                    aria-label={tx(`View image ${index + 1}`, `ছবি ${index + 1} দেখুন`)}
                     onClick={() => setSelectedImage(index)}
                     className={`h-16 w-16 shrink-0 overflow-hidden rounded border bg-white p-1 ${
                       selectedImage === index ? 'border-brand' : 'border-gray-200'
@@ -236,12 +238,14 @@ const ProductDetail = () => {
               )}
             </div>
 
-            <div className="mt-2 text-xs text-ink-muted">
-              {t('product.brand')}:{' '}
-              <Link to={`/brand/${brandSlug}`} className="font-semibold text-brand hover:underline">
-                {product.brand}
-              </Link>
-            </div>
+            {product.brand && (
+              <div className="mt-2 text-xs text-ink-muted">
+                {t('product.brand')}:{' '}
+                <Link to={`/brand/${brandSlug}`} className="font-semibold text-brand hover:underline">
+                  {product.brand}
+                </Link>
+              </div>
+            )}
 
             <div className="mt-4 rounded-lg border border-gray-100 bg-cream/60 p-3.5">
               <div className="flex flex-wrap items-end gap-2">
@@ -251,7 +255,7 @@ const ProductDetail = () => {
                     <span className="text-sm text-gray-500 line-through sm:text-base">
                       {formatTaka(product.oldPrice)}
                     </span>
-                    <span className="chip bg-green-50 text-success">
+                    <span className="chip bg-green-50 text-green-800">
                       {t('product.saveAmount')} {formatTaka(product.oldPrice - product.price)}
                     </span>
                   </>
@@ -267,7 +271,7 @@ const ProductDetail = () => {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="text-xs font-semibold text-ink">{t('common.quantity')}</span>
               <QtyStepper value={quantity} min={1} max={Math.max(1, Number(product.stock) || 99)} onChange={setQuantity} />
-              <span className="text-[11px] text-ink-muted">{product.unit}</span>
+              {product.unit && <span className="text-[11px] text-ink-muted">{product.unit}</span>}
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-2">
@@ -292,7 +296,7 @@ const ProductDetail = () => {
             </div>
 
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn-dark bg-[#25D366] py-2.5 text-xs hover:bg-[#1eb457]">
+              <a href={whatsappUrl} target="_blank" rel="noreferrer" className="btn-dark bg-[#075E54] py-2.5 text-xs hover:bg-[#054d45]">
                 <MessageCircle size={15} />
                 {t('product.orderOnWhatsApp')}
               </a>
@@ -303,10 +307,10 @@ const ProductDetail = () => {
             </div>
 
             <div className="mt-4 rounded-lg border border-gray-100 p-3.5">
-              <h3 className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-bold text-ink">
                 <Truck size={15} className="text-brand" />
                 {t('product.deliveryInfo')}
-              </h3>
+              </h2>
               <ul className="space-y-1.5 text-[12px] text-ink-muted">
                 <li className="flex items-start gap-2">
                   <MapPin size={13} className="mt-0.5 shrink-0 text-brand" />
@@ -325,9 +329,13 @@ const ProductDetail = () => {
 
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-1.5 text-[11.5px] text-ink-muted">
               <p><span className="font-semibold text-ink">{t('product.sku')}:</span> GB-{1000 + product.id}</p>
-              <p><span className="font-semibold text-ink">{t('product.unit')}:</span> {product.unit}</p>
+              {product.unit && (
+                <p><span className="font-semibold text-ink">{t('product.unit')}:</span> {product.unit}</p>
+              )}
               <p><span className="font-semibold text-ink">{t('product.category')}:</span> {tx(category?.name, category?.name_bn)}</p>
-              <p><span className="font-semibold text-ink">{t('product.brand')}:</span> {product.brand}</p>
+              {product.brand && (
+                <p><span className="font-semibold text-ink">{t('product.brand')}:</span> {product.brand}</p>
+              )}
             </div>
           </div>
         </div>

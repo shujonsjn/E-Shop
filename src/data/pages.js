@@ -23,11 +23,11 @@ export const pages = {
         heading: 'Our story',
         heading_bn: 'আমাদের গল্প',
         body: [
-          '{{site}} started with a simple idea: finding a beautiful, well-made gift in Bangladesh should not take a whole day of searching. We wanted one trusted place where a showpiece, a watch or a pair of shoes could be chosen with confidence.',
+          '{{site}} started with a simple idea: finding a beautiful, well-made gift in Bangladesh should not take a whole day of searching. We wanted one trusted place where a showpiece, a watch or a home décor piece could be chosen with confidence.',
           'Today we hand-pick every item in our collection. We check the finish, the packaging and the price before a product reaches our shelves, and we pack each order ourselves so it arrives exactly as you saw it online.',
         ],
         body_bn: [
-          '{{site}} যাত্রা শুরু করেছিল একটি সহজ ভাবনা থেকে: বাংলাদেশে সুন্দর ও মানসম্মত উপহার খুঁজতে গিয়ে যেন পুরো দিন নষ্ট না হয়। আমরা চেয়েছি একটি বিশ্বস্ত জায়গা, যেখানে শোপিস, ঘড়ি বা জুতা নিশ্চিন্তে বেছে নেওয়া যায়।',
+          '{{site}} যাত্রা শুরু করেছিল একটি সহজ ভাবনা থেকে: বাংলাদেশে সুন্দর ও মানসম্মত উপহার খুঁজতে গিয়ে যেন পুরো দিন নষ্ট না হয়। আমরা চেয়েছি একটি বিশ্বস্ত জায়গা, যেখানে শোপিস, ঘড়ি বা হোম ডেকোর নিশ্চিন্তে বেছে নেওয়া যায়।',
           'আজ আমাদের সংগ্রহে থাকা প্রতিটি পণ্য আমরা নিজেরা বাছাই করি। পণ্য আমাদের কাছে আসার আগে ফিনিশিং, প্যাকেজিং ও দাম যাচাই করা হয়, আর প্রতিটি অর্ডার আমরা নিজ হাতে প্যাক করি — যেন আপনি ঠিক সেটাই পান যা অনলাইনে দেখেছেন।',
         ],
       },
@@ -165,12 +165,12 @@ export const pages = {
         heading: 'The first shelf',
         heading_bn: 'প্রথম তাক',
         body: [
-          'Our first collection was tiny — a few showpieces, some watches and a handful of bags chosen one by one from local suppliers. Customers kept asking for the same thing: something that looks special without an impossible price tag.',
-          'That feedback shaped everything after it. We stopped chasing quantity and started checking quality: joints, stitching, finish, packaging and whether the product looks the same in daylight as it does on a phone screen.',
+          'Our first collection was tiny — a few showpieces, some watches and a handful of home décor pieces chosen one by one from local suppliers. Customers kept asking for the same thing: something that looks special without an impossible price tag.',
+          'That feedback shaped everything after it. We stopped chasing quantity and started checking quality: joints, finish, packaging and whether the product looks the same in daylight as it does on a phone screen.',
         ],
         body_bn: [
-          'আমাদের প্রথম সংগ্রহ ছিল খুব ছোট — কয়েকটি শোপিস, কিছু ঘড়ি আর স্থানীয় সরবরাহকারীর কাছ থেকে বেছে নেওয়া কয়েকটি ব্যাগ। ক্রেতারা বারবার একই কথা বলতেন: এমন কিছু চাই যা বিশেষ দেখায়, কিন্তু দাম অসম্ভব নয়।',
-          'সেই মতামতই পরের সব সিদ্ধান্ত গড়ে দিয়েছে। আমরা পরিমাণের পেছনে না দৌড়ে মান যাচাই শুরু করি: জোড়া, সেলাই, ফিনিশিং, প্যাকেজিং এবং দিনের আলোয় পণ্যটি মোবাইলের স্ক্রিনে দেখার মতোই লাগে কি না।',
+          'আমাদের প্রথম সংগ্রহ ছিল খুব ছোট — কয়েকটি শোপিস, কিছু ঘড়ি আর স্থানীয় সরবরাহকারীর কাছ থেকে বেছে নেওয়া কয়েকটি হোম ডেকোর পণ্য। ক্রেতারা বারবার একই কথা বলতেন: এমন কিছু চাই যা বিশেষ দেখায়, কিন্তু দাম অসম্ভব নয়।',
+          'সেই মতামতই পরের সব সিদ্ধান্ত গড়ে দিয়েছে। আমরা পরিমাণের পেছনে না দৌড়ে মান যাচাই শুরু করি: জোড়া, ফিনিশিং, প্যাকেজিং এবং দিনের আলোয় পণ্যটি মোবাইলের স্ক্রিনে দেখার মতোই লাগে কি না।',
         ],
       },
       {
@@ -242,7 +242,7 @@ export const pages = {
           'Delivery charges and timelines are described on the Shipping page. Returns, exchanges and cancellations follow our Happy Return, Exchange and Cancellation policies, which form part of these terms.',
         ],
         body_bn: [
-          'ডেলিভারি চার্জ ও সময় Shipping পেজে দেওয়া আছে। রিটার্ন, এক্সচেঞ্জ ও বাতিল আমাদের Happy Return, Exchange ও Cancellation নীতি অনুযায়ী হবে, যা এই শর্তাবলির অংশ।',
+          'ডেলিভারি চার্জ ও সময় শিপিং পেজে দেওয়া আছে। রিটার্ন, এক্সচেঞ্জ ও বাতিল আমাদের হ্যাপি রিটার্ন, এক্সচেঞ্জ ও ক্যানসেলেশন নীতি অনুযায়ী হবে, যা এই শর্তাবলির অংশ।',
         ],
       },
       {
@@ -530,7 +530,7 @@ export const pages = {
           'Use the Track Order page with your order ID and phone number to see the current status. We also call before dispatch to confirm the address.',
         ],
         body_bn: [
-          'অর্ডার আইডি ও ফোন নম্বর দিয়ে Track Order পেজে বর্তমান অবস্থা দেখুন। ডেলিভারির আগে ঠিকানা নিশ্চিত করতে আমরা কল করি।',
+          'অর্ডার আইডি ও ফোন নম্বর দিয়ে ট্র্যাক অর্ডার পেজে বর্তমান অবস্থা দেখুন। ডেলিভারির আগে ঠিকানা নিশ্চিত করতে আমরা কল করি।',
         ],
       },
       {

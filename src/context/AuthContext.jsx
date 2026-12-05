@@ -83,7 +83,8 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     try {
-      localStorage.setItem('shoeshop_user', JSON.stringify(user))
+      if (user) localStorage.setItem('shoeshop_user', JSON.stringify(user))
+      else localStorage.removeItem('shoeshop_user')
     } catch {
       /* ignore */
     }
@@ -410,7 +411,7 @@ export const AuthProvider = ({ children }) => {
     return true
   }
 
-  const placeOrder = (orderData) => {
+  const placeOrder = async (orderData) => {
     const newOrder = {
       id: Date.now(),
       ...orderData,
@@ -424,14 +425,17 @@ export const AuthProvider = ({ children }) => {
         { status: 'Pending', date: new Date().toISOString(), note: 'Order received' },
       ],
     }
-    setOrders([newOrder, ...orders])
-    // The customer keeps a local copy (works offline, no account needed); the
-    // cloud copy is what the admin panel and /track read.
-    insertOrder(newOrder)
-      .then((result) => {
-        if (result.ok) decrementStockRemote(newOrder.items)
-      })
-      .catch(() => {})
+    // Wait for the cloud copy before telling the customer it worked. If the
+    // insert fails the checkout keeps the cart and shows an error, so the admin
+    // never misses an order that the customer believes was placed.
+    const result = await insertOrder(newOrder)
+    if (!result.ok && isSupabaseConfigured) {
+      throw new Error(result.error?.message || 'Order could not be saved')
+    }
+    setOrders((prev) => [newOrder, ...prev])
+    if (result.ok) {
+      decrementStockRemote(newOrder.items).catch(() => {})
+    }
     toast.success(tr('Order placed successfully', 'অর্ডার সফলভাবে দেওয়া হয়েছে'))
     return newOrder
   }

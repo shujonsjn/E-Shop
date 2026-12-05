@@ -20,6 +20,7 @@ import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
+import { isValidBdPhone, normalizePhone } from '../utils/phone'
 
 const Checkout = () => {
   const {
@@ -99,10 +100,14 @@ const Checkout = () => {
     if (result.ok) setCouponCode('')
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (cartItems.length === 0) {
       toast.error(t('checkout.emptyCart'))
+      return
+    }
+    if (!isValidBdPhone(formData.phone)) {
+      toast.error(tx('Enter a valid mobile number (01XXXXXXXXX)', 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)'))
       return
     }
     if (formData.paymentMethod !== 'cod') {
@@ -113,9 +118,10 @@ const Checkout = () => {
     }
 
     setPlacing(true)
+    const phone = normalizePhone(formData.phone)
     const orderData = {
       items: cartItems,
-      shippingAddress: formData,
+      shippingAddress: { ...formData, phone },
       paymentMethod: formData.paymentMethod,
       paymentDetails: formData.paymentMethod !== 'cod' ? paymentDetails : null,
       subtotal,
@@ -126,14 +132,25 @@ const Checkout = () => {
       deliverySlot: deliverySlot || null,
       orderNotes: formData.notes,
       fullName: formData.fullName,
-      phone: formData.phone,
+      phone,
     }
 
-    setTimeout(() => {
-      const order = placeOrder(orderData)
+    try {
+      const order = await placeOrder(orderData)
       clearCart()
       navigate(`/order-success/${order.id}`, { state: { order } })
-    }, 500)
+    } catch {
+      // The cloud insert failed: keep the cart so the customer can retry, and
+      // never show a success screen for an order the admin did not receive.
+      toast.error(
+        tx(
+          'Could not place the order. Please check your connection and try again.',
+          'অর্ডারটি সম্পন্ন করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।'
+        )
+      )
+    } finally {
+      setPlacing(false)
+    }
   }
 
   if (cartItems.length === 0) {
@@ -205,7 +222,7 @@ const Checkout = () => {
         <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-brand/20 bg-brand-light px-3.5 py-2.5 text-xs text-ink">
           <span>
             {t('checkout.loginNote')}{' '}
-            <Link to="/login" state={{ from: '/checkout' }} className="font-bold text-brand hover:underline">
+            <Link to="/login" state={{ from: '/checkout' }} className="font-bold text-brand-dark hover:underline">
               {t('checkout.loginLink')}
             </Link>
           </span>
@@ -465,7 +482,7 @@ const Checkout = () => {
                 <div className="rounded-md border border-gray-200 bg-cream/60 p-3">
                   <p className="text-[12px] text-ink-muted">{mobileNote(formData.paymentMethod)}</p>
                   <div className="mt-2 rounded border border-gray-200 bg-white px-3 py-2">
-                    <p className="text-[10px] uppercase tracking-wide text-gray-400">
+                    <p className="text-[10px] uppercase tracking-wide text-gray-500">
                       {tx('Merchant number', 'মার্চেন্ট নম্বর')}
                     </p>
                     <p className="text-base font-bold text-ink">{activeNumber || '—'}</p>
@@ -623,7 +640,7 @@ const Checkout = () => {
               <div className="flex justify-between text-ink-muted">
                 <span>
                   {t('cart.deliveryCharge')}
-                  <span className="ml-1 text-[10px] text-gray-400">
+                  <span className="ml-1 text-[10px] text-gray-500">
                     ({formData.district === 'Dhaka' ? t('checkout.deliveryInside') : formData.district ? t('checkout.deliveryOutside') : '—'})
                   </span>
                 </span>
@@ -638,8 +655,8 @@ const Checkout = () => {
               {qualifiesForFree && !freeDelivery && (
                 <p className="text-[10.5px] text-success">
                   {tx(
-                    `Free delivery applied on orders over ${formatTaka(threshold)}`,
-                    `${formatTaka(threshold)} এর বেশি অর্ডারে ফ্রি ডেলিভারি প্রযোজ্য`
+                    `Free delivery applied on orders of ${formatTaka(threshold)} or more`,
+                    `${formatTaka(threshold)} টাকা বা তার বেশি অর্ডারে ফ্রি ডেলিভারি প্রযোজ্য`
                   )}
                 </p>
               )}

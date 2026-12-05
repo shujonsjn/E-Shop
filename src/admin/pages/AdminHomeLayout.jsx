@@ -53,7 +53,7 @@ const AdminHomeLayout = () => {
   const [form, setForm] = useState({})
   const [showAdd, setShowAdd] = useState(false)
   const [addForm, setAddForm] = useState(emptyAddForm)
-  const categorySlugs = getMergedCategories().map((c) => c.slug)
+  const categorySlugs = getMergedCategories({ includeEmpty: true }).map((c) => c.slug)
   const formCategoryMissing =
     form.type === 'productRow' && form.category && !categorySlugs.includes(form.category)
 

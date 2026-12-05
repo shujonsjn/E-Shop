@@ -27,7 +27,7 @@ const AdminCategories = () => {
     // Show exactly the synced list. Bundled demo categories are only used when
     // nothing has ever been saved, so they can never come back after a delete.
     try {
-      return getMergedCategories()
+      return getMergedCategories({ includeEmpty: true })
     } catch {
       return []
     }

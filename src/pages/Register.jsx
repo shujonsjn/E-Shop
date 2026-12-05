@@ -75,7 +75,7 @@ const Register = () => {
               </Link>
               <h1 className="mt-3 text-lg font-bold text-ink sm:text-xl">{t('auth.register')}</h1>
               <p className="mt-1 text-xs text-ink-muted sm:text-sm">
-            {t('auth.registerSubtitle').replace('GhorerBazar', settings.siteName)}
+            {t('auth.registerSubtitle').replace(/Gift Shop/g, settings.siteName)}
           </p>
             </div>
 

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { saveStore } from '../services/store'
-import { isRealSocialUrl } from '../utils/media'
+import { isDemoAsset, isRealSocialUrl } from '../utils/media'
 
 const SettingsContext = createContext()
 
@@ -74,8 +75,8 @@ const defaultSettings = {
     newsletterTextBn: 'নতুন অফার ও পণ্যের খবর পেতে সাবস্ক্রাইব করুন',
     ctaTitle: 'Find the perfect gift today',
     ctaTitleBn: 'আজই নিখুঁত উপহার খুঁজে নিন',
-    ctaSubtitle: 'Free delivery on orders above ৳2,000 · Cash on delivery available',
-    ctaSubtitleBn: '৳২,০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি আছে',
+    ctaSubtitle: 'Free delivery on orders of ৳2,000 or more · Cash on delivery available',
+    ctaSubtitleBn: '৳২,০০০ টাকা বা তার বেশি অর্ডারে ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি আছে',
     ctaButton: 'Shop Now',
     ctaButtonBn: 'এখনই কিনুন',
     ctaHref: '/shop',
@@ -237,10 +238,73 @@ const mergeSavedSettings = (parsed) => {
   ) {
     merged.siteContent.footerCopyrightBn = defaultSettings.siteContent.footerCopyrightBn
   }
+  // Drop artwork that is no longer safe to show (bundled demo art, retired
+  // offer banners and the hero image with a deployment URL baked in).
+  ;['heroSlides', 'sideBanners', 'promoBanners'].forEach((key) => {
+    merged.siteContent[key] = (Array.isArray(merged.siteContent[key]) ? merged.siteContent[key] : []).filter(
+      (item) => item && item.image && !isDemoAsset(item.image)
+    )
+  })
+  // The bundled template also put its "20% OFF" promo photo into the Offer Zone
+  // and Brands page banners. Blank those so the page shows its ink background
+  // until the admin uploads real page artwork.
+  Object.keys(merged.pageBanners).forEach((key) => {
+    if (isDemoAsset(merged.pageBanners[key])) merged.pageBanners[key] = ''
+  })
   return merged
 }
 
+const titleCaseSlug = (slug) =>
+  String(slug || '')
+    .split('-')
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+
+// Every page gets its own <title>. Product names are read from the cached
+// catalog so a shared link shows the item name instead of the shop slogan.
+const titleForPath = (settings, pathname) => {
+  const name = settings.siteName || 'Gift Shop'
+  const base = `${name} — Online Shopping in Bangladesh`
+  const path = pathname || '/'
+  const productName = (slug) => {
+    try {
+      const list = JSON.parse(localStorage.getItem('gb_products') || '[]')
+      const product = Array.isArray(list) ? list.find((p) => p.slug === slug) : null
+      return product?.name || ''
+    } catch {
+      return ''
+    }
+  }
+
+  if (path === '/' || path === '') return base
+  if (path.startsWith('/products/')) {
+    const slug = decodeURIComponent(path.split('/')[2] || '')
+    const product = productName(slug)
+    return product ? `${product} | ${name}` : `Product | ${name}`
+  }
+  if (path.startsWith('/collections/')) {
+    return `${titleCaseSlug(path.split('/')[2])} | ${name}`
+  }
+  if (path.startsWith('/brand/')) return `${titleCaseSlug(path.split('/')[2])} | ${name}`
+  if (path.startsWith('/page/')) return `${titleCaseSlug(path.split('/')[2])} | ${name}`
+  if (path.startsWith('/order-success')) return `Order Confirmation | ${name}`
+  if (path.startsWith('/track') || path.startsWith('/order-tracking')) return `Track Order | ${name}`
+  if (path.startsWith('/account') || path.startsWith('/my')) return `My Account | ${name}`
+  if (path.startsWith('/shop')) return `Shop All Products | ${name}`
+  if (path.startsWith('/search')) return `Search | ${name}`
+  if (path.startsWith('/offer-zone')) return `Offer Zone | ${name}`
+  if (path.startsWith('/brands')) return `Brands | ${name}`
+  if (path.startsWith('/cart')) return `Cart | ${name}`
+  if (path.startsWith('/checkout')) return `Checkout | ${name}`
+  if (path.startsWith('/login')) return `Sign In | ${name}`
+  if (path.startsWith('/register')) return `Create Account | ${name}`
+  if (path.startsWith('/admin')) return `Admin | ${name}`
+  return base
+}
+
 export const SettingsProvider = ({ children }) => {
+  const location = useLocation()
   const [settings, setSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
@@ -256,15 +320,18 @@ export const SettingsProvider = ({ children }) => {
   const firstRun = useRef(true)
 
   useEffect(() => {
+    document.title = titleForPath(settings, location.pathname)
+  }, [settings.siteName, location.pathname])
+
+  useEffect(() => {
     if (settings.siteName) {
-      document.title = `${settings.siteName} — Online Shopping in Bangladesh`
       const setMeta = (selector, value) => {
         const el = document.querySelector(selector)
         if (el && value) el.setAttribute('content', value)
       }
       const description =
         settings.siteDescription ||
-        'Shop gifts, showpieces, watches, bags and shoes online in Bangladesh with fast home delivery from ' +
+        'Shop gifts, showpieces, watches and home décor online in Bangladesh with fast home delivery from ' +
           `${settings.siteName}.`
       setMeta('meta[name="description"]', description)
       setMeta('meta[property="og:title"]', settings.siteName)

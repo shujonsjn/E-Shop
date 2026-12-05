@@ -8,7 +8,29 @@ const STORAGE_KEY = 'gb_admin_categories'
 // coming back. Nothing should be repaired automatically anymore.
 export const runCategoryMigration = () => {}
 
-export const getMergedCategories = () => {
+// Categories that contain no product would open an empty collection page. The
+// demo leftovers (Shoes, Bags, ABC) disappear automatically until the admin
+// adds a product to them. "includeEmpty" is for the admin screens, which must
+// still list every category so a new one can be created before its products.
+const filterByProducts = (categories, includeEmpty) => {
+  if (includeEmpty) return categories
+  let products = []
+  try {
+    const raw = localStorage.getItem('gb_products')
+    products = raw ? JSON.parse(raw) : []
+  } catch {
+    products = []
+  }
+  if (!Array.isArray(products) || products.length === 0) return categories
+  const used = new Set(products.map((product) => product.category).filter(Boolean))
+  return categories.filter(
+    (category) =>
+      used.has(category.slug) ||
+      (category.children || []).some((child) => used.has(child.slug))
+  )
+}
+
+export const getMergedCategories = ({ includeEmpty = false } = {}) => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
 
@@ -55,23 +77,25 @@ export const getMergedCategories = () => {
     if (saved) {
       const adminCats = JSON.parse(saved)
       if (Array.isArray(adminCats)) {
-        return adminCats
+        const mapped = adminCats
           .filter((c) => c && c.slug)
           .map((c) => ({
             ...c,
             image: safeImage(c.image, c.image),
             children: buildChildren(c),
           }))
+        return filterByProducts(mapped, includeEmpty)
       }
     }
     // Nothing saved yet: fall back to the bundled demo categories.
-    return defaultCategories
+    const demo = defaultCategories
       .filter((c) => c && c.slug)
       .map((c) => ({
         ...c,
         image: safeImage(c.image, c.image),
         children: Array.isArray(c.children) ? c.children.map((ch) => ({ ...ch })) : [],
       }))
+    return filterByProducts(demo, includeEmpty)
   } catch {
     return []
   }

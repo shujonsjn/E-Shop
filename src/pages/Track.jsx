@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackOrderRemote } from '../services/commerce'
+import { isValidBdPhone, samePhone } from '../utils/phone'
 
 const STEPS = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered']
 
@@ -64,11 +65,15 @@ const Track = () => {
       return
     }
     const typedPhone = phone.trim()
+    if (typedPhone && !isValidBdPhone(typedPhone)) {
+      toast.error(tx('Enter a valid mobile number (01XXXXXXXXX)', 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)'))
+      return
+    }
     const local = getOrderById(key)
 
     if (local) {
       const storedPhone = String(local.shippingAddress?.phone || '')
-      if (typedPhone && !storedPhone.includes(typedPhone)) {
+      if (typedPhone && !samePhone(storedPhone, typedPhone)) {
         setOrder(null)
         setVerifiedByPhone(false)
         setSearched(true)
@@ -193,6 +198,12 @@ const Track = () => {
                 className="input"
                 type="tel"
               />
+              <p className="mt-1 text-[10px] leading-4 text-ink-muted">
+                {tx(
+                  'Required if the order was placed on another device.',
+                  'অন্য ডিভাইসে অর্ডার করলে ফোন নম্বরটি দিন।'
+                )}
+              </p>
             </div>
             <button type="submit" className="btn-primary self-end py-2.5" disabled={searching}>
               <Search size={16} />
