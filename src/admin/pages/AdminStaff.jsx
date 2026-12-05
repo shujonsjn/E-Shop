@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { Plus, Edit2, Trash2, Info } from 'lucide-react'
 import toast from 'react-hot-toast'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 
 const emptyForm = { name: '', email: '', phone: '', role: 'manager' }
 
 const AdminStaff = () => {
-  const { settings, addStaff, updateStaff, deleteStaff } = useSettings()
+  const { settings, saveSettingsNow, addStaff, updateStaff, deleteStaff } = useSettings()
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
@@ -60,6 +61,7 @@ const AdminStaff = () => {
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <div className="flex items-center justify-between mb-6">
         <h1 className="text-3xl font-bold text-gray-900">স্টাফ ব্যবস্থাপনা</h1>
         <button

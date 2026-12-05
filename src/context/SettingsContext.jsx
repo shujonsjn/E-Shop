@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { saveStore } from '../services/store'
+import { stageStore, commitStaged, clearStaged } from '../services/store'
 import { isDemoAsset, isRealSocialUrl } from '../utils/media'
 
 const SettingsContext = createContext()
@@ -346,6 +346,14 @@ export const SettingsProvider = ({ children }) => {
   })
 
   const firstRun = useRef(true)
+  // Always holds the newest settings object so the Save button can persist the
+  // exact value on screen without waiting for an effect.
+  const settingsRef = useRef(settings)
+  settingsRef.current = settings
+  // Baseline that is already stored: merged defaults + the last saved values.
+  // Comparing against this (not raw localStorage) stops default/fallback fields
+  // from making the page look dirty the moment it opens.
+  const persistedRef = useRef(settings)
 
   useEffect(() => {
     document.title = titleForPath(settings, location.pathname)
@@ -392,7 +400,13 @@ export const SettingsProvider = ({ children }) => {
       firstRun.current = false
       return
     }
-    saveStore('settings', settings)
+    // Hold admin edits until the explicit Save button is pressed. Default and
+    // fallback fields are part of the baseline, so an untouched page is clean.
+    if (JSON.stringify(settings) === JSON.stringify(persistedRef.current)) {
+      clearStaged('settings')
+      return
+    }
+    stageStore('settings', settings)
   }, [settings])
 
   useEffect(() => {
@@ -401,7 +415,11 @@ export const SettingsProvider = ({ children }) => {
       if (Array.isArray(keys) && keys.length > 0 && !keys.includes('settings')) return
       try {
         const saved = localStorage.getItem(STORAGE_KEY)
-        if (saved) setSettings(mergeSavedSettings(JSON.parse(saved)))
+        if (saved) {
+          const next = mergeSavedSettings(JSON.parse(saved))
+          persistedRef.current = next
+          setSettings(next)
+        }
       } catch {
         /* ignore */
       }
@@ -577,7 +595,6 @@ export const SettingsProvider = ({ children }) => {
           heroSlides: [...slides, { ...slide, id: Date.now() + Math.random() }],
         },
       }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)) } catch {}
       return updated
     })
   }
@@ -591,7 +608,6 @@ export const SettingsProvider = ({ children }) => {
           heroSlides: slides.map((s) => (String(s.id) === String(id) ? { ...s, ...updates } : s)),
         },
       }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)) } catch {}
       return updated
     })
   }
@@ -605,7 +621,6 @@ export const SettingsProvider = ({ children }) => {
           heroSlides: slides.filter((s) => String(s.id) !== String(id)),
         },
       }
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(updated)) } catch {}
       return updated
     })
   }
@@ -734,8 +749,16 @@ export const SettingsProvider = ({ children }) => {
     return id
   }
 
+  // Explicit save used by the admin Save bars (no auto-save anywhere).
+  const saveSettingsNow = () => {
+    persistedRef.current = settingsRef.current
+    stageStore('settings', settingsRef.current)
+    return commitStaged('settings')
+  }
+
   const value = {
     settings,
+    saveSettingsNow,
     updateSettings,
     updateSiteContent,
     updateHeroSlide,

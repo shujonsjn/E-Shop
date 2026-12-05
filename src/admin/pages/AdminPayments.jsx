@@ -1,25 +1,25 @@
 import { useSettings } from '../../context/SettingsContext'
 import toast from 'react-hot-toast'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 
 const AdminPayments = () => {
-  const { settings, updatePaymentMethod } = useSettings()
+  const { settings, saveSettingsNow, updatePaymentMethod } = useSettings()
   const paymentMethods = settings.paymentMethods && typeof settings.paymentMethods === 'object'
     ? Object.entries(settings.paymentMethods)
     : []
 
-  // SettingsContext persists the change automatically; this only confirms it.
+  // SettingsContext keeps the change as a draft until the Save bar is pressed.
   const notifyUpdated = () => {
-    toast.success('পেমেন্ট মেথড আপডেট হয়েছে')
+    toast.success('পরিবর্তন হয়েছে — সেভ বাটনে চাপুন')
   }
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <h1 className="text-3xl font-bold text-gray-900 mb-3">পেমেন্ট মেথড</h1>
       <p className="mb-4 text-sm text-gray-500">
         চেকআউটে যে পেমেন্ট অপশনগুলো দেখাবে সেগুলো এখান থেকে চালু বা বন্ধ করুন।
       </p>
-      <AutoSaveNote className="mb-6" />
 
       <div className="space-y-4">
         {paymentMethods.map(([key, method]) => {

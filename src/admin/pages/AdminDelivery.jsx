@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { Plus, Edit2, Trash2, Save } from 'lucide-react'
 import toast from 'react-hot-toast'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 
 const AdminDelivery = () => {
-  const { settings, updateSettings, addDeliveryCharge, updateDeliveryCharge, deleteDeliveryCharge, addDeliverySlot, updateDeliverySlot, deleteDeliverySlot } = useSettings()
+  const { settings, saveSettingsNow, updateSettings, addDeliveryCharge, updateDeliveryCharge, deleteDeliveryCharge, addDeliverySlot, updateDeliverySlot, deleteDeliverySlot } = useSettings()
   const [showChargeModal, setShowChargeModal] = useState(false)
   const [showSlotModal, setShowSlotModal] = useState(false)
   const [editingCharge, setEditingCharge] = useState(null)
@@ -65,6 +65,7 @@ const AdminDelivery = () => {
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <h1 className="text-3xl font-bold text-gray-900 mb-8">ডেলিভারি ও লজিস্টিকস</h1>
 
       <div className="bg-white rounded-lg shadow p-6 mb-6">
@@ -169,10 +170,6 @@ const AdminDelivery = () => {
           </div>
         </div>
       </div>
-
-      <AutoSaveNote className="mt-6">
-        ডেলিভারি চার্জ ও সময়সূচি সাথে সাথে সেভ হয়। ফ্রি ডেলিভারির সীমার জন্য সেভ বাটন লাগবে।
-      </AutoSaveNote>
 
       {showChargeModal && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">

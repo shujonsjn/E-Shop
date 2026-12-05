@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useSettings, defaultHomeLayout } from '../../context/SettingsContext'
 import { GripVertical, Eye, EyeOff, Edit2, Save, X, Trash2, AlertTriangle, PlusCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import { getMergedCategories } from '../../utils/mergeCategories'
 
 const sectionTypes = {
@@ -44,7 +44,7 @@ const emptyAddForm = {
 }
 
 const AdminHomeLayout = () => {
-  const { settings, reorderHomeLayout, toggleHomeSection, updateHomeSection, removeHomeSection, updateHomeLayout, addHomeSection } = useSettings()
+  const { settings, saveSettingsNow, reorderHomeLayout, toggleHomeSection, updateHomeSection, removeHomeSection, updateHomeLayout, addHomeSection } = useSettings()
   const layout = [...(settings.homeLayout || [])]
     .map((item, idx) => ({ order: idx, enabled: true, ...item }))
     .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -145,6 +145,8 @@ const AdminHomeLayout = () => {
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} className="mb-4" />
+
       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">হোম লেআউট</h1>
@@ -174,10 +176,6 @@ const AdminHomeLayout = () => {
           </button>
         </div>
       </div>
-
-      <AutoSaveNote className="mb-4">
-        ক্রম, দৃশ্যমানতা ও এডিট — সব পরিবর্তন সাথে সাথে সেভ হয়।
-      </AutoSaveNote>
 
       <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="divide-y divide-gray-100">

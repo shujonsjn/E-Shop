@@ -95,6 +95,93 @@ const pendingValues = new Map()
 const pushTimers = new Map()
 const pushChains = new Map()
 
+// Admin edits are held here until the owner presses a Save button. Nothing is
+// written to localStorage or the cloud while a value is staged, so a mistyped
+// price or a half-uploaded banner never goes live on its own.
+const stagedValues = new Map()
+const stageListeners = new Set()
+
+const notifyStage = () => {
+  stageListeners.forEach((listener) => {
+    try {
+      listener()
+    } catch {
+      /* ignore */
+    }
+  })
+}
+
+/** Subscribe to staged/dirty changes. Returns an unsubscribe function. */
+export const subscribeStage = (listener) => {
+  stageListeners.add(listener)
+  return () => stageListeners.delete(listener)
+}
+
+export const hasStaged = (name) => stagedValues.has(name)
+export const stagedKeys = () => Array.from(stagedValues.keys())
+
+/**
+ * Keeps an admin change in memory only. Returns true when the value really
+ * differs from what is already stored on this device.
+ */
+export const stageStore = (name, value) => {
+  bumpEdit(name)
+  const saved = readLocal(name)
+  if (stableStringify(saved) === stableStringify(value)) {
+    if (stagedValues.delete(name)) notifyStage()
+    return false
+  }
+  stagedValues.set(name, value)
+  notifyStage()
+  return true
+}
+
+/** Removes staged values without touching localStorage. */
+export const clearStaged = (name) => {
+  if (name == null) {
+    const had = stagedValues.size > 0
+    stagedValues.clear()
+    if (had) notifyStage()
+    return
+  }
+  if (stagedValues.delete(name)) notifyStage()
+}
+
+/** Persists one staged row (local cache + cloud). */
+export const commitStaged = (name) => {
+  if (!stagedValues.has(name)) return true
+  const value = stagedValues.get(name)
+  stagedValues.delete(name)
+  notifyStage()
+  return saveStore(name, value)
+}
+
+/** Persists every staged row at once. Returns true when nothing failed. */
+export const commitAllStaged = () => {
+  let ok = true
+  stagedKeys().forEach((name) => {
+    if (!commitStaged(name)) ok = false
+  })
+  return ok
+}
+
+/**
+ * Throws away staged edits and tells the providers to reload the last saved
+ * values from localStorage.
+ */
+export const discardStaged = (names) => {
+  const list = names == null ? stagedKeys() : Array.isArray(names) ? names : [names]
+  let changed = false
+  list.forEach((name) => {
+    if (stagedValues.delete(name)) changed = true
+  })
+  if (!changed) return
+  notifyStage()
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('gb:remote', { detail: list }))
+  }
+}
+
 const pushRow = (name, value) => {
   if (!supabase) return
   pendingValues.set(name, value)
@@ -187,6 +274,8 @@ export const pullStore = async () => {
     if (!(row.key in LOCAL_KEYS)) return
     // Orders/users/reviews are owned by their own tables now.
     if (LOCAL_ONLY.has(row.key)) return
+    // The admin has unsaved edits for this row; keep the draft on screen.
+    if (stagedValues.has(row.key)) return
     // The user changed this row after the pull started: their version wins.
     if (editedDuringPull(row.key)) {
       dirtyKeys.push(row.key)
@@ -212,6 +301,7 @@ export const pullStore = async () => {
 
   // Rows the user edited while the pull was in flight are now safe to upload.
   dirtyKeys.forEach((name) => {
+    if (stagedValues.has(name)) return
     const local = readLocal(name)
     if (local === null || local === undefined) return
     saveStore(name, local)
@@ -231,6 +321,8 @@ export const subscribeStore = (onChange) => {
         const row = payload.new
         if (!row || !(row.key in LOCAL_KEYS)) return
         if (LOCAL_ONLY.has(row.key)) return
+        // Never overwrite an admin's unsaved draft with someone else's save.
+        if (stagedValues.has(row.key)) return
         remember(row.key, row.value)
         if (writeLocal(row.key, row.value)) onChange?.(row.key)
       })

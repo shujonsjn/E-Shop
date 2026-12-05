@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { Plus, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 
 // Stored values stay English; only the labels are Bengali.
 const expenseCategories = [
@@ -27,7 +27,7 @@ const statusLabels = {
 
 const AdminAccounts = () => {
   const { orders } = useAuth()
-  const { settings, addExpense, deleteExpense } = useSettings()
+  const { settings, saveSettingsNow, addExpense, deleteExpense } = useSettings()
   const [activeTab, setActiveTab] = useState('revenue')
   const [showExpenseModal, setShowExpenseModal] = useState(false)
   const [expenseForm, setExpenseForm] = useState({ title: '', amount: '', category: '', date: '', note: '' })
@@ -57,7 +57,7 @@ const AdminAccounts = () => {
       <p className="mb-4 text-sm text-gray-500">
         আয় আসল অর্ডার থেকে হিসাব হয়। খরচ নিজে যোগ করতে হবে।
       </p>
-      <AutoSaveNote className="mb-6">খরচ যোগ বা মুছে ফেললে সাথে সাথে সেভ হয়।</AutoSaveNote>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} className="mb-5" />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         <div className="bg-white rounded-lg shadow p-6">

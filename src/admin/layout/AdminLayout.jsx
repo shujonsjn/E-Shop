@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useSettings } from '../../context/SettingsContext'
+import { commitAllStaged } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
+import { useStagedChanges } from '../../components/admin/AdminSaveBar'
+import toast from 'react-hot-toast'
 
 const menuGroups = [
   {
@@ -79,12 +83,25 @@ const AdminShell = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
+  const { saveSettingsNow } = useSettings()
+  const staged = useStagedChanges()
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
       navigate('/login?admin=1')
     }
   }, [user, navigate])
+
+  // Warn before a refresh/close throws away unsaved admin edits.
+  useEffect(() => {
+    if (staged.length === 0) return undefined
+    const warn = (event) => {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [staged.length])
 
   if (!user || user.role !== 'admin') {
     return null
@@ -93,6 +110,15 @@ const AdminShell = () => {
   const handleLogout = () => {
     logout()
     navigate('/')
+  }
+
+  const handleSaveAll = () => {
+    const ok = saveSettingsNow() && commitAllStaged()
+    if (ok !== false) {
+      toast.success(isEn ? 'All changes saved' : 'সব পরিবর্তন সেভ হয়েছে')
+    } else {
+      toast.error(isEn ? 'Could not save. Try again.' : 'সেভ করা যায়নি, আবার চেষ্টা করুন।')
+    }
   }
 
   const isEn = lang === 'en'
@@ -225,6 +251,16 @@ const AdminShell = () => {
                 </p>
               </div>
               <div className="flex items-center gap-3">
+                {staged.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleSaveAll}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
+                  >
+                    <Save size={15} />
+                    {isEn ? `Save (${staged.length})` : `সেভ (${staged.length})`}
+                  </button>
+                )}
                 <div
                   className="flex items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 p-0.5"
                   data-no-i18n

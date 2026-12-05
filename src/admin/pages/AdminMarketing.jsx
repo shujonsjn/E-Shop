@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { Plus, Trash2, AlertTriangle, Download } from 'lucide-react'
 import toast from 'react-hot-toast'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import {
   deleteNewsletterSubscriber,
   fetchNewsletterSubscribers,
@@ -17,7 +17,7 @@ const emptyCoupon = {
 }
 
 const AdminMarketing = () => {
-  const { settings, addCoupon, deleteCoupon } = useSettings()
+  const { settings, saveSettingsNow, addCoupon, deleteCoupon } = useSettings()
   const [showCouponModal, setShowCouponModal] = useState(false)
   const [couponForm, setCouponForm] = useState(emptyCoupon)
   const [subscribers, setSubscribers] = useState([])
@@ -108,6 +108,7 @@ const AdminMarketing = () => {
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <h1 className="text-3xl font-bold text-gray-900 mb-6">কুপন</h1>
 
       <div>
@@ -177,9 +178,6 @@ const AdminMarketing = () => {
             </div>
           )}
         </div>
-        <AutoSaveNote className="mt-4">
-          কুপন তৈরি বা মুছে ফেলার সাথে সাথে সেভ হয়।
-        </AutoSaveNote>
       </div>
 
       {/* Newsletter subscribers */}

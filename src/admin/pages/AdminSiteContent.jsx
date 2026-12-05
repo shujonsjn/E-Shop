@@ -4,11 +4,11 @@ import { useProducts } from '../../context/ProductsContext'
 import { Plus, Edit2, Trash2, CloudUpload } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
-import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import { migrateDataUrls } from '../../services/media'
 
 const AdminSiteContent = () => {
-  const { settings, updateSettings, updateSiteContent, updateHeroSlide, addHeroSlide, deleteHeroSlide, updateSideBanner, deleteSideBanner, addSideBanner, updatePromoBanner, deletePromoBanner, addPromoBanner } = useSettings()
+  const { settings, saveSettingsNow, updateSettings, updateSiteContent, updateHeroSlide, addHeroSlide, deleteHeroSlide, updateSideBanner, deleteSideBanner, addSideBanner, updatePromoBanner, deletePromoBanner, addPromoBanner } = useSettings()
   const { products, replaceProducts } = useProducts()
   const [activeTab, setActiveTab] = useState('general')
   const [showHeroModal, setShowHeroModal] = useState(false)
@@ -69,6 +69,7 @@ const AdminSiteContent = () => {
 
   return (
     <div>
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-900">সাইট কনটেন্ট</h1>
         <p className="text-gray-500 mt-1">ব্যানার, লোগো, ফুটার ও অন্যান্য তথ্য পরিচালনা করুন</p>
@@ -277,7 +278,6 @@ const AdminSiteContent = () => {
             CTA-তে ফ্রি ডেলিভারির অঙ্ক লেখা থাকলে সেটি Delivery পেজের সীমার সাথে মিলিয়ে দেখানো হয়।
             সীমা 0 (বন্ধ) থাকলে ফ্রি ডেলিভারির দাবি বাদ দিয়ে শুধু &quot;ক্যাশ অন ডেলিভারি&quot; দেখাবে।
           </p>
-          <AutoSaveNote className="mt-4" />
         </div>
       )}
 
@@ -488,7 +488,6 @@ const AdminSiteContent = () => {
               <p className="mt-1 text-xs text-gray-500">খালি রাখলে বাংলা মোডে ইংরেজি লেখাটাই দেখাবে।</p>
             </div>
           </div>
-          <AutoSaveNote className="mt-4" />
         </div>
       )}
 
