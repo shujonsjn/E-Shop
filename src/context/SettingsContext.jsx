@@ -22,6 +22,23 @@ export const defaultHomeLayout = [
   { id: 'cta', type: 'cta', enabled: true, order: 13 },
 ]
 
+// The owner-approved home artwork (three hero slides + the two side banners).
+// The admin row was accidentally saved with only one temporary slide and no
+// side banners, so we restore this exact layout when that state is detected.
+// Saving Site Content once from the admin panel writes it back to the cloud;
+// any later hero/banner change prevents this fallback from applying.
+const MEDIA = 'https://agfvtgzmhzuxuaetfinv.supabase.co/storage/v1/object/public/media'
+const approvedHeroSlides = [
+  { id: 2, image: `${MEDIA}/settings/1794625057754-nfj5kq.webp`, href: '/collections/dates', alt: '' },
+  { id: 1794300791003.5989, image: `${MEDIA}/settings/1794625057992-87flz5.webp`, href: '', alt: '' },
+  { id: 1794628562152.716, image: `${MEDIA}/uploads/1796127404728-c5njp3.webp`, href: '', alt: '' },
+]
+const approvedSideBanners = [
+  { id: 1, image: `${MEDIA}/uploads/1794636362470-ji040x.webp`, href: '/shop', alt: 'Shop all gifts' },
+  { id: 2, image: `${MEDIA}/settings/1794625058691-52jh12.webp`, href: '/shop', alt: 'Special offer' },
+]
+const BROKEN_STATE_SLIDES = ['1794625057992-87flz5.webp', '1796437521580-uwjg7p.webp']
+
 // Sections that only existed in the bundled grocery demo. They are removed on
 // load so neither the storefront nor the admin list can show them again; the
 // next admin save also drops them from the cloud row.
@@ -251,6 +268,17 @@ const mergeSavedSettings = (parsed) => {
   Object.keys(merged.pageBanners).forEach((key) => {
     if (isDemoAsset(merged.pageBanners[key])) merged.pageBanners[key] = ''
   })
+  // Restore the approved hero/side artwork from the accidentally-saved state
+  // (one neutral slide + the temporary offer upload, no side banners).
+  const heroImages = (merged.siteContent.heroSlides || []).map((slide) => String(slide?.image || ''))
+  const isAccidentalHeroState =
+    heroImages.length === BROKEN_STATE_SLIDES.length &&
+    BROKEN_STATE_SLIDES.every((name) => heroImages.some((src) => src.includes(name))) &&
+    (merged.siteContent.sideBanners || []).length === 0
+  if (isAccidentalHeroState) {
+    merged.siteContent.heroSlides = JSON.parse(JSON.stringify(approvedHeroSlides))
+    merged.siteContent.sideBanners = JSON.parse(JSON.stringify(approvedSideBanners))
+  }
   return merged
 }
 

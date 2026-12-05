@@ -1,16 +1,10 @@
 // Helpers that keep leftover template artwork and placeholder links off the
 // live storefront.
 
-// Uploaded artwork that must not be shown again: it advertises discounts the
-// shop does not run (15% / 20% off), is an "App Store / Google Play only"
-// banner for an app that does not exist, or has a deployment URL baked into
-// the image. The files stay in storage, but the storefront hides them until
-// the owner uploads a replacement through Admin -> Site Content.
+// Uploaded artwork that must not be shown again: the template's promo strip
+// advertises a "20% OFF" discount the shop does not run. The hero slides and
+// side banners stay as the owner arranged them, so those files are not listed.
 const RETIRED_ASSET_FILES = [
-  '1794625057754-nfj5kq.webp', // hero: "UP TO 15% OFF"
-  '1796127404728-c5njp3.webp', // hero: prints e-shop-peach-tho-49.vercel.app
-  '1794636362470-ji040x.webp', // side banner: app-only / App Store buttons
-  '1794625058691-52jh12.webp', // side banner: "Special offer / big discount"
   '1794625058910-sysczx.webp', // promo banner: "20% OFF"
   '1794625059133-mh0hqf.webp', // promo banner: "Special offer / exclusive deals"
 ]
