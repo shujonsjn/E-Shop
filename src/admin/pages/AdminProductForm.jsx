@@ -5,6 +5,7 @@ import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
+import RichTextEditor from '../../components/admin/RichTextEditor'
 import { getMergedBrands } from '../../utils/mergeBrands'
 
 const slugify = (value) =>
@@ -257,25 +258,23 @@ const AdminProductForm = () => {
                   />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">বিবরণ (ইংরেজি)</label>
-                  <textarea
+                  <RichTextEditor
+                    label="বিবরণ (ইংরেজি)"
                     value={formData.description}
-                    onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                    rows="4"
-                    className={fieldClass}
-                    placeholder="পণ্যের বিস্তারিত লিখুন..."
-                  ></textarea>
+                    onChange={(next) => setFormData({ ...formData, description: next })}
+                    rows={5}
+                    placeholder="পণ্যের বিস্তারিত লিখুন... **মোটা** বা ## বড় শিরোনাম ব্যবহার করতে পারেন"
+                  />
                 </div>
                 <div className="md:col-span-2">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">বিবরণ (বাংলা)</label>
-                  <textarea
+                  <RichTextEditor
+                    label="বিবরণ (বাংলা)"
                     value={formData.description_bn}
-                    onChange={(e) => setFormData({ ...formData, description_bn: e.target.value })}
-                    rows="4"
-                    className={fieldClass}
+                    onChange={(next) => setFormData({ ...formData, description_bn: next })}
+                    rows={5}
                     placeholder="বাংলায় পণ্যের বিবরণ লিখুন..."
-                  ></textarea>
-                  <p className="text-xs text-gray-500 mt-1">খালি রাখলে ইংরেজি বিবরণ দেখানো হবে।</p>
+                    hint="খালি রাখলে ইংরেজি বিবরণ দেখানো হবে। টুলবার দিয়ে মোটা/বড় শিরোনাম করা যায়।"
+                  />
                 </div>
               </div>
             </div>

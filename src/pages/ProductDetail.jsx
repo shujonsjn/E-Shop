@@ -16,6 +16,7 @@ import {
   ZoomIn,
 } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
+import RichText from '../components/RichText'
 import { Badge, Breadcrumbs, QtyStepper, RatingStars, SectionHeading, formatTaka } from '../components/ui'
 import { useProducts } from '../context/ProductsContext'
 import { useCart } from '../context/CartContext'
@@ -76,11 +77,6 @@ const ProductDetail = () => {
   const displayName = tx(product.name, product.name_bn)
   const rawDescription = tx(product.description, product.description_bn)
   const rawFeatures = tx(product.features, product.features_bn)
-  const description = Array.isArray(rawDescription)
-    ? rawDescription
-    : rawDescription
-      ? [rawDescription]
-      : []
   const features = Array.isArray(rawFeatures) ? rawFeatures : rawFeatures ? [rawFeatures] : []
   const brandSlug = String(product.brand || '').toLowerCase().replace(/\s+/g, '-')
 
@@ -376,9 +372,7 @@ const ProductDetail = () => {
                     ))}
                   </ul>
                   <h3 className="mb-2 mt-5 text-sm font-bold text-ink">{tx('About this product', 'এই পণ্য সম্পর্কে')}</h3>
-                  {description.map((paragraph) => (
-                    <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-                  ))}
+                  <RichText value={rawDescription} />
                 </div>
                 <div className="rounded-md bg-cream/70 p-4">
                   <h4 className="text-[13px] font-bold text-ink">{tx('Why buy from us', 'কেন আমাদের কাছ থেকে কিনবেন')}</h4>

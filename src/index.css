@@ -108,6 +108,35 @@ img {
   .prose-gb li {
     @apply mb-2 text-[15px] leading-7 text-ink-muted;
   }
+
+  /* Formatted product descriptions (bold keywords, headings, lists). */
+  .rich-text p {
+    @apply mb-3 text-[15px] leading-7 text-ink-muted;
+  }
+
+  .rich-text h2 {
+    @apply mb-3 mt-5 text-xl font-bold leading-snug text-ink sm:text-2xl;
+  }
+
+  .rich-text h3 {
+    @apply mb-2 mt-4 text-lg font-bold leading-snug text-ink;
+  }
+
+  .rich-text h4 {
+    @apply mb-2 mt-3 text-base font-bold leading-snug text-ink;
+  }
+
+  .rich-text strong {
+    @apply font-bold text-ink;
+  }
+
+  .rich-text ul {
+    @apply mb-3 list-disc space-y-1 pl-5;
+  }
+
+  .rich-text li {
+    @apply text-[15px] leading-7 text-ink-muted;
+  }
 }
 
 .no-scrollbar::-webkit-scrollbar {
