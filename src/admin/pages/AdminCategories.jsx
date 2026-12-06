@@ -21,6 +21,14 @@ const subSlug = (value) =>
 
 const emptyForm = { name: '', name_bn: '', slug: '', subcategories: '', image: '', subcategoryList: [] }
 
+// "Rice Cooker / Rice Cooker" is not useful. Show the Bangla name only when it
+// really is a different translation.
+const subLabel = (sub) => {
+  const name = sub.name || sub.slug || ''
+  const bn = sub.name_bn || ''
+  return bn && bn !== name ? `${name} / ${bn}` : name
+}
+
 // Show exactly the synced list. Bundled demo categories are only used when
 // nothing has ever been saved, so they can never come back after a delete.
 const readCategories = () => {
@@ -118,7 +126,9 @@ const AdminCategories = () => {
             existing.find((sub) => sub.slug === subSlug(name)) || {
               slug: subSlug(name),
               name,
-              name_bn: name,
+              // No Bangla name was typed; the storefront falls back to the
+              // English name instead of duplicating it.
+              name_bn: '',
             }
           )
         })
@@ -151,10 +161,14 @@ const AdminCategories = () => {
       ? form.subcategoryList.map((s) => (typeof s === 'string' ? s : s.slug || s.name))
       : form.subcategories.split(',').map((s) => s.trim()).filter(Boolean)
     const subList = form.subcategoryList && form.subcategoryList.length > 0
-      ? form.subcategoryList.map((s) =>
-          typeof s === 'string' ? { slug: subSlug(s), name: s, name_bn: s } : s
-        )
-      : subs.map((s) => ({ slug: subSlug(s), name: s, name_bn: s }))
+      ? form.subcategoryList.map((s) => {
+          if (typeof s === 'string') return { slug: subSlug(s), name: s, name_bn: '' }
+          const name = s.name || s.slug || ''
+          // Clean old rows where name_bn was filled with the English name.
+          const name_bn = s.name_bn && s.name_bn !== name ? s.name_bn : ''
+          return { ...s, slug: s.slug || subSlug(name), name, name_bn }
+        })
+      : subs.map((s) => ({ slug: subSlug(s), name: s, name_bn: '' }))
     let updated
     if (editing) {
       updated = categories.map((c) =>
@@ -199,7 +213,7 @@ const AdminCategories = () => {
       .map((s) =>
         typeof s === 'string'
           ? { slug: subSlug(s), name: s, name_bn: s }
-          : { slug: s.slug || subSlug(s.name), name: s.name || s.slug || '', name_bn: s.name_bn || s.name || '' }
+          : { slug: s.slug || subSlug(s.name), name: s.name || s.slug || '', name_bn: s.name_bn || '' }
       )
     setForm({
       name: cat.name,
@@ -265,9 +279,20 @@ const AdminCategories = () => {
                 <td className="px-6 py-4 text-gray-500">{cat.name_bn || '-'}</td>
                 <td className="px-6 py-4 text-gray-500">{cat.slug}</td>
                 <td className="px-6 py-4 text-gray-500">
-                  {(Array.isArray(cat.subcategoryList) && cat.subcategoryList.length > 0)
-                    ? cat.subcategoryList.map((s) => (typeof s === 'string' ? s : s.name_bn ? `${s.name} / ${s.name_bn}` : s.name)).join(', ')
-                    : (cat.subcategories || []).join(', ') || '-'}
+                  {(() => {
+                    const list =
+                      Array.isArray(cat.subcategoryList) && cat.subcategoryList.length > 0
+                        ? cat.subcategoryList
+                        : Array.isArray(cat.children) && cat.children.length > 0
+                          ? cat.children
+                          : Array.isArray(cat.subcategories)
+                            ? cat.subcategories
+                            : []
+                    const labels = list
+                      .map((s) => (typeof s === 'string' ? s : subLabel(s)))
+                      .filter(Boolean)
+                    return labels.length ? labels.join(', ') : '-'
+                  })()}
                 </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
@@ -332,7 +357,9 @@ const AdminCategories = () => {
                     <div key={idx} className="flex items-center justify-between p-2 bg-gray-50 rounded">
                       <div>
                         <p className="text-sm font-medium">{sub.name}</p>
-                        {sub.name_bn && <p className="text-xs text-gray-500">{sub.name_bn}</p>}
+                        {sub.name_bn && sub.name_bn !== sub.name && (
+                          <p className="text-xs text-gray-500">{sub.name_bn}</p>
+                        )}
                       </div>
                       <button type="button" onClick={() => removeSubcategory(idx)} className="text-red-600" title="মুছুন"><X size={16} /></button>
                     </div>
