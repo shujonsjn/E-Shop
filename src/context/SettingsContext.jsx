@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { stageStore, commitStaged, clearStaged } from '../services/store'
 import { isDemoAsset, isRealSocialUrl } from '../utils/media'
+import { defaultFlashSale } from '../utils/flashSale'
 
 const SettingsContext = createContext()
 
@@ -141,6 +142,9 @@ const defaultSettings = {
   
   // Marketing
   notifications: [],
+
+  // Timed flash sale shown on the home page.
+  flashSale: { ...defaultFlashSale },
   
   // Expenses
   expenses: [],
@@ -162,6 +166,8 @@ const mergeSavedSettings = (parsed) => {
   merged.siteContent = JSON.parse(JSON.stringify({ ...defaultSettings.siteContent, ...(parsed.siteContent || {}) }))
   merged.paymentMethods = { ...defaultSettings.paymentMethods, ...(parsed.paymentMethods || {}) }
   merged.pageBanners = { ...defaultSettings.pageBanners, ...(parsed.pageBanners || {}) }
+  merged.flashSale = { ...defaultSettings.flashSale, ...(parsed.flashSale || {}) }
+  if (!Array.isArray(merged.flashSale.productIds)) merged.flashSale.productIds = []
   // Leftover demo contact data from the bundled template must never surface on
   // a store that has its own identity.
   if (typeof merged.siteEmail === 'string' && /@ghorerbazar\.(com|demo)$/i.test(merged.siteEmail.trim())) {

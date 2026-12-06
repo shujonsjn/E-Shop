@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useSettings, defaultHomeLayout } from '../../context/SettingsContext'
 import { GripVertical, Eye, EyeOff, Edit2, Save, X, Trash2, AlertTriangle, PlusCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import { getMergedCategories } from '../../utils/mergeCategories'
+import { getFlashSaleStatus } from '../../utils/flashSale'
 
 const sectionTypes = {
   hero: 'হিরো স্লাইডার + সাইড ব্যানার',
@@ -45,6 +47,14 @@ const emptyAddForm = {
 
 const AdminHomeLayout = () => {
   const { settings, saveSettingsNow, reorderHomeLayout, toggleHomeSection, updateHomeSection, removeHomeSection, updateHomeLayout, addHomeSection } = useSettings()
+  const navigate = useNavigate()
+  const flashStatus = getFlashSaleStatus(settings.flashSale)
+  const flashStatusLabels = {
+    off: 'বন্ধ',
+    upcoming: 'শুরু হবে',
+    active: 'চলছে',
+    ended: 'শেষ হয়েছে',
+  }
   const layout = [...(settings.homeLayout || [])]
     .map((item, idx) => ({ order: idx, enabled: true, ...item }))
     .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -203,6 +213,19 @@ const AdminHomeLayout = () => {
                   {item.type === 'categories' && (
                     <span className="text-sm text-gray-500">- {item.title || 'ক্যাটাগরি'}</span>
                   )}
+                  {item.type === 'flash' && (
+                    <span
+                      className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                        flashStatus === 'active'
+                          ? 'bg-green-100 text-green-800'
+                          : flashStatus === 'upcoming'
+                            ? 'bg-amber-100 text-amber-800'
+                            : 'bg-gray-100 text-gray-600'
+                      }`}
+                    >
+                      {flashStatusLabels[flashStatus]}
+                    </span>
+                  )}
                   {item.type === 'productRow' && item.filter === 'category' && item.category && !categorySlugs.includes(item.category) && (
                     <span className="inline-flex items-center gap-1 rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
                       <AlertTriangle size={11} /> {`ক্যাটাগরি "${item.category}" আর নেই`}
@@ -215,6 +238,11 @@ const AdminHomeLayout = () => {
                 <button onClick={() => { toggleHomeSection(item.id); toast.success(item.enabled ? 'সেকশন লুকানো হয়েছে' : 'সেকশন দেখানো হয়েছে') }} className="p-2 hover:bg-gray-100 rounded-lg" title={item.enabled ? 'লুকান' : 'দেখান'}>
                   {item.enabled ? <Eye size={18} className="text-green-600" /> : <EyeOff size={18} className="text-gray-400" />}
                 </button>
+                {item.type === 'flash' && (
+                  <button onClick={() => navigate('/admin/flash-sale')} className="p-2 hover:bg-gray-100 rounded-lg" title="ফ্ল্যাশ সেল সেটিংস">
+                    <Edit2 size={18} className="text-blue-600" />
+                  </button>
+                )}
                 {(item.type === 'productRow' || item.type === 'categories') && (
                   <button onClick={() => startEdit(item)} className="p-2 hover:bg-gray-100 rounded-lg" title="এডিট">
                     <Edit2 size={18} className="text-blue-600" />

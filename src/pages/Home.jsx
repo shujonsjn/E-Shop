@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
-  BadgeCheck,
   Headphones,
   Quote,
   RotateCcw,
@@ -10,6 +9,7 @@ import {
   Truck,
 } from 'lucide-react'
 import HeroSlider from '../components/HeroSlider'
+import FlashSaleSection from '../components/FlashSaleSection'
 import ProductCard from '../components/ProductCard'
 import { RatingStars, SectionHeading, formatTaka } from '../components/ui'
 import { useProducts } from '../context/ProductsContext'
@@ -18,6 +18,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { getMergedBrands } from '../utils/mergeBrands'
+import { getFlashSaleProducts } from '../utils/flashSale'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
 
@@ -81,9 +82,7 @@ const Home = () => {
     }
   }, [])
 
-  const flashProducts = products
-    .filter((p) => p.flashSale === true || p.badges?.includes('Flash Sale'))
-    .slice(0, 4)
+  const flashProducts = getFlashSaleProducts(products, settings.flashSale)
   const topProducts = products.filter((p) => p.topSelling).slice(0, 4)
   const featured = products.filter((p) => p.featured).slice(0, 5)
   const organicItems = products.filter((p) => p.badges?.includes('Organic')).slice(0, 5)
@@ -216,34 +215,12 @@ const Home = () => {
           </section>
         )
       case 'flash':
-        if (flashProducts.length === 0) return null
         return (
-          <section key={section.id} className="container-gb mt-9">
-            <div className="rounded-lg bg-gradient-to-r from-brand-light via-[#FFF9F2] to-white p-3 ring-1 ring-brand/15 sm:p-5">
-              <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-center gap-3">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-brand text-white">
-                    <BadgeCheck size={20} />
-                  </span>
-                  <div>
-                    <h2 className="text-lg font-bold text-ink sm:text-xl">{t('home.flashSale')}</h2>
-                    <p className="text-[11px] text-ink-muted sm:text-xs">{t('home.flashSaleSub')}</p>
-                  </div>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-                {flashProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-              <Link
-                to="/offer-zone"
-                className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand hover:text-brand-dark"
-              >
-                {t('home.dealCta')} <ArrowRight size={14} />
-              </Link>
-            </div>
-          </section>
+          <FlashSaleSection
+            key={section.id}
+            products={products}
+            flashSale={settings.flashSale}
+          />
         )
       case 'productRow': {
         const items = getProductRowItems(section)
