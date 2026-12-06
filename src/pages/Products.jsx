@@ -164,7 +164,11 @@ const Products = () => {
   const [page, setPage] = useState(1)
   const [filtersOpen, setFiltersOpen] = useState(false)
 
-  const category = categorySlug ? getMergedCategories().find((c) => c.slug === categorySlug) : null
+  // includeEmpty: a saved category with no product yet must still show its own
+  // title and empty state instead of falling back to “All products”.
+  const category = categorySlug
+    ? getMergedCategories({ includeEmpty: true }).find((c) => c.slug === categorySlug)
+    : null
   const subcategory =
     categorySlug && subSlug
       ? (category?.children || []).find((ch) => ch.slug === subSlug) || null

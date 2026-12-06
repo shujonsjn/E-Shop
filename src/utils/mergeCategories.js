@@ -34,10 +34,12 @@ export const getMergedCategories = ({ includeEmpty = false } = {}) => {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
 
-    const safeImage = (value, fallback) => {
+    const safeImage = (value, fallback = '') => {
       if (!value) return fallback
       if (typeof value !== 'string') return fallback
-      if (/cdn\.ghorerbazar\.com/.test(value)) return fallback
+      // Old demo images lived on a CDN that no longer serves the shop. Showing
+      // them would break every category card, so drop them entirely.
+      if (/cdn\.ghorerbazar\.com/.test(value)) return ''
       return value
     }
 
@@ -81,7 +83,7 @@ export const getMergedCategories = ({ includeEmpty = false } = {}) => {
           .filter((c) => c && c.slug)
           .map((c) => ({
             ...c,
-            image: safeImage(c.image, c.image),
+            image: safeImage(c.image),
             children: buildChildren(c),
           }))
         return filterByProducts(mapped, includeEmpty)
@@ -92,7 +94,7 @@ export const getMergedCategories = ({ includeEmpty = false } = {}) => {
       .filter((c) => c && c.slug)
       .map((c) => ({
         ...c,
-        image: safeImage(c.image, c.image),
+        image: safeImage(c.image),
         children: Array.isArray(c.children) ? c.children.map((ch) => ({ ...ch })) : [],
       }))
     return filterByProducts(demo, includeEmpty)

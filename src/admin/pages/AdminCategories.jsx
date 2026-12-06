@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Plus, Edit2, Trash2, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
+import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import { getMergedCategories, runCategoryMigration } from '../../utils/mergeCategories'
-import { saveStore } from '../../services/store'
+import { commitStaged, hasStaged, stageStore } from '../../services/store'
 import { useProducts } from '../../context/ProductsContext'
 
 const slugify = (value) =>
@@ -20,42 +21,109 @@ const subSlug = (value) =>
 
 const emptyForm = { name: '', name_bn: '', slug: '', subcategories: '', image: '', subcategoryList: [] }
 
+// Show exactly the synced list. Bundled demo categories are only used when
+// nothing has ever been saved, so they can never come back after a delete.
+const readCategories = () => {
+  runCategoryMigration()
+  try {
+    return getMergedCategories({ includeEmpty: true })
+  } catch {
+    return []
+  }
+}
+
 const AdminCategories = () => {
   const { products } = useProducts()
-  const [categories, setCategories] = useState(() => {
-    runCategoryMigration()
-    // Show exactly the synced list. Bundled demo categories are only used when
-    // nothing has ever been saved, so they can never come back after a delete.
-    try {
-      return getMergedCategories({ includeEmpty: true })
-    } catch {
-      return []
-    }
-  })
+  const [categories, setCategories] = useState(readCategories)
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
 
   const [newSub, setNewSub] = useState({ name: '', name_bn: '' })
 
+  // Pick up cloud sync, "discard", and edits made in another admin tab. An
+  // unsaved draft is never overwritten by a background refresh.
+  useEffect(() => {
+    const reload = (event) => {
+      const keys = event?.detail
+      if (Array.isArray(keys) && keys.length > 0 && !keys.includes('categories')) return
+      // Never overwrite an unsaved draft. Discard clears the staged value before
+      // firing gb:remote, so this guard still lets a discard reload the list.
+      if (hasStaged('categories')) return
+      setCategories(readCategories())
+    }
+    window.addEventListener('gb:remote', reload)
+    window.addEventListener('storage', reload)
+    window.addEventListener('focus', reload)
+    return () => {
+      window.removeEventListener('gb:remote', reload)
+      window.removeEventListener('storage', reload)
+      window.removeEventListener('focus', reload)
+    }
+  }, [])
+
+  const saveCategories = () => {
+    const ok = commitStaged('categories')
+    if (ok) {
+      // Refresh the navbar/footer/home category lists in this tab right away.
+      window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories'] }))
+      window.dispatchEvent(new Event('storage'))
+    }
+    return ok
+  }
+
   const addSubcategory = () => {
     const name = newSub.name.trim()
     if (!name) return
-    setForm((prev) => ({
-      ...prev,
-      subcategoryList: [
+    setForm((prev) => {
+      const subcategoryList = [
         ...(prev.subcategoryList || []),
         { slug: subSlug(name), name, name_bn: newSub.name_bn.trim() },
-      ],
-    }))
+      ]
+      return {
+        ...prev,
+        subcategoryList,
+        subcategories: subcategoryList.map((sub) => sub.name).join(', '),
+      }
+    })
     setNewSub({ name: '', name_bn: '' })
   }
 
   const removeSubcategory = (idx) => {
-    setForm((prev) => ({
-      ...prev,
-      subcategoryList: (prev.subcategoryList || []).filter((_, i) => i !== idx),
-    }))
+    setForm((prev) => {
+      const subcategoryList = (prev.subcategoryList || []).filter((_, i) => i !== idx)
+      return {
+        ...prev,
+        subcategoryList,
+        subcategories: subcategoryList.map((sub) => sub.name).join(', '),
+      }
+    })
+  }
+
+  // The comma field and the bilingual chip list must never disagree. Typing in
+  // the field rebuilds the chip list (keeping existing Bangla names), so a
+  // quick edit is always the value that gets saved.
+  const handleQuickSubsChange = (value) => {
+    setForm((prev) => {
+      const existing = prev.subcategoryList || []
+      const byName = new Map(existing.map((sub) => [String(sub.name).toLowerCase(), sub]))
+      const subcategoryList = value
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean)
+        .map((name) => {
+          const match = byName.get(name.toLowerCase())
+          if (match) return match
+          return (
+            existing.find((sub) => sub.slug === subSlug(name)) || {
+              slug: subSlug(name),
+              name,
+              name_bn: name,
+            }
+          )
+        })
+      return { ...prev, subcategories: value, subcategoryList }
+    })
   }
 
   const handleSubmit = (e) => {
@@ -83,25 +151,34 @@ const AdminCategories = () => {
       ? form.subcategoryList.map((s) => (typeof s === 'string' ? s : s.slug || s.name))
       : form.subcategories.split(',').map((s) => s.trim()).filter(Boolean)
     const subList = form.subcategoryList && form.subcategoryList.length > 0
-      ? form.subcategoryList
+      ? form.subcategoryList.map((s) =>
+          typeof s === 'string' ? { slug: subSlug(s), name: s, name_bn: s } : s
+        )
       : subs.map((s) => ({ slug: subSlug(s), name: s, name_bn: s }))
     let updated
     if (editing) {
       updated = categories.map((c) =>
         c.slug === editing.slug
-          ? { ...c, name, name_bn: form.name_bn, slug, subcategories: subs, subcategoryList: subList, image: form.image }
+          ? {
+              ...c,
+              name,
+              name_bn: form.name_bn,
+              slug,
+              subcategories: subs,
+              subcategoryList: subList,
+              // Older rows stored their sub-categories as "children"; keep the
+              // two shapes identical so an edit is never ignored on merge.
+              children: subList,
+              image: form.image,
+            }
           : c
       )
     } else {
-      updated = [...categories, { id: Date.now(), name, name_bn: form.name_bn, slug, subcategories: subs, subcategoryList: subList, image: form.image, enabled: true }]
+      updated = [...categories, { id: Date.now(), name, name_bn: form.name_bn, slug, subcategories: subs, subcategoryList: subList, children: subList, image: form.image, enabled: true }]
     }
     setCategories(updated)
-    if (saveStore('categories', updated)) {
-      window.dispatchEvent(new Event('storage'))
-      toast.success(editing ? 'ক্যাটাগরি আপডেট হয়েছে' : 'ক্যাটাগরি যোগ হয়েছে')
-    } else {
-      toast.error('সেভ করা যায়নি। অ্যাডমিন হিসেবে লগইন আছে কিনা দেখুন।')
-    }
+    // Nothing is published yet: the change waits for the explicit Save button.
+    stageStore('categories', updated)
     setShowModal(false)
     setEditing(null)
     setForm(emptyForm)
@@ -109,22 +186,27 @@ const AdminCategories = () => {
 
   const handleEdit = (cat) => {
     setEditing(cat)
-    const subList = Array.isArray(cat.subcategoryList) && cat.subcategoryList.length > 0
-      ? cat.subcategoryList
-      : (Array.isArray(cat.subcategories) ? cat.subcategories : [])
-          .filter(Boolean)
-          .map((s) =>
-            typeof s === 'string'
-              ? { slug: subSlug(s), name: s, name_bn: s }
-              : { slug: s.slug || subSlug(s.name), name: s.name || s.slug || '', name_bn: s.name_bn || s.name || '' }
-          )
+    const source =
+      Array.isArray(cat.subcategoryList) && cat.subcategoryList.length > 0
+        ? cat.subcategoryList
+        : Array.isArray(cat.children) && cat.children.length > 0
+          ? cat.children
+          : Array.isArray(cat.subcategories)
+            ? cat.subcategories
+            : []
+    const subList = source
+      .filter(Boolean)
+      .map((s) =>
+        typeof s === 'string'
+          ? { slug: subSlug(s), name: s, name_bn: s }
+          : { slug: s.slug || subSlug(s.name), name: s.name || s.slug || '', name_bn: s.name_bn || s.name || '' }
+      )
     setForm({
       name: cat.name,
       name_bn: cat.name_bn || '',
       slug: cat.slug,
-      subcategories: Array.isArray(cat.subcategories)
-        ? cat.subcategories.map((s) => (typeof s === 'string' ? s : s.name || s.slug || '')).join(', ')
-        : '',
+      // Show the names (not slugs) in the quick-add field.
+      subcategories: subList.map((s) => s.name).join(', '),
       image: cat.image || '',
       subcategoryList: subList,
     })
@@ -144,17 +226,13 @@ const AdminCategories = () => {
     if (!confirm(`ক্যাটাগরি "${cat.name}" মুছে ফেলবেন?`)) return
     const updated = categories.filter((c) => c.slug !== slug)
     setCategories(updated)
-    if (saveStore('categories', updated)) {
-      window.dispatchEvent(new Event('storage'))
-      toast.success('ক্যাটাগরি মুছে ফেলা হয়েছে')
-      return
-    }
-    setCategories(categories)
-    toast.error('মুছে ফেলা যায়নি। অ্যাডমিন হিসেবে লগইন আছে কিনা দেখুন।')
+    // Deletion is also a draft until the Save button is pressed.
+    stageStore('categories', updated)
   }
 
   return (
     <div>
+      <AdminSaveBar onSave={saveCategories} keys={['categories']} />
       <div className="flex items-center justify-between mb-6">
         <div>
           <h1 className="text-2xl font-bold text-gray-900">ক্যাটাগরি</h1>
@@ -236,7 +314,7 @@ const AdminCategories = () => {
                 <p className="text-xs text-gray-500 mt-1">
                   {editing
                     ? 'এডিটের সময় URL স্লাগ বদলানো যায় না, কারণ পণ্য ও লিংক এটির উপর নির্ভর করে। বদলাতে হলে নতুন ক্যাটাগরি তৈরি করুন।'
-                    : `/category/${form.slug || slugify(form.name) || 'category-name'}`}
+                    : `/collections/${form.slug || slugify(form.name) || 'category-name'}`}
                 </p>
               </div>
               <ImageUpload
@@ -261,17 +339,42 @@ const AdminCategories = () => {
                   ))}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <input type="text" value={newSub.name} onChange={(e) => setNewSub({ ...newSub, name: e.target.value })} className="px-2 py-1 border rounded text-sm" placeholder="উপ-ক্যাটাগরি (ইংরেজি)" />
-                  <input type="text" value={newSub.name_bn} onChange={(e) => setNewSub({ ...newSub, name_bn: e.target.value })} className="px-2 py-1 border rounded text-sm" placeholder="উপ-ক্যাটাগরি (বাংলা)" />
+                  <input
+                    type="text"
+                    value={newSub.name}
+                    onChange={(e) => setNewSub({ ...newSub, name: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      e.preventDefault()
+                      addSubcategory()
+                    }}
+                    className="px-2 py-1 border rounded text-sm"
+                    placeholder="উপ-ক্যাটাগরি (ইংরেজি)"
+                  />
+                  <input
+                    type="text"
+                    value={newSub.name_bn}
+                    onChange={(e) => setNewSub({ ...newSub, name_bn: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter') return
+                      e.preventDefault()
+                      addSubcategory()
+                    }}
+                    className="px-2 py-1 border rounded text-sm"
+                    placeholder="উপ-ক্যাটাগরি (বাংলা)"
+                  />
                 </div>
                 <button type="button" onClick={addSubcategory} className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"><Plus size={14} /> উপ-ক্যাটাগরি যোগ করুন</button>
               </div>
               <div>
                 <label className="block text-sm font-medium mb-1">দ্রুত যোগ (কমা দিয়ে আলাদা, ইংরেজি)</label>
-                <input type="text" value={form.subcategories} onChange={(e) => setForm({ ...form, subcategories: e.target.value })} className="w-full px-3 py-2 border rounded" placeholder="vase, gift box, wall clock" />
+                <input type="text" value={form.subcategories} onChange={(e) => handleQuickSubsChange(e.target.value)} className="w-full px-3 py-2 border rounded" placeholder="vase, gift box, wall clock" />
               </div>
+              <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                পেজের উপরের সেভ বাটনে চাপলে পরিবর্তন লাইভ হবে।
+              </p>
               <div className="flex gap-2">
-                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">সেভ করুন</button>
+                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">ঠিক আছে</button>
                 <button type="button" onClick={() => { setShowModal(false); setEditing(null); setForm(emptyForm) }} className="flex-1 bg-gray-300 py-2 rounded hover:bg-gray-400">বাতিল</button>
               </div>
             </form>
