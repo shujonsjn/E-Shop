@@ -367,7 +367,7 @@ const AdminCategories = () => {
                 <button type="button" onClick={addSubcategory} className="mt-2 text-sm text-blue-600 hover:text-blue-800 flex items-center gap-1"><Plus size={14} /> উপ-ক্যাটাগরি যোগ করুন</button>
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">দ্রুত যোগ (কমা দিয়ে আলাদা, ইংরেজি)</label>
+                <label className="block text-sm font-medium mb-1">দ্রুত যোগ (কমা দিয়ে আলাদা)</label>
                 <input type="text" value={form.subcategories} onChange={(e) => handleQuickSubsChange(e.target.value)} className="w-full px-3 py-2 border rounded" placeholder="vase, gift box, wall clock" />
               </div>
               <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
