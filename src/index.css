@@ -130,6 +130,16 @@ img {
     @apply font-bold text-ink;
   }
 
+  /* Keep a coloured word coloured even when it is also bold. */
+  .rich-text [class*="text-"] strong {
+    color: inherit;
+  }
+
+  /* Inline "big keyword" text, smaller than a heading. */
+  .rich-text .rt-big {
+    @apply text-[17px] font-semibold;
+  }
+
   .rich-text ul {
     @apply mb-3 list-disc space-y-1 pl-5;
   }

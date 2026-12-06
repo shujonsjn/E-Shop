@@ -1,20 +1,80 @@
 import { Fragment } from 'react'
 
-// A very small, safe subset of Markdown used by product descriptions:
-//   **bold**      -> <strong>
-//   # / ## / ###  -> heading (bigger keyword text)
-//   - item        -> bullet list
+// A very small, safe formatting language used by product descriptions:
+//   **bold**          -> <strong>
+//   {red}text{/red}   -> coloured text (red, orange, amber, green, blue, purple, gray, ink)
+//   {big}text{/big}   -> slightly larger inline keyword text
+//   # / ## / ###      -> heading line
+//   - item            -> bullet list
 // Plain text keeps working exactly as before, so old descriptions render fine.
-const INLINE_PATTERN = /(\*\*[^*\n]+\*\*)/g
+const COLOR_CLASSES = {
+  red: 'text-red-600',
+  orange: 'text-orange-600',
+  amber: 'text-amber-600',
+  green: 'text-green-600',
+  blue: 'text-blue-600',
+  purple: 'text-purple-600',
+  gray: 'text-gray-600',
+  ink: 'text-ink',
+}
+
+const INLINE_OPEN = /\*\*|\{(big|red|orange|amber|green|blue|purple|gray|ink)\}/
 
 const renderInline = (text, keyPrefix) => {
-  const parts = String(text).split(INLINE_PATTERN)
-  return parts.map((part, index) => {
-    if (/^\*\*[^*\n]+\*\*$/.test(part)) {
-      return <strong key={`${keyPrefix}-b-${index}`}>{part.slice(2, -2)}</strong>
+  const nodes = []
+  let cursor = 0
+  let index = 0
+
+  while (cursor < text.length) {
+    const match = text.slice(cursor).match(INLINE_OPEN)
+    if (!match) {
+      nodes.push(text.slice(cursor))
+      break
     }
-    return <Fragment key={`${keyPrefix}-t-${index}`}>{part}</Fragment>
-  })
+
+    const start = cursor + match.index
+    if (start > cursor) nodes.push(text.slice(cursor, start))
+
+    if (match[0] === '**') {
+      const end = text.indexOf('**', start + 2)
+      if (end === -1) {
+        nodes.push(text.slice(start))
+        break
+      }
+      const inner = text.slice(start + 2, end)
+      nodes.push(
+        <strong key={`${keyPrefix}-b-${index}`}>{renderInline(inner, `${keyPrefix}-b-${index}`)}</strong>
+      )
+      cursor = end + 2
+    } else {
+      const name = match[1]
+      const close = `{/${name}}`
+      const end = text.indexOf(close, start + match[0].length)
+      if (end === -1) {
+        nodes.push(text.slice(start))
+        break
+      }
+      const inner = text.slice(start + match[0].length, end)
+      const innerNodes = renderInline(inner, `${keyPrefix}-${name}-${index}`)
+      nodes.push(
+        name === 'big' ? (
+          <span key={`${keyPrefix}-big-${index}`} className="rt-big">
+            {innerNodes}
+          </span>
+        ) : (
+          <span key={`${keyPrefix}-${name}-${index}`} className={COLOR_CLASSES[name]}>
+            {innerNodes}
+          </span>
+        )
+      )
+      cursor = end + close.length
+    }
+    index += 1
+  }
+
+  return nodes.map((node, nodeIndex) =>
+    typeof node === 'string' ? <Fragment key={`${keyPrefix}-t-${nodeIndex}`}>{node}</Fragment> : node
+  )
 }
 
 const parseBlocks = (value) => {

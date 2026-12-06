@@ -1,11 +1,27 @@
 import { useRef, useState } from 'react'
-import { Bold, Eye, Heading2, List, PenLine } from 'lucide-react'
+import { Bold, Eye, Heading2, List, PenLine, Type } from 'lucide-react'
 import RichText from '../RichText'
+
+// Keep in sync with COLOR_CLASSES in components/RichText.jsx.
+const COLORS = [
+  { key: 'red', label: 'লাল', swatch: 'bg-red-600' },
+  { key: 'orange', label: 'কমলা', swatch: 'bg-orange-600' },
+  { key: 'amber', label: 'সোনালি', swatch: 'bg-amber-500' },
+  { key: 'green', label: 'সবুজ', swatch: 'bg-green-600' },
+  { key: 'blue', label: 'নীল', swatch: 'bg-blue-600' },
+  { key: 'purple', label: 'বেগুনি', swatch: 'bg-purple-600' },
+  { key: 'gray', label: 'ধূসর', swatch: 'bg-gray-500' },
+  { key: 'ink', label: 'কালো', swatch: 'bg-gray-900' },
+]
+
+const TOOL_CLASS =
+  'inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50'
 
 /**
  * Textarea with a tiny formatting toolbar for product descriptions.
- * The stored value stays plain Markdown, so it is safe to render and easy to
- * edit later: **bold**, ## big heading, - bullet.
+ * The stored value stays plain text with safe tokens, so it is easy to edit
+ * later and cannot inject HTML: **bold**, {big}big{/big}, {red}red{/red},
+ * ## heading, - bullet.
  */
 const RichTextEditor = ({
   label,
@@ -60,19 +76,27 @@ const RichTextEditor = ({
     <div className={className}>
       {label && <label className="mb-2 block text-sm font-medium text-gray-700">{label}</label>}
 
-      <div className="mb-2 flex flex-wrap items-center gap-1.5">
+      <div className="mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-gray-200 bg-gray-50 p-1.5">
         <button
           type="button"
           onClick={() => wrapSelection('**', '**', 'গুরুত্বপূর্ণ লেখা')}
-          className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+          className={TOOL_CLASS}
           title="নির্বাচিত লেখা মোটা করুন"
         >
           <Bold size={14} /> মোটা
         </button>
         <button
           type="button"
+          onClick={() => wrapSelection('{big}', '{/big}', 'বড় কীওয়ার্ড')}
+          className={TOOL_CLASS}
+          title="নির্বাচিত লেখা একটু বড় করুন"
+        >
+          <Type size={14} /> বড় লেখা
+        </button>
+        <button
+          type="button"
           onClick={() => prefixCurrentLine('## ')}
-          className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+          className={TOOL_CLASS}
           title="এই লাইনটি বড় শিরোনাম করুন"
         >
           <Heading2 size={14} /> বড় শিরোনাম
@@ -80,11 +104,28 @@ const RichTextEditor = ({
         <button
           type="button"
           onClick={() => prefixCurrentLine('- ')}
-          className="inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+          className={TOOL_CLASS}
           title="এই লাইনটি তালিকার আইটেম করুন"
         >
           <List size={14} /> তালিকা
         </button>
+
+        <span className="mx-1 h-5 w-px bg-gray-300" aria-hidden="true" />
+
+        <span className="flex items-center gap-1 text-xs font-semibold text-gray-600">
+          রঙ:
+          {COLORS.map((color) => (
+            <button
+              key={color.key}
+              type="button"
+              onClick={() => wrapSelection(`{${color.key}}`, `{/${color.key}}`, 'রঙিন লেখা')}
+              className={`h-5 w-5 rounded-full ring-1 ring-black/10 transition hover:scale-110 ${color.swatch}`}
+              title={`নির্বাচিত লেখা ${color.label} করুন`}
+              aria-label={`${color.label} রঙ`}
+            />
+          ))}
+        </span>
+
         <button
           type="button"
           onClick={() => setPreview((prev) => !prev)}
@@ -120,7 +161,7 @@ const RichTextEditor = ({
 
       <p className="mt-1 text-xs text-gray-500">
         {hint ||
-          'টুলবার দিয়ে মোটা বা বড় শিরোনাম করুন। হাতে লিখতে চাইলে: **মোটা**, ## বড় শিরোনাম, - তালিকা।'}
+          'লেখা সিলেক্ট করে টুলবারের বাটনে চাপুন — মোটা, বড় লেখা, রঙ বা শিরোনাম হবে। হাতে লিখতে চাইলে: **মোটা**, {big}বড়{/big}, {red}লাল{/red}, ## শিরোনাম, - তালিকা।'}
       </p>
     </div>
   )
