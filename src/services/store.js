@@ -95,6 +95,12 @@ const pendingValues = new Map()
 const pushTimers = new Map()
 const pushChains = new Map()
 
+// Admin saves made before the first cloud pull finishes are cached locally and
+// queued here, then pushed once the pull is done. Without this, a price typed
+// right after opening the panel looked saved but was replaced by the older
+// cloud row on the next load.
+const pendingLocalWrites = new Map()
+
 // Admin edits are held here until the owner presses a Save button. Nothing is
 // written to localStorage or the cloud while a value is staged, so a mistyped
 // price or a half-uploaded banner never goes live on its own.
@@ -227,8 +233,12 @@ export const saveStore = (name, value) => {
   if (LOCAL_ONLY.has(name)) return storedLocally
   if (!isSupabaseConfigured) return storedLocally
   // Until the first pull finishes, only cache locally; otherwise bundled
-  // defaults would overwrite the shared data before it has been fetched.
-  if (!remoteReady) return storedLocally
+  // defaults would overwrite the shared data before it has been fetched. The
+  // value is remembered so it is uploaded as soon as the pull completes.
+  if (!remoteReady) {
+    if (ADMIN_KEYS.has(name)) pendingLocalWrites.set(name, value)
+    return storedLocally
+  }
   // Never try to write admin-only rows without an authenticated admin; RLS
   // would reject the request and the storefront would log errors on every load.
   if (ADMIN_KEYS.has(name) && !adminSignedIn) return storedLocally
@@ -269,13 +279,21 @@ export const pullStore = async () => {
   const editedDuringPull = (key) => (editCounters.get(key) || 0) !== (countersBeforePull.get(key) || 0)
   const dirtyKeys = []
   const changed = []
+  const remoteValues = new Map()
 
   data.forEach((row) => {
     if (!(row.key in LOCAL_KEYS)) return
     // Orders/users/reviews are owned by their own tables now.
     if (LOCAL_ONLY.has(row.key)) return
+    remoteValues.set(row.key, row.value)
     // The admin has unsaved edits for this row; keep the draft on screen.
     if (stagedValues.has(row.key)) return
+    // A save was made before this pull even started (or while it was running):
+    // the local value is newer than the row we just read, so keep it and upload.
+    if (pendingLocalWrites.has(row.key)) {
+      dirtyKeys.push(row.key)
+      return
+    }
     // The user changed this row after the pull started: their version wins.
     if (editedDuringPull(row.key)) {
       dirtyKeys.push(row.key)
@@ -299,11 +317,19 @@ export const pullStore = async () => {
   // saves it (saveStore), or via the explicit "Import from Catalog" action.
   remoteReady = true
 
-  // Rows the user edited while the pull was in flight are now safe to upload.
-  dirtyKeys.forEach((name) => {
+  // Rows the user edited while the pull was in flight — and rows saved before
+  // it even started — are now safe to upload.
+  const uploadNames = new Set(dirtyKeys)
+  pendingLocalWrites.forEach((_value, name) => uploadNames.add(name))
+  pendingLocalWrites.clear()
+  uploadNames.forEach((name) => {
     if (stagedValues.has(name)) return
     const local = readLocal(name)
     if (local === null || local === undefined) return
+    // Nothing actually differs from the cloud copy — skip the extra write.
+    if (remoteValues.has(name) && stableStringify(local) === stableStringify(remoteValues.get(name))) {
+      return
+    }
     saveStore(name, local)
   })
 

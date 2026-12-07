@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, X } from 'lucide-react'
 import { useProducts } from '../../context/ProductsContext'
@@ -42,6 +42,10 @@ const AdminProductForm = () => {
   const { products, addProduct, updateProduct, getProductById } = useProducts()
 
   const [formData, setFormData] = useState(emptyForm)
+  // The product is copied into the form once. Without this guard the form is
+  // re-filled whenever the products list changes (cloud sync), which used to
+  // throw away a half-typed price or stock value.
+  const loadedIdRef = useRef(null)
   // using ImageUpload component now
 
   const existingProduct = isEditMode ? getProductById(id) : null
@@ -77,8 +81,12 @@ const AdminProductForm = () => {
 
   useEffect(() => {
     if (!isEditMode) return
+    // Already copied this product into the form; later list updates (saves from
+    // other tabs, realtime sync) must not overwrite what the admin is typing.
+    if (loadedIdRef.current === String(id)) return
     const product = getProductById(id)
     if (!product) return
+    loadedIdRef.current = String(id)
 
     const productImages = product.images || product.gallery || (product.image ? [product.image] : [])
     setFormData({
@@ -120,6 +128,55 @@ const AdminProductForm = () => {
     }))
   }
 
+  const buildProductData = () => ({
+    name: formData.name.trim(),
+    name_bn: formData.name_bn.trim() || formData.name.trim(),
+    slug: slugify(formData.slug || formData.name),
+    category: formData.category,
+    subcategory: formData.subcategory,
+    brand: formData.brand || '',
+    unit: formData.unit.trim(),
+    price: Math.max(0, Math.round(Number(formData.price) || 0)),
+    // The "old price" is kept exactly as entered. It used to be reset to 0
+    // whenever the current price was raised above it, so the discount vanished
+    // on save. The storefront already hides it while it is not higher.
+    oldPrice: formData.oldPrice ? Math.max(0, Math.round(Number(formData.oldPrice))) : 0,
+    stock: formData.stock === '' ? 0 : Math.max(0, Math.round(Number(formData.stock))),
+    badges: formData.badges
+      .split(',')
+      .map((badge) => badge.trim())
+      .filter(Boolean),
+    description: formData.description,
+    description_bn: formData.description_bn || formData.description,
+    images: formData.images,
+    image: formData.images[0],
+    gallery: formData.images,
+    featured: formData.featured,
+    top: formData.top,
+    rating: existingProduct?.rating ?? 0,
+    reviewCount: existingProduct?.reviewCount ?? 0,
+    sold: existingProduct?.sold ?? 0,
+  })
+
+  const dirty = Boolean(existingProduct) && (() => {
+    const next = buildProductData()
+    const sameText = (a, b) => String(a ?? '') === String(b ?? '')
+    const textFields = [
+      'name', 'name_bn', 'slug', 'category', 'subcategory', 'brand', 'unit',
+      'description', 'description_bn',
+    ]
+    if (textFields.some((field) => !sameText(next[field], existingProduct[field]))) return true
+    if (Number(next.price) !== Number(existingProduct.price ?? 0)) return true
+    if (Number(next.oldPrice) !== Number(existingProduct.oldPrice ?? 0)) return true
+    if (Number(next.stock) !== Number(existingProduct.stock ?? 0)) return true
+    if (Boolean(next.featured) !== Boolean(existingProduct.featured)) return true
+    if (Boolean(next.top) !== Boolean(existingProduct.top)) return true
+    const oldImages = existingProduct.images || existingProduct.gallery
+      || (existingProduct.image ? [existingProduct.image] : [])
+    return JSON.stringify(next.badges) !== JSON.stringify(existingProduct.badges || [])
+      || JSON.stringify(next.images) !== JSON.stringify(oldImages)
+  })()
+
   const handleSubmit = (e) => {
     e.preventDefault()
 
@@ -147,36 +204,7 @@ const AdminProductForm = () => {
       return
     }
 
-    const price = Math.max(0, Math.round(Number(formData.price) || 0))
-    const oldPrice = formData.oldPrice ? Math.max(0, Math.round(Number(formData.oldPrice))) : 0
-    const stock = formData.stock === '' ? 0 : Math.max(0, Math.round(Number(formData.stock)))
-
-    const productData = {
-      name: formData.name.trim(),
-      name_bn: formData.name_bn.trim() || formData.name.trim(),
-      slug,
-      category: formData.category,
-      subcategory: formData.subcategory,
-      brand: formData.brand || '',
-      unit: formData.unit.trim(),
-      price,
-      oldPrice: oldPrice > price ? oldPrice : 0,
-      stock,
-      badges: formData.badges
-        .split(',')
-        .map((badge) => badge.trim())
-        .filter(Boolean),
-      description: formData.description,
-      description_bn: formData.description_bn || formData.description,
-      images: formData.images,
-      image: formData.images[0],
-      gallery: formData.images,
-      featured: formData.featured,
-      top: formData.top,
-      rating: existingProduct?.rating ?? 0,
-      reviewCount: existingProduct?.reviewCount ?? 0,
-      sold: existingProduct?.sold ?? 0,
-    }
+    const productData = buildProductData()
 
     if (isEditMode) {
       updateProduct(id, productData)
@@ -447,6 +475,17 @@ const AdminProductForm = () => {
             </div>
 
             <div className="flex flex-col gap-3">
+              {isEditMode && (
+                <p
+                  className={`rounded-lg px-3 py-2 text-sm font-medium ${
+                    dirty ? 'bg-amber-50 text-amber-800' : 'bg-green-50 text-green-800'
+                  }`}
+                >
+                  {dirty
+                    ? 'সেভ করেননি — নিচের “পণ্য আপডেট করুন” বাটনে চাপুন।'
+                    : 'সব পরিবর্তন সেভ করা আছে'}
+                </p>
+              )}
               <button
                 type="submit"
                 className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white py-3 rounded-lg hover:from-gray-800 hover:to-gray-700 transition font-medium shadow-md hover:shadow-lg"
