@@ -372,7 +372,7 @@ const Navbar = () => {
 
         {/* Desktop nav */}
         <nav className="hidden border-t border-gray-100 lg:block" aria-label="Main navigation">
-          <div className="container-gb flex h-11 items-center gap-1">
+          <div className="container-gb no-scrollbar flex h-11 items-center gap-0 overflow-x-auto">
             <button
               type="button"
               onMouseEnter={() => {
@@ -380,7 +380,7 @@ const Navbar = () => {
                 setActiveMegaCat(categories[0]?.slug || null)
               }}
               onClick={() => setMegaOpen((open) => !open)}
-              className="inline-flex h-full items-center gap-2 bg-brand px-4 text-sm font-bold text-white"
+              className="inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap bg-brand px-2 text-sm font-bold text-white"
             >
               <Grid3X3 size={16} />
               {t('nav.allCategories')}
@@ -390,17 +390,17 @@ const Navbar = () => {
             <NavLink
               to="/shop"
               className={({ isActive }) =>
-                `px-3 py-2 text-[13px] font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
+                `shrink-0 whitespace-nowrap px-2 py-2 text-[12px] font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
               }
             >
               {t('nav.shop')}
             </NavLink>
 
             {categories.slice(0, 7).map((category) => (
-              <div key={category.slug} className="group relative">
+              <div key={category.slug} className="group relative shrink-0">
                 <Link
                   to={`/collections/${category.slug}`}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-[13px] font-semibold text-ink transition hover:text-brand"
+                  className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
                 >
                   {tx(category.name, category.name_bn)}
                   <ChevronDown size={12} className="text-gray-400" />
@@ -423,21 +423,21 @@ const Navbar = () => {
 
             <Link
               to="/offer-zone"
-              className="ml-1 inline-flex items-center gap-1 rounded bg-red-50 px-3 py-1.5 text-[13px] font-bold text-red-600 transition hover:bg-red-100"
+              className="ml-0.5 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded bg-red-50 px-2 py-1.5 text-[12px] font-bold text-red-600 transition hover:bg-red-100"
             >
               {t('nav.offerZone')}
             </Link>
             {brands.length > 0 && (
               <Link
                 to="/brands"
-                className="px-3 py-2 text-[13px] font-semibold text-ink transition hover:text-brand"
+                className="shrink-0 whitespace-nowrap px-2 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
               >
                 {t('nav.brands')}
               </Link>
             )}
             <Link
               to="/track"
-              className="ml-auto inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-muted transition hover:text-brand"
+              className="ml-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap pl-1 text-[12px] font-semibold text-ink-muted transition hover:text-brand"
             >
               <Truck size={14} />
               {t('nav.trackOrder')}
