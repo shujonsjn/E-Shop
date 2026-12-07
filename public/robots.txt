@@ -10,4 +10,4 @@ Disallow: /my
 Disallow: /order-success
 Disallow: /track
 
-Sitemap: https://e-shop-peach-rho-49.vercel.app/sitemap.xml
+Sitemap: https://kinile.com/sitemap.xml

@@ -95,7 +95,7 @@ Environment variable যোগ করার পর পুরনো deploy-এ �
 
 ## ধাপ ৬ — টেস্ট করুন
 
-1. **https://e-shop-peach-rho-49.vercel.app/admin** → লগইন করুন।
+1. **https://kinile.com/admin** → লগইন করুন।
 2. Site Content থেকে সাইটের নাম বা কোনো ছবি বদলান → Save।
 3. অন্য একটি ব্রাউজার বা **Incognito উইন্ডো**তে সাইট খুলুন (অথবা মোবাইলে)।
 4. পরিবর্তন দেখা যাবে ✅ — লগইন ছাড়াই।
