@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useProducts } from '../../context/ProductsContext'
 import { buildVisionRiceCookerProducts } from '../../data/visionRiceCookers'
+import { buildVisionElectricCookerProducts } from '../../data/visionElectricCookers'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal } from '../../services/store'
 
@@ -37,9 +38,9 @@ const AdminProducts = () => {
     }
   }
 
-  // One-click import of the Vision rice cooker collection (7 models, 14 local
-  // photos). Matching slugs are skipped, so pressing the button again never
-  // creates duplicates.
+  // One-click import of the Vision kitchen collection: 7 rice cookers and 11
+  // electric cookers, all with local photos. Matching slugs are skipped, so
+  // pressing the button again never creates duplicates.
   const handleImportVision = async () => {
     if (importing) return
     setImporting(true)
@@ -56,21 +57,21 @@ const AdminProducts = () => {
       })
       const current = [...byId.values()]
       const existingSlugs = new Set(current.map((product) => product.slug))
-      const missing = buildVisionRiceCookerProducts().filter(
+      const missing = [...buildVisionRiceCookerProducts(), ...buildVisionElectricCookerProducts()].filter(
         (product) => !existingSlugs.has(product.slug)
       )
 
       if (missing.length === 0) {
-        toast('Vision-এর সব রাইস কুকার পণ্য আগেই যোগ করা আছে')
+        toast('Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে')
         return
       }
 
-      if (!confirm('Vision-এর ৭টি রাইস কুকার ছবি ও বিস্তারিতসহ যোগ করা হবে। আগে থেকে থাকলে বাদ যাবে। চালিয়ে যাবেন?')) {
+      if (!confirm('Vision-এর রাইস কুকার ও ইলেকট্রিক কুকার (কুকার) ছবি ও বিস্তারিতসহ যোগ করা হবে। আগে থেকে থাকলে বাদ যাবে। চালিয়ে যাবেন?')) {
         return
       }
 
       replaceProducts([...missing, ...current])
-      toast.success(`${missing.length}টি Vision রাইস কুকার পণ্য যোগ হয়েছে`)
+      toast.success(`${missing.length}টি Vision পণ্য যোগ হয়েছে`)
     } finally {
       setImporting(false)
     }
@@ -91,7 +92,7 @@ const AdminProducts = () => {
             title="Vision rice cooker collection"
           >
             <Download size={18} className="mr-2" />
-            {importing ? 'ইমপোর্ট হচ্ছে…' : 'Vision রাইস কুকার ইমপোর্ট'}
+            {importing ? 'ইমপোর্ট হচ্ছে…' : 'Vision কিচেন পণ্য ইমপোর্ট'}
           </button>
           <button
             onClick={handleAdd}

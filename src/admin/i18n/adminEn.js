@@ -556,9 +556,9 @@ export const ADMIN_EN = {
   "লিংক লেবেল (ইংরেজি)": "Link label (English)",
   "লিংক লেবেল (বাংলা)": "Link label (Bangla)",
   "সাইট দেখুন": "View site",
-  "Vision রাইস কুকার ইমপোর্ট": "Import Vision rice cookers",
+  "Vision কিচেন পণ্য ইমপোর্ট": "Import Vision kitchen products",
   "ইমপোর্ট হচ্ছে…": "Importing…",
-  "Vision-এর সব রাইস কুকার পণ্য আগেই যোগ করা আছে": "All Vision rice cooker products are already added"
+  "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে": "All Vision kitchen products are already added"
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -584,7 +584,7 @@ export const ADMIN_EN_PATTERNS = [
   [/^(\d+)টি রিভিউ$/, "$1 reviews"],
   [/^আইডি: (.+)$/, "ID: $1"],
   [/^“(.+)” নামে কোনো পেজ নেই।$/, "No page named “$1”."],
-  [/^(\d+)টি Vision রাইস কুকার পণ্য যোগ হয়েছে$/, "$1 Vision rice cooker products added"],
+  [/^(\d+)টি Vision পণ্য যোগ হয়েছে$/, "$1 Vision products added"],
 ]
 
 // Reverse map (English → Bengali) so switching back to বাংলা restores the UI
@@ -1115,9 +1115,9 @@ export const ADMIN_BN = {
   "Link label (Bangla)": "লিংক লেবেল (বাংলা)",
   "All sections removed. Tap \"Restore default layout\" or \"Add Section\" above.": "সব সেকশন মুছে ফেলা হয়েছে। উপরের \"ডিফল্ট লেআউট ফিরিয়ে আনুন\" অথবা \"সেকশন যোগ করুন\" চাপুন।",
   "View site": "সাইট দেখুন",
-  "Import Vision rice cookers": "Vision রাইস কুকার ইমপোর্ট",
+  "Import Vision kitchen products": "Vision কিচেন পণ্য ইমপোর্ট",
   "Importing…": "ইমপোর্ট হচ্ছে…",
-  "All Vision rice cooker products are already added": "Vision-এর সব রাইস কুকার পণ্য আগেই যোগ করা আছে",
+  "All Vision kitchen products are already added": "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে",
   "Set a schedule and choose the products to show in the flash sale": "সময়সীমা ঠিক করে নির্বাচিত পণ্য ফ্ল্যাশ সেলে দেখান",
   "Enable flash sale": "ফ্ল্যাশ সেল চালু",
   "The flash sale section stays hidden on the home page while this is off.": "বন্ধ থাকলে হোম পেজে ফ্ল্যাশ সেল সেকশন দেখাবে না।",
@@ -1168,5 +1168,5 @@ export const ADMIN_BN_PATTERNS = [
   [/^(\d+) reviews$/, "$1টি রিভিউ"],
   [/^ID: (.+)$/, "আইডি: $1"],
   [/^No page named “(.+)”\.?$/, "“$1” নামে কোনো পেজ নেই।"],
-  [/^(\d+) Vision rice cooker products added$/, "$1টি Vision রাইস কুকার পণ্য যোগ হয়েছে"],
+  [/^(\d+) Vision products added$/, "$1টি Vision পণ্য যোগ হয়েছে"],
 ]
