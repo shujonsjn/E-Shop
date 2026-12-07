@@ -3,13 +3,100 @@ import { Plus, Edit, Trash2, Download } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useProducts } from '../../context/ProductsContext'
-import { buildVisionRiceCookerProducts } from '../../data/visionRiceCookers'
-import { buildVisionElectricCookerProducts } from '../../data/visionElectricCookers'
 import { getMergedCategories } from '../../utils/mergeCategories'
-import { pullStore, readLocal } from '../../services/store'
+import { pullStore, readLocal, saveStore } from '../../services/store'
 
 const categoryName = (slug) =>
   getMergedCategories({ includeEmpty: true }).find((category) => category.slug === slug)?.name || slug
+
+// "VISION Kettle EK 013" and "Kettle EK 013" must dedupe to the same key, so an
+// import never duplicates a product the admin already added by hand.
+const normalizeName = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .replace(/^vision\s*/, '')
+    .replace(/[^a-z0-9]/g, '')
+
+const childListOf = (category) => {
+  const list =
+    (Array.isArray(category.subcategoryList) && category.subcategoryList.length > 0
+      ? category.subcategoryList
+      : null) ||
+    (Array.isArray(category.children) && category.children.length > 0 ? category.children : null) ||
+    (Array.isArray(category.subcategories) ? category.subcategories : [])
+  return list
+    .filter(Boolean)
+    .map((sub) => {
+      if (typeof sub === 'string') {
+        return { slug: sub.toLowerCase().replace(/\s+/g, '-'), name: sub, name_bn: '' }
+      }
+      return {
+        slug: sub.slug || String(sub.name || '').toLowerCase().replace(/\s+/g, '-'),
+        name: sub.name || sub.slug || '',
+        name_bn: sub.name_bn || '',
+      }
+    })
+    .filter((sub) => sub.slug)
+}
+
+// Add only the Vision categories/sub-categories that are missing. Admin edits
+// (renamed categories, custom photos, deleted rows) are always preserved.
+const mergeCatalogCategories = (catalogCategories) => {
+  const stored = readLocal('categories')
+  const merged = (Array.isArray(stored) ? stored : []).map((category) => ({
+    ...category,
+    subcategoryList: childListOf(category),
+  }))
+  let changed = false
+
+  for (const root of catalogCategories || []) {
+    if (!root || !root.slug) continue
+    const existing = merged.find((category) => category.slug === root.slug)
+    if (!existing) {
+      const children = (root.children || [])
+        .filter((child) => child && child.slug)
+        .map((child) => ({
+          slug: child.slug,
+          name: child.name || child.slug,
+          name_bn: child.name_bn || '',
+        }))
+      merged.push({
+        id: Date.now() + merged.length,
+        slug: root.slug,
+        name: root.name || root.slug,
+        name_bn: root.name_bn || '',
+        image: '',
+        enabled: true,
+        subcategoryList: children,
+        subcategories: children.map((child) => child.name),
+        children,
+      })
+      changed = true
+      continue
+    }
+
+    const current = existing.subcategoryList
+    const missing = (root.children || []).filter(
+      (child) => child && child.slug && !current.some((sub) => sub.slug === child.slug)
+    )
+    if (missing.length > 0) {
+      const next = [
+        ...current,
+        ...missing.map((child) => ({
+          slug: child.slug,
+          name: child.name || child.slug,
+          name_bn: child.name_bn || '',
+        })),
+      ]
+      existing.subcategoryList = next
+      existing.subcategories = next.map((child) => child.name)
+      existing.children = next
+      changed = true
+    }
+  }
+
+  return changed ? merged : null
+}
 
 const AdminProducts = () => {
   const { products, deleteProduct, replaceProducts } = useProducts()
@@ -38,16 +125,17 @@ const AdminProducts = () => {
     }
   }
 
-  // One-click import of the Vision kitchen collection: 7 rice cookers and 11
-  // electric cookers, all with local photos. Matching slugs are skipped, so
-  // pressing the button again never creates duplicates.
+  // One-click import of the complete Vision catalogue (every product on
+  // vision.com.bd) with local photos and bilingual descriptions. Products that
+  // already exist (same slug or same normalised name) are skipped, so pressing
+  // the button again never creates duplicates.
   const handleImportVision = async () => {
     if (importing) return
     setImporting(true)
     try {
-      // Refresh the product list first. If the admin presses the button before
-      // the first cloud pull finishes, merging only with the in-memory list
-      // could replace the whole cloud catalog with just these 7 items.
+      // Refresh cloud state first. If the admin presses the button before the
+      // first pull finishes, merging only with the in-memory list could replace
+      // the whole cloud catalog with a partial one.
       await pullStore()
       const stored = readLocal('products')
       const base = Array.isArray(stored) ? stored : products
@@ -56,22 +144,55 @@ const AdminProducts = () => {
         if (!byId.has(String(product.id))) byId.set(String(product.id), product)
       })
       const current = [...byId.values()]
-      const existingSlugs = new Set(current.map((product) => product.slug))
-      const missing = [...buildVisionRiceCookerProducts(), ...buildVisionElectricCookerProducts()].filter(
-        (product) => !existingSlugs.has(product.slug)
+
+      const baseUrl = import.meta.env.BASE_URL || '/'
+      const catalogUrl = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}data/vision-catalog.json`
+      const response = await fetch(catalogUrl, { cache: 'no-store' })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const catalog = await response.json()
+      const catalogProducts = Array.isArray(catalog.products) ? catalog.products : []
+
+      const existingSlugs = new Set(current.map((product) => product.slug).filter(Boolean))
+      const existingNames = new Set(
+        current.map((product) => normalizeName(product.name)).filter(Boolean)
       )
+      const seen = new Set()
+      const missing = []
+      for (const product of catalogProducts) {
+        const slug = product && product.slug
+        const nameKey = normalizeName(product && product.name)
+        if (!slug || !nameKey) continue
+        if (existingSlugs.has(slug) || existingNames.has(nameKey)) continue
+        if (seen.has(slug) || seen.has(nameKey)) continue
+        seen.add(slug)
+        seen.add(nameKey)
+        missing.push(product)
+      }
 
       if (missing.length === 0) {
-        toast('Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে')
+        toast('Vision-এর সব পণ্য আগেই যোগ করা আছে')
         return
       }
 
-      if (!confirm('Vision-এর রাইস কুকার ও ইলেকট্রিক কুকার (কুকার) ছবি ও বিস্তারিতসহ যোগ করা হবে। আগে থেকে থাকলে বাদ যাবে। চালিয়ে যাবেন?')) {
+      if (
+        !confirm(
+          `Vision-এর সম্পূর্ণ ক্যাটালগ থেকে ${missing.length}টি পণ্য (ছবি ও বিস্তারিতসহ) যোগ করা হবে। আগে থেকে থাকা পণ্য বাদ যাবে। চালিয়ে যাবেন?`
+        )
+      ) {
         return
       }
+
+      // Categories are merged (never overwritten) so the new products land in
+      // the right collections without touching the admin's own edits.
+      const mergedCategories = mergeCatalogCategories(catalog.categories)
+      if (mergedCategories) saveStore('categories', mergedCategories)
 
       replaceProducts([...missing, ...current])
+      window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
       toast.success(`${missing.length}টি Vision পণ্য যোগ হয়েছে`)
+    } catch (error) {
+      console.error(error)
+      toast.error('Vision ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')
     } finally {
       setImporting(false)
     }
@@ -89,10 +210,10 @@ const AdminProducts = () => {
             onClick={handleImportVision}
             disabled={importing}
             className="flex items-center bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:border-gray-900 transition disabled:opacity-60 disabled:cursor-wait"
-            title="Vision rice cooker collection"
+            title="Vision full catalog"
           >
             <Download size={18} className="mr-2" />
-            {importing ? 'ইমপোর্ট হচ্ছে…' : 'Vision কিচেন পণ্য ইমপোর্ট'}
+            {importing ? 'ইমপোর্ট হচ্ছে…' : 'Vision সব পণ্য ইমপোর্ট'}
           </button>
           <button
             onClick={handleAdd}

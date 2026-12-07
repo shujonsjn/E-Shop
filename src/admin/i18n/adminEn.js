@@ -557,8 +557,12 @@ export const ADMIN_EN = {
   "লিংক লেবেল (বাংলা)": "Link label (Bangla)",
   "সাইট দেখুন": "View site",
   "Vision কিচেন পণ্য ইমপোর্ট": "Import Vision kitchen products",
+  "Vision সব পণ্য ইমপোর্ট": "Import all Vision products",
   "ইমপোর্ট হচ্ছে…": "Importing…",
-  "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে": "All Vision kitchen products are already added"
+  "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে": "All Vision kitchen products are already added",
+  "Vision-এর সব পণ্য আগেই যোগ করা আছে": "All Vision products are already added",
+  "Vision ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।": "Could not download the Vision catalog. Check your internet connection and try again.",
+  "Vision full catalog": "Vision full catalog"
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -1116,8 +1120,12 @@ export const ADMIN_BN = {
   "All sections removed. Tap \"Restore default layout\" or \"Add Section\" above.": "সব সেকশন মুছে ফেলা হয়েছে। উপরের \"ডিফল্ট লেআউট ফিরিয়ে আনুন\" অথবা \"সেকশন যোগ করুন\" চাপুন।",
   "View site": "সাইট দেখুন",
   "Import Vision kitchen products": "Vision কিচেন পণ্য ইমপোর্ট",
+  "Import all Vision products": "Vision সব পণ্য ইমপোর্ট",
   "Importing…": "ইমপোর্ট হচ্ছে…",
   "All Vision kitchen products are already added": "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে",
+  "All Vision products are already added": "Vision-এর সব পণ্য আগেই যোগ করা আছে",
+  "Could not download the Vision catalog. Check your internet connection and try again.": "Vision ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+  "Vision full catalog": "Vision-এর সম্পূর্ণ ক্যাটালগ",
   "Set a schedule and choose the products to show in the flash sale": "সময়সীমা ঠিক করে নির্বাচিত পণ্য ফ্ল্যাশ সেলে দেখান",
   "Enable flash sale": "ফ্ল্যাশ সেল চালু",
   "The flash sale section stays hidden on the home page while this is off.": "বন্ধ থাকলে হোম পেজে ফ্ল্যাশ সেল সেকশন দেখাবে না।",
