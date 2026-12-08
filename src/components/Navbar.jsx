@@ -390,7 +390,7 @@ const Navbar = () => {
             <NavLink
               to="/shop"
               className={({ isActive }) =>
-                `shrink-0 whitespace-nowrap px-2 py-2 text-[12px] font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
+                `shrink-0 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
               }
             >
               {t('nav.shop')}
@@ -400,7 +400,7 @@ const Navbar = () => {
               <div key={category.slug} className="group relative shrink-0">
                 <Link
                   to={`/collections/${category.slug}`}
-                  className="inline-flex items-center gap-1 whitespace-nowrap px-2 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
+                  className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
                 >
                   {tx(category.name, category.name_bn)}
                   <ChevronDown size={12} className="text-gray-400" />
@@ -430,7 +430,7 @@ const Navbar = () => {
             {brands.length > 0 && (
               <Link
                 to="/brands"
-                className="shrink-0 whitespace-nowrap px-2 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
+                className="shrink-0 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
               >
                 {t('nav.brands')}
               </Link>
