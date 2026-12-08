@@ -372,7 +372,7 @@ const Navbar = () => {
 
         {/* Desktop nav */}
         <nav className="hidden border-t border-gray-100 lg:block" aria-label="Main navigation">
-          <div className="container-gb no-scrollbar flex h-11 items-center gap-0 overflow-x-auto">
+          <div className="container-gb flex h-11 items-center gap-0">
             <button
               type="button"
               onMouseEnter={() => {
@@ -390,17 +390,22 @@ const Navbar = () => {
             <NavLink
               to="/shop"
               className={({ isActive }) =>
-                `shrink-0 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
+                `shrink-0 whitespace-nowrap px-1 py-2 text-[12px] min-[1390px]:px-1.5 font-semibold transition hover:text-brand ${isActive ? 'text-brand' : 'text-ink'}`
               }
             >
               {t('nav.shop')}
             </NavLink>
 
-            {categories.slice(0, 7).map((category) => (
-              <div key={category.slug} className="group relative shrink-0">
+            {categories.slice(0, 7).map((category, index) => (
+              <div
+                key={category.slug}
+                className={`group relative shrink-0 ${
+                  index === 5 ? 'hidden min-[1160px]:block' : index === 6 ? 'hidden min-[1390px]:block' : ''
+                }`}
+              >
                 <Link
                   to={`/collections/${category.slug}`}
-                  className="inline-flex items-center gap-1 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
+                  className="inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 text-[12px] min-[1390px]:px-1.5 font-semibold text-ink transition hover:text-brand"
                 >
                   {tx(category.name, category.name_bn)}
                   <ChevronDown size={12} className="text-gray-400" />
@@ -430,7 +435,7 @@ const Navbar = () => {
             {brands.length > 0 && (
               <Link
                 to="/brands"
-                className="shrink-0 whitespace-nowrap px-1.5 py-2 text-[12px] font-semibold text-ink transition hover:text-brand"
+                className="shrink-0 whitespace-nowrap px-1 py-2 text-[12px] min-[1390px]:px-1.5 font-semibold text-ink transition hover:text-brand"
               >
                 {t('nav.brands')}
               </Link>
