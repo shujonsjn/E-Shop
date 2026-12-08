@@ -49,8 +49,8 @@ const HeroSlider = () => {
           )}
           <p className="max-w-md text-sm font-medium leading-6 text-white/75 sm:text-base">
             {tx(
-              settings.siteTagline || 'Thoughtful gifts, delivered to your door',
-              settings.siteTagline_bn || 'যত্নে বাছাই করা উপহার, আপনার দরজায়'
+              settings.siteTagline || 'Appliances, electronics and lifestyle products, delivered to your door',
+              settings.siteTagline_bn || 'প্রতিদিনের প্রয়োজন থেকে ঘরের সবকিছু, আপনার দরজায়'
             )}
           </p>
           <Link to="/shop" className="btn-primary mt-1">

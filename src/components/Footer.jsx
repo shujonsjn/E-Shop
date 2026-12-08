@@ -150,8 +150,8 @@ const Footer = () => {
             </span>
             <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60">
               {tx(
-                settings.siteTagline ?? 'Your Ultimate Choice for Perfect Gifts',
-                settings.siteTagline_bn ?? 'নিখুঁত উপহার ও আকর্ষণীয় শোপিসের জন্য আপনার সেরা পছন্দ'
+                settings.siteTagline ?? 'Your Ultimate Choice for Life',
+                settings.siteTagline_bn ?? 'জীবনের প্রতিটি প্রয়োজনে আপনার পছন্দের ঠিকানা'
               )}
             </span>
           </Link>

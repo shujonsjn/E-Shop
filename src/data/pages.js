@@ -16,19 +16,19 @@ export const pages = {
     slug: 'about-us',
     title: 'About Us',
     title_bn: 'আমাদের সম্পর্কে',
-    subtitle: 'Thoughtful gifts and showpieces, delivered to every home in Bangladesh.',
-    subtitle_bn: 'যত্নে বাছাই করা উপহার ও শোপিস — বাংলাদেশের প্রতিটি ঘরে পৌঁছে দেওয়াই আমাদের লক্ষ্য।',
+    subtitle: 'Appliances, electronics and lifestyle products for every home in Bangladesh.',
+    subtitle_bn: 'প্রতিটি ঘরের জন্য অ্যাপ্লায়েন্স, ইলেকট্রনিকস ও লাইফস্টাইল পণ্য — সারাদেশে ডেলিভারি।',
     sections: [
       {
         heading: 'Our story',
         heading_bn: 'আমাদের গল্প',
         body: [
-          '{{site}} started with a simple idea: finding a beautiful, well-made gift in Bangladesh should not take a whole day of searching. We wanted one trusted place where a showpiece, a watch or a home décor piece could be chosen with confidence.',
-          'Today we hand-pick every item in our collection. We check the finish, the packaging and the price before a product reaches our shelves, and we pack each order ourselves so it arrives exactly as you saw it online.',
+          '{{site}} started with a simple idea: buying a dependable appliance or a beautiful piece for your home in Bangladesh should not mean visiting shop after shop. We wanted one trusted online place for everyday essentials and special finds alike.',
+          'Today we offer kitchen and home appliances, televisions, air conditioners, refrigerators, fans, rice cookers, lifestyle products and showpieces. Every item is checked for quality, packaging and price before it reaches you, and each order is packed with care so it arrives exactly as you saw it online.',
         ],
         body_bn: [
-          '{{site}} যাত্রা শুরু করেছিল একটি সহজ ভাবনা থেকে: বাংলাদেশে সুন্দর ও মানসম্মত উপহার খুঁজতে গিয়ে যেন পুরো দিন নষ্ট না হয়। আমরা চেয়েছি একটি বিশ্বস্ত জায়গা, যেখানে শোপিস, ঘড়ি বা হোম ডেকোর নিশ্চিন্তে বেছে নেওয়া যায়।',
-          'আজ আমাদের সংগ্রহে থাকা প্রতিটি পণ্য আমরা নিজেরা বাছাই করি। পণ্য আমাদের কাছে আসার আগে ফিনিশিং, প্যাকেজিং ও দাম যাচাই করা হয়, আর প্রতিটি অর্ডার আমরা নিজ হাতে প্যাক করি — যেন আপনি ঠিক সেটাই পান যা অনলাইনে দেখেছেন।',
+          '{{site}} যাত্রা শুরু করেছিল একটি সহজ ভাবনা থেকে: ঘরের জন্য নির্ভরযোগ্য অ্যাপ্লায়েন্স বা সুন্দর কিছু কিনতে গিয়ে যেন এক দোকান থেকে আরেক দোকানে ঘুরতে না হয়। আমরা চেয়েছি একটি বিশ্বস্ত অনলাইন জায়গা — দৈনন্দিন প্রয়োজন থেকে বিশেষ পছন্দ পর্যন্ত সবকিছুর জন্য।',
+          'আজ আমাদের সংগ্রহে আছে কিচেন ও হোম অ্যাপ্লায়েন্স, টিভি, এসি, রেফ্রিজারেটর, ফ্যান, রাইস কুকার, লাইফস্টাইল পণ্য ও শোপিস। প্রতিটি পণ্য আপনার কাছে পৌঁছানোর আগে মান, প্যাকেজিং ও দাম যাচাই করা হয়, আর প্রতিটি অর্ডার যত্নে প্যাক করা হয় — যেন আপনি ঠিক সেটাই পান যা অনলাইনে দেখেছেন।',
         ],
       },
       {
@@ -37,13 +37,13 @@ export const pages = {
         bullets: [
           'Honest product photos and descriptions — what you see is what arrives.',
           'Fair prices, with discounts shown clearly instead of inflated “before” prices.',
-          'Careful packaging so fragile showpieces reach you safely.',
+          'Extra padding for fragile and heavy items so they arrive safely.',
           'Quick replies on phone and WhatsApp when something is not right.',
         ],
         bullets_bn: [
           'সৎ ছবি ও বিবরণ — আপনি যা দেখছেন, ঠিক সেটাই পৌঁছাবে।',
           'ন্যায্য দাম; বাড়তি “আগের দাম” দেখিয়ে বিভ্রান্তি নয়।',
-          'ভঙ্গুর শোপিসের জন্য যত্নসহ প্যাকেজিং, যেন নিরাপদে পৌঁছায়।',
+          'ভঙ্গুর ও ভারী পণ্যের জন্য বাড়তি প্যাডিং, যেন নিরাপদে পৌঁছায়।',
           'কিছু ভুল হলে ফোন ও হোয়াটসঅ্যাপে দ্রুত উত্তর।',
         ],
       },
@@ -68,8 +68,8 @@ export const pages = {
     slug: 'contact-us',
     title: 'Contact Us',
     title_bn: 'যোগাযোগ',
-    subtitle: 'A question about an order, a product or a bulk gift order? We are here to help.',
-    subtitle_bn: 'অর্ডার, পণ্য বা বাল্ক গিফট অর্ডার নিয়ে প্রশ্ন আছে? আমরা সাহায্য করতে প্রস্তুত।',
+    subtitle: 'A question about an order, a product or a bulk purchase? We are here to help.',
+    subtitle_bn: 'অর্ডার, পণ্য বা বাল্ক অর্ডার নিয়ে প্রশ্ন আছে? আমরা সাহায্য করতে প্রস্তুত।',
     sections: [
       {
         heading: 'Talk to our team',
@@ -98,13 +98,13 @@ export const pages = {
         ],
       },
       {
-        heading: 'Corporate and bulk gifting',
-        heading_bn: 'কর্পোরেট ও বাল্ক গিফট',
+        heading: 'Corporate and bulk orders',
+        heading_bn: 'কর্পোরেট ও বাল্ক অর্ডার',
         body: [
-          'Planning gifts for an office, a wedding or an event? Tell us the quantity, budget and delivery date and we will prepare a quote with gift wrapping options.',
+          'Buying appliances or gift items for an office, a hotel, a wedding or an event? Tell us the quantity, budget and delivery date and we will prepare a quote.',
         ],
         body_bn: [
-          'অফিস, বিয়ে বা কোনো অনুষ্ঠানের জন্য উপহার পরিকল্পনা করছেন? পরিমাণ, বাজেট ও ডেলিভারির তারিখ জানালে গিফট র্যাপিংসহ একটি কোটেশন তৈরি করে দেব।',
+          'অফিস, হোটেল, বিয়ে বা কোনো অনুষ্ঠানের জন্য অ্যাপ্লায়েন্স বা উপহার কিনছেন? পরিমাণ, বাজেট ও ডেলিভারির তারিখ জানালে আমরা একটি কোটেশন তৈরি করে দেব।',
         ],
       },
     ],
@@ -122,14 +122,14 @@ export const pages = {
         heading_bn: 'ব্যবসার তথ্য',
         bullets: [
           'Brand: {{site}}',
-          'Business type: online gift and lifestyle retail',
+          'Business type: online retail of appliances, electronics and lifestyle products',
           'Address: {{address}}',
           'Customer care: {{phone}}',
           'Email: {{email}}',
         ],
         bullets_bn: [
           'ব্র্যান্ড: {{site}}',
-          'ব্যবসার ধরন: অনলাইন গিফট ও লাইফস্টাইল খুচরা বিক্রয়',
+          'ব্যবসার ধরন: অনলাইন অ্যাপ্লায়েন্স, ইলেকট্রনিকস ও লাইফস্টাইল পণ্য খুচরা বিক্রয়',
           'ঠিকানা: {{address}}',
           'কাস্টমার কেয়ার: {{phone}}',
           'ইমেইল: {{email}}',
@@ -158,19 +158,19 @@ export const pages = {
     slug: 'our-story',
     title: 'Our Story',
     title_bn: 'আমাদের কথা',
-    subtitle: 'How a small gift corner grew into an online collection.',
-    subtitle_bn: 'কীভাবে একটি ছোট গিফট কর্নার থেকে অনলাইন সংগ্রহ তৈরি হলো।',
+    subtitle: 'How a small gift corner grew into a multi-category online store.',
+    subtitle_bn: 'কীভাবে একটি ছোট গিফট কর্নার থেকে বহু-ক্যাটাগরির অনলাইন স্টোর হলো।',
     sections: [
       {
         heading: 'The first shelf',
         heading_bn: 'প্রথম তাক',
         body: [
-          'Our first collection was tiny — a few showpieces, some watches and a handful of home décor pieces chosen one by one from local suppliers. Customers kept asking for the same thing: something that looks special without an impossible price tag.',
-          'That feedback shaped everything after it. We stopped chasing quantity and started checking quality: joints, finish, packaging and whether the product looks the same in daylight as it does on a phone screen.',
+          'Our first collection was tiny — a few showpieces, some watches and a handful of home décor pieces chosen one by one from local suppliers. Customers kept asking for more: dependable appliances and everyday products at a fair price.',
+          'That feedback shaped everything after it. We expanded into kitchen and home appliances, televisions, air conditioners, refrigerators and personal care. We still check quality the same way: build, finish, packaging and whether the product looks the same in daylight as it does on a phone screen.',
         ],
         body_bn: [
-          'আমাদের প্রথম সংগ্রহ ছিল খুব ছোট — কয়েকটি শোপিস, কিছু ঘড়ি আর স্থানীয় সরবরাহকারীর কাছ থেকে বেছে নেওয়া কয়েকটি হোম ডেকোর পণ্য। ক্রেতারা বারবার একই কথা বলতেন: এমন কিছু চাই যা বিশেষ দেখায়, কিন্তু দাম অসম্ভব নয়।',
-          'সেই মতামতই পরের সব সিদ্ধান্ত গড়ে দিয়েছে। আমরা পরিমাণের পেছনে না দৌড়ে মান যাচাই শুরু করি: জোড়া, ফিনিশিং, প্যাকেজিং এবং দিনের আলোয় পণ্যটি মোবাইলের স্ক্রিনে দেখার মতোই লাগে কি না।',
+          'আমাদের প্রথম সংগ্রহ ছিল খুব ছোট — কয়েকটি শোপিস, কিছু ঘড়ি আর স্থানীয় সরবরাহকারীর কাছ থেকে বেছে নেওয়া কয়েকটি হোম ডেকোর পণ্য। ক্রেতারা আরও চাইতেন: ন্যায্য দামে নির্ভরযোগ্য অ্যাপ্লায়েন্স ও দৈনন্দিন পণ্য।',
+          'সেই মতামতই পরের সব সিদ্ধান্ত গড়ে দিয়েছে। আমরা সম্প্রসারিত হয়েছি কিচেন ও হোম অ্যাপ্লায়েন্স, টিভি, এসি, রেফ্রিজারেটর ও পার্সোনাল কেয়ারে। মান যাচাইয়ের পদ্ধতি একই আছে: বিল্ড, ফিনিশিং, প্যাকেজিং এবং দিনের আলোয় পণ্যটি মোবাইলের স্ক্রিনে দেখার মতোই লাগে কি না।',
         ],
       },
       {
@@ -178,13 +178,13 @@ export const pages = {
         heading_bn: 'পণ্য কীভাবে বাছাই করি',
         bullets: [
           'We order samples and inspect them before listing.',
-          'Fragile items are tested with our own packing method.',
+          'Fragile and heavy items are tested with our own packing method.',
           'Prices are compared with the local market so the discount is real.',
           'Products that get repeated complaints are removed from the store.',
         ],
         bullets_bn: [
           'লিস্ট করার আগে নমুনা এনে যাচাই করি।',
-          'ভঙ্গুর পণ্য আমাদের নিজস্ব প্যাকিং পদ্ধতিতে পরীক্ষা করি।',
+          'ভঙ্গুর ও ভারী পণ্য আমাদের নিজস্ব প্যাকিং পদ্ধতিতে পরীক্ষা করি।',
           'স্থানীয় বাজারের সাথে দাম মিলিয়ে দেখি, যেন ছাড়টি সত্যি হয়।',
           'বারবার অভিযোগ আসা পণ্য স্টোর থেকে সরিয়ে দিই।',
         ],
@@ -193,10 +193,10 @@ export const pages = {
         heading: 'Where we are going',
         heading_bn: 'আমাদের পরবর্তী লক্ষ্য',
         body: [
-          'We are building a collection that covers everyday gifting — birthdays, weddings, anniversaries and office gifts — with faster delivery and clearer product information every month.',
+          'We are building one store for the whole home — kitchen, living room, bedroom and beyond — with faster delivery and clearer product information every month.',
         ],
         body_bn: [
-          'আমরা এমন একটি সংগ্রহ গড়ছি যা দৈনন্দিন উপহারের সব দিক কভার করে — জন্মদিন, বিয়ে, বিবাহবার্ষিকী ও অফিস গিফট — সাথে প্রতি মাসে দ্রুত ডেলিভারি ও আরও পরিষ্কার পণ্য তথ্য।',
+          'আমরা গোটা ঘরের জন্য এক স্টোর গড়ছি — কিচেন, বসার ঘর, শোবার ঘরসহ সব জায়গার প্রয়োজন — সাথে প্রতি মাসে দ্রুত ডেলিভারি ও আরও পরিষ্কার পণ্য তথ্য।',
         ],
       },
     ],
@@ -314,8 +314,8 @@ export const pages = {
     slug: 'careers',
     title: 'Careers',
     title_bn: 'ক্যারিয়ার',
-    subtitle: 'Help us make gift shopping simple and trustworthy.',
-    subtitle_bn: 'উপহার কেনাকাটা সহজ ও বিশ্বস্ত করতে আমাদের সাথে কাজ করুন।',
+    subtitle: 'Help us make online shopping simple and trustworthy.',
+    subtitle_bn: 'অনলাইন কেনাকাটা সহজ ও বিশ্বস্ত করতে আমাদের সাথে কাজ করুন।',
     sections: [
       {
         heading: 'Working with us',
@@ -534,13 +534,13 @@ export const pages = {
         ],
       },
       {
-        heading: 'Fragile items',
-        heading_bn: 'ভঙ্গুর পণ্য',
+        heading: 'Fragile and heavy items',
+        heading_bn: 'ভঙ্গুর ও ভারী পণ্য',
         body: [
-          'Showpieces and other fragile items are wrapped with extra padding. Please check the parcel in front of the courier and contact us immediately if anything is broken.',
+          'Showpieces, appliances and other fragile or heavy items are wrapped with extra padding. Please check the parcel in front of the courier and contact us immediately if anything is broken or damaged.',
         ],
         body_bn: [
-          'শোপিস ও অন্যান্য ভঙ্গুর পণ্য বাড়তি প্যাডিং দিয়ে মোড়া হয়। কুরিয়ারের সামনেই পার্সেল খুলে দেখুন, কিছু ভাঙা থাকলে সাথে সাথে আমাদের জানান।',
+          'শোপিস, অ্যাপ্লায়েন্স ও অন্যান্য ভঙ্গুর বা ভারী পণ্য বাড়তি প্যাডিং দিয়ে মোড়া হয়। কুরিয়ারের সামনেই পার্সেল খুলে দেখুন, কিছু ভাঙা বা ক্ষতিগ্রস্ত থাকলে সাথে সাথে আমাদের জানান।',
         ],
       },
     ],
@@ -604,13 +604,13 @@ export const pages = {
         ],
       },
       {
-        heading: 'Is there a warranty on watches?',
-        heading_bn: 'ঘড়ির ওয়ারেন্টি আছে?',
+        heading: 'Do products come with a warranty?',
+        heading_bn: 'পণ্যের ওয়ারেন্টি আছে?',
         body: [
-          'Warranty depends on the brand and is mentioned on the product page when available. Physical damage and water damage are not covered.',
+          'Warranty depends on the brand and is mentioned on the product page when available. Electrical and electronic appliances usually carry the brand service warranty; physical or water damage is not covered.',
         ],
         body_bn: [
-          'ওয়ারেন্টি ব্র্যান্ডের উপর নির্ভর করে এবং থাকলে প্রোডাক্ট পেজে উল্লেখ করা হয়। শারীরিক ক্ষতি ও পানিতে ক্ষতির ক্ষেত্রে ওয়ারেন্টি প্রযোজ্য নয়।',
+          'ওয়ারেন্টি ব্র্যান্ডের উপর নির্ভর করে এবং থাকলে প্রোডাক্ট পেজে উল্লেখ করা হয়। ইলেকট্রিক ও ইলেকট্রনিক অ্যাপ্লায়েন্সে সাধারণত ব্র্যান্ডের সার্ভিস ওয়ারেন্টি থাকে; শারীরিক বা পানিতে ক্ষতির ক্ষেত্রে ওয়ারেন্টি প্রযোজ্য নয়।',
         ],
       },
     ],

@@ -171,7 +171,7 @@ const AdminSiteContent = () => {
                 type="text"
                 value={settings.siteTagline ?? ''}
                 onChange={(e) => updateSettings({ siteTagline: e.target.value })}
-                placeholder="Your Ultimate Choice for Perfect Gifts"
+                placeholder="Your Ultimate Choice for Life"
                 className="w-full px-3 py-2 border rounded"
               />
               <p className="mt-1 text-xs text-gray-500">ডেস্কটপে লোগোর নিচে দেখানো হয়। খালি রাখলে দেখাবে না।</p>
@@ -192,7 +192,7 @@ const AdminSiteContent = () => {
                 type="text"
                 value={settings.siteDescription ?? ''}
                 onChange={(e) => updateSettings({ siteDescription: e.target.value })}
-                placeholder="দ্রুত হোম ডেলিভারিসহ বাংলাদেশে অনলাইনে মানসম্মত পণ্য কিনুন।"
+                placeholder="কিচেন ও হোম অ্যাপ্লায়েন্স, ইলেকট্রনিকস, লাইফস্টাইল পণ্য ও শোপিস — দ্রুত হোম ডেলিভারিসহ বাংলাদেশে অনলাইনে কিনুন।"
                 className="w-full px-3 py-2 border rounded"
               />
             </div>
@@ -270,17 +270,17 @@ const AdminSiteContent = () => {
           </div>
           <h3 className="text-lg font-bold mb-3 mt-6">হোম CTA ব্যানার</h3>
           <p className="text-sm text-gray-500 mb-3">
-            হোম পেজের নিচের কালো ব্যানার (&quot;Find the perfect gift today&quot;)।
+            হোম পেজের নিচের কালো ব্যানার (&quot;Everything for your home, in one place&quot;)।
             খালি রাখলে ডিফল্ট লেখা দেখাবে।
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
             <div>
               <label className="block text-sm font-medium mb-1">CTA শিরোনাম (ইংরেজি)</label>
-              <input type="text" value={settings.siteContent?.ctaTitle ?? ''} onChange={(e) => updateSiteContent({ ctaTitle: e.target.value })} placeholder="Find the perfect gift today" className="w-full px-3 py-2 border rounded" />
+              <input type="text" value={settings.siteContent?.ctaTitle ?? ''} onChange={(e) => updateSiteContent({ ctaTitle: e.target.value })} placeholder="Everything for your home, in one place" className="w-full px-3 py-2 border rounded" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">CTA শিরোনাম (বাংলা)</label>
-              <input type="text" value={settings.siteContent?.ctaTitleBn ?? ''} onChange={(e) => updateSiteContent({ ctaTitleBn: e.target.value })} placeholder="আজই নিখুঁত উপহার খুঁজে নিন" className="w-full px-3 py-2 border rounded" />
+              <input type="text" value={settings.siteContent?.ctaTitleBn ?? ''} onChange={(e) => updateSiteContent({ ctaTitleBn: e.target.value })} placeholder="ঘরের প্রয়োজনীয় সবকিছু, এক জায়গায়" className="w-full px-3 py-2 border rounded" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">CTA উপ-শিরোনাম (ইংরেজি)</label>
@@ -288,7 +288,7 @@ const AdminSiteContent = () => {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">CTA উপ-শিরোনাম (বাংলা)</label>
-              <input type="text" value={settings.siteContent?.ctaSubtitleBn ?? ''} onChange={(e) => updateSiteContent({ ctaSubtitleBn: e.target.value })} placeholder="৳১,০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি" className="w-full px-3 py-2 border rounded" />
+              <input type="text" value={settings.siteContent?.ctaSubtitleBn ?? ''} onChange={(e) => updateSiteContent({ ctaSubtitleBn: e.target.value })} placeholder="৳২,০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি" className="w-full px-3 py-2 border rounded" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">বাটনের লেখা (ইংরেজি)</label>
@@ -594,11 +594,11 @@ const AdminSiteContent = () => {
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">কপিরাইট লেখা (ইংরেজি)</label>
-              <input type="text" value={settings.siteContent?.footerCopyright || ''} onChange={(e) => updateSiteContent({ footerCopyright: e.target.value })} placeholder="© 2026 Gift Shop. All rights reserved." className="w-full px-3 py-2 border rounded" />
+              <input type="text" value={settings.siteContent?.footerCopyright || ''} onChange={(e) => updateSiteContent({ footerCopyright: e.target.value })} placeholder="© 2026 Kinile.com. All rights reserved." className="w-full px-3 py-2 border rounded" />
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">কপিরাইট লেখা (বাংলা)</label>
-              <input type="text" value={settings.siteContent?.footerCopyrightBn || ''} onChange={(e) => updateSiteContent({ footerCopyrightBn: e.target.value })} placeholder="© ২০২৬ গিফট শপ। সর্বস্বত্ব সংরক্ষিত।" className="w-full px-3 py-2 border rounded" />
+              <input type="text" value={settings.siteContent?.footerCopyrightBn || ''} onChange={(e) => updateSiteContent({ footerCopyrightBn: e.target.value })} placeholder="© ২০২৬ Kinile.com। সর্বস্বত্ব সংরক্ষিত।" className="w-full px-3 py-2 border rounded" />
               <p className="mt-1 text-xs text-gray-500">খালি রাখলে বাংলা মোডে ইংরেজি লেখাটাই দেখাবে।</p>
             </div>
             <div>

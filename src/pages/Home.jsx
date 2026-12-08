@@ -332,8 +332,8 @@ const Home = () => {
               <div>
                 <h3 className="text-lg font-bold text-white sm:text-xl">
                   {tx(
-                    settings.siteContent?.ctaTitle || 'Find the perfect gift today',
-                    settings.siteContent?.ctaTitleBn || 'আজই নিখুঁত উপহার খুঁজে নিন'
+                    settings.siteContent?.ctaTitle || 'Everything for your home, in one place',
+                    settings.siteContent?.ctaTitleBn || 'ঘরের প্রয়োজনীয় সবকিছু, এক জায়গায়'
                   )}
                 </h3>
                 <p className="mt-1 text-xs text-white/60 sm:text-sm">{ctaSubtitle}</p>

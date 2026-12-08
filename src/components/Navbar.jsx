@@ -134,7 +134,7 @@ const Navbar = () => {
   const popular = (
     categories.length
       ? categories.map((category) => tx(category.name, category.name_bn))
-      : [tx('Gift', 'উপহার'), tx('Showpiece', 'শোপিস'), tx('Bag', 'ব্যাগ')]
+      : [tx('Kitchen', 'কিচেন'), tx('Home Appliances', 'হোম অ্যাপ্লায়েন্স'), tx('TV', 'টিভি'), tx('Fan', 'ফ্যান')]
   )
     .filter(Boolean)
     .slice(0, 6)
@@ -233,8 +233,8 @@ const Navbar = () => {
             </span>
             <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted sm:block">
               {tx(
-                settings.siteTagline ?? 'Your Ultimate Choice for Perfect Gifts',
-                settings.siteTagline_bn ?? 'নিখুঁত উপহার ও আকর্ষণীয় শোপিসের জন্য আপনার সেরা পছন্দ'
+                settings.siteTagline ?? 'Your Ultimate Choice for Life',
+                settings.siteTagline_bn ?? 'জীবনের প্রতিটি প্রয়োজনে আপনার পছন্দের ঠিকানা'
               )}
             </span>
           </Link>

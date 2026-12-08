@@ -35,7 +35,7 @@ const approvedHeroSlides = [
   { id: 1794628562152.716, image: `${MEDIA}/uploads/1796127404728-c5njp3.webp`, href: '', alt: '' },
 ]
 const approvedSideBanners = [
-  { id: 1, image: `${MEDIA}/uploads/1794636362470-ji040x.webp`, href: '/shop', alt: 'Shop all gifts' },
+  { id: 1, image: `${MEDIA}/uploads/1794636362470-ji040x.webp`, href: '/shop', alt: 'Shop all products' },
   { id: 2, image: `${MEDIA}/settings/1794625058691-52jh12.webp`, href: '/shop', alt: 'Special offer' },
 ]
 const BROKEN_STATE_SLIDES = ['1794625057992-87flz5.webp', '1796437521580-uwjg7p.webp']
@@ -52,10 +52,11 @@ export const stripLegacyHomeSections = (layout) => {
 
 const defaultSettings = {
   // Site info
-  siteName: 'Gift Shop',
-  siteTagline: 'Your Ultimate Choice for Perfect Gifts',
-  siteTagline_bn: 'নিখুঁত উপহার ও আকর্ষণীয় শোপিসের জন্য আপনার সেরা পছন্দ',
-  siteDescription: '',
+  siteName: 'Kinile.com',
+  siteTagline: 'Your Ultimate Choice for Life',
+  siteTagline_bn: 'জীবনের প্রতিটি প্রয়োজনে আপনার পছন্দের ঠিকানা',
+  siteDescription:
+    'Shop kitchen and home appliances, televisions, air conditioners, refrigerators, fans, rice cookers, lifestyle products and showpieces online in Bangladesh. Fast home delivery and cash on delivery available.',
   siteLogo: '',
   siteEmail: '',
   sitePhone: '+8801708429595',
@@ -84,15 +85,17 @@ const defaultSettings = {
     heroSlides: defaultHeroSlides,
     sideBanners: defaultSideBanners,
     promoBanners: defaultPromoBanners,
-    footerAbout: 'Gift Shop is your trusted online gift & showpiece store in Bangladesh. We deliver carefully selected gifts, showpieces and home décor to your doorstep.',
-    footerAbout_bn: 'গিফট শপ বাংলাদেশের বিশ্বস্ত অনলাইন গিফট ও শোপিস স্টোর। আমরা যত্নে বাছাই করা উপহার, শোপিস ও হোম ডেকোর আপনার দরজায় পৌঁছে দিই।',
-    footerCopyright: `© ${new Date().getFullYear()} Gift Shop. All rights reserved.`,
-    footerCopyrightBn: `© ${new Date().getFullYear()} গিফট শপ। সর্বস্বত্ব সংরক্ষিত।`,
+    footerAbout:
+      'Your trusted online superstore in Bangladesh — kitchen and home appliances, televisions, air conditioners, refrigerators, lifestyle products and showpieces, delivered to your door.',
+    footerAbout_bn:
+      'বাংলাদেশের বিশ্বস্ত অনলাইন সুপারস্টোর — কিচেন ও হোম অ্যাপ্লায়েন্স, টিভি, এসি, রেফ্রিজারেটর, ফ্যান, রাইস কুকার, লাইফস্টাইল পণ্য ও শোপিস, সব এক জায়গায়; দরজায় ডেলিভারি।',
+    footerCopyright: `© ${new Date().getFullYear()} Kinile.com. All rights reserved.`,
+    footerCopyrightBn: `© ${new Date().getFullYear()} Kinile.com। সর্বস্বত্ব সংরক্ষিত।`,
     homeSectionTitle: 'Our Products',
     newsletterText: 'Subscribe to get updates on offers and new products',
     newsletterTextBn: 'নতুন অফার ও পণ্যের খবর পেতে সাবস্ক্রাইব করুন',
-    ctaTitle: 'Find the perfect gift today',
-    ctaTitleBn: 'আজই নিখুঁত উপহার খুঁজে নিন',
+    ctaTitle: 'Everything for your home, in one place',
+    ctaTitleBn: 'ঘরের প্রয়োজনীয় সবকিছু, এক জায়গায়',
     ctaSubtitle: 'Free delivery on orders of ৳2,000 or more · Cash on delivery available',
     ctaSubtitleBn: '৳২,০০০ টাকা বা তার বেশি অর্ডারে ফ্রি ডেলিভারি · ক্যাশ অন ডেলিভারি আছে',
     ctaButton: 'Shop Now',
@@ -170,6 +173,18 @@ export const useSettings = () => {
   return context
 }
 
+// Copy saved when the store was still gift-only. Exact matches are upgraded to
+// the all-category wording; anything the admin wrote themselves is left alone.
+const LEGACY_COPY = {
+  footerAbout:
+    'Gift Shop is your trusted online gift & showpiece store in Bangladesh. We deliver carefully selected gifts, showpieces and home décor to your doorstep.',
+  footerAbout_bn:
+    'গিফট শপ বাংলাদেশের বিশ্বস্ত অনলাইন গিফট ও শোপিস স্টোর। আমরা যত্নে বাছাই করা উপহার, শোপিস ও হোম ডেকোর আপনার দরজায় পৌঁছে দিই।',
+  tagline_bn: 'নিখুঁত উপহার ও আকর্ষণীয় শোপিসের জন্য আপনার সেরা পছন্দ',
+  siteDescription:
+    'Discover great deals on Kinilen.com! Shop quality products at affordable prices with a convenient online shopping experience, trusted service, and exciting offers across multiple categories.',
+}
+
 const mergeSavedSettings = (parsed) => {
   const merged = JSON.parse(JSON.stringify({ ...defaultSettings, ...parsed }))
   merged.siteContent = JSON.parse(JSON.stringify({ ...defaultSettings.siteContent, ...(parsed.siteContent || {}) }))
@@ -201,6 +216,19 @@ const mergeSavedSettings = (parsed) => {
       /ghorer\s?bazar/i.test(merged.siteContent.footerAbout))
   ) {
     merged.siteContent.footerAbout = defaultSettings.siteContent.footerAbout
+  }
+  // Upgrade leftover gift-only copy to the all-category wording.
+  if (merged.siteContent.footerAbout === LEGACY_COPY.footerAbout) {
+    merged.siteContent.footerAbout = defaultSettings.siteContent.footerAbout
+  }
+  if (merged.siteContent.footerAbout_bn === LEGACY_COPY.footerAbout_bn) {
+    merged.siteContent.footerAbout_bn = defaultSettings.siteContent.footerAbout_bn
+  }
+  if (merged.siteTagline_bn === LEGACY_COPY.tagline_bn) {
+    merged.siteTagline_bn = defaultSettings.siteTagline_bn
+  }
+  if (merged.siteDescription === LEGACY_COPY.siteDescription) {
+    merged.siteDescription = defaultSettings.siteDescription
   }
   Object.keys(defaultSettings.paymentMethods).forEach((key) => {
     merged.paymentMethods[key] = {
@@ -307,7 +335,7 @@ const titleCaseSlug = (slug) =>
 // Every page gets its own <title>. Product names are read from the cached
 // catalog so a shared link shows the item name instead of the shop slogan.
 const titleForPath = (settings, pathname) => {
-  const name = settings.siteName || 'Gift Shop'
+  const name = settings.siteName || 'Kinile.com'
   const base = `${name} — Online Shopping in Bangladesh`
   const path = pathname || '/'
   const productName = (slug) => {
@@ -382,7 +410,7 @@ export const SettingsProvider = ({ children }) => {
       }
       const description =
         settings.siteDescription ||
-        'Shop gifts, showpieces, watches and home décor online in Bangladesh with fast home delivery from ' +
+        'Shop kitchen and home appliances, electronics, lifestyle products and showpieces online in Bangladesh with fast home delivery from ' +
           `${settings.siteName}.`
       setMeta('meta[name="description"]', description)
       setMeta('meta[property="og:title"]', settings.siteName)

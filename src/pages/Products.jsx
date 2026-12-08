@@ -258,7 +258,10 @@ const Products = () => {
             `Explore our ${category.name.toLowerCase()} collection`,
             `আমাদের ${category.name_bn} কালেকশন দেখুন`
           )
-        : tx('Gifts, showpieces and more — all in one place', 'উপহার, শোপিস ও আরও অনেক কিছু — এক জায়গায়')
+        : tx(
+            'Appliances, electronics, lifestyle products and more — all in one place',
+            'অ্যাপ্লায়েন্স, ইলেকট্রনিকস, লাইফস্টাইল পণ্য ও আরও অনেক কিছু — এক জায়গায়'
+          )
 
   const breadcrumbs = [
     { label: t('common.home'), to: '/' },
