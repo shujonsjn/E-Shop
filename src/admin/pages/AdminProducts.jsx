@@ -127,8 +127,8 @@ const AdminProducts = () => {
 
   // One-click import of a bundled catalogue (Vision or Showpiece) with local
   // photos and bilingual descriptions. Products that already exist (same slug
-  // or same normalised name) are skipped, so pressing the button again never
-  // creates duplicates.
+  // or same normalised name) are skipped — except Showpiece, which also
+  // refreshes the selling/purchase prices of products it already imported.
   const handleImportCatalog = async (source) => {
     if (importing) return
     setImporting(source.key)
@@ -156,12 +156,55 @@ const AdminProducts = () => {
       const existingNames = new Set(
         current.map((product) => normalizeName(product.name)).filter(Boolean)
       )
+      // Lookup tables so an existing product can be found by slug or name and
+      // its price can be refreshed instead of being skipped.
+      const bySlug = new Map()
+      const byName = new Map()
+      const mergedById = new Map(current.map((product) => [String(product.id), product]))
+      current.forEach((product) => {
+        if (product.slug) bySlug.set(product.slug, product)
+        const key = normalizeName(product.name)
+        if (key) byName.set(key, product)
+      })
+
       const seen = new Set()
       const missing = []
+      let updatedCount = 0
       for (const product of catalogProducts) {
         const slug = product && product.slug
         const nameKey = normalizeName(product && product.name) || (slug ? `slug:${slug}` : '')
         if (!slug || !nameKey) continue
+
+        const existing = bySlug.get(slug) || byName.get(nameKey)
+        if (existing) {
+          // Vision keeps its old behaviour (never touch a product the admin
+          // already has). Showpiece is a price feed: Market Price -> selling
+          // price, Reseller Price -> purchase price, and the fake discount is
+          // cleared. Everything else the admin edited stays as it is.
+          if (!source.updateExisting) continue
+          const nextPrice = Math.max(0, Math.round(Number(product.price) || 0))
+          const nextBuy = Math.max(0, Math.round(Number(product.buyPrice) || 0))
+          const nextOld = Math.max(0, Math.round(Number(product.oldPrice) || 0))
+          if (
+            Number(existing.price) === nextPrice &&
+            Number(existing.buyPrice ?? 0) === nextBuy &&
+            Number(existing.oldPrice ?? 0) === nextOld
+          ) {
+            continue
+          }
+          const updated = {
+            ...existing,
+            price: nextPrice,
+            buyPrice: nextBuy,
+            oldPrice: nextOld,
+          }
+          mergedById.set(String(existing.id), updated)
+          if (updated.slug) bySlug.set(updated.slug, updated)
+          byName.set(nameKey, updated)
+          updatedCount += 1
+          continue
+        }
+
         if (existingSlugs.has(slug) || existingNames.has(nameKey)) continue
         if (seen.has(slug) || seen.has(nameKey)) continue
         seen.add(slug)
@@ -169,14 +212,18 @@ const AdminProducts = () => {
         missing.push(product)
       }
 
-      if (missing.length === 0) {
+      if (missing.length === 0 && updatedCount === 0) {
         toast(`${source.label}-এর সব পণ্য আগেই যোগ করা আছে`)
         return
       }
 
+      const summary = [
+        missing.length > 0 ? `${missing.length}টি নতুন পণ্য যোগ` : '',
+        updatedCount > 0 ? `${updatedCount}টি পণ্যের দাম আপডেট` : '',
+      ].filter(Boolean).join(' ও ')
       if (
         !confirm(
-          `${source.label} ক্যাটালগ থেকে ${missing.length}টি পণ্য (ছবি, দাম ও বিস্তারিতসহ) যোগ করা হবে। আগে থেকে থাকা পণ্য বাদ যাবে। চালিয়ে যাবেন?`
+          `${source.label} ক্যাটালগ থেকে ${summary} করা হবে। অন্য তথ্য আগের মতোই থাকবে। চালিয়ে যাবেন?`
         )
       ) {
         return
@@ -187,9 +234,13 @@ const AdminProducts = () => {
       const mergedCategories = mergeCatalogCategories(catalog.categories)
       if (mergedCategories) saveStore('categories', mergedCategories)
 
-      replaceProducts([...missing, ...current])
+      replaceProducts([...missing, ...mergedById.values()])
       window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
-      toast.success(`${source.label}-এর ${missing.length}টি পণ্য যোগ হয়েছে`)
+      const done = [
+        missing.length > 0 ? `${missing.length}টি নতুন পণ্য যোগ হয়েছে` : '',
+        updatedCount > 0 ? `${updatedCount}টি পণ্যের দাম আপডেট হয়েছে` : '',
+      ].filter(Boolean).join(' এবং ')
+      toast.success(`${source.label}: ${done}`)
     } catch (error) {
       console.error(error)
       toast.error(`${source.label} ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।`)
@@ -200,7 +251,7 @@ const AdminProducts = () => {
 
   const catalogSources = [
     { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
-    { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট' },
+    { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট', updateExisting: true },
   ]
 
   return (
@@ -254,7 +305,14 @@ const AdminProducts = () => {
                 <td className="px-6 py-4">
                   <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{categoryName(product.category)}</span>
                 </td>
-                <td className="px-6 py-4 text-gray-900 font-medium">৳{product.price}</td>
+                <td className="px-6 py-4 text-gray-900 font-medium">
+                  ৳{product.price}
+                  {Number(product.buyPrice) > 0 && (
+                    <span className="ml-2 text-xs font-normal text-gray-500">
+                      ক্রয় ৳{product.buyPrice}
+                    </span>
+                  )}
+                </td>
                 <td className="px-6 py-4">
                   <div className="flex items-center gap-2">
                     <button onClick={() => handleEdit(product)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="এডিট">

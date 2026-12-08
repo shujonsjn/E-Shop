@@ -24,6 +24,7 @@ const emptyForm = {
   brand: '',
   unit: '',
   price: '',
+  buyPrice: '',
   oldPrice: '',
   stock: '10',
   badges: '',
@@ -98,6 +99,7 @@ const AdminProductForm = () => {
       brand: product.brand || '',
       unit: product.unit || '',
       price: product.price ?? '',
+      buyPrice: product.buyPrice ?? '',
       oldPrice: product.oldPrice || '',
       stock: product.stock ?? 10,
       badges: Array.isArray(product.badges) ? product.badges.join(', ') : '',
@@ -137,6 +139,9 @@ const AdminProductForm = () => {
     brand: formData.brand || '',
     unit: formData.unit.trim(),
     price: Math.max(0, Math.round(Number(formData.price) || 0)),
+    // What we pay to buy the item (reseller/purchase price). It is only used to
+    // calculate profit in the admin panel, never shown to customers.
+    buyPrice: formData.buyPrice ? Math.max(0, Math.round(Number(formData.buyPrice))) : 0,
     // The "old price" is kept exactly as entered. It used to be reset to 0
     // whenever the current price was raised above it, so the discount vanished
     // on save. The storefront already hides it while it is not higher.
@@ -167,6 +172,7 @@ const AdminProductForm = () => {
     ]
     if (textFields.some((field) => !sameText(next[field], existingProduct[field]))) return true
     if (Number(next.price) !== Number(existingProduct.price ?? 0)) return true
+    if (Number(next.buyPrice) !== Number(existingProduct.buyPrice ?? 0)) return true
     if (Number(next.oldPrice) !== Number(existingProduct.oldPrice ?? 0)) return true
     if (Number(next.stock) !== Number(existingProduct.stock ?? 0)) return true
     if (Boolean(next.featured) !== Boolean(existingProduct.featured)) return true
@@ -359,6 +365,20 @@ const AdminProductForm = () => {
                     min="0"
                     required
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">ক্রয়মূল্য (৳)</label>
+                  <input
+                    type="number"
+                    value={formData.buyPrice}
+                    onChange={(e) => setFormData({ ...formData, buyPrice: e.target.value })}
+                    className={fieldClass}
+                    placeholder="1000"
+                    min="0"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    রিসেল/পাইকারি দাম — শুধু লাভ হিসাবের জন্য, কাস্টমার দেখবে না।
+                  </p>
                 </div>
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">আগের দাম (৳)</label>
