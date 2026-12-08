@@ -8,6 +8,7 @@ import { getMergedCategories } from '../utils/mergeCategories'
 import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
+import { getFlashSaleProducts } from '../utils/flashSale'
 
 const PAGE_SIZE = 12
 
@@ -198,7 +199,18 @@ const Products = () => {
   const filtered = useMemo(() => {
     let list = products
 
-    if (isOffer) list = list.filter((p) => p.oldPrice > p.price)
+    if (isOffer) {
+      // Offer Zone is the "View Offers" destination of the home Flash Sale.
+      // It must include every live flash-sale product (not only products with
+      // an oldPrice), followed by the normal discounted products. Without this
+      // the extra flash-sale items were invisible once oldPrice was cleared.
+      const flashItems = getFlashSaleProducts(products, settings.flashSale)
+      const flashIds = new Set(flashItems.map((p) => String(p.id)))
+      const discounted = list.filter(
+        (p) => Number(p.oldPrice) > Number(p.price) && !flashIds.has(String(p.id))
+      )
+      list = [...flashItems, ...discounted]
+    }
     if (categorySlug) list = list.filter((p) => p.category === categorySlug)
     if (subSlug) list = list.filter((p) => p.subcategory === subSlug)
     if (q) {
@@ -233,6 +245,7 @@ const Products = () => {
     priceMax,
     sort,
     searchProducts,
+    settings.flashSale,
   ])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))

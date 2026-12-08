@@ -40,6 +40,9 @@ const FlashSaleSection = ({ products, flashSale }) => {
   if (status !== 'active' || items.length === 0) return null
 
   const remaining = getFlashSaleRemaining(flashSale, now)
+  // The home strip shows the first 10 products (two rows of five on desktop).
+  // The full list — including everything after these 10 — is on /offer-zone.
+  const visibleItems = items.slice(0, 10)
   const totalSeconds = remaining == null ? null : Math.floor(remaining / 1000)
   const days = totalSeconds == null ? 0 : Math.floor(totalSeconds / 86400)
   const hours = totalSeconds == null ? 0 : Math.floor((totalSeconds % 86400) / 3600)
@@ -101,8 +104,8 @@ const FlashSaleSection = ({ products, flashSale }) => {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4">
-          {items.map((product) => (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
+          {visibleItems.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
