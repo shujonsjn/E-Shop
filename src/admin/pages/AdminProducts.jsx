@@ -102,7 +102,7 @@ const AdminProducts = () => {
   const { products, deleteProduct, replaceProducts } = useProducts()
   const navigate = useNavigate()
   const [adminCategories, setAdminCategories] = useState([])
-  const [importing, setImporting] = useState(false)
+  const [importing, setImporting] = useState('')
 
   useEffect(() => {
     try {
@@ -125,13 +125,13 @@ const AdminProducts = () => {
     }
   }
 
-  // One-click import of the complete Vision catalogue (every product on
-  // vision.com.bd) with local photos and bilingual descriptions. Products that
-  // already exist (same slug or same normalised name) are skipped, so pressing
-  // the button again never creates duplicates.
-  const handleImportVision = async () => {
+  // One-click import of a bundled catalogue (Vision or Showpiece) with local
+  // photos and bilingual descriptions. Products that already exist (same slug
+  // or same normalised name) are skipped, so pressing the button again never
+  // creates duplicates.
+  const handleImportCatalog = async (source) => {
     if (importing) return
-    setImporting(true)
+    setImporting(source.key)
     try {
       // Refresh cloud state first. If the admin presses the button before the
       // first pull finishes, merging only with the in-memory list could replace
@@ -146,7 +146,7 @@ const AdminProducts = () => {
       const current = [...byId.values()]
 
       const baseUrl = import.meta.env.BASE_URL || '/'
-      const catalogUrl = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}data/vision-catalog.json`
+      const catalogUrl = `${baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`}${source.path}`
       const response = await fetch(catalogUrl, { cache: 'no-store' })
       if (!response.ok) throw new Error(`HTTP ${response.status}`)
       const catalog = await response.json()
@@ -160,7 +160,7 @@ const AdminProducts = () => {
       const missing = []
       for (const product of catalogProducts) {
         const slug = product && product.slug
-        const nameKey = normalizeName(product && product.name)
+        const nameKey = normalizeName(product && product.name) || (slug ? `slug:${slug}` : '')
         if (!slug || !nameKey) continue
         if (existingSlugs.has(slug) || existingNames.has(nameKey)) continue
         if (seen.has(slug) || seen.has(nameKey)) continue
@@ -170,13 +170,13 @@ const AdminProducts = () => {
       }
 
       if (missing.length === 0) {
-        toast('Vision-এর সব পণ্য আগেই যোগ করা আছে')
+        toast(`${source.label}-এর সব পণ্য আগেই যোগ করা আছে`)
         return
       }
 
       if (
         !confirm(
-          `Vision-এর সম্পূর্ণ ক্যাটালগ থেকে ${missing.length}টি পণ্য (ছবি ও বিস্তারিতসহ) যোগ করা হবে। আগে থেকে থাকা পণ্য বাদ যাবে। চালিয়ে যাবেন?`
+          `${source.label} ক্যাটালগ থেকে ${missing.length}টি পণ্য (ছবি, দাম ও বিস্তারিতসহ) যোগ করা হবে। আগে থেকে থাকা পণ্য বাদ যাবে। চালিয়ে যাবেন?`
         )
       ) {
         return
@@ -189,14 +189,19 @@ const AdminProducts = () => {
 
       replaceProducts([...missing, ...current])
       window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
-      toast.success(`${missing.length}টি Vision পণ্য যোগ হয়েছে`)
+      toast.success(`${source.label}-এর ${missing.length}টি পণ্য যোগ হয়েছে`)
     } catch (error) {
       console.error(error)
-      toast.error('Vision ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।')
+      toast.error(`${source.label} ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।`)
     } finally {
-      setImporting(false)
+      setImporting('')
     }
   }
+
+  const catalogSources = [
+    { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
+    { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট' },
+  ]
 
   return (
     <div>
@@ -206,15 +211,18 @@ const AdminProducts = () => {
           <p className="text-gray-500 mt-1">আপনার পণ্যের তালিকা পরিচালনা করুন</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={handleImportVision}
-            disabled={importing}
-            className="flex items-center bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:border-gray-900 transition disabled:opacity-60 disabled:cursor-wait"
-            title="Vision full catalog"
-          >
-            <Download size={18} className="mr-2" />
-            {importing ? 'ইমপোর্ট হচ্ছে…' : 'Vision সব পণ্য ইমপোর্ট'}
-          </button>
+          {catalogSources.map((source) => (
+            <button
+              key={source.key}
+              onClick={() => handleImportCatalog(source)}
+              disabled={Boolean(importing)}
+              className="flex items-center bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:border-gray-900 transition disabled:opacity-60 disabled:cursor-wait"
+              title={source.button}
+            >
+              <Download size={18} className="mr-2" />
+              {importing === source.key ? 'ইমপোর্ট হচ্ছে…' : source.button}
+            </button>
+          ))}
           <button
             onClick={handleAdd}
             className="flex items-center bg-[#EF4A23] text-white px-4 py-2 rounded-lg hover:bg-[#d63a16] transition"

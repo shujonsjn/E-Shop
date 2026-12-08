@@ -1,0 +1,1445 @@
+{
+  "generatedAt": "2026-12-08T08:26:31.028Z",
+  "source": "https://resellkori.com/product-category/showpiece/",
+  "categories": [
+    {
+      "slug": "showpiece",
+      "name": "Showpiece",
+      "name_bn": "শোপিস",
+      "image": "",
+      "children": [
+        {
+          "slug": "showpiece",
+          "name": "Showpiece",
+          "name_bn": "শোপিস"
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 800001,
+      "createdAt": "2026-12-08T08:26:21.460Z",
+      "name": "Pain (Nagato) Akatsuki Anime Action Figure – Rinnegan Power PVC Collectible Statue",
+      "name_bn": "Pain (Nagato) Akatsuki Anime Action Figure – Rinnegan Power PVC Collectible Statue",
+      "slug": "pain-nagato-akatsuki-anime-action-figure-rinnegan-power-pvc-collectible-sta",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 780,
+      "oldPrice": 1200,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/pain-nagato-akatsuki-anime-action-figure-rinnegan-power-pvc-collectible-sta.jpeg"
+      ],
+      "image": "/images/products/showpiece/pain-nagato-akatsuki-anime-action-figure-rinnegan-power-pvc-collectible-sta.jpeg",
+      "gallery": [
+        "/images/products/showpiece/pain-nagato-akatsuki-anime-action-figure-rinnegan-power-pvc-collectible-sta.jpeg"
+      ],
+      "description": "Product Description\nBring the legendary leader of Akatsuki to your anime collection with this impressive Pain (Nagato) Anime Action Figure!",
+      "description_bn": "Pain (Nagato) Akatsuki Anime Action Figure – Rinnegan Power PVC Collectible Statue — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800002,
+      "createdAt": "2026-12-08T08:26:22.306Z",
+      "name": "Naruto Chibi Anime Action Figures – Inner Pet Inspired Design Collection | PVC Mini Figures",
+      "name_bn": "Naruto Chibi Anime Action Figures – Inner Pet Inspired Design Collection | PVC Mini Figures",
+      "slug": "naruto-chibi-anime-action-figures-inner-pet-inspired-design-collection-pvc-",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 290,
+      "oldPrice": 450,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/naruto-chibi-anime-action-figures-inner-pet-inspired-design-collection-pvc-.jpeg"
+      ],
+      "image": "/images/products/showpiece/naruto-chibi-anime-action-figures-inner-pet-inspired-design-collection-pvc-.jpeg",
+      "gallery": [
+        "/images/products/showpiece/naruto-chibi-anime-action-figures-inner-pet-inspired-design-collection-pvc-.jpeg"
+      ],
+      "description": "Product Description\nBring a cute and playful twist to the Naruto universe with this adorable collection of Naruto Chibi Anime Action Figures!",
+      "description_bn": "Naruto Chibi Anime Action Figures – Inner Pet Inspired Design Collection | PVC Mini Figures — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800003,
+      "createdAt": "2026-12-08T08:26:22.662Z",
+      "name": "Itachi Uchiha Akatsuki Crow Effect Anime Action Figure – PVC Collectible Statue",
+      "name_bn": "Itachi Uchiha Akatsuki Crow Effect Anime Action Figure – PVC Collectible Statue",
+      "slug": "itachi-uchiha-akatsuki-crow-effect-anime-action-figure-pvc-collectible-stat",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 2275,
+      "oldPrice": 3500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/itachi-uchiha-akatsuki-crow-effect-anime-action-figure-pvc-collectible-stat.jpeg"
+      ],
+      "image": "/images/products/showpiece/itachi-uchiha-akatsuki-crow-effect-anime-action-figure-pvc-collectible-stat.jpeg",
+      "gallery": [
+        "/images/products/showpiece/itachi-uchiha-akatsuki-crow-effect-anime-action-figure-pvc-collectible-stat.jpeg"
+      ],
+      "description": "Product Description\nBring the mysterious and legendary Uchiha Itachi to your anime collection with this stunning Itachi Uchiha Anime Action Figure!",
+      "description_bn": "Itachi Uchiha Akatsuki Crow Effect Anime Action Figure – PVC Collectible Statue — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800004,
+      "createdAt": "2026-12-08T08:26:23.490Z",
+      "name": "Kakashi Hatake Anime Action Figure – Blue Chakra Effect Collectible PVC Statue",
+      "name_bn": "Kakashi Hatake Anime Action Figure – Blue Chakra Effect Collectible PVC Statue",
+      "slug": "kakashi-hatake-anime-action-figure-blue-chakra-effect-collectible-pvc-statu",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1040,
+      "oldPrice": 1600,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/kakashi-hatake-anime-action-figure-blue-chakra-effect-collectible-pvc-statu.jpeg"
+      ],
+      "image": "/images/products/showpiece/kakashi-hatake-anime-action-figure-blue-chakra-effect-collectible-pvc-statu.jpeg",
+      "gallery": [
+        "/images/products/showpiece/kakashi-hatake-anime-action-figure-blue-chakra-effect-collectible-pvc-statu.jpeg"
+      ],
+      "description": "Bring the legendary world of Naruto Shippuden to your collection with this beautifully detailed Kakashi Hatake Action Figure!\nFeaturing Kakashi in an iconic battle pose with spectacular blue chakra effects, detailed character sculpting, and a highly designed rocky display base, this collectible figure is a perfect addition to any anime fan’s collection.",
+      "description_bn": "Kakashi Hatake Anime Action Figure – Blue Chakra Effect Collectible PVC Statue — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800005,
+      "createdAt": "2026-12-08T08:26:23.820Z",
+      "name": "Premium Obito Uchiha – Naruto Shippuden Action Figure",
+      "name_bn": "Premium Obito Uchiha – Naruto Shippuden Action Figure",
+      "slug": "premium-obito-uchiha-naruto-shippuden-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1050,
+      "oldPrice": 1500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/premium-obito-uchiha-naruto-shippuden-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/premium-obito-uchiha-naruto-shippuden-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/premium-obito-uchiha-naruto-shippuden-action-figure.jpeg"
+      ],
+      "description": "– Product Type: Anime Character Diorama / Action Figure\n– Character Name: Obito Uchiha (Tobi)\n– Anime: Naruto Shippuden\n– Material: Premium PVC\n– Size: Not specified\n– Color: Blue, Black, White & Grey",
+      "description_bn": "Premium Obito Uchiha – Naruto Shippuden Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800006,
+      "createdAt": "2026-12-08T08:26:24.417Z",
+      "name": "Premium Minato Namikaze – Naruto Shippuden Action Figure",
+      "name_bn": "Premium Minato Namikaze – Naruto Shippuden Action Figure",
+      "slug": "premium-minato-namikaze-naruto-shippuden-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 2100,
+      "oldPrice": 3000,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/premium-minato-namikaze-naruto-shippuden-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/premium-minato-namikaze-naruto-shippuden-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/premium-minato-namikaze-naruto-shippuden-action-figure.jpeg"
+      ],
+      "description": "Product Type: Anime Character Diorama / Action Figure\nCharacter Name: Minato Namikaze (Fourth Hokage)\nAnime: Naruto Shippuden\nMaterial: Premium PVC\nSize: Not specified\nColor: White, Blue, Orange, Purple & Grey",
+      "description_bn": "Premium Minato Namikaze – Naruto Shippuden Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800007,
+      "createdAt": "2026-12-08T08:26:24.624Z",
+      "name": "Premium and big Pain – Naruto Shippuden Action Figure",
+      "name_bn": "Premium and big Pain – Naruto Shippuden Action Figure",
+      "slug": "premium-and-big-pain-naruto-shippuden-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 2100,
+      "oldPrice": 3500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/premium-and-big-pain-naruto-shippuden-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/premium-and-big-pain-naruto-shippuden-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/premium-and-big-pain-naruto-shippuden-action-figure.jpeg"
+      ],
+      "description": "– Product Type: Anime Character Diorama / Action Figure\n– Character Name: Pain (Nagato)\n– Anime: Naruto Shippuden\n– Material: Premium PVC\n– Size: Not specified\n– Color: Black, Red, Grey & Blue",
+      "description_bn": "Premium and big Pain – Naruto Shippuden Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800008,
+      "createdAt": "2026-12-08T08:26:24.922Z",
+      "name": "Ryomen Sukuna – Jujutsu Kaisen Action Figure",
+      "name_bn": "Ryomen Sukuna – Jujutsu Kaisen Action Figure",
+      "slug": "ryomen-sukuna-jujutsu-kaisen-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1170,
+      "oldPrice": 1800,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/ryomen-sukuna-jujutsu-kaisen-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/ryomen-sukuna-jujutsu-kaisen-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/ryomen-sukuna-jujutsu-kaisen-action-figure.jpeg"
+      ],
+      "description": "Product Type: Anime Character Action Figure\nCharacter Name: Ryomen Sukuna\nAnime: Jujutsu Kaisen\nMaterial: Premium PVC\nSize: Not specified\nColor: Skin Tone, Pink & Grey",
+      "description_bn": "Ryomen Sukuna – Jujutsu Kaisen Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800009,
+      "createdAt": "2026-12-08T08:26:25.025Z",
+      "name": "Gojo Satoru – Jujutsu Kaisen Action Figure",
+      "name_bn": "Gojo Satoru – Jujutsu Kaisen Action Figure",
+      "slug": "gojo-satoru-jujutsu-kaisen-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1500,
+      "oldPrice": 2650,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/gojo-satoru-jujutsu-kaisen-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/gojo-satoru-jujutsu-kaisen-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/gojo-satoru-jujutsu-kaisen-action-figure.jpeg"
+      ],
+      "description": "– Product Type: Anime Character Action Figure\n– Character Name: Gojo Satoru\n– Anime: Jujutsu Kaisen\n– Material: Premium PVC\n– Size: Not specified\n– Color: Black, White & Purple",
+      "description_bn": "Gojo Satoru – Jujutsu Kaisen Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800010,
+      "createdAt": "2026-12-08T08:26:25.144Z",
+      "name": "Satoru Gojo Sitting Figure",
+      "name_bn": "Satoru Gojo Sitting Figure",
+      "slug": "satoru-gojo-sitting-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 376,
+      "oldPrice": 650,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/satoru-gojo-sitting-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/satoru-gojo-sitting-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/satoru-gojo-sitting-figure.jpeg"
+      ],
+      "description": "প্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Satoru Gojo Sitting Figure\nProduct Type Anime Collectible Figure\nCharacter Satoru Gojo\nAnime Series Jujutsu Kaisen\nMaterial PVC",
+      "description_bn": "Satoru Gojo Sitting Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800011,
+      "createdAt": "2026-12-08T08:26:25.255Z",
+      "name": "Sung Jin-Woo Figure (Solo Leveling)",
+      "name_bn": "Sung Jin-Woo Figure (Solo Leveling)",
+      "slug": "sung-jin-woo-figure-solo-leveling",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1250,
+      "oldPrice": 1800,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/sung-jin-woo-figure-solo-leveling.jpeg"
+      ],
+      "image": "/images/products/showpiece/sung-jin-woo-figure-solo-leveling.jpeg",
+      "gallery": [
+        "/images/products/showpiece/sung-jin-woo-figure-solo-leveling.jpeg"
+      ],
+      "description": "প্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Sung Jin-Woo Action Figure\nProduct Type Anime Collectible Figure\nCharacter Sung Jin-Woo\nAnime Series Solo Leveling\nMaterial PVC",
+      "description_bn": "Sung Jin-Woo Figure (Solo Leveling) — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800012,
+      "createdAt": "2026-12-08T08:26:25.441Z",
+      "name": "Nezuko Kamado Pink Hoodie Figure",
+      "name_bn": "Nezuko Kamado Pink Hoodie Figure",
+      "slug": "nezuko-kamado-pink-hoodie-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 320,
+      "oldPrice": 550,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/nezuko-kamado-pink-hoodie-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/nezuko-kamado-pink-hoodie-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/nezuko-kamado-pink-hoodie-figure.jpeg"
+      ],
+      "description": "প্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Nezuko Kamado Pink Hoodie Figure\nProduct Type Anime Collectible Figure\nCharacter Nezuko Kamado\nAnime Series Demon Slayer: Kimetsu no Yaiba\nMaterial PVC",
+      "description_bn": "Nezuko Kamado Pink Hoodie Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800013,
+      "createdAt": "2026-12-08T08:26:25.555Z",
+      "name": "Nezuko Kamado Action Figure",
+      "name_bn": "Nezuko Kamado Action Figure",
+      "slug": "nezuko-kamado-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 500,
+      "oldPrice": 850,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/nezuko-kamado-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/nezuko-kamado-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/nezuko-kamado-action-figure.jpeg"
+      ],
+      "description": "প্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Nezuko Kamado Action Figure\nProduct Type Anime Collectible Figure\nCharacter Nezuko Kamado\nAnime Series Demon Slayer: Kimetsu no Yaiba\nMaterial PVC",
+      "description_bn": "Nezuko Kamado Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800014,
+      "createdAt": "2026-12-08T08:26:25.758Z",
+      "name": "Gear 5 Luffy Moon Light Figure",
+      "name_bn": "Gear 5 Luffy Moon Light Figure",
+      "slug": "gear-5-luffy-moon-light-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 850,
+      "oldPrice": 1300,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/gear-5-luffy-moon-light-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/gear-5-luffy-moon-light-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/gear-5-luffy-moon-light-figure.jpeg"
+      ],
+      "description": "প্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Gear 5 Luffy Moon Light Figure\nProduct Type Anime Decorative Figure / Night Lamp\nCharacter Monkey D. Luffy\nAnime Series One Piece\nVersion Gear 5 – Sun God Nika",
+      "description_bn": "Gear 5 Luffy Moon Light Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800015,
+      "createdAt": "2026-12-08T08:26:25.893Z",
+      "name": "One Piece Laughing Chibi Figure",
+      "name_bn": "One Piece Laughing Chibi Figure",
+      "slug": "one-piece-laughing-chibi-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 550,
+      "oldPrice": 850,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/one-piece-laughing-chibi-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/one-piece-laughing-chibi-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/one-piece-laughing-chibi-figure.jpeg"
+      ],
+      "description": "প্রোডাক্ট ডিটেইলস – One Piece Laughing Character Figures\nপ্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name One Piece Laughing Figures\nProduct Type Anime Collectible Figure\nCharacters Monkey D. Luffy, Roronoa Zoro, Vinsmoke Sanji\nAnime Series One Piece",
+      "description_bn": "One Piece Laughing Chibi Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800016,
+      "createdAt": "2026-12-08T08:26:26.089Z",
+      "name": "Luffy sitting figure",
+      "name_bn": "Luffy sitting figure",
+      "slug": "luffy-sitting-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 420,
+      "oldPrice": 600,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/luffy-sitting-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/luffy-sitting-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/luffy-sitting-figure.jpeg"
+      ],
+      "description": "প্রোডাক্ট ডিটেইলস – Monkey D. Luffy Sitting Figure\nপ্রোডাক্টের বিবরণ বিস্তারিত\nProduct Name Monkey D. Luffy Sitting Figure\nProduct Type Anime Collectible Figure\nCharacter Monkey D. Luffy\nAnime Series One Piece",
+      "description_bn": "Luffy sitting figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800017,
+      "createdAt": "2026-12-08T08:26:26.278Z",
+      "name": "Luffy Gear 5 Action Figure",
+      "name_bn": "Luffy Gear 5 Action Figure",
+      "slug": "luffy-gear-5-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1120,
+      "oldPrice": 1600,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/luffy-gear-5-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/luffy-gear-5-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/luffy-gear-5-action-figure.jpeg"
+      ],
+      "description": "প্রোডাক্ট ডিটেইলস – Gear 5 Luffy Figure\nবিবরণ তথ্য\nপ্রোডাক্টের নাম Gear 5 Monkey D. Luffy Figure\nপ্রোডাক্টের ধরন Anime Collectible Figure\nচরিত্র Monkey D. Luffy\nঅ্যানিমে One Piece",
+      "description_bn": "Luffy Gear 5 Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800018,
+      "createdAt": "2026-12-08T08:26:26.385Z",
+      "name": "Zenitsu Action Figure",
+      "name_bn": "Zenitsu Action Figure",
+      "slug": "zenitsu-action-figure",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1100,
+      "oldPrice": 1600,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/zenitsu-action-figure.jpeg"
+      ],
+      "image": "/images/products/showpiece/zenitsu-action-figure.jpeg",
+      "gallery": [
+        "/images/products/showpiece/zenitsu-action-figure.jpeg"
+      ],
+      "description": "ডেমন স্লেয়ার ভক্তদের সংগ্রহে নতুন মাত্রা যোগ করতে নিয়ে আসুন জেনিৎসু আগাতসুমার এই অসাধারণ ফিগারটি! তার আইকনিক হলুদ হাওরি, হাতে তলোয়ার এবং দুর্দান্ত যুদ্ধের ভঙ্গি—সবকিছু মিলিয়ে এটি যেকোনো অ্যানিমে সংগ্রাহকের জন্য দারুণ একটি পছন্দ।\nবিস্তারিত বিবরণ",
+      "description_bn": "Zenitsu Action Figure — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800019,
+      "createdAt": "2026-12-08T08:26:26.410Z",
+      "name": "Flowing Water Ornaments",
+      "name_bn": "Flowing Water Ornaments",
+      "slug": "flowing-water-ornaments",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 2450,
+      "oldPrice": 3500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/flowing-water-ornaments.jpg"
+      ],
+      "image": "/images/products/showpiece/flowing-water-ornaments.jpg",
+      "gallery": [
+        "/images/products/showpiece/flowing-water-ornaments.jpg"
+      ],
+      "description": "? ফ্লোয়িং ওয়াটার লোটাস ফাউন্টেন – ডেকোরেটিভ অর্নামেন্ট\nআপনার ঘর, অফিস বা যেকোনো ইনডোর স্পেসকে আরও আকর্ষণীয় ও নান্দনিক করে তুলতে Flowing Water Lotus Flower Fountain হতে পারে দারুণ একটি পছন্দ। সুন্দর লোটাস ফুলের ডিজাইন, প্রবাহমান পানির দৃশ্য এবং Night-Shining Pearl-এর আলো ঘরে তৈরি করবে শান্ত ও মনোমুগ্ধকর পরিবেশ।\nপণ্যের বৈশিষ্ট্য:\n? আকর্ষণীয় লোটাস ফুলের ডিজাইন\n? প্রবাহমান পানির সুন্দর ইফেক্ট",
+      "description_bn": "Flowing Water Ornaments — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800020,
+      "createdAt": "2026-12-08T08:26:26.567Z",
+      "name": "3- tier cylindrical meshrechargable Led table lamp",
+      "name_bn": "3- tier cylindrical meshrechargable Led table lamp",
+      "slug": "3-tier-cylindrical-meshrechargable-led-table-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 850,
+      "oldPrice": 1250,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/3-tier-cylindrical-meshrechargable-led-table-lamp.webp"
+      ],
+      "image": "/images/products/showpiece/3-tier-cylindrical-meshrechargable-led-table-lamp.webp",
+      "gallery": [
+        "/images/products/showpiece/3-tier-cylindrical-meshrechargable-led-table-lamp.webp"
+      ],
+      "description": "3- tier cylindrical meshrechargable Led table lamp — an attractive showpiece for your home, office or as a gift. Carefully selected, delivered across Bangladesh.",
+      "description_bn": "3- tier cylindrical meshrechargable Led table lamp — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800021,
+      "createdAt": "2026-12-08T08:26:26.691Z",
+      "name": "Butterfly LED table lamp",
+      "name_bn": "Butterfly LED table lamp",
+      "slug": "butterfly-led-table-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 880,
+      "oldPrice": 1280,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/butterfly-led-table-lamp.webp"
+      ],
+      "image": "/images/products/showpiece/butterfly-led-table-lamp.webp",
+      "gallery": [
+        "/images/products/showpiece/butterfly-led-table-lamp.webp"
+      ],
+      "description": "Illuminate your space with the elegant Butterfly LED Table Lamp, designed to add a touch of sophistication and charm to any room. Its sleek design and energy-efficient LED lighting make it a perfect accessory for your desk, bedside table, or workspace. This lamp provides bright, comfortable lighting ideal for reading, working, or creating a cozy ambiance.",
+      "description_bn": "Butterfly LED table lamp — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800022,
+      "createdAt": "2026-12-08T08:26:26.718Z",
+      "name": "Decorative table lamp",
+      "name_bn": "Decorative table lamp",
+      "slug": "decorative-table-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 850,
+      "oldPrice": 1490,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/decorative-table-lamp.webp"
+      ],
+      "image": "/images/products/showpiece/decorative-table-lamp.webp",
+      "gallery": [
+        "/images/products/showpiece/decorative-table-lamp.webp"
+      ],
+      "description": "Illuminate your space with this elegant Decorative Table Lamp, designed to add a touch of sophistication and warmth to any room. Its sleek and modern design makes it an ideal accessory for living rooms, bedrooms, or workspaces, blending seamlessly with different interior styles. Crafted with attention to detail, this lamp provides soft, ambient lighting that creates a cozy atmosphere.",
+      "description_bn": "Decorative table lamp — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800023,
+      "createdAt": "2026-12-08T08:26:26.787Z",
+      "name": "Eye Protection Night Light 250mAh KD300 Burger Desk Eye Lamp",
+      "name_bn": "Eye Protection Night Light 250mAh KD300 Burger Desk Eye Lamp",
+      "slug": "eye-protection-night-light-250mah-kd300-burger-desk-eye-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 637,
+      "oldPrice": 980,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/eye-protection-night-light-250mah-kd300-burger-desk-eye-lamp.webp"
+      ],
+      "image": "/images/products/showpiece/eye-protection-night-light-250mah-kd300-burger-desk-eye-lamp.webp",
+      "gallery": [
+        "/images/products/showpiece/eye-protection-night-light-250mah-kd300-burger-desk-eye-lamp.webp"
+      ],
+      "description": "The Eye Protection Night Light 250mAh KD300 Burger Desk Eye Lamp is designed to provide comfortable, eye-friendly lighting for your workspace. This desk lamp features a compact, burger-inspired design that adds a touch of style to any desk or tabletop. Equipped with eye protection technology, it helps reduce eye strain, making it ideal for long hours of reading, studying, or working.",
+      "description_bn": "Eye Protection Night Light 250mAh KD300 Burger Desk Eye Lamp — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800024,
+      "createdAt": "2026-12-08T08:26:26.817Z",
+      "name": "flame-shaped crystal table lamp",
+      "name_bn": "flame-shaped crystal table lamp",
+      "slug": "flame-shaped-crystal-table-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 840,
+      "oldPrice": 1200,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/flame-shaped-crystal-table-lamp.webp"
+      ],
+      "image": "/images/products/showpiece/flame-shaped-crystal-table-lamp.webp",
+      "gallery": [
+        "/images/products/showpiece/flame-shaped-crystal-table-lamp.webp"
+      ],
+      "description": "Enhance the ambiance of any room with this elegant flame-shaped crystal table lamp. Its unique design mimics the natural flicker of a flame, creating a warm and inviting atmosphere. Crafted with high-quality crystal, this lamp not only serves as a functional lighting source but also doubles as a stunning decorative piece.",
+      "description_bn": "flame-shaped crystal table lamp — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800025,
+      "createdAt": "2026-12-08T08:26:27.030Z",
+      "name": "ওমরাহ সেভিং বক্স COMBO❤️ | সঞ্চয় হোক বরকতময়",
+      "name_bn": "ওমরাহ সেভিং বক্স COMBO❤️ | সঞ্চয় হোক বরকতময়",
+      "slug": "omrah-saving-box-combo",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 380,
+      "oldPrice": 620,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/omrah-saving-box-combo.jpg"
+      ],
+      "image": "/images/products/showpiece/omrah-saving-box-combo.jpg",
+      "gallery": [
+        "/images/products/showpiece/omrah-saving-box-combo.jpg"
+      ],
+      "description": "কম্বোতে যা যা থাকছে:\nওমরাহ সেভিং বক্স\nমার্কার পেন\nসুন্দর কাঠের কোস্টার\nসারা বাংলাদেশে হোম ডেলিভারি\nছোট ছোট সঞ্চয় থেকেই শুরু হোক আপনার ওমরাহর স্বপ্ন।",
+      "description_bn": "কম্বোতে যা যা থাকছে:\nওমরাহ সেভিং বক্স\nমার্কার পেন\nসুন্দর কাঠের কোস্টার\nসারা বাংলাদেশে হোম ডেলিভারি\nছোট ছোট সঞ্চয় থেকেই শুরু হোক আপনার ওমরাহর স্বপ্ন।"
+    },
+    {
+      "id": 800026,
+      "createdAt": "2026-12-08T08:26:27.238Z",
+      "name": "Handcrafted Aluminium Wire Brazil Fan World Cup Bonsai Tree – Premium Desk Decoration for Home & Office",
+      "name_bn": "Handcrafted Aluminium Wire Brazil Fan World Cup Bonsai Tree – Premium Desk Decoration for Home & Office",
+      "slug": "handcrafted-aluminium-wire-brazil-fan-world-cup-bonsai-tree-premium-desk-de",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 800,
+      "oldPrice": 1100,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/handcrafted-aluminium-wire-brazil-fan-world-cup-bonsai-tree-premium-desk-de.webp"
+      ],
+      "image": "/images/products/showpiece/handcrafted-aluminium-wire-brazil-fan-world-cup-bonsai-tree-premium-desk-de.webp",
+      "gallery": [
+        "/images/products/showpiece/handcrafted-aluminium-wire-brazil-fan-world-cup-bonsai-tree-premium-desk-de.webp"
+      ],
+      "description": "FIFA World Cup 2026 Special – Brazil Fan Edition Bonsai Tree\nপ্রিয় টিম ব্রাজিলের সমর্থকদের জন্য তৈরি এক অনন্য কালেক্টরস আইটেম! 🇧🇷\nআপনার ডেস্ক, অফিস বা ঘরের ডেকোরেশনে বিশ্বকাপের আবেগ এবং ব্রাজিল ফুটবলের কিংবদন্তি ঐতিহ্যকে তুলে ধরতে বেছে নিন এই Premium Handcrafted Brazil World Cup 2026 Bonsai Tree। দক্ষ কারিগরের হাতে তৈরি এই এক্সক্লুসিভ ডিজাইনটি বিশ্বকাপের উন্মাদনাকে এনে দেবে আপনার প্রতিদিনের জীবনে।\nপণ্যটির বিশেষত্ব",
+      "description_bn": "Handcrafted Aluminium Wire Brazil Fan World Cup Bonsai Tree – Premium Desk Decoration for Home & Office — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800027,
+      "createdAt": "2026-12-08T08:26:27.314Z",
+      "name": "Handcrafted Aluminium Wire Argentina Football Fan Bonsai Tree Unique Home & Office Desk Decoration",
+      "name_bn": "Handcrafted Aluminium Wire Argentina Football Fan Bonsai Tree Unique Home & Office Desk Decoration",
+      "slug": "handcrafted-aluminium-wire-argentina-football-fan-bonsai-tree-unique-home-o",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 800,
+      "oldPrice": 1100,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/handcrafted-aluminium-wire-argentina-football-fan-bonsai-tree-unique-home-o.webp"
+      ],
+      "image": "/images/products/showpiece/handcrafted-aluminium-wire-argentina-football-fan-bonsai-tree-unique-home-o.webp",
+      "gallery": [
+        "/images/products/showpiece/handcrafted-aluminium-wire-argentina-football-fan-bonsai-tree-unique-home-o.webp"
+      ],
+      "description": "FIFA World Cup 2026 Special – Argentina Fan Edition Bonsai Tree\nপ্রিয় টিম আর্জেন্টিনার সমর্থকদের জন্য তৈরি এক অনন্য কালেক্টরস আইটেম! 🇦🇷\nআপনার ডেস্ক, অফিস বা ঘরের ডেকোরেশনে বিশ্বকাপের আবেগ ও আর্জেন্টিনা ফুটবলের গৌরবময় ইতিহাসকে তুলে ধরতে বেছে নিন এই Premium Handcrafted Argentina World Cup 2026 Bonsai Tree। দক্ষ কারিগরের হাতে তৈরি এই এক্সক্লুসিভ ডিজাইনটি বিশ্বকাপের উন্মাদনাকে এনে দেবে আপনার প্রতিদিনের জীবনে।",
+      "description_bn": "Handcrafted Aluminium Wire Argentina Football Fan Bonsai Tree Unique Home & Office Desk Decoration — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800028,
+      "createdAt": "2026-12-08T08:26:27.341Z",
+      "name": "Moving Quicksand Art 3D Hourglass Lamp – মডার্ন স্যান্ড আর্ট ডেকর, লিভিং রুম/অফিস/ডেস্ক/উপহার",
+      "name_bn": "Moving Quicksand Art 3D Hourglass Lamp – মডার্ন স্যান্ড আর্ট ডেকর, লিভিং রুম/অফিস/ডেস্ক/উপহার",
+      "slug": "moving-quicksand-art-3d-hourglass-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 850,
+      "oldPrice": 1350,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/moving-quicksand-art-3d-hourglass-lamp.jpg"
+      ],
+      "image": "/images/products/showpiece/moving-quicksand-art-3d-hourglass-lamp.jpg",
+      "gallery": [
+        "/images/products/showpiece/moving-quicksand-art-3d-hourglass-lamp.jpg"
+      ],
+      "description": "Moving Quicksand Art 3D Hourglass Lamp – মডার্ন স্যান্ড আর্ট ডেকর যা ঘুরালে বালুর নকশা প্রতি বার নতুন দৃশ্য তৈরি করে।\nলিভিং রুম, অফিস ডেস্ক বা বেডসাইড—যেকোনো কোণায় আনবে শান্ত, রিল্যাক্সিং ভিব।\nজন্মদিন, হাউসওয়ার্মিং বা কিডস গিফট হিসেবেও দারুণ পছন্দের একটি ইউনিক আইটেম।\nপ্রতিবার ঘোরালে ইউনিক “Moving Quicksand Art” দৃশ্য—কখনো পাহাড়, কখনো ঢেউ, কখনো সূর্যাস্তের মতো প্যাটার্ন",
+      "description_bn": "Moving Quicksand Art 3D Hourglass Lamp – মডার্ন স্যান্ড আর্ট ডেকর যা ঘুরালে বালুর নকশা প্রতি বার নতুন দৃশ্য তৈরি করে।\nলিভিং রুম, অফিস ডেস্ক বা বেডসাইড—যেকোনো কোণায় আনবে শান্ত, রিল্যাক্সিং ভিব।\nজন্মদিন, হাউসওয়ার্মিং বা কিডস গিফট হিসেবেও দারুণ পছন্দের একটি ইউনিক আইটেম।\nপ্রতিবার ঘোরালে ইউনিক “Moving Quicksand Art” দৃশ্য—কখনো পাহাড়, কখনো ঢেউ, কখনো সূর্যাস্তের মতো প্যাটার্ন"
+    },
+    {
+      "id": 800029,
+      "createdAt": "2026-12-08T08:26:27.389Z",
+      "name": "ক্যানভাস ওয়ালমেট",
+      "name_bn": "ক্যানভাস ওয়ালমেট",
+      "slug": "canvas-wallmat",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 215,
+      "oldPrice": 499,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/canvas-wallmat.jpg"
+      ],
+      "image": "/images/products/showpiece/canvas-wallmat.jpg",
+      "gallery": [
+        "/images/products/showpiece/canvas-wallmat.jpg"
+      ],
+      "description": "এই ওয়ালমেট গুলো খুবই প্রিমিয়াম। ডেলিভারি ম্যান থাকা অবস্থায় চেক করে নিতে পারবেন পছ নন্দ না হলে ফেরত দিতে পারবে।\n(সাইজ: 13.4/10.4) inc\nপিকচারে যেমনটা দেখছেন ঠিক তেমনটাই পাবেন ইনশাআল্লাহ। আপনি যদি চান আমাদের হোয়াটস অ্যাপ নাম্বার দেয়া আছে ভিডিও কল দিয়ে দেখতে পারেন।",
+      "description_bn": "এই ওয়ালমেট গুলো খুবই প্রিমিয়াম। ডেলিভারি ম্যান থাকা অবস্থায় চেক করে নিতে পারবেন পছ নন্দ না হলে ফেরত দিতে পারবে।\n(সাইজ: 13.4/10.4) inc\nপিকচারে যেমনটা দেখছেন ঠিক তেমনটাই পাবেন ইনশাআল্লাহ। আপনি যদি চান আমাদের হোয়াটস অ্যাপ নাম্বার দেয়া আছে ভিডিও কল দিয়ে দেখতে পারেন।"
+    },
+    {
+      "id": 800030,
+      "createdAt": "2026-12-08T08:26:27.748Z",
+      "name": "ওয়ালমেট দেয়ালে ঝুলিয়ে রাখা",
+      "name_bn": "ওয়ালমেট দেয়ালে ঝুলিয়ে রাখা",
+      "slug": "wallmat-hanging",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 215,
+      "oldPrice": 499,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/wallmat-hanging.jpg"
+      ],
+      "image": "/images/products/showpiece/wallmat-hanging.jpg",
+      "gallery": [
+        "/images/products/showpiece/wallmat-hanging.jpg"
+      ],
+      "description": "এই ওয়ালমেট গুলো খুবই প্রিমিয়াম। ডেলিভারি ম্যান থাকা অবস্থায় চেক করে নিতে পারবেন পছ নন্দ না হলে ফেরত দিতে পারবে।\n(সাইজ: 13.4/10.4) 4 ধরনের ওয়ালমেট.\n1 মক্কা।\n2 মদিনা।\n3 আল্লাহর ৯৯ নাম।\n4 আয়াতুল কুরসি।",
+      "description_bn": "এই ওয়ালমেট গুলো খুবই প্রিমিয়াম। ডেলিভারি ম্যান থাকা অবস্থায় চেক করে নিতে পারবেন পছ নন্দ না হলে ফেরত দিতে পারবে।\n(সাইজ: 13.4/10.4) 4 ধরনের ওয়ালমেট.\n1 মক্কা।\n2 মদিনা।\n3 আল্লাহর ৯৯ নাম।\n4 আয়াতুল কুরসি।"
+    },
+    {
+      "id": 800031,
+      "createdAt": "2026-12-08T08:26:27.798Z",
+      "name": "3 layer wall shelf",
+      "name_bn": "3 layer wall shelf",
+      "slug": "3-layer-wall-shelf",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 100,
+      "oldPrice": 250,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/3-layer-wall-shelf.jpg"
+      ],
+      "image": "/images/products/showpiece/3-layer-wall-shelf.jpg",
+      "gallery": [
+        "/images/products/showpiece/3-layer-wall-shelf.jpg"
+      ],
+      "description": "Wall decor products made by upvc board.\nSize :7″ ×13″×3.5″\nMaterial : Upvc board\nThickness : 5/8mm\nআমাদের প্রডাক্ট গুলো মেঘনা কোম্পানির ইউপিভিসি বোর্ড এর তৈরি। ইউপিভিসি বোর্ড হওয়ায় দ্রুত ময়লা হয় না এবং টেকসই। ১০০% ওয়াটারপ্রুফ এবং ওয়াশ যোগ্য।\nআমার ঘর, অফিস বা ওয়ার্ক স্পেস কে সুন্দর ভাবে সাজিয়ে তুলুন আমাদের নান্দনিক ডিজাইন এর ওয়াল শেলফ গুলোর মাধ্যমে।",
+      "description_bn": "3 layer wall shelf — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800032,
+      "createdAt": "2026-12-08T08:26:28.010Z",
+      "name": "গ্রিল হ্যাঙ্গার",
+      "name_bn": "গ্রিল হ্যাঙ্গার",
+      "slug": "grill-hanger",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 350,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/grill-hanger.jpg"
+      ],
+      "image": "/images/products/showpiece/grill-hanger.jpg",
+      "gallery": [
+        "/images/products/showpiece/grill-hanger.jpg"
+      ],
+      "description": "আপনার বেলকনি গুছিয়ে রাখতে, আমাদের ২৪”/৮”/৪” গ্রিল হেঙ্গার টি ব্যবহার করতে পারেন।",
+      "description_bn": "আপনার বেলকনি গুছিয়ে রাখতে, আমাদের ২৪”/৮”/৪” গ্রিল হেঙ্গার টি ব্যবহার করতে পারেন।"
+    },
+    {
+      "id": 800033,
+      "createdAt": "2026-12-08T08:26:28.449Z",
+      "name": "Rose Light 1pc",
+      "name_bn": "Rose Light 1pc",
+      "slug": "rose-light-1pc",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 220,
+      "oldPrice": 350,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/rose-light-1pc.jpg"
+      ],
+      "image": "/images/products/showpiece/rose-light-1pc.jpg",
+      "gallery": [
+        "/images/products/showpiece/rose-light-1pc.jpg"
+      ],
+      "description": "Rose Light 1pc — an attractive showpiece for your home, office or as a gift. Carefully selected, delivered across Bangladesh.",
+      "description_bn": "Rose Light 1pc — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800034,
+      "createdAt": "2026-12-08T08:26:29.301Z",
+      "name": "Hariken lamp Showpiece",
+      "name_bn": "Hariken lamp Showpiece",
+      "slug": "hariken-lamp-showpiece",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 99,
+      "oldPrice": 250,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/hariken-lamp-showpiece.jpg"
+      ],
+      "image": "/images/products/showpiece/hariken-lamp-showpiece.jpg",
+      "gallery": [
+        "/images/products/showpiece/hariken-lamp-showpiece.jpg"
+      ],
+      "description": "Hariken lamp Showpiece. ডিসকাউন্ট প্রাইজ",
+      "description_bn": "Hariken lamp Showpiece — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800035,
+      "createdAt": "2026-12-08T08:26:29.454Z",
+      "name": "Peris city",
+      "name_bn": "Peris city",
+      "slug": "peris-city",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1000,
+      "oldPrice": 1550,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/peris-city.png"
+      ],
+      "image": "/images/products/showpiece/peris-city.png",
+      "gallery": [
+        "/images/products/showpiece/peris-city.png"
+      ],
+      "description": "প্যারিস সিটি\nমেটেরিয়াল: মেটাল বডি\nসাইজ : উচ্চতা ১৪.৫ cm\nচওড়া ১২ cm",
+      "description_bn": "Peris city — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800036,
+      "createdAt": "2026-12-08T08:26:29.548Z",
+      "name": "Metal Globe",
+      "name_bn": "Metal Globe",
+      "slug": "metal-globe",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 500,
+      "oldPrice": 750,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/metal-globe.jpg"
+      ],
+      "image": "/images/products/showpiece/metal-globe.jpg",
+      "gallery": [
+        "/images/products/showpiece/metal-globe.jpg"
+      ],
+      "description": "Vintage Metal Globe Antique Retro Rotating Earth Geography World Globe Model with Base Educational Decoration",
+      "description_bn": "Metal Globe — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800037,
+      "createdAt": "2026-12-08T08:26:29.827Z",
+      "name": "Motorcycle Alarm Clock",
+      "name_bn": "Motorcycle Alarm Clock",
+      "slug": "motorcycle-alarm-clock",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 400,
+      "oldPrice": 650,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/motorcycle-alarm-clock.jpg"
+      ],
+      "image": "/images/products/showpiece/motorcycle-alarm-clock.jpg",
+      "gallery": [
+        "/images/products/showpiece/motorcycle-alarm-clock.jpg"
+      ],
+      "description": "Motorcycle Alarm Clock — an attractive showpiece for your home, office or as a gift. Carefully selected, delivered across Bangladesh.",
+      "description_bn": "Motorcycle Alarm Clock — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800038,
+      "createdAt": "2026-12-08T08:26:29.857Z",
+      "name": "Metal Towin Towers",
+      "name_bn": "Metal Towin Towers",
+      "slug": "metal-towin-towers",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 550,
+      "oldPrice": 950,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/metal-towin-towers.jpg"
+      ],
+      "image": "/images/products/showpiece/metal-towin-towers.jpg",
+      "gallery": [
+        "/images/products/showpiece/metal-towin-towers.jpg"
+      ],
+      "description": "Metal Towin Towers — an attractive showpiece for your home, office or as a gift. Carefully selected, delivered across Bangladesh.",
+      "description_bn": "Metal Towin Towers — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800039,
+      "createdAt": "2026-12-08T08:26:29.879Z",
+      "name": "ক্যাম্পিং ল্যাম্প",
+      "name_bn": "ক্যাম্পিং ল্যাম্প",
+      "slug": "camping-lamp",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 700,
+      "oldPrice": 1150,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/camping-lamp.jpg"
+      ],
+      "image": "/images/products/showpiece/camping-lamp.jpg",
+      "gallery": [
+        "/images/products/showpiece/camping-lamp.jpg"
+      ],
+      "description": "ক্যাম্পিং ল্যাম্প — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।",
+      "description_bn": "ক্যাম্পিং ল্যাম্প — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800040,
+      "createdAt": "2026-12-08T08:26:30.182Z",
+      "name": "Wall calligraphy",
+      "name_bn": "Wall calligraphy",
+      "slug": "wall-calligraphy",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 320,
+      "oldPrice": 450,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/wall-calligraphy.jpg"
+      ],
+      "image": "/images/products/showpiece/wall-calligraphy.jpg",
+      "gallery": [
+        "/images/products/showpiece/wall-calligraphy.jpg"
+      ],
+      "description": "ঘর ও অফিসের সৌন্দর্য বৃদ্ধিতে ৯-পিস পিভিসি ক্যালিগ্রাফি ওয়ালবোর্ড – আধুনিক আরবি ইংরেজি নীতিবাক্য ও দৃশ্য ক্যালিগ্রাফি স্টাইল”*",
+      "description_bn": "Wall calligraphy — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800041,
+      "createdAt": "2026-12-08T08:26:30.201Z",
+      "name": "Telephone Alarm Clock",
+      "name_bn": "Telephone Alarm Clock",
+      "slug": "telephone-alarm-clock",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 500,
+      "oldPrice": 700,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/telephone-alarm-clock.jpg"
+      ],
+      "image": "/images/products/showpiece/telephone-alarm-clock.jpg",
+      "gallery": [
+        "/images/products/showpiece/telephone-alarm-clock.jpg"
+      ],
+      "description": "Retro Telephone Model Alarm Clock Creative Timekeeper Desktop Ornament For Home Room Bedside Table Decoration",
+      "description_bn": "Telephone Alarm Clock — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800042,
+      "createdAt": "2026-12-08T08:26:30.405Z",
+      "name": "স্টাইলিশ অ্যালার্ম ঘড়ি",
+      "name_bn": "স্টাইলিশ অ্যালার্ম ঘড়ি",
+      "slug": "stylish-alarm-clock",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 400,
+      "oldPrice": 500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/stylish-alarm-clock.jpg"
+      ],
+      "image": "/images/products/showpiece/stylish-alarm-clock.jpg",
+      "gallery": [
+        "/images/products/showpiece/stylish-alarm-clock.jpg"
+      ],
+      "description": "স্টাইলিশ অ্যালার্ম ক্লক, শোপিস, গিফট আইটেম",
+      "description_bn": "স্টাইলিশ অ্যালার্ম ক্লক, শোপিস, গিফট আইটেম"
+    },
+    {
+      "id": 800043,
+      "createdAt": "2026-12-08T08:26:30.683Z",
+      "name": "Crystal Lotus Flower",
+      "name_bn": "Crystal Lotus Flower",
+      "slug": "crystal-lotus-flower",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 400,
+      "oldPrice": 500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/crystal-lotus-flower.jpg"
+      ],
+      "image": "/images/products/showpiece/crystal-lotus-flower.jpg",
+      "gallery": [
+        "/images/products/showpiece/crystal-lotus-flower.jpg"
+      ],
+      "description": "Crystal Lotus Flower — an attractive showpiece for your home, office or as a gift. Carefully selected, delivered across Bangladesh.",
+      "description_bn": "Crystal Lotus Flower — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800044,
+      "createdAt": "2026-12-08T08:26:30.988Z",
+      "name": "Allah Crystal Showpiece",
+      "name_bn": "Allah Crystal Showpiece",
+      "slug": "allah-crystal-showpiece",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 400,
+      "oldPrice": 500,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/allah-crystal-showpiece.jpg"
+      ],
+      "image": "/images/products/showpiece/allah-crystal-showpiece.jpg",
+      "gallery": [
+        "/images/products/showpiece/allah-crystal-showpiece.jpg"
+      ],
+      "description": "Hand Cut Allah Islamic Crystal religious Gift",
+      "description_bn": "Allah Crystal Showpiece — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800045,
+      "createdAt": "2026-12-08T08:26:31.014Z",
+      "name": "Creative Alarm Clock",
+      "name_bn": "Creative Alarm Clock",
+      "slug": "creative-alarm-clock",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 450,
+      "oldPrice": 650,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/creative-alarm-clock.jpg"
+      ],
+      "image": "/images/products/showpiece/creative-alarm-clock.jpg",
+      "gallery": [
+        "/images/products/showpiece/creative-alarm-clock.jpg"
+      ],
+      "description": "Creative Students Mini Alarm ClockClock Cartoon Children Small Clocks",
+      "description_bn": "Creative Alarm Clock — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 800046,
+      "createdAt": "2026-12-08T08:26:31.028Z",
+      "name": "Crystal Mokkah Tower",
+      "name_bn": "Crystal Mokkah Tower",
+      "slug": "crystal-mokkah-tower",
+      "category": "showpiece",
+      "subcategory": "showpiece",
+      "brand": "",
+      "unit": "",
+      "price": 1300,
+      "oldPrice": 1600,
+      "stock": 10,
+      "badges": [
+        "Sale"
+      ],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/showpiece/crystal-mokkah-tower.jpg"
+      ],
+      "image": "/images/products/showpiece/crystal-mokkah-tower.jpg",
+      "gallery": [
+        "/images/products/showpiece/crystal-mokkah-tower.jpg"
+      ],
+      "description": "Islamic Crystal Makkah Clock Tower With Kaaba Model With Green Diamond Clock For Wedding Souvenirs Gifts- Showpiece",
+      "description_bn": "Crystal Mokkah Tower — ঘর, অফিস বা উপহারের জন্য একটি আকর্ষণীয় শোপিস। যত্নে বাছাই করা, সারাদেশে হোম ডেলিভারি।"
+    }
+  ]
+}
