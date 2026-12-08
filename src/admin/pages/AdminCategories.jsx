@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Edit2, Trash2, X } from 'lucide-react'
+import { Plus, Edit2, Trash2, X, GripVertical, ArrowUp, ArrowDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
@@ -48,6 +48,7 @@ const AdminCategories = () => {
   const [form, setForm] = useState(emptyForm)
 
   const [newSub, setNewSub] = useState({ name: '', name_bn: '' })
+  const [draggedSlug, setDraggedSlug] = useState(null)
 
   // Pick up cloud sync, "discard", and edits made in another admin tab. An
   // unsaved draft is never overwritten by a background refresh.
@@ -79,6 +80,42 @@ const AdminCategories = () => {
     }
     return ok
   }
+
+  // Order is the array order itself, so a reorder is just another draft that
+  // goes live with the same Save button.
+  const persistOrder = (updated) => {
+    setCategories(updated)
+    stageStore('categories', updated)
+  }
+
+  const handleDrop = (targetSlug) => {
+    if (!draggedSlug || draggedSlug === targetSlug) {
+      setDraggedSlug(null)
+      return
+    }
+    const from = categories.findIndex((c) => c.slug === draggedSlug)
+    const to = categories.findIndex((c) => c.slug === targetSlug)
+    if (from < 0 || to < 0) {
+      setDraggedSlug(null)
+      return
+    }
+    const updated = [...categories]
+    const [moved] = updated.splice(from, 1)
+    updated.splice(to, 0, moved)
+    persistOrder(updated)
+    setDraggedSlug(null)
+  }
+
+  const moveCategory = (slug, direction) => {
+    const from = categories.findIndex((c) => c.slug === slug)
+    const to = from + direction
+    if (from < 0 || to < 0 || to >= categories.length) return
+    const updated = [...categories]
+    const [moved] = updated.splice(from, 1)
+    updated.splice(to, 0, moved)
+    persistOrder(updated)
+  }
+
 
   const addSubcategory = () => {
     const name = newSub.name.trim()
@@ -251,6 +288,9 @@ const AdminCategories = () => {
         <div>
           <h1 className="text-2xl font-bold text-gray-900">ক্যাটাগরি</h1>
           <p className="text-gray-500 mt-1">পণ্যের ক্যাটাগরি পরিচালনা করুন</p>
+          <p className="mt-1 text-xs text-gray-500">
+            সারি টেনে বা ↑ ↓ চেপে ক্রম বদলান, তারপর উপরের সেভ বাটনে চাপুন। এই ক্রমেই মেনু ও হোম পেজে দেখাবে।
+          </p>
         </div>
         <button onClick={() => { setEditing(null); setForm(emptyForm); setShowModal(true) }} className="flex items-center gap-2 bg-[#EF4A23] text-white px-4 py-2 rounded-lg hover:bg-[#d63a16]">
           <Plus size={18} /> নতুন ক্যাটাগরি
@@ -261,6 +301,7 @@ const AdminCategories = () => {
         <table className="w-full">
           <thead className="bg-gray-50">
             <tr>
+              <th className="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্রম</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">আইকন</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম (ইংরেজি)</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম (বাংলা)</th>
@@ -270,8 +311,48 @@ const AdminCategories = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-200">
-            {categories.map((cat) => (
-              <tr key={cat.slug}>
+            {categories.map((cat, index) => (
+              <tr
+                key={cat.slug}
+                draggable
+                onDragStart={() => setDraggedSlug(cat.slug)}
+                onDragOver={(e) => e.preventDefault()}
+                onDragEnd={() => setDraggedSlug(null)}
+                onDrop={() => handleDrop(cat.slug)}
+                className={`transition ${draggedSlug === cat.slug ? 'bg-amber-50 opacity-60' : 'bg-white'}`}
+              >
+                <td className="px-3 py-4">
+                  <div className="flex items-center gap-1">
+                    <GripVertical
+                      size={18}
+                      className="cursor-move text-gray-400"
+                      title="টেনে উপরে/নিচে সরান"
+                    />
+                    <span className="w-4 text-xs font-semibold text-gray-500">{index + 1}</span>
+                    <div className="flex flex-col">
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(cat.slug, -1)}
+                        disabled={index === 0}
+                        className="text-gray-500 transition hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
+                        title="উপরে নিন"
+                        aria-label={`${cat.name} উপরে নিন`}
+                      >
+                        <ArrowUp size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveCategory(cat.slug, 1)}
+                        disabled={index === categories.length - 1}
+                        className="text-gray-500 transition hover:text-brand disabled:cursor-not-allowed disabled:opacity-30"
+                        title="নিচে নামান"
+                        aria-label={`${cat.name} নিচে নামান`}
+                      >
+                        <ArrowDown size={14} />
+                      </button>
+                    </div>
+                  </div>
+                </td>
                 <td className="px-6 py-4">
                   {cat.image ? <img src={cat.image} alt={cat.name} className="h-10 w-10 object-contain" /> : <div className="h-10 w-10 bg-gray-100 rounded-full" />}
                 </td>
