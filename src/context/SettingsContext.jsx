@@ -98,6 +98,15 @@ const defaultSettings = {
     ctaButton: 'Shop Now',
     ctaButtonBn: 'এখনই কিনুন',
     ctaHref: '/shop',
+    // Product page "Why buy from us" card. Editable from Admin → Site Content.
+    whyBuyTitle: 'Why buy from us',
+    whyBuyTitleBn: 'কেন আমাদের কাছ থেকে কিনবেন',
+    whyBuyPoints: [
+      { en: 'Direct sourcing, no middlemen', bn: 'সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই' },
+      { en: 'Checked before every dispatch', bn: 'প্রতিবার পাঠানোর আগে যাচাই' },
+      { en: 'Secure packaging, sealed products', bn: 'নিরাপদ প্যাকেজিং, সিলড পণ্য' },
+      { en: '7-day happy return policy', bn: '৭ দিনের হ্যাপি রিটার্ন নীতি' },
+    ],
   },
   
   // Delivery

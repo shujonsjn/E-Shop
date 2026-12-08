@@ -36,7 +36,7 @@ const ProductDetail = () => {
   const { isWishlisted, toggleWishlist } = useWishlist()
   const { user } = useAuth()
   const { getProductReviews, addReview, hasUserReviewed } = useReview()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
   const { settings } = useSettings()
 
   const product = getProduct(key)
@@ -78,6 +78,29 @@ const ProductDetail = () => {
   const rawDescription = tx(product.description, product.description_bn)
   const rawFeatures = tx(product.features, product.features_bn)
   const features = Array.isArray(rawFeatures) ? rawFeatures : rawFeatures ? [rawFeatures] : []
+
+  // "Why buy from us" is edited in Admin → Site Content. Missing or blank rows
+  // fall back to the built-in copy so the card is never empty.
+  const storedContent = settings.siteContent || {}
+  const defaultWhyBuyPoints = [
+    { en: 'Direct sourcing, no middlemen', bn: 'সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই' },
+    { en: 'Checked before every dispatch', bn: 'প্রতিবার পাঠানোর আগে যাচাই' },
+    { en: 'Secure packaging, sealed products', bn: 'নিরাপদ প্যাকেজিং, সিলড পণ্য' },
+    { en: '7-day happy return policy', bn: '৭ দিনের হ্যাপি রিটার্ন নীতি' },
+  ]
+  const pickPoint = (point) => String((isBn ? point?.bn || point?.en : point?.en || point?.bn) || '').trim()
+  const whyBuyPoints = (Array.isArray(storedContent.whyBuyPoints) && storedContent.whyBuyPoints.length
+    ? storedContent.whyBuyPoints
+    : defaultWhyBuyPoints
+  )
+    .map(pickPoint)
+    .filter(Boolean)
+  if (whyBuyPoints.length === 0) {
+    defaultWhyBuyPoints.forEach((point) => {
+      const text = pickPoint(point)
+      if (text) whyBuyPoints.push(text)
+    })
+  }
   const brandSlug = String(product.brand || '').toLowerCase().replace(/\s+/g, '-')
 
   const distribution = [5, 4, 3, 2, 1].map((star) => {
@@ -375,14 +398,14 @@ const ProductDetail = () => {
                   <RichText value={rawDescription} />
                 </div>
                 <div className="rounded-md bg-cream/70 p-4">
-                  <h4 className="text-[13px] font-bold text-ink">{tx('Why buy from us', 'কেন আমাদের কাছ থেকে কিনবেন')}</h4>
+                  <h4 className="text-[13px] font-bold text-ink">
+                    {tx(
+                      storedContent.whyBuyTitle || 'Why buy from us',
+                      storedContent.whyBuyTitleBn || 'কেন আমাদের কাছ থেকে কিনবেন'
+                    )}
+                  </h4>
                   <ul className="mt-2 space-y-2.5 text-[12px] text-ink-muted">
-                    {[
-                      tx('Direct sourcing, no middlemen', 'সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই'),
-                      tx('Checked before every dispatch', 'প্রতিবার পাঠানোর আগে যাচাই'),
-                      tx('Secure packaging, sealed products', 'নিরাপদ প্যাকেজিং, সিলড পণ্য'),
-                      tx('7-day happy return policy', '৭ দিনের হ্যাপি রিটার্ন নীতি'),
-                    ].map((item) => (
+                    {whyBuyPoints.map((item) => (
                       <li key={item} className="flex items-start gap-2">
                         <ShieldCheck size={14} className="mt-0.5 shrink-0 text-brand" />
                         {item}

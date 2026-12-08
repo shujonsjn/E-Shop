@@ -16,6 +16,35 @@ const AdminSiteContent = () => {
   const [heroForm, setHeroForm] = useState({ image: '', href: '', alt: '' })
   const [migrating, setMigrating] = useState(false)
 
+  // Editable "Why buy from us" card shown on the product detail page.
+  const whyBuyPoints = Array.isArray(settings.siteContent?.whyBuyPoints)
+    ? settings.siteContent.whyBuyPoints
+    : []
+  const updateWhyBuyPoint = (index, patch) => {
+    updateSiteContent({
+      whyBuyPoints: whyBuyPoints.map((point, i) => (i === index ? { ...point, ...patch } : point)),
+    })
+  }
+  const addWhyBuyPoint = () => {
+    updateSiteContent({ whyBuyPoints: [...whyBuyPoints, { en: '', bn: '' }] })
+  }
+  const removeWhyBuyPoint = (index) => {
+    updateSiteContent({ whyBuyPoints: whyBuyPoints.filter((_, i) => i !== index) })
+  }
+  const resetWhyBuyPoints = () => {
+    updateSiteContent({
+      whyBuyTitle: 'Why buy from us',
+      whyBuyTitleBn: 'কেন আমাদের কাছ থেকে কিনবেন',
+      whyBuyPoints: [
+        { en: 'Direct sourcing, no middlemen', bn: 'সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই' },
+        { en: 'Checked before every dispatch', bn: 'প্রতিবার পাঠানোর আগে যাচাই' },
+        { en: 'Secure packaging, sealed products', bn: 'নিরাপদ প্যাকেজিং, সিলড পণ্য' },
+        { en: '7-day happy return policy', bn: '৭ দিনের হ্যাপি রিটার্ন নীতি' },
+      ],
+    })
+    toast.success('ডিফল্ট লেখা ফিরিয়ে আনা হয়েছে — সেভ করতে ভুলবেন না')
+  }
+
   // Moves every base64 image currently stored in settings/products into the
   // public `media` bucket and swaps them for their URL. This is what keeps the
   // shared store rows small and localStorage under the browser quota.
@@ -278,6 +307,100 @@ const AdminSiteContent = () => {
             CTA-তে ফ্রি ডেলিভারির অঙ্ক লেখা থাকলে সেটি Delivery পেজের সীমার সাথে মিলিয়ে দেখানো হয়।
             সীমা 0 (বন্ধ) থাকলে ফ্রি ডেলিভারির দাবি বাদ দিয়ে শুধু &quot;ক্যাশ অন ডেলিভারি&quot; দেখাবে।
           </p>
+
+          <h3 className="text-lg font-bold mb-1 mt-6">পণ্যের পেজ — “কেন আমাদের কাছ থেকে কিনবেন”</h3>
+          <p className="text-sm text-gray-500 mb-4">
+            পণ্যের বিবরণ ট্যাবে ডান পাশের ছোট কার্ডটি এখান থেকে বদলাতে পারবেন। কোনো লেখা
+            খালি রাখলে সেখানে ডিফল্ট লেখা দেখাবে।
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+            <div>
+              <label className="block text-sm font-medium mb-1">শিরোনাম (ইংরেজি)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.whyBuyTitle ?? ''}
+                onChange={(e) => updateSiteContent({ whyBuyTitle: e.target.value })}
+                placeholder="Why buy from us"
+                className="w-full px-3 py-2 border rounded"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium mb-1">শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.whyBuyTitleBn ?? ''}
+                onChange={(e) => updateSiteContent({ whyBuyTitleBn: e.target.value })}
+                placeholder="কেন আমাদের কাছ থেকে কিনবেন"
+                className="w-full px-3 py-2 border rounded"
+              />
+            </div>
+          </div>
+          <div className="space-y-2">
+            {whyBuyPoints.map((point, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-1 gap-2 rounded border border-gray-200 bg-gray-50 p-3 md:grid-cols-[1fr_1fr_auto]"
+              >
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-500">
+                    পয়েন্ট {index + 1} (ইংরেজি)
+                  </label>
+                  <input
+                    type="text"
+                    value={point?.en ?? ''}
+                    onChange={(e) => updateWhyBuyPoint(index, { en: e.target.value })}
+                    placeholder="Direct sourcing, no middlemen"
+                    className="w-full px-3 py-2 border rounded bg-white text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-500">
+                    পয়েন্ট {index + 1} (বাংলা)
+                  </label>
+                  <input
+                    type="text"
+                    value={point?.bn ?? ''}
+                    onChange={(e) => updateWhyBuyPoint(index, { bn: e.target.value })}
+                    placeholder="সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই"
+                    className="w-full px-3 py-2 border rounded bg-white text-sm"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeWhyBuyPoint(index)}
+                  className="self-end justify-self-start rounded p-2 text-red-600 hover:bg-red-50 md:justify-self-end"
+                  title="এই পয়েন্টটি মুছুন"
+                  aria-label={`পয়েন্ট ${index + 1} মুছুন`}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+            {whyBuyPoints.length === 0 && (
+              <p className="rounded border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500">
+                কোনো পয়েন্ট নেই — সাইটে ডিফল্ট ৪টি পয়েন্ট দেখাবে। নিচের বাটনে চাপ দিয়ে যোগ করুন।
+              </p>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={addWhyBuyPoint}
+              className="inline-flex items-center gap-1 rounded border border-blue-200 bg-blue-50 px-3 py-2 text-sm font-medium text-blue-700 hover:bg-blue-100"
+            >
+              <Plus size={15} /> নতুন পয়েন্ট যোগ করুন
+            </button>
+            <button
+              type="button"
+              onClick={resetWhyBuyPoints}
+              className="text-sm font-medium text-blue-600 hover:text-blue-800"
+            >
+              ডিফল্ট লেখা ফিরিয়ে আনুন
+            </button>
+            <span className="text-xs text-gray-500">
+              পরিবর্তন লাইভ হবে উপরের “সেভ” বাটনে চাপলে।
+            </span>
+          </div>
         </div>
       )}
 
