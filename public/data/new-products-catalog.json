@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T06:55:35.913Z",
+  "generatedAt": "2026-12-09T06:58:27.449Z",
   "source": "https://resellkori.com (selected products)",
   "categories": [
     {
@@ -118,7 +118,7 @@
   "products": [
     {
       "id": 810001,
-      "createdAt": "2026-12-09T06:55:35.602Z",
+      "createdAt": "2026-12-09T06:58:27.156Z",
       "name": "A9 Wi-Fi Night Vision Mini IP Camera",
       "name_bn": "এ৯ ওয়াই-ফাই নাইট ভিশন মিনি আইপি ক্যামেরা",
       "slug": "a9-wi-fi-night-vision-mini-ip-camera-3",
@@ -154,7 +154,7 @@
     },
     {
       "id": 810002,
-      "createdAt": "2026-12-09T06:55:35.604Z",
+      "createdAt": "2026-12-09T06:58:27.158Z",
       "name": "Solar Rechargeable Emergency Light, 756A",
       "name_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (৭৫৬এ)",
       "slug": "solar-rechargeable-emergency-light-756a",
@@ -186,7 +186,7 @@
     },
     {
       "id": 810003,
-      "createdAt": "2026-12-09T06:55:35.605Z",
+      "createdAt": "2026-12-09T06:58:27.159Z",
       "name": "Mini Star Projector Night Light",
       "name_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট",
       "slug": "mini-star-projector-night-light",
@@ -216,7 +216,7 @@
     },
     {
       "id": 810004,
-      "createdAt": "2026-12-09T06:55:35.607Z",
+      "createdAt": "2026-12-09T06:58:27.160Z",
       "name": "NOHA Electric Kettle 1.8L 1500W – Stainless Steel Cordless Water Boiler, Fast Heating Kettle (Model: NH-EK 2716S)",
       "name_bn": "নোহা ইলেকট্রিক কেটলি ১.৮ লিটার ১৫০০ ওয়াট",
       "slug": "noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati",
@@ -250,7 +250,7 @@
     },
     {
       "id": 810005,
-      "createdAt": "2026-12-09T06:55:35.609Z",
+      "createdAt": "2026-12-09T06:58:27.161Z",
       "name": "Prestige Electric Kettle",
       "name_bn": "প্রেস্টিজ ইলেকট্রিক কেটলি",
       "slug": "prestige-electric-kettle",
@@ -288,7 +288,7 @@
     },
     {
       "id": 810006,
-      "createdAt": "2026-12-09T06:55:35.610Z",
+      "createdAt": "2026-12-09T06:58:27.162Z",
       "name": "MX-5500 EOS 8 Digits Price Tag Labeller – Manual Pricing Gun Machine with 21x12mm Labels & Ink Roller for Retail Store, Supershop & Business",
       "name_bn": "এমএক্স-৫৫০০ ইওএস ৮ ডিজিট প্রাইস ট্যাগ লেবেলার",
       "slug": "mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm",
@@ -324,7 +324,7 @@
     },
     {
       "id": 810007,
-      "createdAt": "2026-12-09T06:55:35.611Z",
+      "createdAt": "2026-12-09T06:58:27.163Z",
       "name": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call",
       "name_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস",
       "slug": "q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti",
@@ -358,7 +358,7 @@
     },
     {
       "id": 810008,
-      "createdAt": "2026-12-09T06:55:35.614Z",
+      "createdAt": "2026-12-09T06:58:27.165Z",
       "name": "Smart G63 Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging",
       "name_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার",
       "slug": "smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging",
@@ -392,7 +392,7 @@
     },
     {
       "id": 810009,
-      "createdAt": "2026-12-09T06:55:35.616Z",
+      "createdAt": "2026-12-09T06:58:27.182Z",
       "name": "HOCO W35 Max Airpods Max Design Wireless Headphone",
       "name_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন",
       "slug": "hoco-w35-max-airpods-max-design-wireless-headphone",
@@ -428,7 +428,7 @@
     },
     {
       "id": 810010,
-      "createdAt": "2026-12-09T06:55:35.913Z",
+      "createdAt": "2026-12-09T06:58:27.183Z",
       "name": "Extonic ET-C702 3-in-1 Air Cooling USB Fan – গরীবের এসি",
       "name_bn": "এক্সটনিক ইটি-সি৭০২ ৩-ইন-১ এয়ার কুলিং ইউএসবি ফ্যান (গরীবের এসি)",
       "slug": "extonic-et-c702-3-in-1-air-cooling-usb-fan",
@@ -463,6 +463,44 @@
       ],
       "description": "❄️ 3-in-1 Extonic ET-C702 Air Cooling USB Fan – গরীবের এসি ! ❄️\nগরমে শান্তির নিঃশ্বাস নিতে আপনার ঘরে থাকা উচিত এই অসাধারণ Extonic ET-C702 3-in-1 Air Cooler Fan । এটি একসাথে কাজ করে ফ্যান, হিউমিডিফায়ার এবং রঙিন LED লাইট হিসেবে – এক প্রোডাক্টে তিন সুবিধা!\n👉 আকর্ষণীয় ফিচার সমূহ:-\n– 💨 শক্তিশালী এয়ারফ্লো: ২.৫ মিটার পর্যন্ত বাতাস পৌঁছাতে সক্ষম – ঠান্ডা হাওয়া ছড়িয়ে পড়বে মুহূর্তেই।\n– 💧 সুপার মিস্ট ফাংশন: ৬০০ml পানির ট্যাংক থেকে প্রতি ঘণ্টায় ২২৫ml পর্যন্ত মিস্ট তৈরি হয় – বাতাসকে করে তোলে আরও সতেজ এসির মতো।\n– 🌈 মাল্টিকালার LED লাইট: রাত্রে চোখজুড়ানো রঙিন আলোয় ঘর করে তুলে স্নিগ্ধ ও সুন্দর।\n– 🔌 টাইপ-C চার্জিং: আধুনিক টাইপ-C প্লাগের মাধ্যমে সহজেই চার্জ ও চালানো যায়।\n– ⏰ স্মার্ট টাইমার: ২.৫ থেকে ১২ ঘণ্টা পর্যন্ত টাইমার সেট করে নিশ্চিন্তে ব্যবহার করা যাবে।\n– 🔋 পাওয়ার সাশ্রয়ী: 10W শক্তিতে চলে, তাই বিদ্যুৎ খরচও কম।\n* 📐সাইজ ও ডিজাইন: মাপ: 21cm x 9cm x 26cm\n👉 বর্তমানের এই তীব্র গরম থেকে বাঁচতে এখনই সংগ্রহ করুন Extonic ET-C702 এবং এই গরমে উপভোগ করুন এক নতুন ধরনের স্বস্তি ও স্টাইল!\nProduct Code-8659",
       "description_bn": "❄️ 3-in-1 Extonic ET-C702 Air Cooling USB Fan – গরীবের এসি ! ❄️\nগরমে শান্তির নিঃশ্বাস নিতে আপনার ঘরে থাকা উচিত এই অসাধারণ Extonic ET-C702 3-in-1 Air Cooler Fan । এটি একসাথে কাজ করে ফ্যান, হিউমিডিফায়ার এবং রঙিন LED লাইট হিসেবে – এক প্রোডাক্টে তিন সুবিধা!\n👉 আকর্ষণীয় ফিচার সমূহ:-\n– 💨 শক্তিশালী এয়ারফ্লো: ২.৫ মিটার পর্যন্ত বাতাস পৌঁছাতে সক্ষম – ঠান্ডা হাওয়া ছড়িয়ে পড়বে মুহূর্তেই।\n– 💧 সুপার মিস্ট ফাংশন: ৬০০ml পানির ট্যাংক থেকে প্রতি ঘণ্টায় ২২৫ml পর্যন্ত মিস্ট তৈরি হয় – বাতাসকে করে তোলে আরও সতেজ এসির মতো।\n– 🌈 মাল্টিকালার LED লাইট: রাত্রে চোখজুড়ানো রঙিন আলোয় ঘর করে তুলে স্নিগ্ধ ও সুন্দর।\n– 🔌 টাইপ-C চার্জিং: আধুনিক টাইপ-C প্লাগের মাধ্যমে সহজেই চার্জ ও চালানো যায়।\n– ⏰ স্মার্ট টাইমার: ২.৫ থেকে ১২ ঘণ্টা পর্যন্ত টাইমার সেট করে নিশ্চিন্তে ব্যবহার করা যাবে।\n– 🔋 পাওয়ার সাশ্রয়ী: 10W শক্তিতে চলে, তাই বিদ্যুৎ খরচও কম।\n* 📐সাইজ ও ডিজাইন: মাপ: 21cm x 9cm x 26cm\n👉 বর্তমানের এই তীব্র গরম থেকে বাঁচতে এখনই সংগ্রহ করুন Extonic ET-C702 এবং এই গরমে উপভোগ করুন এক নতুন ধরনের স্বস্তি ও স্টাইল!\nProduct Code-8659"
+    },
+    {
+      "id": 810011,
+      "createdAt": "2026-12-09T06:58:27.449Z",
+      "name": "Electric Folding Household Folder Clothes Washer Mini Laundry Small Washing Machine",
+      "name_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন (৬.৫ লিটার)",
+      "slug": "electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine",
+      "category": "home-appliances",
+      "subcategory": "washing-machine",
+      "brand": "",
+      "unit": "",
+      "price": 2250,
+      "buyPrice": 1550,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-1.jpg",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-2.jpg",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-3.png",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-4.png",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-5.png"
+      ],
+      "image": "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-1.jpg",
+      "gallery": [
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-1.jpg",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-2.jpg",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-3.png",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-4.png",
+        "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-5.png"
+      ],
+      "description": "washing capacity (kg)= type=Shoe Washer\nload type=Front Loading\ntub material=Plastic\ninstallation=Portable / Mini\napp-controlled=No\nautomatic type=Automatic\napplication=Hotel, Outdoor, Household\npower source=USB, Electric\nenergy efficiency rating=Grade 1\nHousing Material=Plastic\nafter-sales service provided=Return and Replacement\nprivate mold=No\nplace of origin=Guangdong, China\npower (w)=6\nItem=Washing Machine\nPower=6W\nTank=6.5L\nWeight=1.2kg\nFunction=Mini Washing Machine\nCharge plug=USB\nMaterial=ABS",
+      "description_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন — ভাঁজ করে সহজে সংরক্ষণ করা যায়, ৬.৫ লিটার ট্যাংক ও USB পাওয়ার। ছোট কাপড়, মোজা ও আন্ডারগার্মেন্টস ধোয়ার জন্য দারুণ উপযোগী।"
     }
   ]
 }
