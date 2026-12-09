@@ -252,6 +252,7 @@ const AdminProducts = () => {
   const catalogSources = [
     { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
     { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট', updateExisting: true },
+    { key: 'new', label: 'নতুন পণ্য', path: 'data/new-products-catalog.json', button: 'নতুন পণ্য ইমপোর্ট', updateExisting: true },
   ]
 
   return (

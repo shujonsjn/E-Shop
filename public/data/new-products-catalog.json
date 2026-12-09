@@ -1,0 +1,430 @@
+{
+  "generatedAt": "2026-12-09T06:33:51.510Z",
+  "source": "https://resellkori.com (selected products)",
+  "categories": [
+    {
+      "slug": "lifestyle-personal-care",
+      "name": "Lifestyle & Personal Care",
+      "name_bn": "লাইফস্টাইল ও পার্সোনাল কেয়ার",
+      "image": "",
+      "children": [
+        {
+          "slug": "cctv",
+          "name": "CCTV",
+          "name_bn": "সিসিটিভি"
+        },
+        {
+          "slug": "hair-dryer",
+          "name": "Hair Dryer",
+          "name_bn": "হেয়ার ড্রায়ার"
+        }
+      ]
+    },
+    {
+      "slug": "home-appliances",
+      "name": "Home Appliances",
+      "name_bn": "হোম অ্যাপ্লায়েন্স",
+      "image": "",
+      "children": [
+        {
+          "slug": "electric-iron",
+          "name": "Electric Iron",
+          "name_bn": "ইলেকট্রিক আয়রন"
+        },
+        {
+          "slug": "fan",
+          "name": "Fan",
+          "name_bn": "ফ্যান"
+        },
+        {
+          "slug": "mkb",
+          "name": "MKB",
+          "name_bn": "এমকেবি"
+        },
+        {
+          "slug": "room-comforter",
+          "name": "Room Comforter",
+          "name_bn": "রুম কমফোর্টার"
+        },
+        {
+          "slug": "washing-machine",
+          "name": "Washing Machine",
+          "name_bn": "ওয়াশিং মেশিন"
+        },
+        {
+          "slug": "water-purifier",
+          "name": "Water Purifier",
+          "name_bn": "ওয়াটার পিউরিফায়ার"
+        }
+      ]
+    },
+    {
+      "slug": "kitchen-appliances",
+      "name": "Kitchen appliances",
+      "name_bn": "কিচেন অ্যাপ্লায়েন্স",
+      "image": "",
+      "children": [
+        {
+          "slug": "rice-cooker",
+          "name": "Rice Cooker",
+          "name_bn": "রাইস কুকার"
+        },
+        {
+          "slug": "oven",
+          "name": "Oven",
+          "name_bn": "ওভেন"
+        },
+        {
+          "slug": "infrared-induction",
+          "name": "Infrared/Induction",
+          "name_bn": "ইনফ্রারেড/ইন্ডাকশন"
+        },
+        {
+          "slug": "kettle",
+          "name": "Kettle",
+          "name_bn": "কেটলি"
+        },
+        {
+          "slug": "blender-juicer",
+          "name": "Blender & Juicer",
+          "name_bn": "ব্লেন্ডার ও জুসার"
+        },
+        {
+          "slug": "air-fryer",
+          "name": "Air Fryer",
+          "name_bn": "এয়ার ফ্রায়ার"
+        }
+      ]
+    },
+    {
+      "slug": "tv-av",
+      "name": "TV & AV",
+      "name_bn": "টিভি ও এভি",
+      "image": "",
+      "children": [
+        {
+          "slug": "sound-system",
+          "name": "Sound System",
+          "name_bn": "সাউন্ড সিস্টেম"
+        },
+        {
+          "slug": "television",
+          "name": "Television",
+          "name_bn": "টেলিভিশন"
+        }
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": 810001,
+      "createdAt": "2026-12-09T06:33:51.499Z",
+      "name": "A9 Wi-Fi Night Vision Mini IP Camera",
+      "name_bn": "এ৯ ওয়াই-ফাই নাইট ভিশন মিনি আইপি ক্যামেরা",
+      "slug": "a9-wi-fi-night-vision-mini-ip-camera-3",
+      "category": "lifestyle-personal-care",
+      "subcategory": "cctv",
+      "brand": "",
+      "unit": "",
+      "price": 1200,
+      "buyPrice": 349,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-1.jpg",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-2.jpg",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-3.webp",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-4.jpg"
+      ],
+      "image": "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-1.jpg",
+      "gallery": [
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-1.jpg",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-2.jpg",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-3.webp",
+        "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-4.jpg"
+      ],
+      "description": "⚡ ১০৮০পি ফুল এইচডি রেজুলেশন ও ১৮০ ডিগ্রি ওয়াইড অ্যাঙ্গেল—এ৯ মিনি ওয়াইফাই ক্যামেরা দিয়ে আপনার প্রাঙ্গণ রাখুন ২৪/৭ সুরক্ষিত!\nমূল বৈশিষ্ট্যসমূহ (Key Features):\nউচ্চমানের ভিডিও কোয়ালিটি: এতে রয়েছে ১০৮০পি (1080p) হাই-ডেফিনিশন ভিডিও রেজুলেশন এবং ২ মেগাপিক্সেল সিএমওএস (CMOS) সেন্সর, যা অত্যন্ত স্পষ্ট ও নিখুঁত ফুটেজ প্রদান করে।\n১৮০° ওয়াইড অ্যাঙ্গেল ভিউ: এর প্রশস্ত ১৮০-ডিগ্রি ওয়াইড অ্যাঙ্গেল লেন্সটি রুম বা প্রাঙ্গণের চারপাশের অনেকটা জায়গা একসাথেই কভার করতে সক্ষম।\nইনফ্রারেড নাইট ভিশন: এতে থাকা ৬টি ইনফ্রারেড (IR) লাইটের সাহায্যে সম্পূর্ণ অন্ধকারের মধ্যেও ৫ থেকে ১০ মিটার দূর পর্যন্ত খুব স্পষ্ট ছবি বা ভিডিও ধারণ করা যায়।\nস্মার্ট মোশন ডিটেকশন: ক্যামেরার সামনে কোনো ধরনের নড়াচড়া বা সন্দেহজনক গতিবিধি শনাক্ত করলেই এটি সাথে সাথে সিগন্যাল বা অ্যালার্ট প্রদান করে।\nলুপ রেকর্ডিং সুবিধা: মেমোরি কার্ড ফুল হয়ে গেলেও চিন্তার কোনো কারণ নেই; লুপ রেকর্ডিং ফিচারের মাধ্যমে পুরনো ভিডিওর ওপর স্বয়ংক্রিয়ভাবে নতুন ভিডিও রেকর্ড হতে থাকে।\nব্যাটারি ও পাওয়ার ব্যাকআপ:\nরিচার্জেবল ব্যাটারি: ডিভাইসটিতে বিল্ট-ইন রিচার্জেবল ব্যাটারি রয়েছে, যা দিয়ে টানা ১ ঘণ্টা পর্যন্ত ওয়্যারলেসভাবে ভিডিও রেকর্ড করা যায়।\nনিরবচ্ছিন্ন ২৪/৭ ব্যাকআপ: ক্যামেরায় সরাসরি পাওয়ার কানেকশন যুক্ত থাকলে এটি ২৪ ঘণ্টা পর্যন্ত নিরবচ্ছিন্নভাবে চলতে পারে। এছাড়া বিদ্যুৎ চলে গেলে বা ওয়াইফাই ডিসকানেক্ট হলেও এটি অফলাইনে ১ ঘণ্টা ব্যাকআপ দিতে সক্ষম।\nআপনার পার্সোনাল সিকিউরিটি ও ইনডোর মনিটরিংয়ের চাহিদা পূরণে আজই সংগ্রহ করুন এই A9 Mini WiFi Security Camera-টি!",
+      "description_bn": "⚡ ১০৮০পি ফুল এইচডি রেজুলেশন ও ১৮০ ডিগ্রি ওয়াইড অ্যাঙ্গেল—এ৯ মিনি ওয়াইফাই ক্যামেরা দিয়ে আপনার প্রাঙ্গণ রাখুন ২৪/৭ সুরক্ষিত!\nমূল বৈশিষ্ট্যসমূহ (Key Features):\nউচ্চমানের ভিডিও কোয়ালিটি: এতে রয়েছে ১০৮০পি (1080p) হাই-ডেফিনিশন ভিডিও রেজুলেশন এবং ২ মেগাপিক্সেল সিএমওএস (CMOS) সেন্সর, যা অত্যন্ত স্পষ্ট ও নিখুঁত ফুটেজ প্রদান করে।\n১৮০° ওয়াইড অ্যাঙ্গেল ভিউ: এর প্রশস্ত ১৮০-ডিগ্রি ওয়াইড অ্যাঙ্গেল লেন্সটি রুম বা প্রাঙ্গণের চারপাশের অনেকটা জায়গা একসাথেই কভার করতে সক্ষম।\nইনফ্রারেড নাইট ভিশন: এতে থাকা ৬টি ইনফ্রারেড (IR) লাইটের সাহায্যে সম্পূর্ণ অন্ধকারের মধ্যেও ৫ থেকে ১০ মিটার দূর পর্যন্ত খুব স্পষ্ট ছবি বা ভিডিও ধারণ করা যায়।\nস্মার্ট মোশন ডিটেকশন: ক্যামেরার সামনে কোনো ধরনের নড়াচড়া বা সন্দেহজনক গতিবিধি শনাক্ত করলেই এটি সাথে সাথে সিগন্যাল বা অ্যালার্ট প্রদান করে।\nলুপ রেকর্ডিং সুবিধা: মেমোরি কার্ড ফুল হয়ে গেলেও চিন্তার কোনো কারণ নেই; লুপ রেকর্ডিং ফিচারের মাধ্যমে পুরনো ভিডিওর ওপর স্বয়ংক্রিয়ভাবে নতুন ভিডিও রেকর্ড হতে থাকে।\nব্যাটারি ও পাওয়ার ব্যাকআপ:\nরিচার্জেবল ব্যাটারি: ডিভাইসটিতে বিল্ট-ইন রিচার্জেবল ব্যাটারি রয়েছে, যা দিয়ে টানা ১ ঘণ্টা পর্যন্ত ওয়্যারলেসভাবে ভিডিও রেকর্ড করা যায়।\nনিরবচ্ছিন্ন ২৪/৭ ব্যাকআপ: ক্যামেরায় সরাসরি পাওয়ার কানেকশন যুক্ত থাকলে এটি ২৪ ঘণ্টা পর্যন্ত নিরবচ্ছিন্নভাবে চলতে পারে। এছাড়া বিদ্যুৎ চলে গেলে বা ওয়াইফাই ডিসকানেক্ট হলেও এটি অফলাইনে ১ ঘণ্টা ব্যাকআপ দিতে সক্ষম।\nআপনার পার্সোনাল সিকিউরিটি ও ইনডোর মনিটরিংয়ের চাহিদা পূরণে আজই সংগ্রহ করুন এই A9 Mini WiFi Security Camera-টি!"
+    },
+    {
+      "id": 810002,
+      "createdAt": "2026-12-09T06:33:51.502Z",
+      "name": "Solar Rechargeable Emergency Light, 756A",
+      "name_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (৭৫৬এ)",
+      "slug": "solar-rechargeable-emergency-light-756a",
+      "category": "home-appliances",
+      "subcategory": "",
+      "brand": "",
+      "unit": "",
+      "price": 1150,
+      "buyPrice": 880,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/solar-rechargeable-emergency-light-756a-1.webp",
+        "/images/products/new/solar-rechargeable-emergency-light-756a-2.webp"
+      ],
+      "image": "/images/products/new/solar-rechargeable-emergency-light-756a-1.webp",
+      "gallery": [
+        "/images/products/new/solar-rechargeable-emergency-light-756a-1.webp",
+        "/images/products/new/solar-rechargeable-emergency-light-756a-2.webp"
+      ],
+      "description": "Solar Rechargeable Emergency Light, 756A\nThe Solar Rechargeable Emergency Light, model 756A, is designed to provide reliable illumination during power outages and outdoor activities. This eco-friendly light harnesses solar energy, making it an energy-efficient and cost-effective lighting solution. Its portable design ensures convenience, whether used at home, camping, or during emergencies.\nKey Features\n– Solar Powered: Utilizes solar energy to recharge, reducing dependence on electricity.\n– Rechargeable Battery: Ensures long-lasting performance and multiple hours of usage after charging.\n– Portable Design: Lightweight and easy to carry, ideal for both indoor and outdoor use.\n– Bright Lighting: Provides ample brightness, illuminating dark spaces effectively.\n– Energy Efficient: Low power consumption for sustainable and eco-friendly use.\nSpecifications\n– Brand: Not specified\n– Model: 756A\n– Product Type: Solar Rechargeable Emergency Light\nPackage Includes\n– 1 × Solar Rechargeable Emergency Light\n– 1 × Charging Cable\nঅ্যাপ্লিকেশনটির নাম: Solar Rechargeable Emergency Light, 756A",
+      "description_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (মডেল ৭৫৬এ) — বিদ্যুৎ না থাকলেও ঘর, দোকান, অফিস বা ক্যাম্পিংয়ে নির্ভরযোগ্য আলো দেবে। সোলার প্যানেল দিয়ে চার্জ হয়, তাই বিদ্যুতের খরচ কম। বহনযোগ্য ডিজাইন, জরুরি ব্যবহারের জন্য উপযুক্ত।"
+    },
+    {
+      "id": 810003,
+      "createdAt": "2026-12-09T06:33:51.502Z",
+      "name": "Mini Star Projector Night Light",
+      "name_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট",
+      "slug": "mini-star-projector-night-light",
+      "category": "lifestyle-personal-care",
+      "subcategory": "",
+      "brand": "",
+      "unit": "",
+      "price": 1490,
+      "buyPrice": 980,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/mini-star-projector-night-light-1.webp"
+      ],
+      "image": "/images/products/new/mini-star-projector-night-light-1.webp",
+      "gallery": [
+        "/images/products/new/mini-star-projector-night-light-1.webp"
+      ],
+      "description": "Mini Star Projector Night Light Nebula Ceiling LED Lamp Starry Sky Ambient Lamp for Home Bedroom Decor\nTransform your home or bedroom into a mesmerizing celestial retreat with the Mini Star Projector Night Light Nebula Ceiling LED Lamp. This compact and stylish lamp projects vibrant starry skies and nebulae onto your ceiling, creating a soothing and enchanting atmosphere perfect for relaxation or sleep. With its ambient lighting effect, it doubles as both a decorative piece and a functional night light, making it ideal for children and adults alike.\nEasy to use and portable, this LED lamp fits seamlessly into any room, adding a magical touch that enhances your living space. Whether you’re setting a tranquil mood or adding unique decor, this star projector makes stargazing accessible from the comfort of your own home.\nKey Features\n– Starry Sky Projection: Projects a vivid, colorful night sky filled with stars and nebula patterns.\n– Ambient Lighting: Provides soft and calming illumination, perfect for bedtime or relaxation.\n– Compact Design: Small and lightweight, easy to place on any surface without clutter.\n– LED Technology: Energy-efficient and long-lasting lighting for extended use.\n– Versatile Use: Suitable for bedrooms, living rooms, or as a unique gift idea.\nSpecifications\n– Model: Mini Star Projector Night Light\n– Product Type: LED Ambient Lamp\nPackage Includes\n– 1 × Mini Star Projector Night Light Nebula Ceiling LED Lamp\nএই পণ্যটি আপনার বাড়ির এবং শয়নকক্ষের জন্য একটি চমৎকার ডেকারেশন ও আরামের জন্য উপযোগী।",
+      "description_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট — ঘরের সিলিং ও দেয়ালে তারা ও নেবুলার মতো আলো ফেলে রোমান্টিক, শান্ত ও আরামদায়ক পরিবেশ তৈরি করে। বেডরুম, লিভিং রুম বা বাচ্চাদের ঘরের জন্য দারুণ।"
+    },
+    {
+      "id": 810004,
+      "createdAt": "2026-12-09T06:33:51.503Z",
+      "name": "NOHA Electric Kettle 1.8L 1500W – Stainless Steel Cordless Water Boiler, Fast Heating Kettle (Model: NH-EK 2716S)",
+      "name_bn": "নোহা ইলেকট্রিক কেটলি ১.৮ লিটার ১৫০০ ওয়াট",
+      "slug": "noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati",
+      "category": "kitchen-appliances",
+      "subcategory": "kettle",
+      "brand": "",
+      "unit": "",
+      "price": 1550,
+      "buyPrice": 620,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-1.png",
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-2.png",
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-3.png"
+      ],
+      "image": "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-1.png",
+      "gallery": [
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-1.png",
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-2.png",
+        "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-3.png"
+      ],
+      "description": "NOHA Electric Kettle 1.8L 1500W – Premium Stainless Steel Cordless Water Boiler\nআপনার প্রতিদিনের চা, কফি ও গরম পানির প্রয়োজন মেটাতে নিয়ে আসুন NOHA Electric Kettle 1.8L 1500W। প্রিমিয়াম Stainless Steel Body, আধুনিক ডিজাইন এবং 1500W শক্তিশালী পাওয়ারের এই ইলেকট্রিক কেটলি পানি গরম করার কাজকে করে তুলবে আরও সহজ ও সুবিধাজনক।\nবাড়ি, অফিস কিংবা দৈনন্দিন ব্যবহারের জন্য 1.8 লিটার বড় ক্যাপাসিটির এই কেটলি হতে পারে আপনার রান্নাঘরের একটি প্রয়োজনীয় ইলেকট্রিক অ্যাপ্লায়েন্স।\n✨ Key Features & Benefits\nPowerful 1500W Performance: দ্রুত পানি গরম করার সুবিধা।\nLarge 1.8L Capacity: একসঙ্গে পর্যাপ্ত পরিমাণ পানি গরম করতে পারবেন।\nPremium Stainless Steel Body: টেকসই ও আকর্ষণীয় বডি ডিজাইন।\nDouble Wall System: অতিরিক্ত সুবিধাজনক ব্যবহারের জন্য ডাবল ওয়াল ডিজাইন।\nCordless Design: বেস থেকে কেটলি সহজে তুলে পানি ঢালা ও পরিবেশন করা যায়।\nDry-Boil Protection: পানি ছাড়া চালু হওয়ার ঝুঁকি থেকে সুরক্ষার সুবিধা।\nComfortable Handle: সহজে ধরা ও ব্যবহার করার জন্য সুবিধাজনক হ্যান্ডেল।\nMultipurpose Use: চা, কফি এবং অন্যান্য প্রয়োজনে গরম পানি তৈরির জন্য উপযোগী।\n☕ Why Choose NOHA Electric Kettle?\nপ্রতিদিনের চা ও কফি তৈরির প্রস্তুতি সহজ করে।\nপানি গরম করার জন্য আলাদা করে চুলা ব্যবহারের প্রয়োজন কমায়।\n1.8L ক্যাপাসিটির কারণে একসঙ্গে বেশি পানি গরম করা যায়।\nআধুনিক ও স্টাইলিশ ডিজাইন আপনার Kitchen-এর সৌন্দর্য বাড়ায়।\nবাসা, অফিস ও দৈনন্দিন ব্যবহারের জন্য উপযোগী।\n📦 Product Specifications\nSpecification\nDetails\nBrand\nNOHA\nModel\nNH-EK 2716S\nProduct Type\nElectric Water Kettle\nCapacity\n1.8 Liter\nPower\n1500W\nBody Material\nStainless Steel\nDesign\nCordless\nWall System\nDouble Wall\nSafety Feature\nDry-Boil Protection\nColor\nSilver & Black\nআপনার প্রতিদিনের Kitchen Experience-কে করুন আরও সহজ ও সুবিধাজনক।\nNOHA – A Brand You Can Trust!",
+      "description_bn": "NOHA Electric Kettle 1.8L 1500W – Premium Stainless Steel Cordless Water Boiler\nআপনার প্রতিদিনের চা, কফি ও গরম পানির প্রয়োজন মেটাতে নিয়ে আসুন NOHA Electric Kettle 1.8L 1500W। প্রিমিয়াম Stainless Steel Body, আধুনিক ডিজাইন এবং 1500W শক্তিশালী পাওয়ারের এই ইলেকট্রিক কেটলি পানি গরম করার কাজকে করে তুলবে আরও সহজ ও সুবিধাজনক।\nবাড়ি, অফিস কিংবা দৈনন্দিন ব্যবহারের জন্য 1.8 লিটার বড় ক্যাপাসিটির এই কেটলি হতে পারে আপনার রান্নাঘরের একটি প্রয়োজনীয় ইলেকট্রিক অ্যাপ্লায়েন্স।\n✨ Key Features & Benefits\nPowerful 1500W Performance: দ্রুত পানি গরম করার সুবিধা।\nLarge 1.8L Capacity: একসঙ্গে পর্যাপ্ত পরিমাণ পানি গরম করতে পারবেন।\nPremium Stainless Steel Body: টেকসই ও আকর্ষণীয় বডি ডিজাইন।\nDouble Wall System: অতিরিক্ত সুবিধাজনক ব্যবহারের জন্য ডাবল ওয়াল ডিজাইন।\nCordless Design: বেস থেকে কেটলি সহজে তুলে পানি ঢালা ও পরিবেশন করা যায়।\nDry-Boil Protection: পানি ছাড়া চালু হওয়ার ঝুঁকি থেকে সুরক্ষার সুবিধা।\nComfortable Handle: সহজে ধরা ও ব্যবহার করার জন্য সুবিধাজনক হ্যান্ডেল।\nMultipurpose Use: চা, কফি এবং অন্যান্য প্রয়োজনে গরম পানি তৈরির জন্য উপযোগী।\n☕ Why Choose NOHA Electric Kettle?\nপ্রতিদিনের চা ও কফি তৈরির প্রস্তুতি সহজ করে।\nপানি গরম করার জন্য আলাদা করে চুলা ব্যবহারের প্রয়োজন কমায়।\n1.8L ক্যাপাসিটির কারণে একসঙ্গে বেশি পানি গরম করা যায়।\nআধুনিক ও স্টাইলিশ ডিজাইন আপনার Kitchen-এর সৌন্দর্য বাড়ায়।\nবাসা, অফিস ও দৈনন্দিন ব্যবহারের জন্য উপযোগী।\n📦 Product Specifications\nSpecification\nDetails\nBrand\nNOHA\nModel\nNH-EK 2716S\nProduct Type\nElectric Water Kettle\nCapacity\n1.8 Liter\nPower\n1500W\nBody Material\nStainless Steel\nDesign\nCordless\nWall System\nDouble Wall\nSafety Feature\nDry-Boil Protection\nColor\nSilver & Black\nআপনার প্রতিদিনের Kitchen Experience-কে করুন আরও সহজ ও সুবিধাজনক।\nNOHA – A Brand You Can Trust!"
+    },
+    {
+      "id": 810005,
+      "createdAt": "2026-12-09T06:33:51.505Z",
+      "name": "Prestige Electric Kettle",
+      "name_bn": "প্রেস্টিজ ইলেকট্রিক কেটলি",
+      "slug": "prestige-electric-kettle",
+      "category": "kitchen-appliances",
+      "subcategory": "kettle",
+      "brand": "",
+      "unit": "",
+      "price": 1500,
+      "buyPrice": 895,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/prestige-electric-kettle-1.jpg",
+        "/images/products/new/prestige-electric-kettle-2.jpg",
+        "/images/products/new/prestige-electric-kettle-3.jpg",
+        "/images/products/new/prestige-electric-kettle-4.jpg",
+        "/images/products/new/prestige-electric-kettle-5.jpg"
+      ],
+      "image": "/images/products/new/prestige-electric-kettle-1.jpg",
+      "gallery": [
+        "/images/products/new/prestige-electric-kettle-1.jpg",
+        "/images/products/new/prestige-electric-kettle-2.jpg",
+        "/images/products/new/prestige-electric-kettle-3.jpg",
+        "/images/products/new/prestige-electric-kettle-4.jpg",
+        "/images/products/new/prestige-electric-kettle-5.jpg"
+      ],
+      "description": "☕ ঝটপট গরম পানি আর চায়ের পারফেক্ট সঙ্গী — Prestige Electric Kettle! ☕\nশীতের সকাল হোক বা ব্যস্ত বিকেল, এক কাপ পারফেক্ট চা কিংবা কফির জন্য এখন আর চুলার সামনে দাঁড়িয়ে অপেক্ষা করার দিন শেষ! আপনার লাইফস্টাইলকে আরো সহজ আর আধুনিক করতে নিয়ে এলো Prestige Electric Kettle (Model: MC/D-3888)।\nতাৎক্ষণিক গরম পানির প্রয়োজনে এই কেটলিটি হবে আপনার ঘরের সেরা সহকারী।\n✨ কেন বেছে নেবেন এই কেটলিটি?\n• ২.০ লিটার ধারণক্ষমতা: একসাথে পরিবারের সবার জন্য বা মেহমানদারিতে দারুণ কার্যকরী।\n• অটোমেটিক ওয়ার্মিং (≥55°C): পানি গরম হওয়ার পর স্বয়ংক্রিয়ভাবে একটি নির্দিষ্ট তাপমাত্রা ধরে রাখে।\n• কন্সিল্ড স্টেইনলেস স্টিল হিটিং এলিমেন্ট: ভেতরের হিটিং অংশটি ঢাকা থাকে, যা শতভাগ নিরাপদ এবং সহজে পরিষ্কার করা যায়।\n• ৩৬০° কর্ডলেস বডি: যেকোনো কোণ থেকে কেটলিটি সহজে ওঠানো এবং বসানো যায়।\n• উচ্চমানের স্টেইনলেস স্টিল: ভেতরের অংশ উন্নতমানের জং-রোধক স্টিল দিয়ে তৈরি, যা দীর্ঘস্থায়ী ও স্বাস্থ্যসম্মত।\n• তাইওয়ান টেকনোলজি: আধুনিক ও উন্নত প্রযুক্তির সমন্বয়ে তৈরি।",
+      "description_bn": "☕ ঝটপট গরম পানি আর চায়ের পারফেক্ট সঙ্গী — Prestige Electric Kettle! ☕\nশীতের সকাল হোক বা ব্যস্ত বিকেল, এক কাপ পারফেক্ট চা কিংবা কফির জন্য এখন আর চুলার সামনে দাঁড়িয়ে অপেক্ষা করার দিন শেষ! আপনার লাইফস্টাইলকে আরো সহজ আর আধুনিক করতে নিয়ে এলো Prestige Electric Kettle (Model: MC/D-3888)।\nতাৎক্ষণিক গরম পানির প্রয়োজনে এই কেটলিটি হবে আপনার ঘরের সেরা সহকারী।\n✨ কেন বেছে নেবেন এই কেটলিটি?\n• ২.০ লিটার ধারণক্ষমতা: একসাথে পরিবারের সবার জন্য বা মেহমানদারিতে দারুণ কার্যকরী।\n• অটোমেটিক ওয়ার্মিং (≥55°C): পানি গরম হওয়ার পর স্বয়ংক্রিয়ভাবে একটি নির্দিষ্ট তাপমাত্রা ধরে রাখে।\n• কন্সিল্ড স্টেইনলেস স্টিল হিটিং এলিমেন্ট: ভেতরের হিটিং অংশটি ঢাকা থাকে, যা শতভাগ নিরাপদ এবং সহজে পরিষ্কার করা যায়।\n• ৩৬০° কর্ডলেস বডি: যেকোনো কোণ থেকে কেটলিটি সহজে ওঠানো এবং বসানো যায়।\n• উচ্চমানের স্টেইনলেস স্টিল: ভেতরের অংশ উন্নতমানের জং-রোধক স্টিল দিয়ে তৈরি, যা দীর্ঘস্থায়ী ও স্বাস্থ্যসম্মত।\n• তাইওয়ান টেকনোলজি: আধুনিক ও উন্নত প্রযুক্তির সমন্বয়ে তৈরি।"
+    },
+    {
+      "id": 810006,
+      "createdAt": "2026-12-09T06:33:51.506Z",
+      "name": "MX-5500 EOS 8 Digits Price Tag Labeller – Manual Pricing Gun Machine with 21x12mm Labels & Ink Roller for Retail Store, Supershop & Business",
+      "name_bn": "এমএক্স-৫৫০০ ইওএস ৮ ডিজিট প্রাইস ট্যাগ লেবেলার",
+      "slug": "mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm",
+      "category": "lifestyle-personal-care",
+      "subcategory": "",
+      "brand": "",
+      "unit": "",
+      "price": 790,
+      "buyPrice": 600,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-1.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-2.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-3.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-4.png"
+      ],
+      "image": "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-1.png",
+      "gallery": [
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-1.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-2.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-3.png",
+        "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-4.png"
+      ],
+      "description": "মূল বৈশিষ্ট্য ও সুবিধাসমূহ:\nমসৃণ ও নির্ভুল পারফরম্যান্স: এটি অত্যন্ত মসৃণ ও নিখুঁতভাবে কাজ করে, ফলে খুব কম সময়ে শত শত পণ্যে লেবেল সাঁটানো সম্ভব হয়।\nঅরিজিনাল লেবেল ও ইঙ্ক রোলার: সেরা পারফরম্যান্সের জন্য এতে হলোগ্রাম যুক্ত অরিজিনাল লেবেল রোল ব্যবহার করা যায়। এতে ২০ মিমি সাইজের ইঙ্ক রোলার এবং ২১ x ১২ মিমি সাইজের প্রাইস লেবেল ব্যবহৃত হয়।\nকম্প্যাক্ট ও হ্যান্ডি সাইজ: এর আদর্শ মাত্রা ২৩ সেমি x ১৩.৫ সেমি হওয়ায় এটি হাতে ধরে কাজ করা অত্যন্ত আরামদায়ক এবং দীর্ঘক্ষণ ব্যবহারেও ক্লান্তি আসে না।\nকেন এটি আপনার ব্যবহার করা উচিত?\nসময় সাশ্রয়ী: এটি দিয়ে খুব কম সময়ে প্রচুর পণ্যে একযোগে লেবেল লাগানো সম্ভব।\nআপনার ব্যবসার হিসাব-নিকাশ ও পণ্যের ডিসপ্লেকে আরও গোছালো ও প্রফেশনাল করতে আজই সংগ্রহ করুন এই এমএক্স-৫৫০০ প্রাইস ট্যাগার মেশিনটি!",
+      "description_bn": "মূল বৈশিষ্ট্য ও সুবিধাসমূহ:\nমসৃণ ও নির্ভুল পারফরম্যান্স: এটি অত্যন্ত মসৃণ ও নিখুঁতভাবে কাজ করে, ফলে খুব কম সময়ে শত শত পণ্যে লেবেল সাঁটানো সম্ভব হয়।\nঅরিজিনাল লেবেল ও ইঙ্ক রোলার: সেরা পারফরম্যান্সের জন্য এতে হলোগ্রাম যুক্ত অরিজিনাল লেবেল রোল ব্যবহার করা যায়। এতে ২০ মিমি সাইজের ইঙ্ক রোলার এবং ২১ x ১২ মিমি সাইজের প্রাইস লেবেল ব্যবহৃত হয়।\nকম্প্যাক্ট ও হ্যান্ডি সাইজ: এর আদর্শ মাত্রা ২৩ সেমি x ১৩.৫ সেমি হওয়ায় এটি হাতে ধরে কাজ করা অত্যন্ত আরামদায়ক এবং দীর্ঘক্ষণ ব্যবহারেও ক্লান্তি আসে না।\nকেন এটি আপনার ব্যবহার করা উচিত?\nসময় সাশ্রয়ী: এটি দিয়ে খুব কম সময়ে প্রচুর পণ্যে একযোগে লেবেল লাগানো সম্ভব।\nআপনার ব্যবসার হিসাব-নিকাশ ও পণ্যের ডিসপ্লেকে আরও গোছালো ও প্রফেশনাল করতে আজই সংগ্রহ করুন এই এমএক্স-৫৫০০ প্রাইস ট্যাগার মেশিনটি!"
+    },
+    {
+      "id": 810007,
+      "createdAt": "2026-12-09T06:33:51.506Z",
+      "name": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call",
+      "name_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস",
+      "slug": "q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti",
+      "category": "tv-av",
+      "subcategory": "sound-system",
+      "brand": "",
+      "unit": "",
+      "price": 899,
+      "buyPrice": 662,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-1.jpg",
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-2.jpg",
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-3.png"
+      ],
+      "image": "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-1.jpg",
+      "gallery": [
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-1.jpg",
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-2.jpg",
+        "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-3.png"
+      ],
+      "description": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call\nName: Q71 CYXG wireless headphones With Digital Display Ear clip – Noise Reduction High-Definition Call\nActive Noise-Cancellation: Yes\nBT Wireless: Bluetooth v 5.49\nWaterproof Standard: IPX-4\nHeadphone form factor: Ear-clip\nCharging Interface Type: Type-C\nmaterial: Plastic\nprivate mold: Yes\nSound Quality: High Fidelity (Hi-Fi)\nBattery Life Ear-clip 6-8 hours\nBox Battery Life : 15-20 hours\nSpeaker Size: 6\nTouch screen: Yes\nbattery indicator: Digital Display\nOther features: None\nplace of origin: China\nSupport: IOS/Android/Windows\nBattery Charging Time: 1-2 hours\nBattery capacity(mah): 30-180mah",
+      "description_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস — ডিজিটাল ডিসপ্লে, নয়েজ রিডাকশন ও হাই-ডেফিনিশন কলসহ আরামদায়ক ইয়ার-ক্লিপ ডিজাইন। ব্লুটুথ ৫.৪৯, IPX-4 ওয়াটার রেজিস্ট্যান্স এবং ৬–৮ ঘণ্টা ব্যাটারি লাইফ।"
+    },
+    {
+      "id": 810008,
+      "createdAt": "2026-12-09T06:33:51.508Z",
+      "name": "Smart G63 Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging",
+      "name_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার",
+      "slug": "smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging",
+      "category": "tv-av",
+      "subcategory": "sound-system",
+      "brand": "",
+      "unit": "",
+      "price": 900,
+      "buyPrice": 520,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-1.jpg",
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-2.jpg",
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-3.jpg"
+      ],
+      "image": "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-1.jpg",
+      "gallery": [
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-1.jpg",
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-2.jpg",
+        "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-3.jpg"
+      ],
+      "description": "Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging\nIntelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging Price In Bangladesh\nFeatures\nSunrise Simulation\n256 Lightning Modes\nWireless Fast Charging\nDimmable\nAlarm Clock\nSound Machine\nSpecifications\nBluetooth Version: V5.2\nSpeaker Power: 3w\nBattery: 3.7V/300mA\nWireless Charging: 5w/10w\nSeven Color Selection\nUse Time: 2-3 Hours\nCharging Port: Type C\nCharging Input: 5v/2A\nDimension: 155x55x160mm",
+      "description_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার — RGB লাইট, ওয়্যারলেস চার্জিং, ঘড়ি ও অ্যালার্মসহ একাধিক ফিচার। ঘর, ডেস্ক বা গিফটের জন্য আকর্ষণীয়।"
+    },
+    {
+      "id": 810009,
+      "createdAt": "2026-12-09T06:33:51.510Z",
+      "name": "HOCO W35 Max Airpods Max Design Wireless Headphone",
+      "name_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন",
+      "slug": "hoco-w35-max-airpods-max-design-wireless-headphone",
+      "category": "tv-av",
+      "subcategory": "sound-system",
+      "brand": "",
+      "unit": "",
+      "price": 1500,
+      "buyPrice": 1050,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-1.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-2.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-3.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-4.jpg"
+      ],
+      "image": "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-1.jpg",
+      "gallery": [
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-1.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-2.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-3.jpg",
+        "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-4.jpg"
+      ],
+      "description": "Product details of HOCO W35 Max Airpods Max Design Wireless Headphone\nBrand: Hoco\nModel: W35 max\nBluetooth 5.3\nChip: jlac7006\nUse or tempo: 40 hours\nSpeaker Unit: 40mm diameter\nImpedance: 32Ω ±15%\nSensitivity: 98dB ±3dB\nFrequency Response: 20Hz~20,000Hz\nBluetooth Specifications: Bluetooth V5.3 Jerry JL7006F4\nSupported Protocols: A2DP, AVRCP, HSP, HFP\nTransmission Range: 10 meters\nTransmission Frequency: 2.4GHz\nCharging Voltage: DC 5V\nTalk Time: Approximately 90 hours\nMusic Time: 90 hours (at 80% volume)\nStandby Time: Over 200 hours\nBattery Capacity: 800mAh; Charging Time: About 2 hours\nProduct Net Weight: 262g\nProduct Size: 204 x 174 x 82mm.\nHOCO W35 Max Wireless Headphones. Ergonomic design, automatic fit, and fine-tuning design, comfortable to wear without pinching your ears. The retractable and rotating design highly conforms to the contours of the ears, providing a comfortable wearing experience. Using Bluetooth V5.3 low-power chip and 800mAH polymer battery, it can play continuously for 90 hours. Support Bluetooth, TF card, and AUX playback mode.40MM large dynamic unit, good low-frequency flexibility, distinct sound effects, bright vocals, and gentle and full brightness.",
+      "description_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন — AirPods Max-এর মতো প্রিমিয়াম ডিজাইন, ব্লুটুথ ৫.৩, ৪০ মিমি স্পিকার ও দীর্ঘ ব্যাটারি লাইফ। গান শোনা ও কলে জন্য আরামদায়ক।"
+    }
+  ]
+}
