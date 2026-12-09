@@ -153,7 +153,7 @@ const Products = () => {
   const isOffer = location.pathname.startsWith('/offer-zone')
   const q = isSearch ? searchParams.get('q') || '' : ''
   const [searchInput, setSearchInput] = useState(q)
-  const [sort, setSort] = useState(searchParams.get('sort') || (isOffer ? 'best' : 'default'))
+  const [sort, setSort] = useState(searchParams.get('sort') || 'default')
   const [selectedFlags, setSelectedFlags] = useState(
     searchParams.get('flag') ? [searchParams.get('flag')] : []
   )
