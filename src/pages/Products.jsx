@@ -11,6 +11,7 @@ import { useSettings } from '../context/SettingsContext'
 import { getFlashSaleProducts } from '../utils/flashSale'
 
 const PAGE_SIZE = 12
+const PAGE_WINDOW = 5
 
 // A new random order is chosen on every full page load, but stays the same
 // while the visitor moves between /shop pages or opens a product and comes
@@ -283,6 +284,14 @@ const Products = () => {
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
   const pageItems = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+  // Show only five page numbers at a time (1–5, 6–10, …) so a long catalogue
+  // does not produce a 24-button row. Previous/Next still move one page.
+  const windowStart = Math.floor((safePage - 1) / PAGE_WINDOW) * PAGE_WINDOW + 1
+  const windowEnd = Math.min(totalPages, windowStart + PAGE_WINDOW - 1)
+  const pageNumbers = Array.from(
+    { length: Math.max(0, windowEnd - windowStart + 1) },
+    (_, i) => windowStart + i
+  )
 
   const title = q
     ? `${t('shop.searchResults')} “${q}”`
@@ -496,7 +505,7 @@ const Products = () => {
                 >
                   {t('shop.previous')}
                 </button>
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((number) => (
+                {pageNumbers.map((number) => (
                   <button
                     key={number}
                     type="button"
