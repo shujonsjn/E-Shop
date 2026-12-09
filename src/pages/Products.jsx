@@ -12,6 +12,30 @@ import { getFlashSaleProducts } from '../utils/flashSale'
 
 const PAGE_SIZE = 12
 
+// A new random order is chosen on every full page load, but stays the same
+// while the visitor moves between /shop pages or opens a product and comes
+// back. Sorting by price/latest/best still overrides this.
+const SHOP_SHUFFLE_SEED = Math.random()
+
+const seededShuffle = (items, seed) => {
+  let state = Math.floor(seed * 4294967296) >>> 0
+  const random = () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const next = [...items]
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1))
+    const temp = next[i]
+    next[i] = next[j]
+    next[j] = temp
+  }
+  return next
+}
+
 const flagOptions = [
   { id: 'offered', en: 'On sale', bn: 'ছাড়ে আছে' },
   { id: 'best', en: 'Best selling', bn: 'বেস্ট সেলিং' },
@@ -151,6 +175,7 @@ const Products = () => {
 
   const isSearch = location.pathname.startsWith('/search')
   const isOffer = location.pathname.startsWith('/offer-zone')
+  const isShop = !isSearch && !isOffer && !categorySlug && !subSlug
   const q = isSearch ? searchParams.get('q') || '' : ''
   const [searchInput, setSearchInput] = useState(q)
   const [sort, setSort] = useState(searchParams.get('sort') || 'default')
@@ -228,6 +253,12 @@ const Products = () => {
     list = list.filter((p) => p.price >= min && p.price <= max && (max > 0 || min === 0))
 
     const sorted = [...list]
+    if (isShop && sort === 'default') {
+      // Randomised product order on the main /shop page. It is seeded so that
+      // paging, filters and re-renders keep the same order; the seed changes on
+      // a full page reload.
+      return seededShuffle(sorted, SHOP_SHUFFLE_SEED)
+    }
     if (sort === 'price-low') sorted.sort((a, b) => a.price - b.price)
     else if (sort === 'price-high') sorted.sort((a, b) => b.price - a.price)
     else if (sort === 'latest') sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
@@ -236,6 +267,7 @@ const Products = () => {
   }, [
     products,
     isOffer,
+    isShop,
     categorySlug,
     subSlug,
     q,
