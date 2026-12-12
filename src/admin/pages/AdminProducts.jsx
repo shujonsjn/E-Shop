@@ -55,7 +55,17 @@ const ProductSourceBadge = ({ product, origin }) => {
     product.importSource && typeof product.importSource === 'object' ? product.importSource : null
   const matched =
     origin.bySlug.get(product.slug) || origin.byName.get(normalizeName(product.name)) || null
-  const source = explicit || matched
+  const source =
+    explicit ||
+    matched ||
+    (product.sourceSite
+      ? {
+          key: 'new',
+          label: 'ক্যাটালগ',
+          site: product.sourceSite,
+          siteUrl: product.sourceUrl || '',
+        }
+      : null)
 
   if (!source) {
     return (
@@ -228,8 +238,8 @@ const AdminProducts = () => {
             const label = {
               key: source.key,
               label: source.label,
-              site: source.site,
-              siteUrl: source.siteUrl,
+              site: product.sourceSite || source.site,
+              siteUrl: product.sourceUrl || source.siteUrl,
             }
             if (product.slug && !bySlug.has(product.slug)) bySlug.set(product.slug, label)
             const nameKey = normalizeName(product.name)
@@ -350,8 +360,8 @@ const AdminProducts = () => {
           importSource: {
             key: source.key,
             label: source.label,
-            site: source.site,
-            siteUrl: source.siteUrl,
+            site: product.sourceSite || source.site,
+            siteUrl: product.sourceUrl || source.siteUrl,
             path: source.path,
             at: new Date().toISOString(),
           },
@@ -430,7 +440,7 @@ const AdminProducts = () => {
         <div>
           <p className="text-sm font-semibold text-gray-800">সোর্স নোট</p>
           <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
-            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
+            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com; resellerhubbd.com থেকে নেওয়া পণ্য (যেমন মিনি রুম হিটার) আলাদাভাবে resellerhubbd.com দেখাবে। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
           </p>
         </div>
       </div>

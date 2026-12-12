@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T07:03:26.962Z",
-  "source": "https://resellkori.com (selected products)",
+  "generatedAt": "2026-12-12T07:22:32.439Z",
+  "source": "https://resellkori.com and https://resellerhubbd.com (selected products)",
   "categories": [
     {
       "slug": "lifestyle-personal-care",
@@ -45,6 +45,11 @@
           "slug": "fan",
           "name": "Fan",
           "name_bn": "ফ্যান"
+        },
+        {
+          "slug": "room-heater",
+          "name": "Room Heater",
+          "name_bn": "রুম হিটার"
         },
         {
           "slug": "mkb",
@@ -128,7 +133,7 @@
   "products": [
     {
       "id": 810001,
-      "createdAt": "2026-12-12T07:03:26.924Z",
+      "createdAt": "2026-12-12T07:22:32.419Z",
       "name": "A9 Wi-Fi Night Vision Mini IP Camera",
       "name_bn": "এ৯ ওয়াই-ফাই নাইট ভিশন মিনি আইপি ক্যামেরা",
       "slug": "a9-wi-fi-night-vision-mini-ip-camera-3",
@@ -160,11 +165,13 @@
         "/images/products/new/a9-wi-fi-night-vision-mini-ip-camera-3-4.jpg"
       ],
       "description": "⚡ ১০৮০পি ফুল এইচডি রেজুলেশন ও ১৮০ ডিগ্রি ওয়াইড অ্যাঙ্গেল—এ৯ মিনি ওয়াইফাই ক্যামেরা দিয়ে আপনার প্রাঙ্গণ রাখুন ২৪/৭ সুরক্ষিত!\nমূল বৈশিষ্ট্যসমূহ (Key Features):\nউচ্চমানের ভিডিও কোয়ালিটি: এতে রয়েছে ১০৮০পি (1080p) হাই-ডেফিনিশন ভিডিও রেজুলেশন এবং ২ মেগাপিক্সেল সিএমওএস (CMOS) সেন্সর, যা অত্যন্ত স্পষ্ট ও নিখুঁত ফুটেজ প্রদান করে।\n১৮০° ওয়াইড অ্যাঙ্গেল ভিউ: এর প্রশস্ত ১৮০-ডিগ্রি ওয়াইড অ্যাঙ্গেল লেন্সটি রুম বা প্রাঙ্গণের চারপাশের অনেকটা জায়গা একসাথেই কভার করতে সক্ষম।\nইনফ্রারেড নাইট ভিশন: এতে থাকা ৬টি ইনফ্রারেড (IR) লাইটের সাহায্যে সম্পূর্ণ অন্ধকারের মধ্যেও ৫ থেকে ১০ মিটার দূর পর্যন্ত খুব স্পষ্ট ছবি বা ভিডিও ধারণ করা যায়।\nস্মার্ট মোশন ডিটেকশন: ক্যামেরার সামনে কোনো ধরনের নড়াচড়া বা সন্দেহজনক গতিবিধি শনাক্ত করলেই এটি সাথে সাথে সিগন্যাল বা অ্যালার্ট প্রদান করে।\nলুপ রেকর্ডিং সুবিধা: মেমোরি কার্ড ফুল হয়ে গেলেও চিন্তার কোনো কারণ নেই; লুপ রেকর্ডিং ফিচারের মাধ্যমে পুরনো ভিডিওর ওপর স্বয়ংক্রিয়ভাবে নতুন ভিডিও রেকর্ড হতে থাকে।\nব্যাটারি ও পাওয়ার ব্যাকআপ:\nরিচার্জেবল ব্যাটারি: ডিভাইসটিতে বিল্ট-ইন রিচার্জেবল ব্যাটারি রয়েছে, যা দিয়ে টানা ১ ঘণ্টা পর্যন্ত ওয়্যারলেসভাবে ভিডিও রেকর্ড করা যায়।\nনিরবচ্ছিন্ন ২৪/৭ ব্যাকআপ: ক্যামেরায় সরাসরি পাওয়ার কানেকশন যুক্ত থাকলে এটি ২৪ ঘণ্টা পর্যন্ত নিরবচ্ছিন্নভাবে চলতে পারে। এছাড়া বিদ্যুৎ চলে গেলে বা ওয়াইফাই ডিসকানেক্ট হলেও এটি অফলাইনে ১ ঘণ্টা ব্যাকআপ দিতে সক্ষম।\nআপনার পার্সোনাল সিকিউরিটি ও ইনডোর মনিটরিংয়ের চাহিদা পূরণে আজই সংগ্রহ করুন এই A9 Mini WiFi Security Camera-টি!",
-      "description_bn": "⚡ ১০৮০পি ফুল এইচডি রেজুলেশন ও ১৮০ ডিগ্রি ওয়াইড অ্যাঙ্গেল—এ৯ মিনি ওয়াইফাই ক্যামেরা দিয়ে আপনার প্রাঙ্গণ রাখুন ২৪/৭ সুরক্ষিত!\nমূল বৈশিষ্ট্যসমূহ (Key Features):\nউচ্চমানের ভিডিও কোয়ালিটি: এতে রয়েছে ১০৮০পি (1080p) হাই-ডেফিনিশন ভিডিও রেজুলেশন এবং ২ মেগাপিক্সেল সিএমওএস (CMOS) সেন্সর, যা অত্যন্ত স্পষ্ট ও নিখুঁত ফুটেজ প্রদান করে।\n১৮০° ওয়াইড অ্যাঙ্গেল ভিউ: এর প্রশস্ত ১৮০-ডিগ্রি ওয়াইড অ্যাঙ্গেল লেন্সটি রুম বা প্রাঙ্গণের চারপাশের অনেকটা জায়গা একসাথেই কভার করতে সক্ষম।\nইনফ্রারেড নাইট ভিশন: এতে থাকা ৬টি ইনফ্রারেড (IR) লাইটের সাহায্যে সম্পূর্ণ অন্ধকারের মধ্যেও ৫ থেকে ১০ মিটার দূর পর্যন্ত খুব স্পষ্ট ছবি বা ভিডিও ধারণ করা যায়।\nস্মার্ট মোশন ডিটেকশন: ক্যামেরার সামনে কোনো ধরনের নড়াচড়া বা সন্দেহজনক গতিবিধি শনাক্ত করলেই এটি সাথে সাথে সিগন্যাল বা অ্যালার্ট প্রদান করে।\nলুপ রেকর্ডিং সুবিধা: মেমোরি কার্ড ফুল হয়ে গেলেও চিন্তার কোনো কারণ নেই; লুপ রেকর্ডিং ফিচারের মাধ্যমে পুরনো ভিডিওর ওপর স্বয়ংক্রিয়ভাবে নতুন ভিডিও রেকর্ড হতে থাকে।\nব্যাটারি ও পাওয়ার ব্যাকআপ:\nরিচার্জেবল ব্যাটারি: ডিভাইসটিতে বিল্ট-ইন রিচার্জেবল ব্যাটারি রয়েছে, যা দিয়ে টানা ১ ঘণ্টা পর্যন্ত ওয়্যারলেসভাবে ভিডিও রেকর্ড করা যায়।\nনিরবচ্ছিন্ন ২৪/৭ ব্যাকআপ: ক্যামেরায় সরাসরি পাওয়ার কানেকশন যুক্ত থাকলে এটি ২৪ ঘণ্টা পর্যন্ত নিরবচ্ছিন্নভাবে চলতে পারে। এছাড়া বিদ্যুৎ চলে গেলে বা ওয়াইফাই ডিসকানেক্ট হলেও এটি অফলাইনে ১ ঘণ্টা ব্যাকআপ দিতে সক্ষম।\nআপনার পার্সোনাল সিকিউরিটি ও ইনডোর মনিটরিংয়ের চাহিদা পূরণে আজই সংগ্রহ করুন এই A9 Mini WiFi Security Camera-টি!"
+      "description_bn": "⚡ ১০৮০পি ফুল এইচডি রেজুলেশন ও ১৮০ ডিগ্রি ওয়াইড অ্যাঙ্গেল—এ৯ মিনি ওয়াইফাই ক্যামেরা দিয়ে আপনার প্রাঙ্গণ রাখুন ২৪/৭ সুরক্ষিত!\nমূল বৈশিষ্ট্যসমূহ (Key Features):\nউচ্চমানের ভিডিও কোয়ালিটি: এতে রয়েছে ১০৮০পি (1080p) হাই-ডেফিনিশন ভিডিও রেজুলেশন এবং ২ মেগাপিক্সেল সিএমওএস (CMOS) সেন্সর, যা অত্যন্ত স্পষ্ট ও নিখুঁত ফুটেজ প্রদান করে।\n১৮০° ওয়াইড অ্যাঙ্গেল ভিউ: এর প্রশস্ত ১৮০-ডিগ্রি ওয়াইড অ্যাঙ্গেল লেন্সটি রুম বা প্রাঙ্গণের চারপাশের অনেকটা জায়গা একসাথেই কভার করতে সক্ষম।\nইনফ্রারেড নাইট ভিশন: এতে থাকা ৬টি ইনফ্রারেড (IR) লাইটের সাহায্যে সম্পূর্ণ অন্ধকারের মধ্যেও ৫ থেকে ১০ মিটার দূর পর্যন্ত খুব স্পষ্ট ছবি বা ভিডিও ধারণ করা যায়।\nস্মার্ট মোশন ডিটেকশন: ক্যামেরার সামনে কোনো ধরনের নড়াচড়া বা সন্দেহজনক গতিবিধি শনাক্ত করলেই এটি সাথে সাথে সিগন্যাল বা অ্যালার্ট প্রদান করে।\nলুপ রেকর্ডিং সুবিধা: মেমোরি কার্ড ফুল হয়ে গেলেও চিন্তার কোনো কারণ নেই; লুপ রেকর্ডিং ফিচারের মাধ্যমে পুরনো ভিডিওর ওপর স্বয়ংক্রিয়ভাবে নতুন ভিডিও রেকর্ড হতে থাকে।\nব্যাটারি ও পাওয়ার ব্যাকআপ:\nরিচার্জেবল ব্যাটারি: ডিভাইসটিতে বিল্ট-ইন রিচার্জেবল ব্যাটারি রয়েছে, যা দিয়ে টানা ১ ঘণ্টা পর্যন্ত ওয়্যারলেসভাবে ভিডিও রেকর্ড করা যায়।\nনিরবচ্ছিন্ন ২৪/৭ ব্যাকআপ: ক্যামেরায় সরাসরি পাওয়ার কানেকশন যুক্ত থাকলে এটি ২৪ ঘণ্টা পর্যন্ত নিরবচ্ছিন্নভাবে চলতে পারে। এছাড়া বিদ্যুৎ চলে গেলে বা ওয়াইফাই ডিসকানেক্ট হলেও এটি অফলাইনে ১ ঘণ্টা ব্যাকআপ দিতে সক্ষম।\nআপনার পার্সোনাল সিকিউরিটি ও ইনডোর মনিটরিংয়ের চাহিদা পূরণে আজই সংগ্রহ করুন এই A9 Mini WiFi Security Camera-টি!",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810002,
-      "createdAt": "2026-12-12T07:03:26.926Z",
+      "createdAt": "2026-12-12T07:22:32.421Z",
       "name": "Solar Rechargeable Emergency Light, 756A",
       "name_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (৭৫৬এ)",
       "slug": "solar-rechargeable-emergency-light-756a",
@@ -192,11 +199,13 @@
         "/images/products/new/solar-rechargeable-emergency-light-756a-2.webp"
       ],
       "description": "Solar Rechargeable Emergency Light, 756A\nThe Solar Rechargeable Emergency Light, model 756A, is designed to provide reliable illumination during power outages and outdoor activities. This eco-friendly light harnesses solar energy, making it an energy-efficient and cost-effective lighting solution. Its portable design ensures convenience, whether used at home, camping, or during emergencies.\nKey Features\n– Solar Powered: Utilizes solar energy to recharge, reducing dependence on electricity.\n– Rechargeable Battery: Ensures long-lasting performance and multiple hours of usage after charging.\n– Portable Design: Lightweight and easy to carry, ideal for both indoor and outdoor use.\n– Bright Lighting: Provides ample brightness, illuminating dark spaces effectively.\n– Energy Efficient: Low power consumption for sustainable and eco-friendly use.\nSpecifications\n– Brand: Not specified\n– Model: 756A\n– Product Type: Solar Rechargeable Emergency Light\nPackage Includes\n– 1 × Solar Rechargeable Emergency Light\n– 1 × Charging Cable\nঅ্যাপ্লিকেশনটির নাম: Solar Rechargeable Emergency Light, 756A",
-      "description_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (মডেল ৭৫৬এ) — বিদ্যুৎ না থাকলেও ঘর, দোকান, অফিস বা ক্যাম্পিংয়ে নির্ভরযোগ্য আলো দেবে। সোলার প্যানেল দিয়ে চার্জ হয়, তাই বিদ্যুতের খরচ কম। বহনযোগ্য ডিজাইন, জরুরি ব্যবহারের জন্য উপযুক্ত।"
+      "description_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (মডেল ৭৫৬এ) — বিদ্যুৎ না থাকলেও ঘর, দোকান, অফিস বা ক্যাম্পিংয়ে নির্ভরযোগ্য আলো দেবে। সোলার প্যানেল দিয়ে চার্জ হয়, তাই বিদ্যুতের খরচ কম। বহনযোগ্য ডিজাইন, জরুরি ব্যবহারের জন্য উপযুক্ত।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810003,
-      "createdAt": "2026-12-12T07:03:26.926Z",
+      "createdAt": "2026-12-12T07:22:32.421Z",
       "name": "Mini Star Projector Night Light",
       "name_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট",
       "slug": "mini-star-projector-night-light",
@@ -222,11 +231,13 @@
         "/images/products/new/mini-star-projector-night-light-1.webp"
       ],
       "description": "Mini Star Projector Night Light Nebula Ceiling LED Lamp Starry Sky Ambient Lamp for Home Bedroom Decor\nTransform your home or bedroom into a mesmerizing celestial retreat with the Mini Star Projector Night Light Nebula Ceiling LED Lamp. This compact and stylish lamp projects vibrant starry skies and nebulae onto your ceiling, creating a soothing and enchanting atmosphere perfect for relaxation or sleep. With its ambient lighting effect, it doubles as both a decorative piece and a functional night light, making it ideal for children and adults alike.\nEasy to use and portable, this LED lamp fits seamlessly into any room, adding a magical touch that enhances your living space. Whether you’re setting a tranquil mood or adding unique decor, this star projector makes stargazing accessible from the comfort of your own home.\nKey Features\n– Starry Sky Projection: Projects a vivid, colorful night sky filled with stars and nebula patterns.\n– Ambient Lighting: Provides soft and calming illumination, perfect for bedtime or relaxation.\n– Compact Design: Small and lightweight, easy to place on any surface without clutter.\n– LED Technology: Energy-efficient and long-lasting lighting for extended use.\n– Versatile Use: Suitable for bedrooms, living rooms, or as a unique gift idea.\nSpecifications\n– Model: Mini Star Projector Night Light\n– Product Type: LED Ambient Lamp\nPackage Includes\n– 1 × Mini Star Projector Night Light Nebula Ceiling LED Lamp\nএই পণ্যটি আপনার বাড়ির এবং শয়নকক্ষের জন্য একটি চমৎকার ডেকারেশন ও আরামের জন্য উপযোগী।",
-      "description_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট — ঘরের সিলিং ও দেয়ালে তারা ও নেবুলার মতো আলো ফেলে রোমান্টিক, শান্ত ও আরামদায়ক পরিবেশ তৈরি করে। বেডরুম, লিভিং রুম বা বাচ্চাদের ঘরের জন্য দারুণ।"
+      "description_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট — ঘরের সিলিং ও দেয়ালে তারা ও নেবুলার মতো আলো ফেলে রোমান্টিক, শান্ত ও আরামদায়ক পরিবেশ তৈরি করে। বেডরুম, লিভিং রুম বা বাচ্চাদের ঘরের জন্য দারুণ।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810004,
-      "createdAt": "2026-12-12T07:03:26.928Z",
+      "createdAt": "2026-12-12T07:22:32.421Z",
       "name": "NOHA Electric Kettle 1.8L 1500W – Stainless Steel Cordless Water Boiler, Fast Heating Kettle (Model: NH-EK 2716S)",
       "name_bn": "নোহা ইলেকট্রিক কেটলি ১.৮ লিটার ১৫০০ ওয়াট",
       "slug": "noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati",
@@ -256,11 +267,13 @@
         "/images/products/new/noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati-3.png"
       ],
       "description": "NOHA Electric Kettle 1.8L 1500W – Premium Stainless Steel Cordless Water Boiler\nআপনার প্রতিদিনের চা, কফি ও গরম পানির প্রয়োজন মেটাতে নিয়ে আসুন NOHA Electric Kettle 1.8L 1500W। প্রিমিয়াম Stainless Steel Body, আধুনিক ডিজাইন এবং 1500W শক্তিশালী পাওয়ারের এই ইলেকট্রিক কেটলি পানি গরম করার কাজকে করে তুলবে আরও সহজ ও সুবিধাজনক।\nবাড়ি, অফিস কিংবা দৈনন্দিন ব্যবহারের জন্য 1.8 লিটার বড় ক্যাপাসিটির এই কেটলি হতে পারে আপনার রান্নাঘরের একটি প্রয়োজনীয় ইলেকট্রিক অ্যাপ্লায়েন্স।\n✨ Key Features & Benefits\nPowerful 1500W Performance: দ্রুত পানি গরম করার সুবিধা।\nLarge 1.8L Capacity: একসঙ্গে পর্যাপ্ত পরিমাণ পানি গরম করতে পারবেন।\nPremium Stainless Steel Body: টেকসই ও আকর্ষণীয় বডি ডিজাইন।\nDouble Wall System: অতিরিক্ত সুবিধাজনক ব্যবহারের জন্য ডাবল ওয়াল ডিজাইন।\nCordless Design: বেস থেকে কেটলি সহজে তুলে পানি ঢালা ও পরিবেশন করা যায়।\nDry-Boil Protection: পানি ছাড়া চালু হওয়ার ঝুঁকি থেকে সুরক্ষার সুবিধা।\nComfortable Handle: সহজে ধরা ও ব্যবহার করার জন্য সুবিধাজনক হ্যান্ডেল।\nMultipurpose Use: চা, কফি এবং অন্যান্য প্রয়োজনে গরম পানি তৈরির জন্য উপযোগী।\n☕ Why Choose NOHA Electric Kettle?\nপ্রতিদিনের চা ও কফি তৈরির প্রস্তুতি সহজ করে।\nপানি গরম করার জন্য আলাদা করে চুলা ব্যবহারের প্রয়োজন কমায়।\n1.8L ক্যাপাসিটির কারণে একসঙ্গে বেশি পানি গরম করা যায়।\nআধুনিক ও স্টাইলিশ ডিজাইন আপনার Kitchen-এর সৌন্দর্য বাড়ায়।\nবাসা, অফিস ও দৈনন্দিন ব্যবহারের জন্য উপযোগী।\n📦 Product Specifications\nSpecification\nDetails\nBrand\nNOHA\nModel\nNH-EK 2716S\nProduct Type\nElectric Water Kettle\nCapacity\n1.8 Liter\nPower\n1500W\nBody Material\nStainless Steel\nDesign\nCordless\nWall System\nDouble Wall\nSafety Feature\nDry-Boil Protection\nColor\nSilver & Black\nআপনার প্রতিদিনের Kitchen Experience-কে করুন আরও সহজ ও সুবিধাজনক।\nNOHA – A Brand You Can Trust!",
-      "description_bn": "NOHA Electric Kettle 1.8L 1500W – Premium Stainless Steel Cordless Water Boiler\nআপনার প্রতিদিনের চা, কফি ও গরম পানির প্রয়োজন মেটাতে নিয়ে আসুন NOHA Electric Kettle 1.8L 1500W। প্রিমিয়াম Stainless Steel Body, আধুনিক ডিজাইন এবং 1500W শক্তিশালী পাওয়ারের এই ইলেকট্রিক কেটলি পানি গরম করার কাজকে করে তুলবে আরও সহজ ও সুবিধাজনক।\nবাড়ি, অফিস কিংবা দৈনন্দিন ব্যবহারের জন্য 1.8 লিটার বড় ক্যাপাসিটির এই কেটলি হতে পারে আপনার রান্নাঘরের একটি প্রয়োজনীয় ইলেকট্রিক অ্যাপ্লায়েন্স।\n✨ Key Features & Benefits\nPowerful 1500W Performance: দ্রুত পানি গরম করার সুবিধা।\nLarge 1.8L Capacity: একসঙ্গে পর্যাপ্ত পরিমাণ পানি গরম করতে পারবেন।\nPremium Stainless Steel Body: টেকসই ও আকর্ষণীয় বডি ডিজাইন।\nDouble Wall System: অতিরিক্ত সুবিধাজনক ব্যবহারের জন্য ডাবল ওয়াল ডিজাইন।\nCordless Design: বেস থেকে কেটলি সহজে তুলে পানি ঢালা ও পরিবেশন করা যায়।\nDry-Boil Protection: পানি ছাড়া চালু হওয়ার ঝুঁকি থেকে সুরক্ষার সুবিধা।\nComfortable Handle: সহজে ধরা ও ব্যবহার করার জন্য সুবিধাজনক হ্যান্ডেল।\nMultipurpose Use: চা, কফি এবং অন্যান্য প্রয়োজনে গরম পানি তৈরির জন্য উপযোগী।\n☕ Why Choose NOHA Electric Kettle?\nপ্রতিদিনের চা ও কফি তৈরির প্রস্তুতি সহজ করে।\nপানি গরম করার জন্য আলাদা করে চুলা ব্যবহারের প্রয়োজন কমায়।\n1.8L ক্যাপাসিটির কারণে একসঙ্গে বেশি পানি গরম করা যায়।\nআধুনিক ও স্টাইলিশ ডিজাইন আপনার Kitchen-এর সৌন্দর্য বাড়ায়।\nবাসা, অফিস ও দৈনন্দিন ব্যবহারের জন্য উপযোগী।\n📦 Product Specifications\nSpecification\nDetails\nBrand\nNOHA\nModel\nNH-EK 2716S\nProduct Type\nElectric Water Kettle\nCapacity\n1.8 Liter\nPower\n1500W\nBody Material\nStainless Steel\nDesign\nCordless\nWall System\nDouble Wall\nSafety Feature\nDry-Boil Protection\nColor\nSilver & Black\nআপনার প্রতিদিনের Kitchen Experience-কে করুন আরও সহজ ও সুবিধাজনক।\nNOHA – A Brand You Can Trust!"
+      "description_bn": "NOHA Electric Kettle 1.8L 1500W – Premium Stainless Steel Cordless Water Boiler\nআপনার প্রতিদিনের চা, কফি ও গরম পানির প্রয়োজন মেটাতে নিয়ে আসুন NOHA Electric Kettle 1.8L 1500W। প্রিমিয়াম Stainless Steel Body, আধুনিক ডিজাইন এবং 1500W শক্তিশালী পাওয়ারের এই ইলেকট্রিক কেটলি পানি গরম করার কাজকে করে তুলবে আরও সহজ ও সুবিধাজনক।\nবাড়ি, অফিস কিংবা দৈনন্দিন ব্যবহারের জন্য 1.8 লিটার বড় ক্যাপাসিটির এই কেটলি হতে পারে আপনার রান্নাঘরের একটি প্রয়োজনীয় ইলেকট্রিক অ্যাপ্লায়েন্স।\n✨ Key Features & Benefits\nPowerful 1500W Performance: দ্রুত পানি গরম করার সুবিধা।\nLarge 1.8L Capacity: একসঙ্গে পর্যাপ্ত পরিমাণ পানি গরম করতে পারবেন।\nPremium Stainless Steel Body: টেকসই ও আকর্ষণীয় বডি ডিজাইন।\nDouble Wall System: অতিরিক্ত সুবিধাজনক ব্যবহারের জন্য ডাবল ওয়াল ডিজাইন।\nCordless Design: বেস থেকে কেটলি সহজে তুলে পানি ঢালা ও পরিবেশন করা যায়।\nDry-Boil Protection: পানি ছাড়া চালু হওয়ার ঝুঁকি থেকে সুরক্ষার সুবিধা।\nComfortable Handle: সহজে ধরা ও ব্যবহার করার জন্য সুবিধাজনক হ্যান্ডেল।\nMultipurpose Use: চা, কফি এবং অন্যান্য প্রয়োজনে গরম পানি তৈরির জন্য উপযোগী।\n☕ Why Choose NOHA Electric Kettle?\nপ্রতিদিনের চা ও কফি তৈরির প্রস্তুতি সহজ করে।\nপানি গরম করার জন্য আলাদা করে চুলা ব্যবহারের প্রয়োজন কমায়।\n1.8L ক্যাপাসিটির কারণে একসঙ্গে বেশি পানি গরম করা যায়।\nআধুনিক ও স্টাইলিশ ডিজাইন আপনার Kitchen-এর সৌন্দর্য বাড়ায়।\nবাসা, অফিস ও দৈনন্দিন ব্যবহারের জন্য উপযোগী।\n📦 Product Specifications\nSpecification\nDetails\nBrand\nNOHA\nModel\nNH-EK 2716S\nProduct Type\nElectric Water Kettle\nCapacity\n1.8 Liter\nPower\n1500W\nBody Material\nStainless Steel\nDesign\nCordless\nWall System\nDouble Wall\nSafety Feature\nDry-Boil Protection\nColor\nSilver & Black\nআপনার প্রতিদিনের Kitchen Experience-কে করুন আরও সহজ ও সুবিধাজনক।\nNOHA – A Brand You Can Trust!",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810005,
-      "createdAt": "2026-12-12T07:03:26.929Z",
+      "createdAt": "2026-12-12T07:22:32.422Z",
       "name": "Prestige Electric Kettle",
       "name_bn": "প্রেস্টিজ ইলেকট্রিক কেটলি",
       "slug": "prestige-electric-kettle",
@@ -294,11 +307,13 @@
         "/images/products/new/prestige-electric-kettle-5.jpg"
       ],
       "description": "☕ ঝটপট গরম পানি আর চায়ের পারফেক্ট সঙ্গী — Prestige Electric Kettle! ☕\nশীতের সকাল হোক বা ব্যস্ত বিকেল, এক কাপ পারফেক্ট চা কিংবা কফির জন্য এখন আর চুলার সামনে দাঁড়িয়ে অপেক্ষা করার দিন শেষ! আপনার লাইফস্টাইলকে আরো সহজ আর আধুনিক করতে নিয়ে এলো Prestige Electric Kettle (Model: MC/D-3888)।\nতাৎক্ষণিক গরম পানির প্রয়োজনে এই কেটলিটি হবে আপনার ঘরের সেরা সহকারী।\n✨ কেন বেছে নেবেন এই কেটলিটি?\n• ২.০ লিটার ধারণক্ষমতা: একসাথে পরিবারের সবার জন্য বা মেহমানদারিতে দারুণ কার্যকরী।\n• অটোমেটিক ওয়ার্মিং (≥55°C): পানি গরম হওয়ার পর স্বয়ংক্রিয়ভাবে একটি নির্দিষ্ট তাপমাত্রা ধরে রাখে।\n• কন্সিল্ড স্টেইনলেস স্টিল হিটিং এলিমেন্ট: ভেতরের হিটিং অংশটি ঢাকা থাকে, যা শতভাগ নিরাপদ এবং সহজে পরিষ্কার করা যায়।\n• ৩৬০° কর্ডলেস বডি: যেকোনো কোণ থেকে কেটলিটি সহজে ওঠানো এবং বসানো যায়।\n• উচ্চমানের স্টেইনলেস স্টিল: ভেতরের অংশ উন্নতমানের জং-রোধক স্টিল দিয়ে তৈরি, যা দীর্ঘস্থায়ী ও স্বাস্থ্যসম্মত।\n• তাইওয়ান টেকনোলজি: আধুনিক ও উন্নত প্রযুক্তির সমন্বয়ে তৈরি।",
-      "description_bn": "☕ ঝটপট গরম পানি আর চায়ের পারফেক্ট সঙ্গী — Prestige Electric Kettle! ☕\nশীতের সকাল হোক বা ব্যস্ত বিকেল, এক কাপ পারফেক্ট চা কিংবা কফির জন্য এখন আর চুলার সামনে দাঁড়িয়ে অপেক্ষা করার দিন শেষ! আপনার লাইফস্টাইলকে আরো সহজ আর আধুনিক করতে নিয়ে এলো Prestige Electric Kettle (Model: MC/D-3888)।\nতাৎক্ষণিক গরম পানির প্রয়োজনে এই কেটলিটি হবে আপনার ঘরের সেরা সহকারী।\n✨ কেন বেছে নেবেন এই কেটলিটি?\n• ২.০ লিটার ধারণক্ষমতা: একসাথে পরিবারের সবার জন্য বা মেহমানদারিতে দারুণ কার্যকরী।\n• অটোমেটিক ওয়ার্মিং (≥55°C): পানি গরম হওয়ার পর স্বয়ংক্রিয়ভাবে একটি নির্দিষ্ট তাপমাত্রা ধরে রাখে।\n• কন্সিল্ড স্টেইনলেস স্টিল হিটিং এলিমেন্ট: ভেতরের হিটিং অংশটি ঢাকা থাকে, যা শতভাগ নিরাপদ এবং সহজে পরিষ্কার করা যায়।\n• ৩৬০° কর্ডলেস বডি: যেকোনো কোণ থেকে কেটলিটি সহজে ওঠানো এবং বসানো যায়।\n• উচ্চমানের স্টেইনলেস স্টিল: ভেতরের অংশ উন্নতমানের জং-রোধক স্টিল দিয়ে তৈরি, যা দীর্ঘস্থায়ী ও স্বাস্থ্যসম্মত।\n• তাইওয়ান টেকনোলজি: আধুনিক ও উন্নত প্রযুক্তির সমন্বয়ে তৈরি।"
+      "description_bn": "☕ ঝটপট গরম পানি আর চায়ের পারফেক্ট সঙ্গী — Prestige Electric Kettle! ☕\nশীতের সকাল হোক বা ব্যস্ত বিকেল, এক কাপ পারফেক্ট চা কিংবা কফির জন্য এখন আর চুলার সামনে দাঁড়িয়ে অপেক্ষা করার দিন শেষ! আপনার লাইফস্টাইলকে আরো সহজ আর আধুনিক করতে নিয়ে এলো Prestige Electric Kettle (Model: MC/D-3888)।\nতাৎক্ষণিক গরম পানির প্রয়োজনে এই কেটলিটি হবে আপনার ঘরের সেরা সহকারী।\n✨ কেন বেছে নেবেন এই কেটলিটি?\n• ২.০ লিটার ধারণক্ষমতা: একসাথে পরিবারের সবার জন্য বা মেহমানদারিতে দারুণ কার্যকরী।\n• অটোমেটিক ওয়ার্মিং (≥55°C): পানি গরম হওয়ার পর স্বয়ংক্রিয়ভাবে একটি নির্দিষ্ট তাপমাত্রা ধরে রাখে।\n• কন্সিল্ড স্টেইনলেস স্টিল হিটিং এলিমেন্ট: ভেতরের হিটিং অংশটি ঢাকা থাকে, যা শতভাগ নিরাপদ এবং সহজে পরিষ্কার করা যায়।\n• ৩৬০° কর্ডলেস বডি: যেকোনো কোণ থেকে কেটলিটি সহজে ওঠানো এবং বসানো যায়।\n• উচ্চমানের স্টেইনলেস স্টিল: ভেতরের অংশ উন্নতমানের জং-রোধক স্টিল দিয়ে তৈরি, যা দীর্ঘস্থায়ী ও স্বাস্থ্যসম্মত।\n• তাইওয়ান টেকনোলজি: আধুনিক ও উন্নত প্রযুক্তির সমন্বয়ে তৈরি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810006,
-      "createdAt": "2026-12-12T07:03:26.930Z",
+      "createdAt": "2026-12-12T07:22:32.422Z",
       "name": "MX-5500 EOS 8 Digits Price Tag Labeller – Manual Pricing Gun Machine with 21x12mm Labels & Ink Roller for Retail Store, Supershop & Business",
       "name_bn": "এমএক্স-৫৫০০ ইওএস ৮ ডিজিট প্রাইস ট্যাগ লেবেলার",
       "slug": "mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm",
@@ -330,11 +345,13 @@
         "/images/products/new/mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm-4.png"
       ],
       "description": "মূল বৈশিষ্ট্য ও সুবিধাসমূহ:\nমসৃণ ও নির্ভুল পারফরম্যান্স: এটি অত্যন্ত মসৃণ ও নিখুঁতভাবে কাজ করে, ফলে খুব কম সময়ে শত শত পণ্যে লেবেল সাঁটানো সম্ভব হয়।\nঅরিজিনাল লেবেল ও ইঙ্ক রোলার: সেরা পারফরম্যান্সের জন্য এতে হলোগ্রাম যুক্ত অরিজিনাল লেবেল রোল ব্যবহার করা যায়। এতে ২০ মিমি সাইজের ইঙ্ক রোলার এবং ২১ x ১২ মিমি সাইজের প্রাইস লেবেল ব্যবহৃত হয়।\nকম্প্যাক্ট ও হ্যান্ডি সাইজ: এর আদর্শ মাত্রা ২৩ সেমি x ১৩.৫ সেমি হওয়ায় এটি হাতে ধরে কাজ করা অত্যন্ত আরামদায়ক এবং দীর্ঘক্ষণ ব্যবহারেও ক্লান্তি আসে না।\nকেন এটি আপনার ব্যবহার করা উচিত?\nসময় সাশ্রয়ী: এটি দিয়ে খুব কম সময়ে প্রচুর পণ্যে একযোগে লেবেল লাগানো সম্ভব।\nআপনার ব্যবসার হিসাব-নিকাশ ও পণ্যের ডিসপ্লেকে আরও গোছালো ও প্রফেশনাল করতে আজই সংগ্রহ করুন এই এমএক্স-৫৫০০ প্রাইস ট্যাগার মেশিনটি!",
-      "description_bn": "মূল বৈশিষ্ট্য ও সুবিধাসমূহ:\nমসৃণ ও নির্ভুল পারফরম্যান্স: এটি অত্যন্ত মসৃণ ও নিখুঁতভাবে কাজ করে, ফলে খুব কম সময়ে শত শত পণ্যে লেবেল সাঁটানো সম্ভব হয়।\nঅরিজিনাল লেবেল ও ইঙ্ক রোলার: সেরা পারফরম্যান্সের জন্য এতে হলোগ্রাম যুক্ত অরিজিনাল লেবেল রোল ব্যবহার করা যায়। এতে ২০ মিমি সাইজের ইঙ্ক রোলার এবং ২১ x ১২ মিমি সাইজের প্রাইস লেবেল ব্যবহৃত হয়।\nকম্প্যাক্ট ও হ্যান্ডি সাইজ: এর আদর্শ মাত্রা ২৩ সেমি x ১৩.৫ সেমি হওয়ায় এটি হাতে ধরে কাজ করা অত্যন্ত আরামদায়ক এবং দীর্ঘক্ষণ ব্যবহারেও ক্লান্তি আসে না।\nকেন এটি আপনার ব্যবহার করা উচিত?\nসময় সাশ্রয়ী: এটি দিয়ে খুব কম সময়ে প্রচুর পণ্যে একযোগে লেবেল লাগানো সম্ভব।\nআপনার ব্যবসার হিসাব-নিকাশ ও পণ্যের ডিসপ্লেকে আরও গোছালো ও প্রফেশনাল করতে আজই সংগ্রহ করুন এই এমএক্স-৫৫০০ প্রাইস ট্যাগার মেশিনটি!"
+      "description_bn": "মূল বৈশিষ্ট্য ও সুবিধাসমূহ:\nমসৃণ ও নির্ভুল পারফরম্যান্স: এটি অত্যন্ত মসৃণ ও নিখুঁতভাবে কাজ করে, ফলে খুব কম সময়ে শত শত পণ্যে লেবেল সাঁটানো সম্ভব হয়।\nঅরিজিনাল লেবেল ও ইঙ্ক রোলার: সেরা পারফরম্যান্সের জন্য এতে হলোগ্রাম যুক্ত অরিজিনাল লেবেল রোল ব্যবহার করা যায়। এতে ২০ মিমি সাইজের ইঙ্ক রোলার এবং ২১ x ১২ মিমি সাইজের প্রাইস লেবেল ব্যবহৃত হয়।\nকম্প্যাক্ট ও হ্যান্ডি সাইজ: এর আদর্শ মাত্রা ২৩ সেমি x ১৩.৫ সেমি হওয়ায় এটি হাতে ধরে কাজ করা অত্যন্ত আরামদায়ক এবং দীর্ঘক্ষণ ব্যবহারেও ক্লান্তি আসে না।\nকেন এটি আপনার ব্যবহার করা উচিত?\nসময় সাশ্রয়ী: এটি দিয়ে খুব কম সময়ে প্রচুর পণ্যে একযোগে লেবেল লাগানো সম্ভব।\nআপনার ব্যবসার হিসাব-নিকাশ ও পণ্যের ডিসপ্লেকে আরও গোছালো ও প্রফেশনাল করতে আজই সংগ্রহ করুন এই এমএক্স-৫৫০০ প্রাইস ট্যাগার মেশিনটি!",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810007,
-      "createdAt": "2026-12-12T07:03:26.931Z",
+      "createdAt": "2026-12-12T07:22:32.423Z",
       "name": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call",
       "name_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস",
       "slug": "q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti",
@@ -364,11 +381,13 @@
         "/images/products/new/q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti-3.png"
       ],
       "description": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call\nName: Q71 CYXG wireless headphones With Digital Display Ear clip – Noise Reduction High-Definition Call\nActive Noise-Cancellation: Yes\nBT Wireless: Bluetooth v 5.49\nWaterproof Standard: IPX-4\nHeadphone form factor: Ear-clip\nCharging Interface Type: Type-C\nmaterial: Plastic\nprivate mold: Yes\nSound Quality: High Fidelity (Hi-Fi)\nBattery Life Ear-clip 6-8 hours\nBox Battery Life : 15-20 hours\nSpeaker Size: 6\nTouch screen: Yes\nbattery indicator: Digital Display\nOther features: None\nplace of origin: China\nSupport: IOS/Android/Windows\nBattery Charging Time: 1-2 hours\nBattery capacity(mah): 30-180mah",
-      "description_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস — ডিজিটাল ডিসপ্লে, নয়েজ রিডাকশন ও হাই-ডেফিনিশন কলসহ আরামদায়ক ইয়ার-ক্লিপ ডিজাইন। ব্লুটুথ ৫.৪৯, IPX-4 ওয়াটার রেজিস্ট্যান্স এবং ৬–৮ ঘণ্টা ব্যাটারি লাইফ।"
+      "description_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস — ডিজিটাল ডিসপ্লে, নয়েজ রিডাকশন ও হাই-ডেফিনিশন কলসহ আরামদায়ক ইয়ার-ক্লিপ ডিজাইন। ব্লুটুথ ৫.৪৯, IPX-4 ওয়াটার রেজিস্ট্যান্স এবং ৬–৮ ঘণ্টা ব্যাটারি লাইফ।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810008,
-      "createdAt": "2026-12-12T07:03:26.934Z",
+      "createdAt": "2026-12-12T07:22:32.424Z",
       "name": "Smart G63 Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging",
       "name_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার",
       "slug": "smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging",
@@ -398,11 +417,13 @@
         "/images/products/new/smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging-3.jpg"
       ],
       "description": "Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging\nIntelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging Price In Bangladesh\nFeatures\nSunrise Simulation\n256 Lightning Modes\nWireless Fast Charging\nDimmable\nAlarm Clock\nSound Machine\nSpecifications\nBluetooth Version: V5.2\nSpeaker Power: 3w\nBattery: 3.7V/300mA\nWireless Charging: 5w/10w\nSeven Color Selection\nUse Time: 2-3 Hours\nCharging Port: Type C\nCharging Input: 5v/2A\nDimension: 155x55x160mm",
-      "description_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার — RGB লাইট, ওয়্যারলেস চার্জিং, ঘড়ি ও অ্যালার্মসহ একাধিক ফিচার। ঘর, ডেস্ক বা গিফটের জন্য আকর্ষণীয়।"
+      "description_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার — RGB লাইট, ওয়্যারলেস চার্জিং, ঘড়ি ও অ্যালার্মসহ একাধিক ফিচার। ঘর, ডেস্ক বা গিফটের জন্য আকর্ষণীয়।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810009,
-      "createdAt": "2026-12-12T07:03:26.935Z",
+      "createdAt": "2026-12-12T07:22:32.425Z",
       "name": "HOCO W35 Max Airpods Max Design Wireless Headphone",
       "name_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন",
       "slug": "hoco-w35-max-airpods-max-design-wireless-headphone",
@@ -434,11 +455,13 @@
         "/images/products/new/hoco-w35-max-airpods-max-design-wireless-headphone-4.jpg"
       ],
       "description": "Product details of HOCO W35 Max Airpods Max Design Wireless Headphone\nBrand: Hoco\nModel: W35 max\nBluetooth 5.3\nChip: jlac7006\nUse or tempo: 40 hours\nSpeaker Unit: 40mm diameter\nImpedance: 32Ω ±15%\nSensitivity: 98dB ±3dB\nFrequency Response: 20Hz~20,000Hz\nBluetooth Specifications: Bluetooth V5.3 Jerry JL7006F4\nSupported Protocols: A2DP, AVRCP, HSP, HFP\nTransmission Range: 10 meters\nTransmission Frequency: 2.4GHz\nCharging Voltage: DC 5V\nTalk Time: Approximately 90 hours\nMusic Time: 90 hours (at 80% volume)\nStandby Time: Over 200 hours\nBattery Capacity: 800mAh; Charging Time: About 2 hours\nProduct Net Weight: 262g\nProduct Size: 204 x 174 x 82mm.\nHOCO W35 Max Wireless Headphones. Ergonomic design, automatic fit, and fine-tuning design, comfortable to wear without pinching your ears. The retractable and rotating design highly conforms to the contours of the ears, providing a comfortable wearing experience. Using Bluetooth V5.3 low-power chip and 800mAH polymer battery, it can play continuously for 90 hours. Support Bluetooth, TF card, and AUX playback mode.40MM large dynamic unit, good low-frequency flexibility, distinct sound effects, bright vocals, and gentle and full brightness.",
-      "description_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন — AirPods Max-এর মতো প্রিমিয়াম ডিজাইন, ব্লুটুথ ৫.৩, ৪০ মিমি স্পিকার ও দীর্ঘ ব্যাটারি লাইফ। গান শোনা ও কলে জন্য আরামদায়ক।"
+      "description_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন — AirPods Max-এর মতো প্রিমিয়াম ডিজাইন, ব্লুটুথ ৫.৩, ৪০ মিমি স্পিকার ও দীর্ঘ ব্যাটারি লাইফ। গান শোনা ও কলে জন্য আরামদায়ক।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810010,
-      "createdAt": "2026-12-12T07:03:26.936Z",
+      "createdAt": "2026-12-12T07:22:32.426Z",
       "name": "Extonic ET-C702 3-in-1 Air Cooling USB Fan – গরীবের এসি",
       "name_bn": "এক্সটনিক ইটি-সি৭০২ ৩-ইন-১ এয়ার কুলিং ইউএসবি ফ্যান (গরীবের এসি)",
       "slug": "extonic-et-c702-3-in-1-air-cooling-usb-fan",
@@ -472,11 +495,13 @@
         "/images/products/new/extonic-et-c702-3-in-1-air-cooling-usb-fan-5.jpg"
       ],
       "description": "❄️ 3-in-1 Extonic ET-C702 Air Cooling USB Fan – গরীবের এসি ! ❄️\nগরমে শান্তির নিঃশ্বাস নিতে আপনার ঘরে থাকা উচিত এই অসাধারণ Extonic ET-C702 3-in-1 Air Cooler Fan । এটি একসাথে কাজ করে ফ্যান, হিউমিডিফায়ার এবং রঙিন LED লাইট হিসেবে – এক প্রোডাক্টে তিন সুবিধা!\n👉 আকর্ষণীয় ফিচার সমূহ:-\n– 💨 শক্তিশালী এয়ারফ্লো: ২.৫ মিটার পর্যন্ত বাতাস পৌঁছাতে সক্ষম – ঠান্ডা হাওয়া ছড়িয়ে পড়বে মুহূর্তেই।\n– 💧 সুপার মিস্ট ফাংশন: ৬০০ml পানির ট্যাংক থেকে প্রতি ঘণ্টায় ২২৫ml পর্যন্ত মিস্ট তৈরি হয় – বাতাসকে করে তোলে আরও সতেজ এসির মতো।\n– 🌈 মাল্টিকালার LED লাইট: রাত্রে চোখজুড়ানো রঙিন আলোয় ঘর করে তুলে স্নিগ্ধ ও সুন্দর।\n– 🔌 টাইপ-C চার্জিং: আধুনিক টাইপ-C প্লাগের মাধ্যমে সহজেই চার্জ ও চালানো যায়।\n– ⏰ স্মার্ট টাইমার: ২.৫ থেকে ১২ ঘণ্টা পর্যন্ত টাইমার সেট করে নিশ্চিন্তে ব্যবহার করা যাবে।\n– 🔋 পাওয়ার সাশ্রয়ী: 10W শক্তিতে চলে, তাই বিদ্যুৎ খরচও কম।\n* 📐সাইজ ও ডিজাইন: মাপ: 21cm x 9cm x 26cm\n👉 বর্তমানের এই তীব্র গরম থেকে বাঁচতে এখনই সংগ্রহ করুন Extonic ET-C702 এবং এই গরমে উপভোগ করুন এক নতুন ধরনের স্বস্তি ও স্টাইল!\nProduct Code-8659",
-      "description_bn": "❄️ 3-in-1 Extonic ET-C702 Air Cooling USB Fan – গরীবের এসি ! ❄️\nগরমে শান্তির নিঃশ্বাস নিতে আপনার ঘরে থাকা উচিত এই অসাধারণ Extonic ET-C702 3-in-1 Air Cooler Fan । এটি একসাথে কাজ করে ফ্যান, হিউমিডিফায়ার এবং রঙিন LED লাইট হিসেবে – এক প্রোডাক্টে তিন সুবিধা!\n👉 আকর্ষণীয় ফিচার সমূহ:-\n– 💨 শক্তিশালী এয়ারফ্লো: ২.৫ মিটার পর্যন্ত বাতাস পৌঁছাতে সক্ষম – ঠান্ডা হাওয়া ছড়িয়ে পড়বে মুহূর্তেই।\n– 💧 সুপার মিস্ট ফাংশন: ৬০০ml পানির ট্যাংক থেকে প্রতি ঘণ্টায় ২২৫ml পর্যন্ত মিস্ট তৈরি হয় – বাতাসকে করে তোলে আরও সতেজ এসির মতো।\n– 🌈 মাল্টিকালার LED লাইট: রাত্রে চোখজুড়ানো রঙিন আলোয় ঘর করে তুলে স্নিগ্ধ ও সুন্দর।\n– 🔌 টাইপ-C চার্জিং: আধুনিক টাইপ-C প্লাগের মাধ্যমে সহজেই চার্জ ও চালানো যায়।\n– ⏰ স্মার্ট টাইমার: ২.৫ থেকে ১২ ঘণ্টা পর্যন্ত টাইমার সেট করে নিশ্চিন্তে ব্যবহার করা যাবে।\n– 🔋 পাওয়ার সাশ্রয়ী: 10W শক্তিতে চলে, তাই বিদ্যুৎ খরচও কম।\n* 📐সাইজ ও ডিজাইন: মাপ: 21cm x 9cm x 26cm\n👉 বর্তমানের এই তীব্র গরম থেকে বাঁচতে এখনই সংগ্রহ করুন Extonic ET-C702 এবং এই গরমে উপভোগ করুন এক নতুন ধরনের স্বস্তি ও স্টাইল!\nProduct Code-8659"
+      "description_bn": "❄️ 3-in-1 Extonic ET-C702 Air Cooling USB Fan – গরীবের এসি ! ❄️\nগরমে শান্তির নিঃশ্বাস নিতে আপনার ঘরে থাকা উচিত এই অসাধারণ Extonic ET-C702 3-in-1 Air Cooler Fan । এটি একসাথে কাজ করে ফ্যান, হিউমিডিফায়ার এবং রঙিন LED লাইট হিসেবে – এক প্রোডাক্টে তিন সুবিধা!\n👉 আকর্ষণীয় ফিচার সমূহ:-\n– 💨 শক্তিশালী এয়ারফ্লো: ২.৫ মিটার পর্যন্ত বাতাস পৌঁছাতে সক্ষম – ঠান্ডা হাওয়া ছড়িয়ে পড়বে মুহূর্তেই।\n– 💧 সুপার মিস্ট ফাংশন: ৬০০ml পানির ট্যাংক থেকে প্রতি ঘণ্টায় ২২৫ml পর্যন্ত মিস্ট তৈরি হয় – বাতাসকে করে তোলে আরও সতেজ এসির মতো।\n– 🌈 মাল্টিকালার LED লাইট: রাত্রে চোখজুড়ানো রঙিন আলোয় ঘর করে তুলে স্নিগ্ধ ও সুন্দর।\n– 🔌 টাইপ-C চার্জিং: আধুনিক টাইপ-C প্লাগের মাধ্যমে সহজেই চার্জ ও চালানো যায়।\n– ⏰ স্মার্ট টাইমার: ২.৫ থেকে ১২ ঘণ্টা পর্যন্ত টাইমার সেট করে নিশ্চিন্তে ব্যবহার করা যাবে।\n– 🔋 পাওয়ার সাশ্রয়ী: 10W শক্তিতে চলে, তাই বিদ্যুৎ খরচও কম।\n* 📐সাইজ ও ডিজাইন: মাপ: 21cm x 9cm x 26cm\n👉 বর্তমানের এই তীব্র গরম থেকে বাঁচতে এখনই সংগ্রহ করুন Extonic ET-C702 এবং এই গরমে উপভোগ করুন এক নতুন ধরনের স্বস্তি ও স্টাইল!\nProduct Code-8659",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810011,
-      "createdAt": "2026-12-12T07:03:26.937Z",
+      "createdAt": "2026-12-12T07:22:32.426Z",
       "name": "Electric Folding Household Folder Clothes Washer Mini Laundry Small Washing Machine",
       "name_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন (৬.৫ লিটার)",
       "slug": "electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine",
@@ -510,11 +535,13 @@
         "/images/products/new/electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine-5.png"
       ],
       "description": "washing capacity (kg)= type=Shoe Washer\nload type=Front Loading\ntub material=Plastic\ninstallation=Portable / Mini\napp-controlled=No\nautomatic type=Automatic\napplication=Hotel, Outdoor, Household\npower source=USB, Electric\nenergy efficiency rating=Grade 1\nHousing Material=Plastic\nafter-sales service provided=Return and Replacement\nprivate mold=No\nplace of origin=Guangdong, China\npower (w)=6\nItem=Washing Machine\nPower=6W\nTank=6.5L\nWeight=1.2kg\nFunction=Mini Washing Machine\nCharge plug=USB\nMaterial=ABS",
-      "description_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন — ভাঁজ করে সহজে সংরক্ষণ করা যায়, ৬.৫ লিটার ট্যাংক ও USB পাওয়ার। ছোট কাপড়, মোজা ও আন্ডারগার্মেন্টস ধোয়ার জন্য দারুণ উপযোগী।"
+      "description_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন — ভাঁজ করে সহজে সংরক্ষণ করা যায়, ৬.৫ লিটার ট্যাংক ও USB পাওয়ার। ছোট কাপড়, মোজা ও আন্ডারগার্মেন্টস ধোয়ার জন্য দারুণ উপযোগী।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810012,
-      "createdAt": "2026-12-12T07:03:26.938Z",
+      "createdAt": "2026-12-12T07:22:32.427Z",
       "name": "Baseus Power Bank PPADM20S 20000mah Adaman Metal Fast Charging Black (22.5W)",
       "name_bn": "বেসিয়াস পাওয়ার ব্যাংক পিপিএডিএম২০এস ২০০০০mAh (২২.৫W)",
       "slug": "baseus-power-bank-ppadm20s-20000mah-adaman-metal-fast-charging-black-22-5w",
@@ -548,11 +575,13 @@
         "/images/products/new/baseus-power-bank-ppadm20s-20000mah-adaman-metal-fast-charging-black-22-5w-5.webp"
       ],
       "description": "Product Details\nমূল বৈশিষ্ট্যসমূহ: 20000mAh বিশাল ক্যাপাসিটি – সারা দিন চার্জের নিশ্চয়তা।\n22.5W সুপার ফাস্ট চার্জিং – সময় বাঁচান দ্রুত চার্জিং-এ। 3 পোর্ট আউটপুট – একসাথে একাধিক ডিভাইস চার্জ করুন।\nস্মার্ট প্রটেকশন – অতিরিক্ত চার্জ, তাপমাত্রা এবং শর্ট সার্কিট থেকে সুরক্ষা।\nসকল ডিভাইসের জন্য উপযুক্ত। আপনার পাওয়ার সঙ্গী, যেখানেই যান! আজই সংগ্রহ করুন।\n1.High Capacity : 20000mAh battery for long battery life, ideal for travel and extended use.\n2.Two-Way Quick Charge : PD3.0 + QC3.0 support for fast charging both ways.\n3.LED Digital Display : Real-time display of charging current, voltage, and battery level.\n4.High Power Output : 22.5W output supports Huawei SCP quick charging.\n5.Multiple Ports : Three inputs and three outputs for simultaneous multi-device charging.\n6.Broad Compatibility : Supports multiple fast charging protocols (PD3.0, QC3.0, FCP, AFC, MTK)\nReliable Baseus PPADM20S 20000mah Adaman Metal Fast Charging… engineered to keep you powered and connected on the go\nBuilt with sturdy construction that holds up well to regular use\nThoughtfully designed for easy, hassle-free use right out of the box\nA practical choice that fits a variety of everyday situations\nOffers solid value with dependable quality at a reasonable price\nColor Disclaimer: Minor color variation from the pictures shown is possible due to screen and lighting differences.",
-      "description_bn": "বেসিয়াস পাওয়ার ব্যাংক PPADM20S — ২০০০০mAh ক্যাপাসিটি, ২২.৫W সুপার ফাস্ট চার্জিং, PD3.0 + QC3.0, LED ডিজিটাল ডিসপ্লে এবং ৩টি ইনপুট/৩টি আউটপুট পোর্ট। একসাথে একাধিক ডিভাইস চার্জ করুন নিরাপদে।"
+      "description_bn": "বেসিয়াস পাওয়ার ব্যাংক PPADM20S — ২০০০০mAh ক্যাপাসিটি, ২২.৫W সুপার ফাস্ট চার্জিং, PD3.0 + QC3.0, LED ডিজিটাল ডিসপ্লে এবং ৩টি ইনপুট/৩টি আউটপুট পোর্ট। একসাথে একাধিক ডিভাইস চার্জ করুন নিরাপদে।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810013,
-      "createdAt": "2026-12-12T07:03:26.939Z",
+      "createdAt": "2026-12-12T07:22:32.428Z",
       "name": "Vision Evaporative Air cooler – 45 Super Cool",
       "name_bn": "ভিশন ইভাপোরেটিভ এয়ার কুলার – ৪৫ সুপার কুল",
       "slug": "vision-evaporative-air-cooler-45-super-cool",
@@ -580,11 +609,13 @@
         "/images/products/new/vision-evaporative-air-cooler-45-super-cool-2.webp"
       ],
       "description": "Vision Evaporative Air cooler-45 Super Cool\nItem code:873192\nBrand: Vision\nTempered Glass top\nThree side honeycomb\nAutomatic Swing air vent (left-right)\nTouch control panel\nRemote control\nIce Box: Yes\nWater level indicator\n12 Hr Timer\nThree speed setting\nWater tank: 28 Liters\nPower: 110W\nVoltage: 220-240V,50Hz\nMax wind speed:9.5m/s\nCoverage Area:40-60m²\nMax Air volume:6500m3/h\nNet Weight : 12.3kg\nGross Weight : 14.7kg\nNet Dimension (LxWxH) : 495x360x1020mm\nGross Dimension (LxWxH) : 525x400x1090mm",
-      "description_bn": "ভিশন ইভাপোরেটিভ এয়ার কুলার – ৪৫ সুপার কুল — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "ভিশন ইভাপোরেটিভ এয়ার কুলার – ৪৫ সুপার কুল — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810014,
-      "createdAt": "2026-12-12T07:03:26.939Z",
+      "createdAt": "2026-12-12T07:22:32.428Z",
       "name": "MINI AC Air Cooling 3 in 1",
       "name_bn": "মিনি এসি এয়ার কুলিং ৩-ইন-১",
       "slug": "mini-ac-air-cooling-3-in-1",
@@ -618,11 +649,13 @@
         "/images/products/new/mini-ac-air-cooling-3-in-1-5.jpeg"
       ],
       "description": "Air Cooler Fan 3 in 1 Mini Portable Fan Humidifier with 7 Colors LED Light Air Conditioner Cooler Water Cooling",
-      "description_bn": "মিনি এসি এয়ার কুলিং ৩-ইন-১ — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "মিনি এসি এয়ার কুলিং ৩-ইন-১ — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810015,
-      "createdAt": "2026-12-12T07:03:26.940Z",
+      "createdAt": "2026-12-12T07:22:32.429Z",
       "name": "Double Ended Spray AIR Cooler Fan",
       "name_bn": "ডাবল এন্ডেড স্প্রে এয়ার কুলার ফ্যান",
       "slug": "double-ended-spray-air-cooler-fan",
@@ -656,11 +689,13 @@
         "/images/products/new/double-ended-spray-air-cooler-fan-5.png"
       ],
       "description": "Double Ended Spray AIR Cooler Fan\n✅বিদ্যুৎ না থাকলেও আরামে থাকুন!\n♨️গরমে লোডশেডিংয়ে আর কষ্ট নয়!\n✅ডুয়াল হেড ফ্যান – দ্বিগুণ কুলিং পাওয়ার!\n✅রিমোট কন্ট্রোল – দূর থেকেই নিয়ন্ত্রণ করুন!\n✅পোর্টেবল ডিজাইন বাড়ি, অফিস বা ট্রিপ-যেখানেই যান, আরাম নিন!\n✅Dual-Sided Mist Cooling Fan: a humidifier design with two ends so that the cooling mist airflow is fast and can be helpful in any area at the best price of a mini fan in BD.\n✅Charging Spray fan anywhere: Outdoors or indoors, use this easy-to-charge portable cooling mist fan indoors, and it uses a USB to charge.\n✅Comfortable and Cool Air: Its cooling fan dispenses humidifier spray to add coolness to the air while also cooling the air in the room and making dry air feel comfortable in any room.\n✅Energy Saving Rechargeable Fan: An energy-saving rechargeable fan comes with a built-in rechargeable battery that you can run without a cord, giving you a reliable experience without needing much electricity.\n✅Mini Fan Best Price in BD: provides fundamental summer cooling features because of the mist and fan actions at a reasonable mini fan price in BD.\n✅Smart Cooling Fan Price in Bangladesh: A smart cooling fan is the best cooling solution with humidified air at homes, offices, or outdoors, and it is the best cooling fan price in Bangladesh.\nDouble Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan\nDelivery and Return Policy\n🚚 ডেলিভারি পদ্ধতি-\n🏡 ঢাকার বাইরেঃ দেশের সকল জেলা-উপজেলা এবং ইউনিয়ন পর্যায়ে পাচ্ছেন হোম ডেলিভারি সুবিধা।\n💰ডেলিভারী চার্জ-\n🚚 রিটার্ন পলিসি-",
-      "description_bn": "Double Ended Spray AIR Cooler Fan\n✅বিদ্যুৎ না থাকলেও আরামে থাকুন!\n♨️গরমে লোডশেডিংয়ে আর কষ্ট নয়!\n✅ডুয়াল হেড ফ্যান – দ্বিগুণ কুলিং পাওয়ার!\n✅রিমোট কন্ট্রোল – দূর থেকেই নিয়ন্ত্রণ করুন!\n✅পোর্টেবল ডিজাইন বাড়ি, অফিস বা ট্রিপ-যেখানেই যান, আরাম নিন!\n✅Dual-Sided Mist Cooling Fan: a humidifier design with two ends so that the cooling mist airflow is fast and can be helpful in any area at the best price of a mini fan in BD.\n✅Charging Spray fan anywhere: Outdoors or indoors, use this easy-to-charge portable cooling mist fan indoors, and it uses a USB to charge.\n✅Comfortable and Cool Air: Its cooling fan dispenses humidifier spray to add coolness to the air while also cooling the air in the room and making dry air feel comfortable in any room.\n✅Energy Saving Rechargeable Fan: An energy-saving rechargeable fan comes with a built-in rechargeable battery that you can run without a cord, giving you a reliable experience without needing much electricity.\n✅Mini Fan Best Price in BD: provides fundamental summer cooling features because of the mist and fan actions at a reasonable mini fan price in BD.\n✅Smart Cooling Fan Price in Bangladesh: A smart cooling fan is the best cooling solution with humidified air at homes, offices, or outdoors, and it is the best cooling fan price in Bangladesh.\nDouble Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan\nDelivery and Return Policy\n🚚 ডেলিভারি পদ্ধতি-\n🏡 ঢাকার বাইরেঃ দেশের সকল জেলা-উপজেলা এবং ইউনিয়ন পর্যায়ে পাচ্ছেন হোম ডেলিভারি সুবিধা।\n💰ডেলিভারী চার্জ-\n🚚 রিটার্ন পলিসি-"
+      "description_bn": "Double Ended Spray AIR Cooler Fan\n✅বিদ্যুৎ না থাকলেও আরামে থাকুন!\n♨️গরমে লোডশেডিংয়ে আর কষ্ট নয়!\n✅ডুয়াল হেড ফ্যান – দ্বিগুণ কুলিং পাওয়ার!\n✅রিমোট কন্ট্রোল – দূর থেকেই নিয়ন্ত্রণ করুন!\n✅পোর্টেবল ডিজাইন বাড়ি, অফিস বা ট্রিপ-যেখানেই যান, আরাম নিন!\n✅Dual-Sided Mist Cooling Fan: a humidifier design with two ends so that the cooling mist airflow is fast and can be helpful in any area at the best price of a mini fan in BD.\n✅Charging Spray fan anywhere: Outdoors or indoors, use this easy-to-charge portable cooling mist fan indoors, and it uses a USB to charge.\n✅Comfortable and Cool Air: Its cooling fan dispenses humidifier spray to add coolness to the air while also cooling the air in the room and making dry air feel comfortable in any room.\n✅Energy Saving Rechargeable Fan: An energy-saving rechargeable fan comes with a built-in rechargeable battery that you can run without a cord, giving you a reliable experience without needing much electricity.\n✅Mini Fan Best Price in BD: provides fundamental summer cooling features because of the mist and fan actions at a reasonable mini fan price in BD.\n✅Smart Cooling Fan Price in Bangladesh: A smart cooling fan is the best cooling solution with humidified air at homes, offices, or outdoors, and it is the best cooling fan price in Bangladesh.\nDouble Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan Double Ended Spray AIR Cooler Fan\nDelivery and Return Policy\n🚚 ডেলিভারি পদ্ধতি-\n🏡 ঢাকার বাইরেঃ দেশের সকল জেলা-উপজেলা এবং ইউনিয়ন পর্যায়ে পাচ্ছেন হোম ডেলিভারি সুবিধা।\n💰ডেলিভারী চার্জ-\n🚚 রিটার্ন পলিসি-",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810016,
-      "createdAt": "2026-12-12T07:03:26.941Z",
+      "createdAt": "2026-12-12T07:22:32.429Z",
       "name": "Mini Fan Very Stylish Rechargeable",
       "name_bn": "মিনি ফ্যান (রিচার্জেবল, স্টাইলিশ ডিজাইন)",
       "slug": "mini-fan-very-stylish-rechargeable-2",
@@ -694,11 +729,13 @@
         "/images/products/new/mini-fan-very-stylish-rechargeable-2-5.webp"
       ],
       "description": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan",
-      "description_bn": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan"
+      "description_bn": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810017,
-      "createdAt": "2026-12-12T07:03:26.942Z",
+      "createdAt": "2026-12-12T07:22:32.430Z",
       "name": "M11 Handheld Fan Portable Bladeless",
       "name_bn": "এম১১ হ্যান্ডহেল্ড পোর্টেবল ব্লেডলেস ফ্যান",
       "slug": "m11-handheld-fan-portable-bladeless-2",
@@ -732,11 +769,13 @@
         "/images/products/new/m11-handheld-fan-portable-bladeless-2-5.jpg"
       ],
       "description": "M11 Handheld Fan Portable Bladeless Mini rechargeable Fan\nIntelligent Digital Frewuency Conversion With 5 Levels\nProduct Model: NL-619\nproduct weight: 135kg\nInterface type: USB type -c\nInput power : 5v/0.5-1A\nOutput Power : 2-4V/2W\nBEttery Capacity : 1200mah\nDIital High Speed Fan",
-      "description_bn": "এম১১ হ্যান্ডহেল্ড পোর্টেবল ব্লেডলেস ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "এম১১ হ্যান্ডহেল্ড পোর্টেবল ব্লেডলেস ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810018,
-      "createdAt": "2026-12-12T07:03:26.943Z",
+      "createdAt": "2026-12-12T07:22:32.430Z",
       "name": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান",
       "name_bn": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান",
       "slug": "air-cooler-151172",
@@ -770,11 +809,13 @@
         "/images/products/new/air-cooler-151172-5.jpg"
       ],
       "description": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান\nপ্রচণ্ড গরমে স্বস্তির খোঁজে আর এদিক-ওদিক তাকাতে হবে না! নিয়ে এলাম শক্তিশালী বাতাসের নিশ্চয়তা দিতে Foldable Turbo Handheld Fan। ছোট এই ফ্যানটি আপনার পকেটে বা ছোট ব্যাগে অনায়াসেই জায়গা করে নেবে, কিন্তু এর বাতাস আপনাকে দিবে আস্ত একটি টেবিল ফ্যানের মতো অনুভূতি।\nকেন এটি আপনার জন্য সেরা পছন্দ?\nটার্বো উইন্ড টেকনোলজি: সাইজে ছোট হলেও এতে আছে পাওয়ারফুল টার্বো ইঞ্জিন, যা মুহূর্তেই আপনার চারপাশ ঠান্ডা করে দেবে।\n৫টি স্পিড লেভেল: আপনার প্রয়োজন অনুযায়ী বাতাস নিয়ন্ত্রণ করতে পারবেন। একদম হালকা থেকে শুরু করে সুপার ফাস্ট—সবই আছে এক বাটনে।\n১৮০° ফোল্ডিং ডিজাইন: ফ্যানটি ১৮০ ডিগ্রি পর্যন্ত বাঁকানো যায়। তাই হাতে ধরে রাখা ছাড়াও ভাঁজ করে টেবিলের ওপর রেখে ল্যাপটপে কাজ করা বা পড়ার সময় ব্যবহার করা যায় খুব সহজে।\nবিশাল ব্যাটারি ব্যাকআপ: দীর্ঘক্ষণ ব্যবহারের জন্য এতে রয়েছে শক্তিশালী রিচার্জেবল ব্যাটারি। একবার চার্জ দিলে নিশ্চিন্তে দীর্ঘ সময় ব্যবহার করতে পারবেন।\nহ্যান্ডস-ফ্রি সুবিধা: সাথে থাকা প্রিমিয়াম ল্যানইয়ার্ড বা ফিতা দিয়ে গলায় ঝুলিয়ে ব্যবহার করতে পারবেন, ফলে আপনার হাত থাকবে একদম ফ্রি।\nব্যবহারের ক্ষেত্র:\n✈️ ট্রাভেল বা আউটডোর অ্যাক্টিভিটিতে।\n🏢 অফিস বা ক্লাসরুমে।\n🍳 রান্নার সময় কিচেনে।\n🚶 রাস্তায় চলাচলের সময়।\nপ্যাকেজে যা যা থাকছে:\n১টি ফোল্ডেবল ফ্যান, ১টি টাইপ-সি চার্জিং কেবল এবং ১টি স্টাইলিশ ল্যানইয়ার্ড।\nProduct Code- 13258",
-      "description_bn": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান\nপ্রচণ্ড গরমে স্বস্তির খোঁজে আর এদিক-ওদিক তাকাতে হবে না! নিয়ে এলাম শক্তিশালী বাতাসের নিশ্চয়তা দিতে Foldable Turbo Handheld Fan। ছোট এই ফ্যানটি আপনার পকেটে বা ছোট ব্যাগে অনায়াসেই জায়গা করে নেবে, কিন্তু এর বাতাস আপনাকে দিবে আস্ত একটি টেবিল ফ্যানের মতো অনুভূতি।\nকেন এটি আপনার জন্য সেরা পছন্দ?\nটার্বো উইন্ড টেকনোলজি: সাইজে ছোট হলেও এতে আছে পাওয়ারফুল টার্বো ইঞ্জিন, যা মুহূর্তেই আপনার চারপাশ ঠান্ডা করে দেবে।\n৫টি স্পিড লেভেল: আপনার প্রয়োজন অনুযায়ী বাতাস নিয়ন্ত্রণ করতে পারবেন। একদম হালকা থেকে শুরু করে সুপার ফাস্ট—সবই আছে এক বাটনে।\n১৮০° ফোল্ডিং ডিজাইন: ফ্যানটি ১৮০ ডিগ্রি পর্যন্ত বাঁকানো যায়। তাই হাতে ধরে রাখা ছাড়াও ভাঁজ করে টেবিলের ওপর রেখে ল্যাপটপে কাজ করা বা পড়ার সময় ব্যবহার করা যায় খুব সহজে।\nবিশাল ব্যাটারি ব্যাকআপ: দীর্ঘক্ষণ ব্যবহারের জন্য এতে রয়েছে শক্তিশালী রিচার্জেবল ব্যাটারি। একবার চার্জ দিলে নিশ্চিন্তে দীর্ঘ সময় ব্যবহার করতে পারবেন।\nহ্যান্ডস-ফ্রি সুবিধা: সাথে থাকা প্রিমিয়াম ল্যানইয়ার্ড বা ফিতা দিয়ে গলায় ঝুলিয়ে ব্যবহার করতে পারবেন, ফলে আপনার হাত থাকবে একদম ফ্রি।\nব্যবহারের ক্ষেত্র:\n✈️ ট্রাভেল বা আউটডোর অ্যাক্টিভিটিতে।\n🏢 অফিস বা ক্লাসরুমে।\n🍳 রান্নার সময় কিচেনে।\n🚶 রাস্তায় চলাচলের সময়।\nপ্যাকেজে যা যা থাকছে:\n১টি ফোল্ডেবল ফ্যান, ১টি টাইপ-সি চার্জিং কেবল এবং ১টি স্টাইলিশ ল্যানইয়ার্ড।\nProduct Code- 13258"
+      "description_bn": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান\nপ্রচণ্ড গরমে স্বস্তির খোঁজে আর এদিক-ওদিক তাকাতে হবে না! নিয়ে এলাম শক্তিশালী বাতাসের নিশ্চয়তা দিতে Foldable Turbo Handheld Fan। ছোট এই ফ্যানটি আপনার পকেটে বা ছোট ব্যাগে অনায়াসেই জায়গা করে নেবে, কিন্তু এর বাতাস আপনাকে দিবে আস্ত একটি টেবিল ফ্যানের মতো অনুভূতি।\nকেন এটি আপনার জন্য সেরা পছন্দ?\nটার্বো উইন্ড টেকনোলজি: সাইজে ছোট হলেও এতে আছে পাওয়ারফুল টার্বো ইঞ্জিন, যা মুহূর্তেই আপনার চারপাশ ঠান্ডা করে দেবে।\n৫টি স্পিড লেভেল: আপনার প্রয়োজন অনুযায়ী বাতাস নিয়ন্ত্রণ করতে পারবেন। একদম হালকা থেকে শুরু করে সুপার ফাস্ট—সবই আছে এক বাটনে।\n১৮০° ফোল্ডিং ডিজাইন: ফ্যানটি ১৮০ ডিগ্রি পর্যন্ত বাঁকানো যায়। তাই হাতে ধরে রাখা ছাড়াও ভাঁজ করে টেবিলের ওপর রেখে ল্যাপটপে কাজ করা বা পড়ার সময় ব্যবহার করা যায় খুব সহজে।\nবিশাল ব্যাটারি ব্যাকআপ: দীর্ঘক্ষণ ব্যবহারের জন্য এতে রয়েছে শক্তিশালী রিচার্জেবল ব্যাটারি। একবার চার্জ দিলে নিশ্চিন্তে দীর্ঘ সময় ব্যবহার করতে পারবেন।\nহ্যান্ডস-ফ্রি সুবিধা: সাথে থাকা প্রিমিয়াম ল্যানইয়ার্ড বা ফিতা দিয়ে গলায় ঝুলিয়ে ব্যবহার করতে পারবেন, ফলে আপনার হাত থাকবে একদম ফ্রি।\nব্যবহারের ক্ষেত্র:\n✈️ ট্রাভেল বা আউটডোর অ্যাক্টিভিটিতে।\n🏢 অফিস বা ক্লাসরুমে।\n🍳 রান্নার সময় কিচেনে।\n🚶 রাস্তায় চলাচলের সময়।\nপ্যাকেজে যা যা থাকছে:\n১টি ফোল্ডেবল ফ্যান, ১টি টাইপ-সি চার্জিং কেবল এবং ১টি স্টাইলিশ ল্যানইয়ার্ড।\nProduct Code- 13258",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810019,
-      "createdAt": "2026-12-12T07:03:26.944Z",
+      "createdAt": "2026-12-12T07:22:32.431Z",
       "name": "গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান",
       "name_bn": "পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান (গরমে সেরা সমাধান)",
       "slug": "air-cooler-150802",
@@ -808,11 +849,13 @@
         "/images/products/new/air-cooler-150802-5.jpg"
       ],
       "description": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh",
-      "description_bn": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh"
+      "description_bn": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810020,
-      "createdAt": "2026-12-12T07:03:26.945Z",
+      "createdAt": "2026-12-12T07:22:32.431Z",
       "name": "Portable Light Humidifier Double-Ended Spray Fan",
       "name_bn": "পোর্টেবল লাইট হিউমিডিফায়ার ডাবল এন্ডেড স্প্রে ফ্যান",
       "slug": "portable-light-humidifier-double-ended-spray-fan-2",
@@ -846,11 +889,13 @@
         "/images/products/new/portable-light-humidifier-double-ended-spray-fan-2-5.webp"
       ],
       "description": "❄️ Portable Light Humidifier Double-Ended Spray Fan – গরমে নিয়ে আসুন আরামদায়ক ও ঠান্ডা পরিবেশ!🌬️\nসুন্দর ও বহনযোগ্য এই ডিভাইসটি আপনার ঘর বা অফিসে আনবে একনিমিষেই ঠান্ডা বাতাস এবং সজিবতা।\n👉এটার ফিচারস সমূহ:-\n🌀 ডাবল হেড স্প্রে: দুই পাশে স্প্রে করে সমানভাবে আর্দ্রতা ছড়ায় ।\n💦 পানি ধারণ ক্ষমতা: ৬০০ ml ধারণ ক্ষমতা যা দীর্ঘক্ষণ চলবে।\n🌬️৩ লেভেল ফ্যান স্পিড: আপনার পছন্দমতো বাতাসের গতি ব্যবহার করা যাবে।\n🌈 বিল্ট-ইন মাল্টি-কালার LED: যা রাতে চমৎকার রঙিন পরিবেশ তৈরি করে ।\n🔌 USB টাইপ-C চার্জিং: এটি USB রিচার্জেবল – যা বহুমুখী ব্যবহারের জন্য উপযোগী বাসা, অফিস বা ভ্রমণ – যেকোনো জায়গায়, যেকোনো সময় ব্যবহারযোগ্য ।\n👜 কমপ্যাক্ট ডিজাইন: সহজে বহনযোগ্য – অফিস, ট্রাভেল, হোস্টেল যেকোনো জায়গায় ।\n✅ স্পেসিফিকেশন:-\n– ব্র্যান্ড: FADIUMS\n– ফ্যান সাইজ: ২৬ ইঞ্চি\n– শক্তি: ১০W |\n– ভোল্টেজ: ৫V |\n– কারেন্ট: ২A\n– আয়তন: ৪১ x ১৩.৪ x ৪১ সেমি\n– ফ্যান স্পিড: ৩ লেভেল",
-      "description_bn": "❄️ Portable Light Humidifier Double-Ended Spray Fan – গরমে নিয়ে আসুন আরামদায়ক ও ঠান্ডা পরিবেশ!🌬️\nসুন্দর ও বহনযোগ্য এই ডিভাইসটি আপনার ঘর বা অফিসে আনবে একনিমিষেই ঠান্ডা বাতাস এবং সজিবতা।\n👉এটার ফিচারস সমূহ:-\n🌀 ডাবল হেড স্প্রে: দুই পাশে স্প্রে করে সমানভাবে আর্দ্রতা ছড়ায় ।\n💦 পানি ধারণ ক্ষমতা: ৬০০ ml ধারণ ক্ষমতা যা দীর্ঘক্ষণ চলবে।\n🌬️৩ লেভেল ফ্যান স্পিড: আপনার পছন্দমতো বাতাসের গতি ব্যবহার করা যাবে।\n🌈 বিল্ট-ইন মাল্টি-কালার LED: যা রাতে চমৎকার রঙিন পরিবেশ তৈরি করে ।\n🔌 USB টাইপ-C চার্জিং: এটি USB রিচার্জেবল – যা বহুমুখী ব্যবহারের জন্য উপযোগী বাসা, অফিস বা ভ্রমণ – যেকোনো জায়গায়, যেকোনো সময় ব্যবহারযোগ্য ।\n👜 কমপ্যাক্ট ডিজাইন: সহজে বহনযোগ্য – অফিস, ট্রাভেল, হোস্টেল যেকোনো জায়গায় ।\n✅ স্পেসিফিকেশন:-\n– ব্র্যান্ড: FADIUMS\n– ফ্যান সাইজ: ২৬ ইঞ্চি\n– শক্তি: ১০W |\n– ভোল্টেজ: ৫V |\n– কারেন্ট: ২A\n– আয়তন: ৪১ x ১৩.৪ x ৪১ সেমি\n– ফ্যান স্পিড: ৩ লেভেল"
+      "description_bn": "❄️ Portable Light Humidifier Double-Ended Spray Fan – গরমে নিয়ে আসুন আরামদায়ক ও ঠান্ডা পরিবেশ!🌬️\nসুন্দর ও বহনযোগ্য এই ডিভাইসটি আপনার ঘর বা অফিসে আনবে একনিমিষেই ঠান্ডা বাতাস এবং সজিবতা।\n👉এটার ফিচারস সমূহ:-\n🌀 ডাবল হেড স্প্রে: দুই পাশে স্প্রে করে সমানভাবে আর্দ্রতা ছড়ায় ।\n💦 পানি ধারণ ক্ষমতা: ৬০০ ml ধারণ ক্ষমতা যা দীর্ঘক্ষণ চলবে।\n🌬️৩ লেভেল ফ্যান স্পিড: আপনার পছন্দমতো বাতাসের গতি ব্যবহার করা যাবে।\n🌈 বিল্ট-ইন মাল্টি-কালার LED: যা রাতে চমৎকার রঙিন পরিবেশ তৈরি করে ।\n🔌 USB টাইপ-C চার্জিং: এটি USB রিচার্জেবল – যা বহুমুখী ব্যবহারের জন্য উপযোগী বাসা, অফিস বা ভ্রমণ – যেকোনো জায়গায়, যেকোনো সময় ব্যবহারযোগ্য ।\n👜 কমপ্যাক্ট ডিজাইন: সহজে বহনযোগ্য – অফিস, ট্রাভেল, হোস্টেল যেকোনো জায়গায় ।\n✅ স্পেসিফিকেশন:-\n– ব্র্যান্ড: FADIUMS\n– ফ্যান সাইজ: ২৬ ইঞ্চি\n– শক্তি: ১০W |\n– ভোল্টেজ: ৫V |\n– কারেন্ট: ২A\n– আয়তন: ৪১ x ১৩.৪ x ৪১ সেমি\n– ফ্যান স্পিড: ৩ লেভেল",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810021,
-      "createdAt": "2026-12-12T07:03:26.946Z",
+      "createdAt": "2026-12-12T07:22:32.432Z",
       "name": "Awei F29 ডেস্কটপ রিচার্জেবল ফ্যান",
       "name_bn": "আওয়েই এফ২৯ ডেস্কটপ রিচার্জেবল ফ্যান",
       "slug": "awei-f29-150776",
@@ -884,11 +929,13 @@
         "/images/products/new/awei-f29-150776-5.jpg"
       ],
       "description": "🌬️ গরমে স্বস্তির নতুন নাম – Awei F29 ডেস্কটপ রিচার্জেবল ফ্যান! 🔋\nছোট আকার, কিন্তু শক্তিশালী পারফরমেন্স! অফিস, ঘর বা পড়ার টেবিল – যেখানেই হোক, এই কমপ্যাক্ট ফ্যান দেবে আপনাকে শান্ত, ঠান্ডা বাতাস! 😍\n📌 কেন নিবেন Awei F29?\n✅ ৩৬০০mAh ব্যাটারি – একবার চার্জে চলে কয়েক ঘণ্টা।\n✅ ৩ গিয়ার স্পিড কন্ট্রোল – আপনার মুড অনুযায়ী বাতাস ।\n✅ ৯০° অস্কিলেশন – রুম জুড়ে সমানভাবে বাতাস ছড়িয়ে পড়ে।\n✅ ব্রাশলেস মটর – একদম নিঃশব্দে চলে।\n✅ টাইপ-C চার্জিং – ফাস্ট চার্জ, ঝামেলাবিহীন ব্যবহারের জন্য।\n✅ স্টাইলিশ ও হালকা – যা ডেস্কে দারুণ মানিয়ে যাবে।\n#AweiF29\n#RechargeableFan\n#SummerSolution\n#CoolAirAnywhere\n#SilentFan#SmartChoice\nFeatures\nDesktop fan with a 5.5-inch large panel for a generous air supply.\nFeatures a directly connected shaking head structure, ensuring stability and durability.\nThe panel can be adjusted to different angles, catering to the preferences of users with varying heights.\nEquipped with a high-speed brushless motor and a seven-blade fan, delivering powerful airflow.\nThree-speed settings are available for adjusting the fan speed.\nComes with a 3600mAh battery for extended usage ( Battery Back Up Depends on usage, Vary by users) You’ll get 1 hour to 5-6Hours Max depending on Fan Speed\nOffers a third gear wind speed shaking head option.\nThe shaking head angle range is 90 degrees, and the speed is 3600r/min.\nIncorporates a brushless servo motor for the shaking head mechanism.\nSpecifications\nBrand: Awei\nModel: F29\nBattery capacity: 3600mAh\nGear position: 3rd gear wind speed shaking head\nShake head angle range: 90 degrees Speed: 3600r/min\nShake head motor: brushless servo motor\nRated power: 4W\nCharging interface: Type-C\nProduct dimensions: 140 * 115 * 229mm",
-      "description_bn": "🌬️ গরমে স্বস্তির নতুন নাম – Awei F29 ডেস্কটপ রিচার্জেবল ফ্যান! 🔋\nছোট আকার, কিন্তু শক্তিশালী পারফরমেন্স! অফিস, ঘর বা পড়ার টেবিল – যেখানেই হোক, এই কমপ্যাক্ট ফ্যান দেবে আপনাকে শান্ত, ঠান্ডা বাতাস! 😍\n📌 কেন নিবেন Awei F29?\n✅ ৩৬০০mAh ব্যাটারি – একবার চার্জে চলে কয়েক ঘণ্টা।\n✅ ৩ গিয়ার স্পিড কন্ট্রোল – আপনার মুড অনুযায়ী বাতাস ।\n✅ ৯০° অস্কিলেশন – রুম জুড়ে সমানভাবে বাতাস ছড়িয়ে পড়ে।\n✅ ব্রাশলেস মটর – একদম নিঃশব্দে চলে।\n✅ টাইপ-C চার্জিং – ফাস্ট চার্জ, ঝামেলাবিহীন ব্যবহারের জন্য।\n✅ স্টাইলিশ ও হালকা – যা ডেস্কে দারুণ মানিয়ে যাবে।\n#AweiF29\n#RechargeableFan\n#SummerSolution\n#CoolAirAnywhere\n#SilentFan#SmartChoice\nFeatures\nDesktop fan with a 5.5-inch large panel for a generous air supply.\nFeatures a directly connected shaking head structure, ensuring stability and durability.\nThe panel can be adjusted to different angles, catering to the preferences of users with varying heights.\nEquipped with a high-speed brushless motor and a seven-blade fan, delivering powerful airflow.\nThree-speed settings are available for adjusting the fan speed.\nComes with a 3600mAh battery for extended usage ( Battery Back Up Depends on usage, Vary by users) You’ll get 1 hour to 5-6Hours Max depending on Fan Speed\nOffers a third gear wind speed shaking head option.\nThe shaking head angle range is 90 degrees, and the speed is 3600r/min.\nIncorporates a brushless servo motor for the shaking head mechanism.\nSpecifications\nBrand: Awei\nModel: F29\nBattery capacity: 3600mAh\nGear position: 3rd gear wind speed shaking head\nShake head angle range: 90 degrees Speed: 3600r/min\nShake head motor: brushless servo motor\nRated power: 4W\nCharging interface: Type-C\nProduct dimensions: 140 * 115 * 229mm"
+      "description_bn": "🌬️ গরমে স্বস্তির নতুন নাম – Awei F29 ডেস্কটপ রিচার্জেবল ফ্যান! 🔋\nছোট আকার, কিন্তু শক্তিশালী পারফরমেন্স! অফিস, ঘর বা পড়ার টেবিল – যেখানেই হোক, এই কমপ্যাক্ট ফ্যান দেবে আপনাকে শান্ত, ঠান্ডা বাতাস! 😍\n📌 কেন নিবেন Awei F29?\n✅ ৩৬০০mAh ব্যাটারি – একবার চার্জে চলে কয়েক ঘণ্টা।\n✅ ৩ গিয়ার স্পিড কন্ট্রোল – আপনার মুড অনুযায়ী বাতাস ।\n✅ ৯০° অস্কিলেশন – রুম জুড়ে সমানভাবে বাতাস ছড়িয়ে পড়ে।\n✅ ব্রাশলেস মটর – একদম নিঃশব্দে চলে।\n✅ টাইপ-C চার্জিং – ফাস্ট চার্জ, ঝামেলাবিহীন ব্যবহারের জন্য।\n✅ স্টাইলিশ ও হালকা – যা ডেস্কে দারুণ মানিয়ে যাবে।\n#AweiF29\n#RechargeableFan\n#SummerSolution\n#CoolAirAnywhere\n#SilentFan#SmartChoice\nFeatures\nDesktop fan with a 5.5-inch large panel for a generous air supply.\nFeatures a directly connected shaking head structure, ensuring stability and durability.\nThe panel can be adjusted to different angles, catering to the preferences of users with varying heights.\nEquipped with a high-speed brushless motor and a seven-blade fan, delivering powerful airflow.\nThree-speed settings are available for adjusting the fan speed.\nComes with a 3600mAh battery for extended usage ( Battery Back Up Depends on usage, Vary by users) You’ll get 1 hour to 5-6Hours Max depending on Fan Speed\nOffers a third gear wind speed shaking head option.\nThe shaking head angle range is 90 degrees, and the speed is 3600r/min.\nIncorporates a brushless servo motor for the shaking head mechanism.\nSpecifications\nBrand: Awei\nModel: F29\nBattery capacity: 3600mAh\nGear position: 3rd gear wind speed shaking head\nShake head angle range: 90 degrees Speed: 3600r/min\nShake head motor: brushless servo motor\nRated power: 4W\nCharging interface: Type-C\nProduct dimensions: 140 * 115 * 229mm",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810022,
-      "createdAt": "2026-12-12T07:03:26.946Z",
+      "createdAt": "2026-12-12T07:22:32.432Z",
       "name": "Mini fan",
       "name_bn": "মিনি ফ্যান",
       "slug": "mini-fan-3-150766",
@@ -918,11 +965,13 @@
         "/images/products/new/mini-fan-3-150766-3.jpg"
       ],
       "description": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable",
-      "description_bn": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable"
+      "description_bn": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810023,
-      "createdAt": "2026-12-12T07:03:26.947Z",
+      "createdAt": "2026-12-12T07:22:32.432Z",
       "name": "Foldable Powerful Winds Turbo Fan",
       "name_bn": "ফোল্ডেবল পাওয়ারফুল উইন্ডস টার্বো ফ্যান",
       "slug": "foldable-powerful-winds-turbo-fan-3",
@@ -956,11 +1005,13 @@
         "/images/products/new/foldable-powerful-winds-turbo-fan-3-5.jpg"
       ],
       "description": "Foldable Powerful Winds Turbo Fan\nType: Folding Handheld Fan\nBattery: Built-in 1800mAh rechargeable battery\nSpeed Levels: 5 adjustable speeds\nDesign: 180° folding with compact, portable build\nCharging: Type-C interface for fast charging\nSpecial Feature: Lanyard for hands-free use\nApplications: Travel, outdoor activities, home, or office use",
-      "description_bn": "ফোল্ডেবল পাওয়ারফুল উইন্ডস টার্বো ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "ফোল্ডেবল পাওয়ারফুল উইন্ডস টার্বো ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810024,
-      "createdAt": "2026-12-12T07:03:26.948Z",
+      "createdAt": "2026-12-12T07:22:32.433Z",
       "name": "Bright Star Rechargeable Table Fan",
       "name_bn": "ব্রাইট স্টার রিচার্জেবল টেবিল ফ্যান",
       "slug": "bright-star-rechargeable-table-fan",
@@ -990,11 +1041,13 @@
         "/images/products/new/bright-star-rechargeable-table-fan-3.jpg"
       ],
       "description": "Bright Star Rechargeable Table Fan (Model: BS-L2875)\n​গরম এবং লোডশেডিংয়ের ঝামেলা থেকে মুক্তি পেতে এই শক্তিশালী রিচার্জেবল ফ্যানটি হতে পারে আপনার সেরা সঙ্গী। আকর্ষণীয় ডিজাইন এবং মাল্টি-ফাংশনাল সুবিধার কারণে এটি ডেস্কে ব্যবহারের জন্য উপযুক্ত।\n​মূল বৈশিষ্ট্যসমূহ:\n​টু-ইন-ওয়ান সুবিধা: এটি একই সাথে ফ্যান এবং এলইডি লাইট (Ring Light) হিসেবে কাজ করে।\n​এসি/ডিসি মোড: সরাসরি বিদ্যুতে চলবে এবং কারেন্ট চলে গেলে শক্তিশালী ব্যাটারি ব্যাকআপ দিবে।\n​কমপ্যাক্ট ডিজাইন: ওজনে হালকা এবং মজবুত বডি, যা দীর্ঘস্থায়ী ব্যবহারের নিশ্চয়তা দেয়।\n​ব্যবহার ক্ষেত্র: অফিস ডেস্ক, পড়ার টেবিল বা ট্রাভেলের জন্য অত্যন্ত উপযোগী।\n​প্যাকেজে যা থাকছে:\n​১টি রিচার্জেবল ফ্যান\n​চার্জিং ক্যাবল।\n​আপনার প্রয়োজন অনুযায়ী এই বিবরণটি ফেসবুক ক্যাপশন বা ই-কমার্স সাইটে ব্যবহার করতে পারেন",
-      "description_bn": "Bright Star Rechargeable Table Fan (Model: BS-L2875)\n​গরম এবং লোডশেডিংয়ের ঝামেলা থেকে মুক্তি পেতে এই শক্তিশালী রিচার্জেবল ফ্যানটি হতে পারে আপনার সেরা সঙ্গী। আকর্ষণীয় ডিজাইন এবং মাল্টি-ফাংশনাল সুবিধার কারণে এটি ডেস্কে ব্যবহারের জন্য উপযুক্ত।\n​মূল বৈশিষ্ট্যসমূহ:\n​টু-ইন-ওয়ান সুবিধা: এটি একই সাথে ফ্যান এবং এলইডি লাইট (Ring Light) হিসেবে কাজ করে।\n​এসি/ডিসি মোড: সরাসরি বিদ্যুতে চলবে এবং কারেন্ট চলে গেলে শক্তিশালী ব্যাটারি ব্যাকআপ দিবে।\n​কমপ্যাক্ট ডিজাইন: ওজনে হালকা এবং মজবুত বডি, যা দীর্ঘস্থায়ী ব্যবহারের নিশ্চয়তা দেয়।\n​ব্যবহার ক্ষেত্র: অফিস ডেস্ক, পড়ার টেবিল বা ট্রাভেলের জন্য অত্যন্ত উপযোগী।\n​প্যাকেজে যা থাকছে:\n​১টি রিচার্জেবল ফ্যান\n​চার্জিং ক্যাবল।\n​আপনার প্রয়োজন অনুযায়ী এই বিবরণটি ফেসবুক ক্যাপশন বা ই-কমার্স সাইটে ব্যবহার করতে পারেন"
+      "description_bn": "Bright Star Rechargeable Table Fan (Model: BS-L2875)\n​গরম এবং লোডশেডিংয়ের ঝামেলা থেকে মুক্তি পেতে এই শক্তিশালী রিচার্জেবল ফ্যানটি হতে পারে আপনার সেরা সঙ্গী। আকর্ষণীয় ডিজাইন এবং মাল্টি-ফাংশনাল সুবিধার কারণে এটি ডেস্কে ব্যবহারের জন্য উপযুক্ত।\n​মূল বৈশিষ্ট্যসমূহ:\n​টু-ইন-ওয়ান সুবিধা: এটি একই সাথে ফ্যান এবং এলইডি লাইট (Ring Light) হিসেবে কাজ করে।\n​এসি/ডিসি মোড: সরাসরি বিদ্যুতে চলবে এবং কারেন্ট চলে গেলে শক্তিশালী ব্যাটারি ব্যাকআপ দিবে।\n​কমপ্যাক্ট ডিজাইন: ওজনে হালকা এবং মজবুত বডি, যা দীর্ঘস্থায়ী ব্যবহারের নিশ্চয়তা দেয়।\n​ব্যবহার ক্ষেত্র: অফিস ডেস্ক, পড়ার টেবিল বা ট্রাভেলের জন্য অত্যন্ত উপযোগী।\n​প্যাকেজে যা থাকছে:\n​১টি রিচার্জেবল ফ্যান\n​চার্জিং ক্যাবল।\n​আপনার প্রয়োজন অনুযায়ী এই বিবরণটি ফেসবুক ক্যাপশন বা ই-কমার্স সাইটে ব্যবহার করতে পারেন",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810025,
-      "createdAt": "2026-12-12T07:03:26.949Z",
+      "createdAt": "2026-12-12T07:22:32.433Z",
       "name": "আধুনিক ডেস্কটপ ফ্যান",
       "name_bn": "আধুনিক ডেস্কটপ ফ্যান",
       "slug": "air-cooler-150335",
@@ -1028,11 +1081,13 @@
         "/images/products/new/air-cooler-150335-5.jpg"
       ],
       "description": "আধুনিক ডেস্কটপ ফ্যান: কর্মক্ষেত্রে প্রশান্তির ছোঁয়া\n​এই ছবিটি একটি আধুনিক ও স্টাইলিশ USB ডেস্কটপ ফ্যানের, যা আপনার কাজের জায়গাকে কেবল শীতলই করবে না, বরং এর সৌন্দর্যও বাড়িয়ে তুলবে।\n​মূল বৈশিষ্ট্যসমূহ:\n​আকর্ষণীয় ডিজাইন: ফ্যানটি কালোর ওপর গাঢ় গোলাপি (Magenta) রঙের সংমিশ্রণে তৈরি, যা একটি প্রিমিয়াম এবং ট্রেন্ডি লুক দেয়। এর বাঁকানো স্ট্যান্ডটি বেশ মজবুত এবং আধুনিক।\n​কম্প্যাক্ট সাইজ: এটি আকারে ছোট হওয়ায় খুব সহজেই টেবিলের এক কোণায় রাখা যায়, যা ল্যাপটপ বা মনিটরের পাশে একদম নিখুঁত দেখায়।\n​সহজ সংযোগ: এটি একটি USB ক্যাবল দ্বারা পরিচালিত, যা ল্যাপটপ, পাওয়ার ব্যাংক বা যেকোনো অ্যাডাপ্টারের সাথে সহজেই যুক্ত করা যায়। ছবিতে এটি একটি USB হাবের সাথে সংযুক্ত দেখা যাচ্ছে।\n​অ্যাডজাস্টেবল ভিউ: এর গোল ফ্রেমটি এমনভাবে ডিজাইন করা হয়েছে যাতে আপনি বাতাস আপনার সুবিধামতো যেকোনো কোণে ঘুরিয়ে নিতে পারেন।\n​ব্র্যান্ড এবং মডেল: ফ্যানটির নিচের দিকে “JYSUPER JY-2023” মডেল নম্বরটি স্পষ্ট দেখা যাচ্ছে, যা এর নির্ভরযোগ্যতার পরিচয় দেয়।\n​ব্যবহারের ক্ষেত্র:\n​এই ফ্যানটি বিশেষ করে যারা দীর্ঘক্ষণ ডেস্কে বসে কাজ করেন বা পড়াশোনা করেন তাদের জন্য আদর্শ। ল্যাপটপ বা কম্পিউটারের গরম বাতাস থেকে মুক্তি পেতে এবং নিজের কাজের পরিবেশে সামান্য শীতলতা বজায় রাখতে এটি একটি চমৎকার গ্যাজেট।\n​সামগ্রিক আবহ:\nছবির ব্যাকগ্রাউন্ডে থাকা উজ্জ্বল মনিটর, পরিপাটি টেবিল এবং ল্যাপটপ একটি সুশৃঙ্খল কর্মক্ষেত্রের প্রতিচ্ছবি ফুটিয়ে তুলেছে। এটি কেবল একটি ইলেকট্রনিক পণ্য নয়, বরং আপনার লাইফস্টাইলের একটি অংশ।",
-      "description_bn": "আধুনিক ডেস্কটপ ফ্যান: কর্মক্ষেত্রে প্রশান্তির ছোঁয়া\n​এই ছবিটি একটি আধুনিক ও স্টাইলিশ USB ডেস্কটপ ফ্যানের, যা আপনার কাজের জায়গাকে কেবল শীতলই করবে না, বরং এর সৌন্দর্যও বাড়িয়ে তুলবে।\n​মূল বৈশিষ্ট্যসমূহ:\n​আকর্ষণীয় ডিজাইন: ফ্যানটি কালোর ওপর গাঢ় গোলাপি (Magenta) রঙের সংমিশ্রণে তৈরি, যা একটি প্রিমিয়াম এবং ট্রেন্ডি লুক দেয়। এর বাঁকানো স্ট্যান্ডটি বেশ মজবুত এবং আধুনিক।\n​কম্প্যাক্ট সাইজ: এটি আকারে ছোট হওয়ায় খুব সহজেই টেবিলের এক কোণায় রাখা যায়, যা ল্যাপটপ বা মনিটরের পাশে একদম নিখুঁত দেখায়।\n​সহজ সংযোগ: এটি একটি USB ক্যাবল দ্বারা পরিচালিত, যা ল্যাপটপ, পাওয়ার ব্যাংক বা যেকোনো অ্যাডাপ্টারের সাথে সহজেই যুক্ত করা যায়। ছবিতে এটি একটি USB হাবের সাথে সংযুক্ত দেখা যাচ্ছে।\n​অ্যাডজাস্টেবল ভিউ: এর গোল ফ্রেমটি এমনভাবে ডিজাইন করা হয়েছে যাতে আপনি বাতাস আপনার সুবিধামতো যেকোনো কোণে ঘুরিয়ে নিতে পারেন।\n​ব্র্যান্ড এবং মডেল: ফ্যানটির নিচের দিকে “JYSUPER JY-2023” মডেল নম্বরটি স্পষ্ট দেখা যাচ্ছে, যা এর নির্ভরযোগ্যতার পরিচয় দেয়।\n​ব্যবহারের ক্ষেত্র:\n​এই ফ্যানটি বিশেষ করে যারা দীর্ঘক্ষণ ডেস্কে বসে কাজ করেন বা পড়াশোনা করেন তাদের জন্য আদর্শ। ল্যাপটপ বা কম্পিউটারের গরম বাতাস থেকে মুক্তি পেতে এবং নিজের কাজের পরিবেশে সামান্য শীতলতা বজায় রাখতে এটি একটি চমৎকার গ্যাজেট।\n​সামগ্রিক আবহ:\nছবির ব্যাকগ্রাউন্ডে থাকা উজ্জ্বল মনিটর, পরিপাটি টেবিল এবং ল্যাপটপ একটি সুশৃঙ্খল কর্মক্ষেত্রের প্রতিচ্ছবি ফুটিয়ে তুলেছে। এটি কেবল একটি ইলেকট্রনিক পণ্য নয়, বরং আপনার লাইফস্টাইলের একটি অংশ।"
+      "description_bn": "আধুনিক ডেস্কটপ ফ্যান: কর্মক্ষেত্রে প্রশান্তির ছোঁয়া\n​এই ছবিটি একটি আধুনিক ও স্টাইলিশ USB ডেস্কটপ ফ্যানের, যা আপনার কাজের জায়গাকে কেবল শীতলই করবে না, বরং এর সৌন্দর্যও বাড়িয়ে তুলবে।\n​মূল বৈশিষ্ট্যসমূহ:\n​আকর্ষণীয় ডিজাইন: ফ্যানটি কালোর ওপর গাঢ় গোলাপি (Magenta) রঙের সংমিশ্রণে তৈরি, যা একটি প্রিমিয়াম এবং ট্রেন্ডি লুক দেয়। এর বাঁকানো স্ট্যান্ডটি বেশ মজবুত এবং আধুনিক।\n​কম্প্যাক্ট সাইজ: এটি আকারে ছোট হওয়ায় খুব সহজেই টেবিলের এক কোণায় রাখা যায়, যা ল্যাপটপ বা মনিটরের পাশে একদম নিখুঁত দেখায়।\n​সহজ সংযোগ: এটি একটি USB ক্যাবল দ্বারা পরিচালিত, যা ল্যাপটপ, পাওয়ার ব্যাংক বা যেকোনো অ্যাডাপ্টারের সাথে সহজেই যুক্ত করা যায়। ছবিতে এটি একটি USB হাবের সাথে সংযুক্ত দেখা যাচ্ছে।\n​অ্যাডজাস্টেবল ভিউ: এর গোল ফ্রেমটি এমনভাবে ডিজাইন করা হয়েছে যাতে আপনি বাতাস আপনার সুবিধামতো যেকোনো কোণে ঘুরিয়ে নিতে পারেন।\n​ব্র্যান্ড এবং মডেল: ফ্যানটির নিচের দিকে “JYSUPER JY-2023” মডেল নম্বরটি স্পষ্ট দেখা যাচ্ছে, যা এর নির্ভরযোগ্যতার পরিচয় দেয়।\n​ব্যবহারের ক্ষেত্র:\n​এই ফ্যানটি বিশেষ করে যারা দীর্ঘক্ষণ ডেস্কে বসে কাজ করেন বা পড়াশোনা করেন তাদের জন্য আদর্শ। ল্যাপটপ বা কম্পিউটারের গরম বাতাস থেকে মুক্তি পেতে এবং নিজের কাজের পরিবেশে সামান্য শীতলতা বজায় রাখতে এটি একটি চমৎকার গ্যাজেট।\n​সামগ্রিক আবহ:\nছবির ব্যাকগ্রাউন্ডে থাকা উজ্জ্বল মনিটর, পরিপাটি টেবিল এবং ল্যাপটপ একটি সুশৃঙ্খল কর্মক্ষেত্রের প্রতিচ্ছবি ফুটিয়ে তুলেছে। এটি কেবল একটি ইলেকট্রনিক পণ্য নয়, বরং আপনার লাইফস্টাইলের একটি অংশ।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810026,
-      "createdAt": "2026-12-12T07:03:26.949Z",
+      "createdAt": "2026-12-12T07:22:32.433Z",
       "name": "mini air cooler fan",
       "name_bn": "মিনি এয়ার কুলার ফ্যান",
       "slug": "mini-air-cooler-fan-2",
@@ -1062,11 +1117,13 @@
         "/images/products/new/mini-air-cooler-fan-2-3.png"
       ],
       "description": "Model: mini air cooler fan Power: 10W Max Voltage: 5V Electric Current: 2A Max Blowing Distance: 2.5m Max Plug: Type-C USB Plug The volume of mist: 225ml/h Max Type of Mist: 2.5h – 12h Water tank capacity: 600ml Product Size: 21cm X 9cm X 26cm Timer Function: Yes Multi Color LED: Yes সারা বাংলাদেশ হোম ডেলিভারী করা হয়। এবং পন্যটি যথেষ্ট স্টকে আছে। আপনারা ওর্ডার করুন। এবং পন্যটি রিচার্জেবল নয়। কেবল দিয়ে কানেক্ট করে ব্যাবহার করতে হয়। এটা শুধু আমাদের নয় বাংলাদেশের এইরকম সকল পন্যই রিচার্জেবল নয়।",
-      "description_bn": "Model: mini air cooler fan Power: 10W Max Voltage: 5V Electric Current: 2A Max Blowing Distance: 2.5m Max Plug: Type-C USB Plug The volume of mist: 225ml/h Max Type of Mist: 2.5h – 12h Water tank capacity: 600ml Product Size: 21cm X 9cm X 26cm Timer Function: Yes Multi Color LED: Yes সারা বাংলাদেশ হোম ডেলিভারী করা হয়। এবং পন্যটি যথেষ্ট স্টকে আছে। আপনারা ওর্ডার করুন। এবং পন্যটি রিচার্জেবল নয়। কেবল দিয়ে কানেক্ট করে ব্যাবহার করতে হয়। এটা শুধু আমাদের নয় বাংলাদেশের এইরকম সকল পন্যই রিচার্জেবল নয়।"
+      "description_bn": "Model: mini air cooler fan Power: 10W Max Voltage: 5V Electric Current: 2A Max Blowing Distance: 2.5m Max Plug: Type-C USB Plug The volume of mist: 225ml/h Max Type of Mist: 2.5h – 12h Water tank capacity: 600ml Product Size: 21cm X 9cm X 26cm Timer Function: Yes Multi Color LED: Yes সারা বাংলাদেশ হোম ডেলিভারী করা হয়। এবং পন্যটি যথেষ্ট স্টকে আছে। আপনারা ওর্ডার করুন। এবং পন্যটি রিচার্জেবল নয়। কেবল দিয়ে কানেক্ট করে ব্যাবহার করতে হয়। এটা শুধু আমাদের নয় বাংলাদেশের এইরকম সকল পন্যই রিচার্জেবল নয়।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810027,
-      "createdAt": "2026-12-12T07:03:26.950Z",
+      "createdAt": "2026-12-12T07:22:32.434Z",
       "name": "Bangla Mini hi speed rechargeable fan",
       "name_bn": "বাংলা মিনি হাই স্পিড রিচার্জেবল ফ্যান",
       "slug": "bangla-mini-hi-speed-rechargeable-fan",
@@ -1098,11 +1155,13 @@
         "/images/products/new/bangla-mini-hi-speed-rechargeable-fan-4.jpg"
       ],
       "description": "মিনি হাই স্পিড রিচার্জেবল ফ্যান –\nবাংলাদেশের তৈরি এই ফ্যানটি অসাধারণ,আমাদের সর্বোচ্চ বিক্রির তালিকায় এই ফ্যানটি এখন অব্দি,",
-      "description_bn": "মিনি হাই স্পিড রিচার্জেবল ফ্যান –\nবাংলাদেশের তৈরি এই ফ্যানটি অসাধারণ,আমাদের সর্বোচ্চ বিক্রির তালিকায় এই ফ্যানটি এখন অব্দি,"
+      "description_bn": "মিনি হাই স্পিড রিচার্জেবল ফ্যান –\nবাংলাদেশের তৈরি এই ফ্যানটি অসাধারণ,আমাদের সর্বোচ্চ বিক্রির তালিকায় এই ফ্যানটি এখন অব্দি,",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810028,
-      "createdAt": "2026-12-12T07:03:26.950Z",
+      "createdAt": "2026-12-12T07:22:32.434Z",
       "name": "HJ-5060-6 High Speed Rechargable Premier Table Fan",
       "name_bn": "এইচজে-৫০৬০-৬ হাই স্পিড রিচার্জেবল প্রিমিয়ার টেবিল ফ্যান",
       "slug": "hj-5060-6-high-speed-rechargable-premier-table-fan",
@@ -1132,11 +1191,13 @@
         "/images/products/new/hj-5060-6-high-speed-rechargable-premier-table-fan-3.jpg"
       ],
       "description": "HJ-5060-6 Premier Table Fan\nThe HJ-5060-6 Premier Table Fan is a rechargeable home-use portable fan. It’s a white table fan with a high-speed motor that cools quickly and effectively. It is a desk fan and is rechargeable, so you can charge it and take it anywhere. The fan lasts hours on a single charge, so it’s great for office and home use.\n✅ Features and Benefits\n✅ High-Speed Motor: White high-speed motor table fan delivers strong airflow. It cools down your room faster, especially on hot days.\n✅ Rechargeable Battery: Long battery life high-capacity rechargeable table fan. The HJ-5060-6 Premier Table Fan is portable. It is convenient for your room or desk.\n✅ Compact Size: HJ-5060-6 Premier Table Fan is lightweight and compact. It is space-saving, and it is ideal for small spaces.\n✅ Battery Powered: Battery Operated Table Fan is powered by a battery, and thus, you will not worry about using cables. Just recharge it and carry it anywhere you go.\n✅ Office Prime Rechargeable Fan: The rechargeable fan is silent and operates smoothly. It is ideal to keep you cool for long hours of work.\n✅ HJ-5060-6 Premier Table Fan Price in Bangladesh: The HJ-5060-6 Premier Table Fan is available at best in Bangladesh on your own Rokomari.com. Grab it now from us!",
-      "description_bn": "এইচজে-৫০৬০-৬ হাই স্পিড রিচার্জেবল প্রিমিয়ার টেবিল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "এইচজে-৫০৬০-৬ হাই স্পিড রিচার্জেবল প্রিমিয়ার টেবিল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810029,
-      "createdAt": "2026-12-12T07:03:26.951Z",
+      "createdAt": "2026-12-12T07:22:32.434Z",
       "name": "Rechargeable Folding Mini Fan with LED Light –JR2022",
       "name_bn": "রিচার্জেবল ফোল্ডিং মিনি ফ্যান (এলইডি লাইট, জেআর২০২২)",
       "slug": "rechargeable-folding-mini-fan-with-led-light-jr2022",
@@ -1162,11 +1223,13 @@
         "/images/products/new/rechargeable-folding-mini-fan-with-led-light-jr2022-1.jpg"
       ],
       "description": "Smartdeal.com.bd\nSearch in Smartdeal…\nHome\nRechargeable Fan\nRechargeable Folding Mini Fan with LED Light –JR2022\n(0 Reviews) | 20 Sold\nProduct ID: ZSM-00412018\nProduct Inquiry\nAdd to wishlist\nAdd to compare\nPrice\n/1\n30% OFF\nQuantity\nTotal Price\nShare\nHome Delivery & Return:\nInside Dhaka Metro: 1 to 3 days\nOutside Dhaka: 2 to 5 days\nCash on Delivery Available\n7-Day Easy Returns\nSeller\nSmartshop\n(194 customer reviews)\nReviews & Ratings\n0 out of 5.0\n(0 Reviews)\nThere have been no reviews for this product yet.\nDetails\nReturn Policy\nRechargeable Folding Mini Fan with LED Light – JR2022\nThe JR-2022 Rechargeable Folding Mini Fan is a fan that allows for a change of location at your hand, and also comes with LED lights. It is great for outdoor use and also for the homestead. The functional and convenient construction of the fan makes it easy to go for a refreshing and portable device wherever you are. The fan is perfect for various places, such as picnics in the summer or when you wish to ventilate your indoors, the very reliable JR-2022 is what you should get for easy cooling.\nRechargeable Folding Mini Fan with LED Light Specifications\n· Model: JR-2022\n· Type: Air Cooling Fan\n· Application: Outdoor, Household\n· Power Source: Battery (1200mAh lithium) and Electric\n· Material: Plastic\n· Battery Capacity: 1200mAh\n· LED Light: A small LED lamp is built into the table\n· Place of Origin: China",
-      "description_bn": "রিচার্জেবল ফোল্ডিং মিনি ফ্যান (এলইডি লাইট, জেআর২০২২) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "রিচার্জেবল ফোল্ডিং মিনি ফ্যান (এলইডি লাইট, জেআর২০২২) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810030,
-      "createdAt": "2026-12-12T07:03:26.951Z",
+      "createdAt": "2026-12-12T07:22:32.434Z",
       "name": "Joy Super JY-2570 Professional 6 Battery Rechargeable Fan",
       "name_bn": "জয় সুপার জেওয়াই-২৫৭০ প্রফেশনাল ৬-ব্যাটারি রিচার্জেবল ফ্যান",
       "slug": "joy-super-jy-2570-professional-6-battery-rechargeable-fan",
@@ -1196,11 +1259,13 @@
         "/images/products/new/joy-super-jy-2570-professional-6-battery-rechargeable-fan-3.jpg"
       ],
       "description": "The JY-2570 Rechargeable Table Fan is an 8-inch portable rechargeable fan. This professional USB rechargeable table fan runs on an 18650 lithium battery portable fan. It produces strong wind and supports solar charging 8-inch fans.",
-      "description_bn": "জয় সুপার জেওয়াই-২৫৭০ প্রফেশনাল ৬-ব্যাটারি রিচার্জেবল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "জয় সুপার জেওয়াই-২৫৭০ প্রফেশনাল ৬-ব্যাটারি রিচার্জেবল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810031,
-      "createdAt": "2026-12-12T07:03:26.952Z",
+      "createdAt": "2026-12-12T07:22:32.435Z",
       "name": "DEFENDER AC/DC, Rechargeable Fan",
       "name_bn": "ডিফেন্ডার এসি/ডিসি রিচার্জেবল ফ্যান",
       "slug": "defender-ac-dc-rechargeable-fan",
@@ -1228,11 +1293,13 @@
         "/images/products/new/defender-ac-dc-rechargeable-fan-2.jpg"
       ],
       "description": "White or maroon, the 12-inch Defender Rechargeable AC/DC Fan (model 2912) is a multipurpose fan. With a 6V4.5AH Lead-Acid Battery and dual power source that offers both AC and DC charging choices, it guarantees a longer backup duration. This fan has three speed settings, protection against overcharge and overdischarge, and a tilt adjustment for customised airflow.",
-      "description_bn": "ডিফেন্ডার এসি/ডিসি রিচার্জেবল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "ডিফেন্ডার এসি/ডিসি রিচার্জেবল ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810032,
-      "createdAt": "2026-12-12T07:03:26.953Z",
+      "createdAt": "2026-12-12T07:22:32.435Z",
       "name": "Rechargeable fan LED Display",
       "name_bn": "রিচার্জেবল ফ্যান (এলইডি ডিসপ্লে)",
       "slug": "rechargeable-fan-led-display",
@@ -1262,11 +1329,13 @@
         "/images/products/new/rechargeable-fan-led-display-3.webp"
       ],
       "description": "Multifunctional Fan: Telescopic fan folding portable table fan USB charging multi-function dormitory bed office desktop large wind folding electric fan.\n5 Levels Of Wind Power: Curved large fan blade design, uniformly cutting air, powerful wind, stable and periodic variable speed, providing stable and strong power, simulating natural wind, low noise, low power consumption, quiet and comfortable.\nDetachable Cover: The front cover net is detachable, the fan blades can be wiped, and it is easy to clean.\nType: Mini Fan\nMaterial: ABS +PC\nBattery: 2000 mAh\nEndurance: 4-7H\nColor: Purple / Blue\nFunction: Hang Neck / Handheld / Desktop Fan",
-      "description_bn": "রিচার্জেবল ফ্যান (এলইডি ডিসপ্লে) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "রিচার্জেবল ফ্যান (এলইডি ডিসপ্লে) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810033,
-      "createdAt": "2026-12-12T07:03:26.953Z",
+      "createdAt": "2026-12-12T07:22:32.435Z",
       "name": "Rechargeable mini Hand fan",
       "name_bn": "রিচার্জেবল মিনি হ্যান্ড ফ্যান",
       "slug": "rechargeable-mini-hand-fan",
@@ -1292,11 +1361,13 @@
         "/images/products/new/rechargeable-mini-hand-fan-1.jpg"
       ],
       "description": "Product Description\nFeature\nPower Source: Battery, USB\nVoltage (V) : 3.7V\nCertification: EMC, CE, RoHS\nProduct Size: 223*102*40mm\nBattery: 1200mAh 18650 Battery\nIn Box: Fan + Detachable Battery + USB Cable\nAfter-Sales Service\nRovided: Free Spare Parts, Return and Replacement\nProduct Color: Blue, Dark Blue, Pink and White\nNet Weight: 123G\nWorking Time: 4 Hours for 1st Gear\nOrigin: Guangdong, China (Mainland)",
-      "description_bn": "রিচার্জেবল মিনি হ্যান্ড ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "রিচার্জেবল মিনি হ্যান্ড ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810034,
-      "createdAt": "2026-12-12T07:03:26.954Z",
+      "createdAt": "2026-12-12T07:22:32.435Z",
       "name": "Rechargeable Folding Fan",
       "name_bn": "রিচার্জেবল ফোল্ডিং ফ্যান",
       "slug": "rechargeable-folding-fan",
@@ -1328,11 +1399,13 @@
         "/images/products/new/rechargeable-folding-fan-4.jpg"
       ],
       "description": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh",
-      "description_bn": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh"
+      "description_bn": "*🔥 গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান! 🔥*\nএই গ্রীষ্মে লোডশেডিং ও তাপদাহে আপনার পরিবারের আরাম নিশ্চিত করতে নিয়ে এলাম অত্যাধুনিক পোর্টেবল রিচার্জেবল ফ্যান। যা গরমে সবকিছুতেই এনে দেবে স্বস্তি।\n*মূল বৈশিষ্ট্যসমূহ:-*\n– *২০০০mAh ব্যাটারি:* একবার চার্জে 45 min/60min চলবে, যা নির্ভর করে ফ্যানের স্পিডের উপর।\n– *৩টি স্পিড মোড:* হালকা থেকে জোরালো বাতাস—আপনার প্রয়োজন অনুযায়ী বেছে নিন।\n– *১৮০° ঘূর্ণন ও উচ্চতা সমন্বয়:* সহজেই উপরের বা নিচের দিকে বাতাস প্রবাহিত করবে।\n– *ভাঁজযোগ্য ও হালকা ডিজাইন:* মাত্র 6.5 ইঞ্চি ব্যাস, ফলে সহজেই ব্যাগে ভরে নিয়ে যেতে পারবেন।\n– *ইউএসবি চার্জিং:* ইউএসবি চার্জার দিয়ে চার্জ করা যায়।\n– *নীরব অপারেশন:* ঘুম বা কাজের সময় কোনো বিরক্তিকর শব্দ হবে না।\n#PortableFan #RechargeableFan #DeskFan #SummerCooling #USBChargingFan #FoldableFan#TravelFan #QuietFan#HomeComfort\n💥 এই প্রচন্ড গরমে কারেন্ট চলে যায় ঘন ঘন। এমন অবস্থাতে গরমটা বড়রা সহ্য করতে পারলেও বাচ্চারা পারে না, গরমের জন্য বাচ্চাদের ঘুমের সমস্যাসহ বিভিন্ন জটিলতা তৈরী হয়।\n💥 এই লোডশেডিং আর গরমে আপনার সোনামণি ও পরিবারের জন্য ব্যবহার করুন এই রিচার্জেবল ফ্যান।\n💥 পোর্টেবল হওয়ায় যে কোন জায়গায় ক্যারি করা যায়।\n💥 180 ডিগ্রী ঘুরানোসহ ছোট-বড় করে উচু-নিচু করা যাবে।\nসাইজ: 6.6″x3.3″\nব্যাটারী: 2000mAh",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810035,
-      "createdAt": "2026-12-12T07:03:26.955Z",
+      "createdAt": "2026-12-12T07:22:32.436Z",
       "name": "Handheld Portable Turbo Fan",
       "name_bn": "হ্যান্ডহেল্ড পোর্টেবল টার্বো ফ্যান",
       "slug": "handheld-portable-turbo-fan",
@@ -1364,11 +1437,13 @@
         "/images/products/new/handheld-portable-turbo-fan-4.jpg"
       ],
       "description": "এই Handheld Portable Turbo Fan-টির জন্য একটি আকর্ষণীয় এবং বিক্রয়যোগ্য (Persuasive) ডেসক্রিপশন নিচে দেওয়া হলো:\n​🌬️ গরমকে বলুন বিদায়! সাথে রাখুন আপনার নিজস্ব ‘মিনি এসি’\n​প্রচণ্ড গরমে স্বস্তির খোঁজে আছেন? অফিস, ক্লাসরুম, বা জনাকীর্ণ গণপরিবহন—যেখানেই যান না কেন, আপনার পকেটে যদি থাকে এই Portable Turbo Fan, তবে গরম আপনাকে আর কাবু করতে পারবে না! এটি শুধু একটি ফ্যান নয়, এটি আপনার ব্যক্তিগত শীতলতার জাদুকরী সঙ্গী।\n​✨ কেন এই টার্বো ফ্যানটি আপনার প্রয়োজন?\n​বিস্ময়কর টার্বো স্পিড: এর ছোট আকৃতি দেখে বিভ্রান্ত হবেন না! এতে ব্যবহৃত উন্নত টার্বো প্রযুক্তি আপনাকে দিবে অবিশ্বাস্য বাতাসের ঝাপটা, যা মুহূর্তেই আপনার শরীরকে শীতল করে তুলবে।\n​ফোল্ডেবল ও কম্প্যাক্ট ডিজাইন: এই ফ্যানটি ভাঁজ করে রাখা যায়, যা আপনার পকেট বা ব্যাগের খুব সামান্য জায়গা দখল করবে। ভ্রমণের জন্য এটি একদম আদর্শ।\n​মাল্টি-পারপাস ব্যবহার: এটি আপনি হাতে ধরে ব্যবহার করতে পারেন, আবার টেবিলের ওপর রেখেও কাজ করতে পারেন। অফিস ডেস্ক কিংবা পড়ার টেবিলের জন্য এটি সেরা।\n​USB চার্জিং সুবিধা: ব্যাটারি ফুরিয়ে যাওয়ার চিন্তা নেই। যেকোনো পাওয়ার ব্যাংক, ল্যাপটপ বা চার্জার দিয়ে সহজেই চার্জ করে নিতে পারবেন। একবার চার্জে চলবে দীর্ঘক্ষণ।\n​স্টাইলিশ লুক: প্রিমিয়াম ফিনিশিং এবং আধুনিক ডিজাইন আপনার পার্সোনালিটিতে যোগ করবে এক নতুন মাত্রা।\n​🛠️ একনজরে মূল ফিচারসমূহ:\n​টাইপ: হ্যান্ডহেল্ড এবং পোর্টেবল (ভাঁজযোগ্য)।\n​মডেল: হাই-স্পিড টার্বো কুলিং।\n​ব্যাটারি: রিচার্জেবল লিথিয়াম ব্যাটারি।\n​চার্জিং পোর্ট: টাইপ-সি / মাইক্রো ইউএসবি।\n​ব্যবহার: ইনডোর এবং আউটডোর।\n​“গরম যখন অসহ্য, এই পোর্টেবল টার্বো ফ্যানই তখন একমাত্র বন্ধু।”",
-      "description_bn": "এই Handheld Portable Turbo Fan-টির জন্য একটি আকর্ষণীয় এবং বিক্রয়যোগ্য (Persuasive) ডেসক্রিপশন নিচে দেওয়া হলো:\n​🌬️ গরমকে বলুন বিদায়! সাথে রাখুন আপনার নিজস্ব ‘মিনি এসি’\n​প্রচণ্ড গরমে স্বস্তির খোঁজে আছেন? অফিস, ক্লাসরুম, বা জনাকীর্ণ গণপরিবহন—যেখানেই যান না কেন, আপনার পকেটে যদি থাকে এই Portable Turbo Fan, তবে গরম আপনাকে আর কাবু করতে পারবে না! এটি শুধু একটি ফ্যান নয়, এটি আপনার ব্যক্তিগত শীতলতার জাদুকরী সঙ্গী।\n​✨ কেন এই টার্বো ফ্যানটি আপনার প্রয়োজন?\n​বিস্ময়কর টার্বো স্পিড: এর ছোট আকৃতি দেখে বিভ্রান্ত হবেন না! এতে ব্যবহৃত উন্নত টার্বো প্রযুক্তি আপনাকে দিবে অবিশ্বাস্য বাতাসের ঝাপটা, যা মুহূর্তেই আপনার শরীরকে শীতল করে তুলবে।\n​ফোল্ডেবল ও কম্প্যাক্ট ডিজাইন: এই ফ্যানটি ভাঁজ করে রাখা যায়, যা আপনার পকেট বা ব্যাগের খুব সামান্য জায়গা দখল করবে। ভ্রমণের জন্য এটি একদম আদর্শ।\n​মাল্টি-পারপাস ব্যবহার: এটি আপনি হাতে ধরে ব্যবহার করতে পারেন, আবার টেবিলের ওপর রেখেও কাজ করতে পারেন। অফিস ডেস্ক কিংবা পড়ার টেবিলের জন্য এটি সেরা।\n​USB চার্জিং সুবিধা: ব্যাটারি ফুরিয়ে যাওয়ার চিন্তা নেই। যেকোনো পাওয়ার ব্যাংক, ল্যাপটপ বা চার্জার দিয়ে সহজেই চার্জ করে নিতে পারবেন। একবার চার্জে চলবে দীর্ঘক্ষণ।\n​স্টাইলিশ লুক: প্রিমিয়াম ফিনিশিং এবং আধুনিক ডিজাইন আপনার পার্সোনালিটিতে যোগ করবে এক নতুন মাত্রা।\n​🛠️ একনজরে মূল ফিচারসমূহ:\n​টাইপ: হ্যান্ডহেল্ড এবং পোর্টেবল (ভাঁজযোগ্য)।\n​মডেল: হাই-স্পিড টার্বো কুলিং।\n​ব্যাটারি: রিচার্জেবল লিথিয়াম ব্যাটারি।\n​চার্জিং পোর্ট: টাইপ-সি / মাইক্রো ইউএসবি।\n​ব্যবহার: ইনডোর এবং আউটডোর।\n​“গরম যখন অসহ্য, এই পোর্টেবল টার্বো ফ্যানই তখন একমাত্র বন্ধু।”"
+      "description_bn": "এই Handheld Portable Turbo Fan-টির জন্য একটি আকর্ষণীয় এবং বিক্রয়যোগ্য (Persuasive) ডেসক্রিপশন নিচে দেওয়া হলো:\n​🌬️ গরমকে বলুন বিদায়! সাথে রাখুন আপনার নিজস্ব ‘মিনি এসি’\n​প্রচণ্ড গরমে স্বস্তির খোঁজে আছেন? অফিস, ক্লাসরুম, বা জনাকীর্ণ গণপরিবহন—যেখানেই যান না কেন, আপনার পকেটে যদি থাকে এই Portable Turbo Fan, তবে গরম আপনাকে আর কাবু করতে পারবে না! এটি শুধু একটি ফ্যান নয়, এটি আপনার ব্যক্তিগত শীতলতার জাদুকরী সঙ্গী।\n​✨ কেন এই টার্বো ফ্যানটি আপনার প্রয়োজন?\n​বিস্ময়কর টার্বো স্পিড: এর ছোট আকৃতি দেখে বিভ্রান্ত হবেন না! এতে ব্যবহৃত উন্নত টার্বো প্রযুক্তি আপনাকে দিবে অবিশ্বাস্য বাতাসের ঝাপটা, যা মুহূর্তেই আপনার শরীরকে শীতল করে তুলবে।\n​ফোল্ডেবল ও কম্প্যাক্ট ডিজাইন: এই ফ্যানটি ভাঁজ করে রাখা যায়, যা আপনার পকেট বা ব্যাগের খুব সামান্য জায়গা দখল করবে। ভ্রমণের জন্য এটি একদম আদর্শ।\n​মাল্টি-পারপাস ব্যবহার: এটি আপনি হাতে ধরে ব্যবহার করতে পারেন, আবার টেবিলের ওপর রেখেও কাজ করতে পারেন। অফিস ডেস্ক কিংবা পড়ার টেবিলের জন্য এটি সেরা।\n​USB চার্জিং সুবিধা: ব্যাটারি ফুরিয়ে যাওয়ার চিন্তা নেই। যেকোনো পাওয়ার ব্যাংক, ল্যাপটপ বা চার্জার দিয়ে সহজেই চার্জ করে নিতে পারবেন। একবার চার্জে চলবে দীর্ঘক্ষণ।\n​স্টাইলিশ লুক: প্রিমিয়াম ফিনিশিং এবং আধুনিক ডিজাইন আপনার পার্সোনালিটিতে যোগ করবে এক নতুন মাত্রা।\n​🛠️ একনজরে মূল ফিচারসমূহ:\n​টাইপ: হ্যান্ডহেল্ড এবং পোর্টেবল (ভাঁজযোগ্য)।\n​মডেল: হাই-স্পিড টার্বো কুলিং।\n​ব্যাটারি: রিচার্জেবল লিথিয়াম ব্যাটারি।\n​চার্জিং পোর্ট: টাইপ-সি / মাইক্রো ইউএসবি।\n​ব্যবহার: ইনডোর এবং আউটডোর।\n​“গরম যখন অসহ্য, এই পোর্টেবল টার্বো ফ্যানই তখন একমাত্র বন্ধু।”",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810036,
-      "createdAt": "2026-12-12T07:03:26.956Z",
+      "createdAt": "2026-12-12T07:22:32.436Z",
       "name": "Mini Fan",
       "name_bn": "মিনি ফ্যান",
       "slug": "mini-fan-149619",
@@ -1400,11 +1475,13 @@
         "/images/products/new/mini-fan-149619-4.jpg"
       ],
       "description": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan",
-      "description_bn": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan"
+      "description_bn": "*🌬️ Mini Stylish Rechargeable Hand Fan: গরমে আপনার সঙ্গী! 🌬️*\nগরমে আর অস্বস্তি নয়! পরিচিত হোন *Mini Stylish Rechargeable Hand Fan* এর সাথে, যা আপনাকে দেবে সৃজনশীলতা, আরাম এবং টেকসই ব্যবহার। এই আধুনিক হ্যান্ড ফ্যানটি আপনার দৈনন্দিন জীবনকে সহজ এবং প্রশান্তিদায়ক করে তুলবে।\n*👉 ফ্যানটির বৈশিষ্ট্য:*\n– *পোর্টেবল ডিজাইন:* চমৎকার এবং কমপ্যাক্ট ডিজাইন, যা যে কোনো জায়গায় বহনযোগ্য।\n– *রিচার্জেবল:* ইউএসবি চার্জিং সুবিধা এবং লিথিয়াম ব্যাটারি দিয়ে দীর্ঘ সময় ব্যবহার কর যায়।\n– *৩টি স্পিড অপশন:* আপনার প্রয়োজন অনুসারে স্পিড সেট করতে পারবেন – ১ম স্পিডে ২ ঘণ্টা, ২য় স্পিডে ১ ঘণ্টা এবং ৩য় স্পিডে ৪৫ মিনিট।\n– *চার্জিং টাইম:* মাত্র ৩ ঘণ্টার মধ্যে ফুল চার্জ হবে।\n– *ব্যাটারি:* ৩.৭ভি ২০০০এমএএইচ লিথিয়াম ব্যাটারি।\n🌀এই *Mini Stylish Hand Fan* মাধ্যমে আপনার গরমের দিনকে আরও শীতল, আরামদায়ক এবং স্টাইলিশ করে তুলতে আজই সংগ্রহ করুন এবং এই সৃজনশীল ফ্যানের সুবিধা উপভোগ করুন!\n#MiniFan #RechargeableHandFan #UsbFan #PortableFan #StylishFan #CoolingFan #HandheldFan\nMini Fan Very Stylish Rechargeable Hand Fan Usb Lithium Battery – Charger Fan\nUsing time: 1st Speed- 2 hours, 2nd speed- 1 hours, 3rd speed- 45 minuts\nCharging time: 3 hours\nBattery: 3.7v 2000MAH Lithium.\nMini Fan",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810037,
-      "createdAt": "2026-12-12T07:03:26.957Z",
+      "createdAt": "2026-12-12T07:22:32.437Z",
       "name": "Mini hand fan",
       "name_bn": "মিনি হ্যান্ড ফ্যান",
       "slug": "mini-hand-fan",
@@ -1430,11 +1507,13 @@
         "/images/products/new/mini-hand-fan-1.jpg"
       ],
       "description": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable",
-      "description_bn": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable"
+      "description_bn": "গরমে স্বস্তি পেতে এখনই নিন এই স্টাইলিশ ও পাওয়ারফুল Mini Handheld Fan। এটি হালকা, বহনযোগ্য এবং USB রিচার্জেবল হওয়ায় যেকোনো জায়গায় সহজেই ব্যবহার করা যায়। ডিজিটাল ডিসপ্লে থাকায় ব্যাটারির চার্জ স্ট্যাটাস সহজেই দেখা যায়। বাসা, অফিস, ভ্রমণ কিংবা বাইরে ব্যবহারের জন্য পারফেক্ট।\n⭐ Main Features:\n🔋 Rechargeable Battery – USB দিয়ে সহজে চার্জ করা যায়\n📊 Digital Display – ব্যাটারির পার্সেন্টেজ দেখা যায়\n🌬️ Strong Airflow – ছোট হলেও শক্তিশালী বাতাস দেয়\n🎒 Portable & Lightweight – সহজে ব্যাগে রাখা যায়\n🔇 Low Noise – কম শব্দে কাজ করে\n🎨 Stylish Design – আকর্ষণীয় কালার ও ডিজাইন\n⚙️ Specifications:\nType: Mini Handheld Fan\nCharging: USB Charging\nDisplay: Digital Battery Display\nMaterial: Plastic Body\nColor: (আপনার স্টক অনুযায়ী লিখবেন)\nUsage Time: ২–৬ ঘণ্টা (স্পিড অনুযায়ী পরিবর্তন হতে পারে)\n📦 Package Includes:\n1 × Mini Hand Fan\n1 × USB Charging Cable",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810038,
-      "createdAt": "2026-12-12T07:03:26.958Z",
+      "createdAt": "2026-12-12T07:22:32.437Z",
       "name": "Mini Cooling 5 Fan",
       "name_bn": "মিনি কুলিং ৫ ফ্যান",
       "slug": "mini-cooling-5-fan",
@@ -1468,11 +1547,13 @@
         "/images/products/new/mini-cooling-5-fan-5.jpeg"
       ],
       "description": "80) 80) Mini Cooling 5 Fan\n★Product: Extonic Air Cooler Fan Mini Size\n★Colour: White (Available) ✅\n★Features:\n* 7 colour light option\n•Power: 10W Max\n•Voltage: 5V\nMini Size 5 Fan Air Cooler\n★Product: Extonic Air Cooler Fan\n★Colour: Navy Blue.Green (Available) ✅\n★Features:\n* 7 colour light option\n•Power: 10W Max\n•Voltage: 5V\n•Electric Current: 2A Max\n•Blowing Distance: 2.5m Max\n•Plug: Type-C USB Plug\n•The volume of mist: 225ml/h Max\n•Type of Mist: 2.5h – 12h\n•Water tank capacity: 600ml\n•Product Size:Mini Size\n•Timer Function: Yes\n•Multi-Color LED:",
-      "description_bn": "মিনি কুলিং ৫ ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "মিনি কুলিং ৫ ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810039,
-      "createdAt": "2026-12-12T07:03:26.958Z",
+      "createdAt": "2026-12-12T07:22:32.437Z",
       "name": "Led light folding fan (LR)",
       "name_bn": "এলইডি লাইট ফোল্ডিং ফ্যান (এলআর)",
       "slug": "led-light-folding-fan-lr-2",
@@ -1500,11 +1581,13 @@
         "/images/products/new/led-light-folding-fan-lr-2-2.jpg"
       ],
       "description": "Led light folding fan (LR)\n✅ প্রধান বৈশিষ্ট্যসমূহ:\n💡 ইনবিল্ট LED লাইট:\nনরম ও আরামদায়ক আলো সহ ফ্যান – রাতে ঘুমাতে, পড়তে বা কাজ করতে একদম পারফেক্ট। আলাদা লাইটের প্রয়োজন নেই।\n🌀 ফোল্ডিং ডিজাইন, সহজে বহনযোগ্য:\nফ্যানটি ফোল্ড করে ব্যাগে বা ড্রয়ারে রেখে দেওয়া যায়। ভ্রমণ, ঘর, অফিস – সব জায়গায় ব্যবহারযোগ্য।\n🔋 রিচার্জেবল ব্যাটারি:\nদীর্ঘস্থায়ী ব্যাটারি ব্যাকআপ। ইউএসবি চার্জিং সুবিধা – যেকোনো চার্জার বা পাওয়ার ব্যাংকেই চার্জ করা যায়।\n🌬️ শক্তিশালী কুলিং:\nছোট হলেও শক্তিশালী ব্লো দেয়। গরমে রিলিফ পেতে এটি একটি সেরা সঙ্গী।\n🔇 লো নয়েজ অপারেশন:\nনিরবভাবে চলে, ঘুম বা কাজে কোনো ডিস্টার্ব করে না।\n________________________________________\n📍 উপযোগী ব্যবহার স্থান:\n• 🛏️ ঘর বা বেডসাইড\n• 🧕 নামাজ বা ইসলামিক কাজে আলো + ফ্যান\n• 🏫 পড়ার টেবিল\n• 🚌 ভ্রমণের সময়\n• 🏕️ ক্যাম্পিং বা আউটডোরে",
-      "description_bn": "Led light folding fan (LR)\n✅ প্রধান বৈশিষ্ট্যসমূহ:\n💡 ইনবিল্ট LED লাইট:\nনরম ও আরামদায়ক আলো সহ ফ্যান – রাতে ঘুমাতে, পড়তে বা কাজ করতে একদম পারফেক্ট। আলাদা লাইটের প্রয়োজন নেই।\n🌀 ফোল্ডিং ডিজাইন, সহজে বহনযোগ্য:\nফ্যানটি ফোল্ড করে ব্যাগে বা ড্রয়ারে রেখে দেওয়া যায়। ভ্রমণ, ঘর, অফিস – সব জায়গায় ব্যবহারযোগ্য।\n🔋 রিচার্জেবল ব্যাটারি:\nদীর্ঘস্থায়ী ব্যাটারি ব্যাকআপ। ইউএসবি চার্জিং সুবিধা – যেকোনো চার্জার বা পাওয়ার ব্যাংকেই চার্জ করা যায়।\n🌬️ শক্তিশালী কুলিং:\nছোট হলেও শক্তিশালী ব্লো দেয়। গরমে রিলিফ পেতে এটি একটি সেরা সঙ্গী।\n🔇 লো নয়েজ অপারেশন:\nনিরবভাবে চলে, ঘুম বা কাজে কোনো ডিস্টার্ব করে না।\n________________________________________\n📍 উপযোগী ব্যবহার স্থান:\n• 🛏️ ঘর বা বেডসাইড\n• 🧕 নামাজ বা ইসলামিক কাজে আলো + ফ্যান\n• 🏫 পড়ার টেবিল\n• 🚌 ভ্রমণের সময়\n• 🏕️ ক্যাম্পিং বা আউটডোরে"
+      "description_bn": "Led light folding fan (LR)\n✅ প্রধান বৈশিষ্ট্যসমূহ:\n💡 ইনবিল্ট LED লাইট:\nনরম ও আরামদায়ক আলো সহ ফ্যান – রাতে ঘুমাতে, পড়তে বা কাজ করতে একদম পারফেক্ট। আলাদা লাইটের প্রয়োজন নেই।\n🌀 ফোল্ডিং ডিজাইন, সহজে বহনযোগ্য:\nফ্যানটি ফোল্ড করে ব্যাগে বা ড্রয়ারে রেখে দেওয়া যায়। ভ্রমণ, ঘর, অফিস – সব জায়গায় ব্যবহারযোগ্য।\n🔋 রিচার্জেবল ব্যাটারি:\nদীর্ঘস্থায়ী ব্যাটারি ব্যাকআপ। ইউএসবি চার্জিং সুবিধা – যেকোনো চার্জার বা পাওয়ার ব্যাংকেই চার্জ করা যায়।\n🌬️ শক্তিশালী কুলিং:\nছোট হলেও শক্তিশালী ব্লো দেয়। গরমে রিলিফ পেতে এটি একটি সেরা সঙ্গী।\n🔇 লো নয়েজ অপারেশন:\nনিরবভাবে চলে, ঘুম বা কাজে কোনো ডিস্টার্ব করে না।\n________________________________________\n📍 উপযোগী ব্যবহার স্থান:\n• 🛏️ ঘর বা বেডসাইড\n• 🧕 নামাজ বা ইসলামিক কাজে আলো + ফ্যান\n• 🏫 পড়ার টেবিল\n• 🚌 ভ্রমণের সময়\n• 🏕️ ক্যাম্পিং বা আউটডোরে",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810040,
-      "createdAt": "2026-12-12T07:03:26.959Z",
+      "createdAt": "2026-12-12T07:22:32.437Z",
       "name": "NOVA REP – 1201A Electric Fan Room Heater 2000W (Hot Room)",
       "name_bn": "নোভা আরইপি-১২০১এ ইলেকট্রিক ফ্যান রুম হিটার (২০০০ ওয়াট)",
       "slug": "nova-rep-1201a-electric-fan-room-heater-2000w-hot-room",
@@ -1538,11 +1621,13 @@
         "/images/products/new/nova-rep-1201a-electric-fan-room-heater-2000w-hot-room-5.jpg"
       ],
       "description": "NOVA REP -1201A Electric Fan Room Heater 2000W\n● Brand Name : NOVA\n● Model Number : REP-1201 A\n● Adjustable Thermostat\n● Power: 2000 watts\n● Operating voltage: 230-240 volts\n● Power indicator light\n● Compact Design With Anti-Fire Plastic\n● Cool Touch Body With Elegant Look",
-      "description_bn": "নোভা আরইপি-১২০১এ ইলেকট্রিক ফ্যান রুম হিটার (২০০০ ওয়াট) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "নোভা আরইপি-১২০১এ ইলেকট্রিক ফ্যান রুম হিটার (২০০০ ওয়াট) — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810041,
-      "createdAt": "2026-12-12T07:03:26.960Z",
+      "createdAt": "2026-12-12T07:22:32.438Z",
       "name": "Rechargeable Handheld Fan",
       "name_bn": "রিচার্জেবল হ্যান্ডহেল্ড ফ্যান",
       "slug": "rechargeable-handheld-fan",
@@ -1572,11 +1657,13 @@
         "/images/products/new/rechargeable-handheld-fan-3.jpg"
       ],
       "description": "গরমের সময় আরামদায়ক এই ফ্যান গুলো। যে কোনো জায়গায় নিয়ে চলাচল করতে পারবেন। অনেক সময় চার্জ থাকবে।\nAvailable Colors: Pink, White, Green\nProduct size: 195 x 73 x 40mm.\nCharging input: DC5V-1.0A.\nInstruction: Fan is a 3-speed 3-gear shift (Low speed, middle speed, high speed), spray is a 2-speed 2-gear shift (Long time spray, interval spray).\nNet weight:133g.\nConsumption power: 3w\nBattery model used:18650-3.7v",
-      "description_bn": "গরমের সময় আরামদায়ক এই ফ্যান গুলো। যে কোনো জায়গায় নিয়ে চলাচল করতে পারবেন। অনেক সময় চার্জ থাকবে।\nAvailable Colors: Pink, White, Green\nProduct size: 195 x 73 x 40mm.\nCharging input: DC5V-1.0A.\nInstruction: Fan is a 3-speed 3-gear shift (Low speed, middle speed, high speed), spray is a 2-speed 2-gear shift (Long time spray, interval spray).\nNet weight:133g.\nConsumption power: 3w\nBattery model used:18650-3.7v"
+      "description_bn": "গরমের সময় আরামদায়ক এই ফ্যান গুলো। যে কোনো জায়গায় নিয়ে চলাচল করতে পারবেন। অনেক সময় চার্জ থাকবে।\nAvailable Colors: Pink, White, Green\nProduct size: 195 x 73 x 40mm.\nCharging input: DC5V-1.0A.\nInstruction: Fan is a 3-speed 3-gear shift (Low speed, middle speed, high speed), spray is a 2-speed 2-gear shift (Long time spray, interval spray).\nNet weight:133g.\nConsumption power: 3w\nBattery model used:18650-3.7v",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810042,
-      "createdAt": "2026-12-12T07:03:26.961Z",
+      "createdAt": "2026-12-12T07:22:32.438Z",
       "name": "Extonic Air Cooler Fan",
       "name_bn": "এক্সটনিক এয়ার কুলার ফ্যান",
       "slug": "extonic-air-cooler-fan",
@@ -1608,11 +1695,13 @@
         "/images/products/new/extonic-air-cooler-fan-4.jpg"
       ],
       "description": "Extonic ET-C702 Air Cooler is probably the quintessential buddy during the sweltering summer heat. Engineered for the refreshing breeze, this little compact marvel comes in perfect shape for personal space.\nSpecifications\nAvailable Colour: Black, Green, White\nWater Tank Capacity : 600 ml\nPower: 10W Max\nVoltage: 5V\nElectric Current: 2A Max\nBlowing Distance: 2.5m Max\nPlug: Type-C USB Plug\nThe volume of mist: 225ml/h Max\nType of Mist: 2.5h – 12h\nWater tank capacity: 600ml\nProduct Size: 21cm X 9cm X 26cm (8.26 x 3.54 x 10.23 inch)\nTimer Function: Yes",
-      "description_bn": "এক্সটনিক এয়ার কুলার ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+      "description_bn": "এক্সটনিক এয়ার কুলার ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
     },
     {
       "id": 810043,
-      "createdAt": "2026-12-12T07:03:26.962Z",
+      "createdAt": "2026-12-12T07:22:32.438Z",
       "name": "A58 Smart Watch & Jewellery Combo – Premium Gift Set",
       "name_bn": "এ৫৮ স্মার্ট ওয়াচ ও জুয়েলারি কম্বো – প্রিমিয়াম গিফট সেট",
       "slug": "a58-smart-watch-jewellery-combo-premium-gift-set",
@@ -1642,7 +1731,45 @@
         "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-3.jpg"
       ],
       "description": "A58 Smart Watch & Jewellery Combo – Premium Gift Set. The package includes a smartwatch with HD display and support for 20+ apps, an analogue ladies' watch, a gold-plated necklace set, a ring, two pairs of earrings, a bracelet and a magnetic wireless charger. Bluetooth calling, games and alarm are supported, presented in a premium royal gift box.",
-      "description_bn": "এ৫৮ স্মার্ট ওয়াচ ও জুয়েলারি কম্বো — প্রিমিয়াম গিফট সেট। প্যাকেজে থাকছে HD ডিসপ্লে ও ২০+ অ্যাপ সাপোর্টসহ স্মার্টওয়াচ, একটি এনালগ লেডিস ওয়াচ, গোল্ড প্লেটেড গলার সেট, রিং, ২টি কানের দুল, ব্রেসলেট এবং ম্যাগনেটিক ওয়্যারলেস চার্জার। ব্লুটুথ কল, গেমস ও অ্যালার্ম সুবিধাসহ প্রিয়জনকে উপহার দেওয়ার জন্য রাজকীয় গিফট প্যাকেজ।"
+      "description_bn": "এ৫৮ স্মার্ট ওয়াচ ও জুয়েলারি কম্বো — প্রিমিয়াম গিফট সেট। প্যাকেজে থাকছে HD ডিসপ্লে ও ২০+ অ্যাপ সাপোর্টসহ স্মার্টওয়াচ, একটি এনালগ লেডিস ওয়াচ, গোল্ড প্লেটেড গলার সেট, রিং, ২টি কানের দুল, ব্রেসলেট এবং ম্যাগনেটিক ওয়্যারলেস চার্জার। ব্লুটুথ কল, গেমস ও অ্যালার্ম সুবিধাসহ প্রিয়জনকে উপহার দেওয়ার জন্য রাজকীয় গিফট প্যাকেজ।",
+      "sourceSite": "resellkori.com",
+      "sourceUrl": "https://resellkori.com/"
+    },
+    {
+      "id": 810044,
+      "createdAt": "2026-12-12T07:22:32.439Z",
+      "name": "Portable Mini Desktop Room Heater",
+      "name_bn": "পোর্টেবল মিনি ডেস্কটপ রুম হিটার",
+      "slug": "portable-mini-desktop-room-heater",
+      "category": "home-appliances",
+      "subcategory": "room-heater",
+      "brand": "",
+      "unit": "",
+      "price": 990,
+      "buyPrice": 570,
+      "oldPrice": 0,
+      "stock": 100,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/portable-mini-desktop-room-heater-1.webp",
+        "/images/products/new/portable-mini-desktop-room-heater-2.webp",
+        "/images/products/new/portable-mini-desktop-room-heater-3.webp"
+      ],
+      "image": "/images/products/new/portable-mini-desktop-room-heater-1.webp",
+      "gallery": [
+        "/images/products/new/portable-mini-desktop-room-heater-1.webp",
+        "/images/products/new/portable-mini-desktop-room-heater-2.webp",
+        "/images/products/new/portable-mini-desktop-room-heater-3.webp"
+      ],
+      "description": "Portable Mini Desktop Room Heater – a compact 500W warm air blower that starts heating within 3 seconds. Super silent operation, low power consumption and a stylish portable body make it ideal for a study table, computer desk, office cabin or bedside table. Works on 110V–220V, 50Hz and is available in White, Green and Yellow.",
+      "description_bn": "পোর্টেবল মিনি ডেস্কটপ রুম হিটার — মাত্র ৫০০ ওয়াট পাওয়ারের কমপ্যাক্ট ওয়ার্ম এয়ার ব্লোয়ার, সুইচ অন করার ৩ সেকেন্ডের মধ্যেই গরম বাতাস দিতে শুরু করে। সুপার সাইলেন্ট, বিদ্যুৎ সাশ্রয়ী এবং সহজে বহনযোগ্য। পড়ার টেবিল, কম্পিউটার ডেস্ক, অফিস কেবিন বা বেডসাইড টেবিলে ব্যবহারের জন্য পারফেক্ট। ভোল্টেজ ১১০V–২২০V, ৫০Hz; সাদা, সবুজ ও হলুদ রঙে পাওয়া যায়।",
+      "sourceSite": "resellerhubbd.com",
+      "sourceUrl": "https://resellerhubbd.com/reseller/products?cat=&page=1&per=21&q=Portable%20Mini%20Desktop%20Room%20Heater&sub=&subsub=&tf=all"
     }
   ]
 }
