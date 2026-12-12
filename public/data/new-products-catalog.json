@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T05:55:39.463Z",
+  "generatedAt": "2026-12-12T07:03:26.962Z",
   "source": "https://resellkori.com (selected products)",
   "categories": [
     {
@@ -22,6 +22,11 @@
           "slug": "power-bank",
           "name": "Power Bank",
           "name_bn": "পাওয়ার ব্যাংক"
+        },
+        {
+          "slug": "smart-watch",
+          "name": "Smart Watch",
+          "name_bn": "স্মার্ট ওয়াচ"
         }
       ]
     },
@@ -123,7 +128,7 @@
   "products": [
     {
       "id": 810001,
-      "createdAt": "2026-12-12T05:55:39.442Z",
+      "createdAt": "2026-12-12T07:03:26.924Z",
       "name": "A9 Wi-Fi Night Vision Mini IP Camera",
       "name_bn": "এ৯ ওয়াই-ফাই নাইট ভিশন মিনি আইপি ক্যামেরা",
       "slug": "a9-wi-fi-night-vision-mini-ip-camera-3",
@@ -159,7 +164,7 @@
     },
     {
       "id": 810002,
-      "createdAt": "2026-12-12T05:55:39.444Z",
+      "createdAt": "2026-12-12T07:03:26.926Z",
       "name": "Solar Rechargeable Emergency Light, 756A",
       "name_bn": "সোলার রিচার্জেবল ইমার্জেন্সি লাইট (৭৫৬এ)",
       "slug": "solar-rechargeable-emergency-light-756a",
@@ -191,7 +196,7 @@
     },
     {
       "id": 810003,
-      "createdAt": "2026-12-12T05:55:39.444Z",
+      "createdAt": "2026-12-12T07:03:26.926Z",
       "name": "Mini Star Projector Night Light",
       "name_bn": "মিনি স্টার প্রজেক্টর নাইট লাইট",
       "slug": "mini-star-projector-night-light",
@@ -221,7 +226,7 @@
     },
     {
       "id": 810004,
-      "createdAt": "2026-12-12T05:55:39.445Z",
+      "createdAt": "2026-12-12T07:03:26.928Z",
       "name": "NOHA Electric Kettle 1.8L 1500W – Stainless Steel Cordless Water Boiler, Fast Heating Kettle (Model: NH-EK 2716S)",
       "name_bn": "নোহা ইলেকট্রিক কেটলি ১.৮ লিটার ১৫০০ ওয়াট",
       "slug": "noha-electric-kettle-1-8l-1500w-stainless-steel-cordless-water-boiler-fast-heati",
@@ -255,7 +260,7 @@
     },
     {
       "id": 810005,
-      "createdAt": "2026-12-12T05:55:39.445Z",
+      "createdAt": "2026-12-12T07:03:26.929Z",
       "name": "Prestige Electric Kettle",
       "name_bn": "প্রেস্টিজ ইলেকট্রিক কেটলি",
       "slug": "prestige-electric-kettle",
@@ -293,7 +298,7 @@
     },
     {
       "id": 810006,
-      "createdAt": "2026-12-12T05:55:39.446Z",
+      "createdAt": "2026-12-12T07:03:26.930Z",
       "name": "MX-5500 EOS 8 Digits Price Tag Labeller – Manual Pricing Gun Machine with 21x12mm Labels & Ink Roller for Retail Store, Supershop & Business",
       "name_bn": "এমএক্স-৫৫০০ ইওএস ৮ ডিজিট প্রাইস ট্যাগ লেবেলার",
       "slug": "mx-5500-eos-8-digits-price-tag-labeller-manual-pricing-gun-machine-with-21x12mm",
@@ -329,7 +334,7 @@
     },
     {
       "id": 810007,
-      "createdAt": "2026-12-12T05:55:39.446Z",
+      "createdAt": "2026-12-12T07:03:26.931Z",
       "name": "Q71 Wireless Earbuds With Digital Display Ear clip – Noise Reduction High-Definition Call",
       "name_bn": "কিউ৭১ ওয়্যারলেস ইয়ারবাডস",
       "slug": "q71-wireless-earbuds-with-digital-display-ear-clip-noise-reduction-high-definiti",
@@ -363,7 +368,7 @@
     },
     {
       "id": 810008,
-      "createdAt": "2026-12-12T05:55:39.448Z",
+      "createdAt": "2026-12-12T07:03:26.934Z",
       "name": "Smart G63 Intelligent Atmosphere RGB Light Bluetooth Speaker With Wireless Charging",
       "name_bn": "স্মার্ট জি৬৩ আরজিবি লাইট ব্লুটুথ স্পিকার",
       "slug": "smart-g63-intelligent-atmosphere-rgb-light-bluetooth-speaker-with-wireless-charging",
@@ -397,7 +402,7 @@
     },
     {
       "id": 810009,
-      "createdAt": "2026-12-12T05:55:39.448Z",
+      "createdAt": "2026-12-12T07:03:26.935Z",
       "name": "HOCO W35 Max Airpods Max Design Wireless Headphone",
       "name_bn": "হোকো ডব্লিউ৩৫ ম্যাক্স ওয়্যারলেস হেডফোন",
       "slug": "hoco-w35-max-airpods-max-design-wireless-headphone",
@@ -433,7 +438,7 @@
     },
     {
       "id": 810010,
-      "createdAt": "2026-12-12T05:55:39.449Z",
+      "createdAt": "2026-12-12T07:03:26.936Z",
       "name": "Extonic ET-C702 3-in-1 Air Cooling USB Fan – গরীবের এসি",
       "name_bn": "এক্সটনিক ইটি-সি৭০২ ৩-ইন-১ এয়ার কুলিং ইউএসবি ফ্যান (গরীবের এসি)",
       "slug": "extonic-et-c702-3-in-1-air-cooling-usb-fan",
@@ -471,7 +476,7 @@
     },
     {
       "id": 810011,
-      "createdAt": "2026-12-12T05:55:39.449Z",
+      "createdAt": "2026-12-12T07:03:26.937Z",
       "name": "Electric Folding Household Folder Clothes Washer Mini Laundry Small Washing Machine",
       "name_bn": "ইলেকট্রিক ফোল্ডিং মিনি ওয়াশিং মেশিন (৬.৫ লিটার)",
       "slug": "electric-folding-household-folder-clothes-washer-mini-laundry-small-washing-machine",
@@ -509,7 +514,7 @@
     },
     {
       "id": 810012,
-      "createdAt": "2026-12-12T05:55:39.450Z",
+      "createdAt": "2026-12-12T07:03:26.938Z",
       "name": "Baseus Power Bank PPADM20S 20000mah Adaman Metal Fast Charging Black (22.5W)",
       "name_bn": "বেসিয়াস পাওয়ার ব্যাংক পিপিএডিএম২০এস ২০০০০mAh (২২.৫W)",
       "slug": "baseus-power-bank-ppadm20s-20000mah-adaman-metal-fast-charging-black-22-5w",
@@ -547,7 +552,7 @@
     },
     {
       "id": 810013,
-      "createdAt": "2026-12-12T05:55:39.450Z",
+      "createdAt": "2026-12-12T07:03:26.939Z",
       "name": "Vision Evaporative Air cooler – 45 Super Cool",
       "name_bn": "ভিশন ইভাপোরেটিভ এয়ার কুলার – ৪৫ সুপার কুল",
       "slug": "vision-evaporative-air-cooler-45-super-cool",
@@ -579,7 +584,7 @@
     },
     {
       "id": 810014,
-      "createdAt": "2026-12-12T05:55:39.450Z",
+      "createdAt": "2026-12-12T07:03:26.939Z",
       "name": "MINI AC Air Cooling 3 in 1",
       "name_bn": "মিনি এসি এয়ার কুলিং ৩-ইন-১",
       "slug": "mini-ac-air-cooling-3-in-1",
@@ -617,7 +622,7 @@
     },
     {
       "id": 810015,
-      "createdAt": "2026-12-12T05:55:39.451Z",
+      "createdAt": "2026-12-12T07:03:26.940Z",
       "name": "Double Ended Spray AIR Cooler Fan",
       "name_bn": "ডাবল এন্ডেড স্প্রে এয়ার কুলার ফ্যান",
       "slug": "double-ended-spray-air-cooler-fan",
@@ -655,7 +660,7 @@
     },
     {
       "id": 810016,
-      "createdAt": "2026-12-12T05:55:39.452Z",
+      "createdAt": "2026-12-12T07:03:26.941Z",
       "name": "Mini Fan Very Stylish Rechargeable",
       "name_bn": "মিনি ফ্যান (রিচার্জেবল, স্টাইলিশ ডিজাইন)",
       "slug": "mini-fan-very-stylish-rechargeable-2",
@@ -693,7 +698,7 @@
     },
     {
       "id": 810017,
-      "createdAt": "2026-12-12T05:55:39.453Z",
+      "createdAt": "2026-12-12T07:03:26.942Z",
       "name": "M11 Handheld Fan Portable Bladeless",
       "name_bn": "এম১১ হ্যান্ডহেল্ড পোর্টেবল ব্লেডলেস ফ্যান",
       "slug": "m11-handheld-fan-portable-bladeless-2",
@@ -731,7 +736,7 @@
     },
     {
       "id": 810018,
-      "createdAt": "2026-12-12T05:55:39.454Z",
+      "createdAt": "2026-12-12T07:03:26.943Z",
       "name": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান",
       "name_bn": "পকেট সাইজ এসি! ১৮০° ফোল্ডেবল ৫-স্পিড টার্বো হ্যান্ড ফ্যান",
       "slug": "air-cooler-151172",
@@ -769,7 +774,7 @@
     },
     {
       "id": 810019,
-      "createdAt": "2026-12-12T05:55:39.455Z",
+      "createdAt": "2026-12-12T07:03:26.944Z",
       "name": "গরমের সেরা সমাধান: পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান",
       "name_bn": "পোর্টেবল রিচার্জেবল ফোল্ডিং ফ্যান (গরমে সেরা সমাধান)",
       "slug": "air-cooler-150802",
@@ -807,7 +812,7 @@
     },
     {
       "id": 810020,
-      "createdAt": "2026-12-12T05:55:39.455Z",
+      "createdAt": "2026-12-12T07:03:26.945Z",
       "name": "Portable Light Humidifier Double-Ended Spray Fan",
       "name_bn": "পোর্টেবল লাইট হিউমিডিফায়ার ডাবল এন্ডেড স্প্রে ফ্যান",
       "slug": "portable-light-humidifier-double-ended-spray-fan-2",
@@ -845,7 +850,7 @@
     },
     {
       "id": 810021,
-      "createdAt": "2026-12-12T05:55:39.456Z",
+      "createdAt": "2026-12-12T07:03:26.946Z",
       "name": "Awei F29 ডেস্কটপ রিচার্জেবল ফ্যান",
       "name_bn": "আওয়েই এফ২৯ ডেস্কটপ রিচার্জেবল ফ্যান",
       "slug": "awei-f29-150776",
@@ -883,7 +888,7 @@
     },
     {
       "id": 810022,
-      "createdAt": "2026-12-12T05:55:39.456Z",
+      "createdAt": "2026-12-12T07:03:26.946Z",
       "name": "Mini fan",
       "name_bn": "মিনি ফ্যান",
       "slug": "mini-fan-3-150766",
@@ -917,7 +922,7 @@
     },
     {
       "id": 810023,
-      "createdAt": "2026-12-12T05:55:39.457Z",
+      "createdAt": "2026-12-12T07:03:26.947Z",
       "name": "Foldable Powerful Winds Turbo Fan",
       "name_bn": "ফোল্ডেবল পাওয়ারফুল উইন্ডস টার্বো ফ্যান",
       "slug": "foldable-powerful-winds-turbo-fan-3",
@@ -955,7 +960,7 @@
     },
     {
       "id": 810024,
-      "createdAt": "2026-12-12T05:55:39.457Z",
+      "createdAt": "2026-12-12T07:03:26.948Z",
       "name": "Bright Star Rechargeable Table Fan",
       "name_bn": "ব্রাইট স্টার রিচার্জেবল টেবিল ফ্যান",
       "slug": "bright-star-rechargeable-table-fan",
@@ -989,7 +994,7 @@
     },
     {
       "id": 810025,
-      "createdAt": "2026-12-12T05:55:39.457Z",
+      "createdAt": "2026-12-12T07:03:26.949Z",
       "name": "আধুনিক ডেস্কটপ ফ্যান",
       "name_bn": "আধুনিক ডেস্কটপ ফ্যান",
       "slug": "air-cooler-150335",
@@ -1027,7 +1032,7 @@
     },
     {
       "id": 810026,
-      "createdAt": "2026-12-12T05:55:39.458Z",
+      "createdAt": "2026-12-12T07:03:26.949Z",
       "name": "mini air cooler fan",
       "name_bn": "মিনি এয়ার কুলার ফ্যান",
       "slug": "mini-air-cooler-fan-2",
@@ -1061,7 +1066,7 @@
     },
     {
       "id": 810027,
-      "createdAt": "2026-12-12T05:55:39.458Z",
+      "createdAt": "2026-12-12T07:03:26.950Z",
       "name": "Bangla Mini hi speed rechargeable fan",
       "name_bn": "বাংলা মিনি হাই স্পিড রিচার্জেবল ফ্যান",
       "slug": "bangla-mini-hi-speed-rechargeable-fan",
@@ -1097,7 +1102,7 @@
     },
     {
       "id": 810028,
-      "createdAt": "2026-12-12T05:55:39.458Z",
+      "createdAt": "2026-12-12T07:03:26.950Z",
       "name": "HJ-5060-6 High Speed Rechargable Premier Table Fan",
       "name_bn": "এইচজে-৫০৬০-৬ হাই স্পিড রিচার্জেবল প্রিমিয়ার টেবিল ফ্যান",
       "slug": "hj-5060-6-high-speed-rechargable-premier-table-fan",
@@ -1131,7 +1136,7 @@
     },
     {
       "id": 810029,
-      "createdAt": "2026-12-12T05:55:39.458Z",
+      "createdAt": "2026-12-12T07:03:26.951Z",
       "name": "Rechargeable Folding Mini Fan with LED Light –JR2022",
       "name_bn": "রিচার্জেবল ফোল্ডিং মিনি ফ্যান (এলইডি লাইট, জেআর২০২২)",
       "slug": "rechargeable-folding-mini-fan-with-led-light-jr2022",
@@ -1161,7 +1166,7 @@
     },
     {
       "id": 810030,
-      "createdAt": "2026-12-12T05:55:39.459Z",
+      "createdAt": "2026-12-12T07:03:26.951Z",
       "name": "Joy Super JY-2570 Professional 6 Battery Rechargeable Fan",
       "name_bn": "জয় সুপার জেওয়াই-২৫৭০ প্রফেশনাল ৬-ব্যাটারি রিচার্জেবল ফ্যান",
       "slug": "joy-super-jy-2570-professional-6-battery-rechargeable-fan",
@@ -1195,7 +1200,7 @@
     },
     {
       "id": 810031,
-      "createdAt": "2026-12-12T05:55:39.459Z",
+      "createdAt": "2026-12-12T07:03:26.952Z",
       "name": "DEFENDER AC/DC, Rechargeable Fan",
       "name_bn": "ডিফেন্ডার এসি/ডিসি রিচার্জেবল ফ্যান",
       "slug": "defender-ac-dc-rechargeable-fan",
@@ -1227,7 +1232,7 @@
     },
     {
       "id": 810032,
-      "createdAt": "2026-12-12T05:55:39.459Z",
+      "createdAt": "2026-12-12T07:03:26.953Z",
       "name": "Rechargeable fan LED Display",
       "name_bn": "রিচার্জেবল ফ্যান (এলইডি ডিসপ্লে)",
       "slug": "rechargeable-fan-led-display",
@@ -1261,7 +1266,7 @@
     },
     {
       "id": 810033,
-      "createdAt": "2026-12-12T05:55:39.460Z",
+      "createdAt": "2026-12-12T07:03:26.953Z",
       "name": "Rechargeable mini Hand fan",
       "name_bn": "রিচার্জেবল মিনি হ্যান্ড ফ্যান",
       "slug": "rechargeable-mini-hand-fan",
@@ -1291,7 +1296,7 @@
     },
     {
       "id": 810034,
-      "createdAt": "2026-12-12T05:55:39.460Z",
+      "createdAt": "2026-12-12T07:03:26.954Z",
       "name": "Rechargeable Folding Fan",
       "name_bn": "রিচার্জেবল ফোল্ডিং ফ্যান",
       "slug": "rechargeable-folding-fan",
@@ -1327,7 +1332,7 @@
     },
     {
       "id": 810035,
-      "createdAt": "2026-12-12T05:55:39.460Z",
+      "createdAt": "2026-12-12T07:03:26.955Z",
       "name": "Handheld Portable Turbo Fan",
       "name_bn": "হ্যান্ডহেল্ড পোর্টেবল টার্বো ফ্যান",
       "slug": "handheld-portable-turbo-fan",
@@ -1363,7 +1368,7 @@
     },
     {
       "id": 810036,
-      "createdAt": "2026-12-12T05:55:39.461Z",
+      "createdAt": "2026-12-12T07:03:26.956Z",
       "name": "Mini Fan",
       "name_bn": "মিনি ফ্যান",
       "slug": "mini-fan-149619",
@@ -1399,7 +1404,7 @@
     },
     {
       "id": 810037,
-      "createdAt": "2026-12-12T05:55:39.461Z",
+      "createdAt": "2026-12-12T07:03:26.957Z",
       "name": "Mini hand fan",
       "name_bn": "মিনি হ্যান্ড ফ্যান",
       "slug": "mini-hand-fan",
@@ -1429,7 +1434,7 @@
     },
     {
       "id": 810038,
-      "createdAt": "2026-12-12T05:55:39.461Z",
+      "createdAt": "2026-12-12T07:03:26.958Z",
       "name": "Mini Cooling 5 Fan",
       "name_bn": "মিনি কুলিং ৫ ফ্যান",
       "slug": "mini-cooling-5-fan",
@@ -1467,7 +1472,7 @@
     },
     {
       "id": 810039,
-      "createdAt": "2026-12-12T05:55:39.462Z",
+      "createdAt": "2026-12-12T07:03:26.958Z",
       "name": "Led light folding fan (LR)",
       "name_bn": "এলইডি লাইট ফোল্ডিং ফ্যান (এলআর)",
       "slug": "led-light-folding-fan-lr-2",
@@ -1499,7 +1504,7 @@
     },
     {
       "id": 810040,
-      "createdAt": "2026-12-12T05:55:39.462Z",
+      "createdAt": "2026-12-12T07:03:26.959Z",
       "name": "NOVA REP – 1201A Electric Fan Room Heater 2000W (Hot Room)",
       "name_bn": "নোভা আরইপি-১২০১এ ইলেকট্রিক ফ্যান রুম হিটার (২০০০ ওয়াট)",
       "slug": "nova-rep-1201a-electric-fan-room-heater-2000w-hot-room",
@@ -1537,7 +1542,7 @@
     },
     {
       "id": 810041,
-      "createdAt": "2026-12-12T05:55:39.462Z",
+      "createdAt": "2026-12-12T07:03:26.960Z",
       "name": "Rechargeable Handheld Fan",
       "name_bn": "রিচার্জেবল হ্যান্ডহেল্ড ফ্যান",
       "slug": "rechargeable-handheld-fan",
@@ -1571,7 +1576,7 @@
     },
     {
       "id": 810042,
-      "createdAt": "2026-12-12T05:55:39.463Z",
+      "createdAt": "2026-12-12T07:03:26.961Z",
       "name": "Extonic Air Cooler Fan",
       "name_bn": "এক্সটনিক এয়ার কুলার ফ্যান",
       "slug": "extonic-air-cooler-fan",
@@ -1604,6 +1609,40 @@
       ],
       "description": "Extonic ET-C702 Air Cooler is probably the quintessential buddy during the sweltering summer heat. Engineered for the refreshing breeze, this little compact marvel comes in perfect shape for personal space.\nSpecifications\nAvailable Colour: Black, Green, White\nWater Tank Capacity : 600 ml\nPower: 10W Max\nVoltage: 5V\nElectric Current: 2A Max\nBlowing Distance: 2.5m Max\nPlug: Type-C USB Plug\nThe volume of mist: 225ml/h Max\nType of Mist: 2.5h – 12h\nWater tank capacity: 600ml\nProduct Size: 21cm X 9cm X 26cm (8.26 x 3.54 x 10.23 inch)\nTimer Function: Yes",
       "description_bn": "এক্সটনিক এয়ার কুলার ফ্যান — গরমে ঠান্ডা বাতাস ও আরামদায়ক পরিবেশ তৈরির জন্য কার্যকর পণ্য। রিচার্জেবল/পোর্টেবল ডিজাইন, সহজে বহন ও ব্যবহারযোগ্য। সারাদেশে হোম ডেলিভারি।"
+    },
+    {
+      "id": 810043,
+      "createdAt": "2026-12-12T07:03:26.962Z",
+      "name": "A58 Smart Watch & Jewellery Combo – Premium Gift Set",
+      "name_bn": "এ৫৮ স্মার্ট ওয়াচ ও জুয়েলারি কম্বো – প্রিমিয়াম গিফট সেট",
+      "slug": "a58-smart-watch-jewellery-combo-premium-gift-set",
+      "category": "lifestyle-personal-care",
+      "subcategory": "smart-watch",
+      "brand": "",
+      "unit": "",
+      "price": 1600,
+      "buyPrice": 1170,
+      "oldPrice": 0,
+      "stock": 10,
+      "badges": [],
+      "featured": false,
+      "top": false,
+      "rating": 0,
+      "reviewCount": 0,
+      "sold": 0,
+      "images": [
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-1.jpg",
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-2.jpg",
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-3.jpg"
+      ],
+      "image": "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-1.jpg",
+      "gallery": [
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-1.jpg",
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-2.jpg",
+        "/images/products/new/a58-smart-watch-jewellery-combo-premium-gift-set-3.jpg"
+      ],
+      "description": "A58 Smart Watch & Jewellery Combo – Premium Gift Set. The package includes a smartwatch with HD display and support for 20+ apps, an analogue ladies' watch, a gold-plated necklace set, a ring, two pairs of earrings, a bracelet and a magnetic wireless charger. Bluetooth calling, games and alarm are supported, presented in a premium royal gift box.",
+      "description_bn": "এ৫৮ স্মার্ট ওয়াচ ও জুয়েলারি কম্বো — প্রিমিয়াম গিফট সেট। প্যাকেজে থাকছে HD ডিসপ্লে ও ২০+ অ্যাপ সাপোর্টসহ স্মার্টওয়াচ, একটি এনালগ লেডিস ওয়াচ, গোল্ড প্লেটেড গলার সেট, রিং, ২টি কানের দুল, ব্রেসলেট এবং ম্যাগনেটিক ওয়্যারলেস চার্জার। ব্লুটুথ কল, গেমস ও অ্যালার্ম সুবিধাসহ প্রিয়জনকে উপহার দেওয়ার জন্য রাজকীয় গিফট প্যাকেজ।"
     }
   ]
 }
