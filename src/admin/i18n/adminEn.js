@@ -570,7 +570,13 @@ export const ADMIN_EN = {
   "Vision-এর সব কিচেন পণ্য আগেই যোগ করা আছে": "All Vision kitchen products are already added",
   "Vision-এর সব পণ্য আগেই যোগ করা আছে": "All Vision products are already added",
   "Vision ক্যাটালগ ডাউনলোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।": "Could not download the Vision catalog. Check your internet connection and try again.",
-  "Vision full catalog": "Vision full catalog"
+  "Vision full catalog": "Vision full catalog",
+  "সোর্স": "Source",
+  "সোর্স নোট": "Source note",
+  "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।":
+    "The Source column shows where each product came from. All three catalogs — Vision, Showpiece and New products — are collected from resellkori.com. “Added manually” means you added the product yourself from the admin panel.",
+  "নিজে যোগ করা": "Added manually",
+  "ক্যাটালগে আছে": "In catalog"
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -1133,6 +1139,12 @@ export const ADMIN_BN = {
   "Import all Vision products": "Vision সব পণ্য ইমপোর্ট",
   "Import Showpiece products": "Showpiece পণ্য ইমপোর্ট",
   "Import new products": "নতুন পণ্য ইমপোর্ট",
+  "Source": "সোর্স",
+  "Source note": "সোর্স নোট",
+  "The Source column shows where each product came from. All three catalogs — Vision, Showpiece and New products — are collected from resellkori.com. “Added manually” means you added the product yourself from the admin panel.":
+    "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।",
+  "Added manually": "নিজে যোগ করা",
+  "In catalog": "ক্যাটালগে আছে",
   "Purchase price (৳)": "ক্রয়মূল্য (৳)",
   "Reseller/wholesale price — used only for profit calculation, hidden from customers.": "রিসেল/পাইকারি দাম — শুধু লাভ হিসাবের জন্য, কাস্টমার দেখবে না।",
   "Cost": "ক্রয়",

@@ -1,10 +1,66 @@
 import { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, Download } from 'lucide-react'
+import { Plus, Edit, Trash2, Download, Info } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, saveStore } from '../../services/store'
+
+const catalogSources = [
+  { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
+  { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট', updateExisting: true },
+  { key: 'new', label: 'নতুন পণ্য', path: 'data/new-products-catalog.json', button: 'নতুন পণ্য ইমপোর্ট', updateExisting: true },
+]
+
+const sourceBadgeClass = {
+  vision: 'bg-blue-50 text-blue-700 border-blue-200',
+  showpiece: 'bg-purple-50 text-purple-700 border-purple-200',
+  new: 'bg-orange-50 text-orange-700 border-orange-200',
+}
+
+const shortDate = (value) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+// One row-level note that answers "where did this product come from?".
+// Products imported after this update carry their own `importSource`; older
+// imports are matched against the bundled catalogues by slug or name.
+const ProductSourceBadge = ({ product, origin }) => {
+  const explicit =
+    product.importSource && typeof product.importSource === 'object' ? product.importSource : null
+  const matched =
+    origin.bySlug.get(product.slug) || origin.byName.get(normalizeName(product.name)) || null
+  const source = explicit || matched
+
+  if (!source) {
+    return (
+      <span className="inline-flex px-2 py-0.5 rounded-full border border-gray-200 bg-gray-50 text-[11px] text-gray-600">
+        নিজে যোগ করা
+      </span>
+    )
+  }
+
+  const key = source.key || 'new'
+  return (
+    <div className="space-y-1">
+      <span
+        className={`inline-flex px-2 py-0.5 rounded-full border text-[11px] font-medium ${sourceBadgeClass[key] || sourceBadgeClass.new}`}
+        title={
+          explicit?.at
+            ? `ইমপোর্ট: ${shortDate(explicit.at)} (${source.label} ক্যাটালগ)`
+            : `${source.label} ক্যাটালগের পণ্য`
+        }
+      >
+        {source.label}
+      </span>
+      <p className="text-[11px] text-gray-500">
+        {explicit?.at ? shortDate(explicit.at) : 'ক্যাটালগে আছে'}
+      </p>
+    </div>
+  )
+}
 
 const categoryName = (slug) =>
   getMergedCategories({ includeEmpty: true }).find((category) => category.slug === slug)?.name || slug
@@ -103,12 +159,47 @@ const AdminProducts = () => {
   const navigate = useNavigate()
   const [adminCategories, setAdminCategories] = useState([])
   const [importing, setImporting] = useState('')
+  const [origin, setOrigin] = useState({ bySlug: new Map(), byName: new Map() })
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem('gb_admin_categories')
       if (saved) setAdminCategories(JSON.parse(saved))
     } catch {}
+  }, [])
+
+  // Build the fallback source lookup for products imported before the
+  // importSource tag existed. Newest catalogues win when a product appears in
+  // more than one bundle.
+  useEffect(() => {
+    let cancelled = false
+    const loadOrigins = async () => {
+      const baseUrl = import.meta.env.BASE_URL || '/'
+      const rootUrl = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
+      const bySlug = new Map()
+      const byName = new Map()
+      for (const source of [...catalogSources].reverse()) {
+        try {
+          const response = await fetch(`${rootUrl}${source.path}`, { cache: 'no-store' })
+          if (!response.ok) continue
+          const catalog = await response.json()
+          for (const product of catalog.products || []) {
+            if (!product) continue
+            const label = { key: source.key, label: source.label }
+            if (product.slug && !bySlug.has(product.slug)) bySlug.set(product.slug, label)
+            const nameKey = normalizeName(product.name)
+            if (nameKey && !byName.has(nameKey)) byName.set(nameKey, label)
+          }
+        } catch {
+          /* a missing bundle only hides its badge; the list still renders */
+        }
+      }
+      if (!cancelled) setOrigin({ bySlug, byName })
+    }
+    loadOrigins()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
   const handleAdd = () => {
@@ -209,7 +300,15 @@ const AdminProducts = () => {
         if (seen.has(slug) || seen.has(nameKey)) continue
         seen.add(slug)
         seen.add(nameKey)
-        missing.push(product)
+        missing.push({
+          ...product,
+          importSource: {
+            key: source.key,
+            label: source.label,
+            path: source.path,
+            at: new Date().toISOString(),
+          },
+        })
       }
 
       if (missing.length === 0 && updatedCount === 0) {
@@ -249,12 +348,6 @@ const AdminProducts = () => {
     }
   }
 
-  const catalogSources = [
-    { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
-    { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট', updateExisting: true },
-    { key: 'new', label: 'নতুন পণ্য', path: 'data/new-products-catalog.json', button: 'নতুন পণ্য ইমপোর্ট', updateExisting: true },
-  ]
-
   return (
     <div>
       <div className="flex items-center justify-between mb-6">
@@ -285,12 +378,23 @@ const AdminProducts = () => {
         </div>
       </div>
 
+      <div className="mb-4 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3">
+        <Info size={16} className="mt-0.5 shrink-0 text-blue-600" />
+        <div>
+          <p className="text-sm font-semibold text-gray-800">সোর্স নোট</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
+            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
+          </p>
+        </div>
+      </div>
+
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <table className="w-full">
           <thead className="bg-gray-50">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ছবি</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সোর্স</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্যাটাগরি</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">দাম</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
@@ -303,6 +407,9 @@ const AdminProducts = () => {
                   <img src={product.images?.[0] || product.image} alt={product.name} className="w-14 h-14 object-cover rounded-lg" />
                 </td>
                 <td className="px-6 py-4 text-gray-900 font-medium">{product.name}</td>
+                <td className="px-6 py-4">
+                  <ProductSourceBadge product={product} origin={origin} />
+                </td>
                 <td className="px-6 py-4">
                   <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{categoryName(product.category)}</span>
                 </td>
