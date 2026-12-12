@@ -573,8 +573,8 @@ export const ADMIN_EN = {
   "Vision full catalog": "Vision full catalog",
   "সোর্স": "Source",
   "সোর্স নোট": "Source note",
-  "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।":
-    "The Source column shows where each product came from. All three catalogs — Vision, Showpiece and New products — are collected from resellkori.com. “Added manually” means you added the product yourself from the admin panel.",
+  "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।":
+    "The Source column shows which site each product was taken from. Vision → vision.com.bd; Showpiece and New products → resellkori.com. “Added manually” means you added the product yourself from the admin panel.",
   "নিজে যোগ করা": "Added manually",
   "ক্যাটালগে আছে": "In catalog"
 }
@@ -1141,8 +1141,8 @@ export const ADMIN_BN = {
   "Import new products": "নতুন পণ্য ইমপোর্ট",
   "Source": "সোর্স",
   "Source note": "সোর্স নোট",
-  "The Source column shows where each product came from. All three catalogs — Vision, Showpiece and New products — are collected from resellkori.com. “Added manually” means you added the product yourself from the admin panel.":
-    "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।",
+  "The Source column shows which site each product was taken from. Vision → vision.com.bd; Showpiece and New products → resellkori.com. “Added manually” means you added the product yourself from the admin panel.":
+    "প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।",
   "Added manually": "নিজে যোগ করা",
   "In catalog": "ক্যাটালগে আছে",
   "Purchase price (৳)": "ক্রয়মূল্য (৳)",

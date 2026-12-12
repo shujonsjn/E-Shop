@@ -7,9 +7,32 @@ import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, saveStore } from '../../services/store'
 
 const catalogSources = [
-  { key: 'vision', label: 'Vision', path: 'data/vision-catalog.json', button: 'Vision সব পণ্য ইমপোর্ট' },
-  { key: 'showpiece', label: 'Showpiece', path: 'data/showpiece-catalog.json', button: 'Showpiece পণ্য ইমপোর্ট', updateExisting: true },
-  { key: 'new', label: 'নতুন পণ্য', path: 'data/new-products-catalog.json', button: 'নতুন পণ্য ইমপোর্ট', updateExisting: true },
+  {
+    key: 'vision',
+    label: 'Vision',
+    site: 'vision.com.bd',
+    siteUrl: 'https://vision.com.bd/',
+    path: 'data/vision-catalog.json',
+    button: 'Vision সব পণ্য ইমপোর্ট',
+  },
+  {
+    key: 'showpiece',
+    label: 'Showpiece',
+    site: 'resellkori.com',
+    siteUrl: 'https://resellkori.com/product-category/showpiece/',
+    path: 'data/showpiece-catalog.json',
+    button: 'Showpiece পণ্য ইমপোর্ট',
+    updateExisting: true,
+  },
+  {
+    key: 'new',
+    label: 'নতুন পণ্য',
+    site: 'resellkori.com',
+    siteUrl: 'https://resellkori.com/',
+    path: 'data/new-products-catalog.json',
+    button: 'নতুন পণ্য ইমপোর্ট',
+    updateExisting: true,
+  },
 ]
 
 const sourceBadgeClass = {
@@ -43,6 +66,9 @@ const ProductSourceBadge = ({ product, origin }) => {
   }
 
   const key = source.key || 'new'
+  const config = catalogSources.find((item) => item.key === key)
+  const site = source.site || config?.site || ''
+  const siteUrl = source.siteUrl || config?.siteUrl || ''
   return (
     <div className="space-y-1">
       <span
@@ -55,6 +81,20 @@ const ProductSourceBadge = ({ product, origin }) => {
       >
         {source.label}
       </span>
+      {site &&
+        (siteUrl ? (
+          <a
+            href={siteUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="block text-[11px] font-medium text-blue-600 hover:underline"
+            title={`${site} থেকে নেওয়া`}
+          >
+            {site}
+          </a>
+        ) : (
+          <p className="text-[11px] text-gray-500">{site}</p>
+        ))}
       <p className="text-[11px] text-gray-500">
         {explicit?.at ? shortDate(explicit.at) : 'ক্যাটালগে আছে'}
       </p>
@@ -185,7 +225,12 @@ const AdminProducts = () => {
           const catalog = await response.json()
           for (const product of catalog.products || []) {
             if (!product) continue
-            const label = { key: source.key, label: source.label }
+            const label = {
+              key: source.key,
+              label: source.label,
+              site: source.site,
+              siteUrl: source.siteUrl,
+            }
             if (product.slug && !bySlug.has(product.slug)) bySlug.set(product.slug, label)
             const nameKey = normalizeName(product.name)
             if (nameKey && !byName.has(nameKey)) byName.set(nameKey, label)
@@ -305,6 +350,8 @@ const AdminProducts = () => {
           importSource: {
             key: source.key,
             label: source.label,
+            site: source.site,
+            siteUrl: source.siteUrl,
             path: source.path,
             at: new Date().toISOString(),
           },
@@ -383,7 +430,7 @@ const AdminProducts = () => {
         <div>
           <p className="text-sm font-semibold text-gray-800">সোর্স নোট</p>
           <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
-            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোথা থেকে এসেছে। Vision, Showpiece ও নতুন পণ্য — তিনটি ক্যাটালগই resellkori.com থেকে নেওয়া। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
+            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
           </p>
         </div>
       </div>
