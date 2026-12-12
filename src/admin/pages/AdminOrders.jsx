@@ -1,6 +1,9 @@
 import { useState } from 'react'
-import { Eye, Trash2 } from 'lucide-react'
+import { Eye, Printer, Trash2 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
+import { useSettings } from '../../context/SettingsContext'
+import { printDeliveryInvoice } from '../../utils/invoice'
 import AutoSaveNote from '../../components/admin/AutoSaveNote'
 
 // Neutral inline placeholder — never a bundled demo photo.
@@ -26,7 +29,16 @@ const statusLabels = {
 
 const AdminOrders = () => {
   const { orders, updateOrderStatus, deleteOrder } = useAuth()
+  const { settings } = useSettings()
   const [selectedOrder, setSelectedOrder] = useState(null)
+
+  const handlePrintInvoice = (order) => {
+    if (!order) return
+    const opened = printDeliveryInvoice(order, settings)
+    if (!opened) {
+      toast.error('ইনভয়েস উইন্ডো খোলা যায়নি। ব্রাউজারের পপ-আপ অনুমতি দিন।')
+    }
+  }
 
   // Orders can arrive from older devices, from the cloud or from a migration
   // with missing optional fields. Never let one partial row blank the page.
@@ -125,6 +137,13 @@ const AdminOrders = () => {
                       <Eye size={18} />
                     </button>
                     <button
+                      onClick={() => handlePrintInvoice(order)}
+                      className="text-gray-700 hover:text-gray-900"
+                      title="ইনভয়েস প্রিন্ট করুন"
+                    >
+                      <Printer size={18} />
+                    </button>
+                    <button
                       onClick={() => {
                         if (
                           confirm(
@@ -154,11 +173,21 @@ const AdminOrders = () => {
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6">
-              <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center justify-between gap-3 mb-4">
                 <h2 className="text-xl font-bold text-gray-900">{`অর্ডারের বিস্তারিত - #${selectedOrder.id}`}</h2>
-                <button onClick={() => setSelectedOrder(null)} className="text-gray-500 hover:text-gray-700" aria-label="বন্ধ করুন">
-                  ✕
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handlePrintInvoice(selectedOrder)}
+                    className="flex items-center bg-gray-900 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition"
+                    title="ইনভয়েস প্রিন্ট করুন"
+                  >
+                    <Printer size={16} className="mr-1.5" />
+                    ইনভয়েস প্রিন্ট
+                  </button>
+                  <button onClick={() => setSelectedOrder(null)} className="text-gray-500 hover:text-gray-700" aria-label="বন্ধ করুন">
+                    ✕
+                  </button>
+                </div>
               </div>
               <div className="space-y-4">
                 <div>
