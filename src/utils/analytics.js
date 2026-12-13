@@ -41,6 +41,29 @@ const fbq = (...args) => {
   window.fbq(...args)
 }
 
+// The Google tag drops hits when two events are handed to it in the same
+// moment (page_view + view_item on a product open is the common case), so GA4
+// events wait in a small queue and leave about a second apart. Meta has its
+// own reliable queue and is called directly.
+const GA_GAP_MS = 900
+let gaQueue = []
+let gaTimer = null
+
+const flushGaQueue = () => {
+  gaTimer = null
+  const next = gaQueue.shift()
+  if (!next) return
+  gtag('event', next.name, next.params)
+  if (gaQueue.length) gaTimer = setTimeout(flushGaQueue, GA_GAP_MS)
+}
+
+const queueGa = (name, params) => {
+  if (!analyticsReady || !GA_ID) return
+  gaQueue.push({ name, params })
+  if (!gaTimer) gaTimer = setTimeout(flushGaQueue, 0)
+}
+
+
 const loadGa4 = () => {
   if (window.gtag || !GA_ID) return
   window.dataLayer = window.dataLayer || []
@@ -87,15 +110,20 @@ const pagePath = () =>
 
 const isAdminPage = (path) => String(path || '').startsWith('/admin')
 
-export const trackPageView = (path) => {
+export const trackPageView = (path, options = {}) => {
   if (!analyticsReady) return
   const page = path || pagePath()
   if (isAdminPage(page)) return
-  gtag('event', 'page_view', {
-    page_title: document.title,
-    page_location: window.location.href,
-    page_path: page,
-  })
+  // The Google tag (gtag.js) always sends a page_view when a GA4 config is
+  // processed, even with send_page_view:false, so the first route is already
+  // counted by the tag itself. Later SPA route changes have to be sent here.
+  if (!options.skipGa) {
+    queueGa('page_view', {
+      page_title: document.title,
+      page_location: window.location.href,
+      page_path: page,
+    })
+  }
   fbq('track', 'PageView')
 }
 
@@ -127,7 +155,7 @@ const cartValue = (items) =>
 export const trackViewItem = (product) => {
   if (!analyticsReady || !product) return
   const price = toNumber(product.price)
-  gtag('event', 'view_item', {
+  queueGa('view_item', {
     currency: CURRENCY,
     value: price,
     items: gaItems([{ ...product, quantity: 1 }]),
@@ -145,7 +173,7 @@ export const trackAddToCart = (product, quantity = 1) => {
   if (!analyticsReady || !product) return
   const qty = Math.max(1, Math.floor(toNumber(quantity) || 1))
   const value = toNumber(product.price) * qty
-  gtag('event', 'add_to_cart', {
+  queueGa('add_to_cart', {
     currency: CURRENCY,
     value,
     items: gaItems([{ ...product, quantity: qty }]),
@@ -163,7 +191,7 @@ export const trackAddToCart = (product, quantity = 1) => {
 export const trackBeginCheckout = (items, value) => {
   if (!analyticsReady) return
   const amount = toNumber(value) || cartValue(items)
-  gtag('event', 'begin_checkout', {
+  queueGa('begin_checkout', {
     currency: CURRENCY,
     value: amount,
     items: gaItems(items),
@@ -197,7 +225,7 @@ export const trackPurchase = (order) => {
   const value = toNumber(order.total) || cartValue(items)
   const transactionId = String(order.id)
 
-  gtag('event', 'purchase', {
+  queueGa('purchase', {
     transaction_id: transactionId,
     currency: CURRENCY,
     value,
@@ -226,6 +254,6 @@ export const trackPurchase = (order) => {
 export const trackSearch = (term) => {
   const query = String(term || '').trim()
   if (!analyticsReady || !query) return
-  gtag('event', 'search', { search_term: query })
+  queueGa('search', { search_term: query })
   fbq('track', 'Search', { search_string: query })
 }
