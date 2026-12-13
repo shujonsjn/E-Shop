@@ -254,6 +254,18 @@ export const saveStore = (name, value) => {
   return storedLocally
 }
 
+/** Reads one row straight from the cloud without touching the local cache. */
+export const readRemote = async (name) => {
+  if (!supabase) return null
+  const { data, error } = await supabase
+    .from('store')
+    .select('value')
+    .eq('key', name)
+    .maybeSingle()
+  if (error) return null
+  return data && data.value !== undefined ? data.value : null
+}
+
 /** Pulls remote rows into localStorage. Returns the list of keys that changed. */
 export const pullStore = async () => {
   if (!supabase) {

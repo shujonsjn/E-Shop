@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react'
-import { Plus, Edit, Trash2, Download, Info } from 'lucide-react'
+import { useState, useEffect, useCallback } from 'react'
+import { Plus, Edit, Trash2, Download, Info, Cloud, Check, CloudUpload, Loader2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
-import { pullStore, readLocal, saveStore } from '../../services/store'
+import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
+import { isSupabaseConfigured } from '../../lib/supabase'
 
 const catalogSources = [
   {
@@ -210,6 +211,28 @@ const AdminProducts = () => {
   const [adminCategories, setAdminCategories] = useState([])
   const [importing, setImporting] = useState('')
   const [origin, setOrigin] = useState({ bySlug: new Map(), byName: new Map() })
+  // Which products already exist in the shared cloud catalog. The list can
+  // contain products that were added/imported only on this device, and those
+  // are invisible to visitors until they are pushed.
+  const [cloud, setCloud] = useState({ ids: new Set(), slugs: new Set(), ready: false })
+  const [pushing, setPushing] = useState('')
+
+  const loadCloud = useCallback(async () => {
+    const remote = await readRemote('products')
+    const ids = new Set()
+    const slugs = new Set()
+    ;(Array.isArray(remote) ? remote : []).forEach((product) => {
+      if (product && product.id != null) ids.add(String(product.id))
+      if (product && product.slug) slugs.add(String(product.slug))
+    })
+    setCloud({ ids, slugs, ready: true })
+  }, [])
+
+  const isInCloud = (product) =>
+    Boolean(
+      product &&
+        (cloud.ids.has(String(product.id)) || (product.slug && cloud.slugs.has(String(product.slug))))
+    )
 
   useEffect(() => {
     try {
@@ -217,6 +240,10 @@ const AdminProducts = () => {
       if (saved) setAdminCategories(JSON.parse(saved))
     } catch {}
   }, [])
+
+  useEffect(() => {
+    loadCloud()
+  }, [loadCloud])
 
   // Build the fallback source lookup for products imported before the
   // importSource tag existed. Newest catalogues win when a product appears in
@@ -268,6 +295,51 @@ const AdminProducts = () => {
   const handleDelete = (id) => {
     if (confirm('আপনি কি নিশ্চিত এই পণ্যটি মুছে ফেলতে চান?')) {
       deleteProduct(id)
+    }
+  }
+
+  // Upload a single product to the shared catalog. The cloud copy is pulled
+  // first so products that exist only in the cloud are never dropped.
+  const handlePush = async (product) => {
+    if (pushing) return
+    if (!isSupabaseConfigured) {
+      toast.error('ক্লাউড কনফিগার করা নেই, পণ্য পাঠানো যাবে না')
+      return
+    }
+    setPushing(String(product.id))
+    try {
+      await pullStore()
+      const stored = readLocal('products')
+      const byId = new Map()
+      ;(Array.isArray(stored) ? stored : products).forEach((item) => {
+        if (item && item.id != null) byId.set(String(item.id), item)
+      })
+      products.forEach((item) => {
+        if (item && item.id != null && !byId.has(String(item.id))) byId.set(String(item.id), item)
+      })
+      byId.set(String(product.id), { ...(byId.get(String(product.id)) || {}), ...product })
+      replaceProducts([...byId.values()])
+
+      // Give the debounced save time to reach Supabase, then confirm.
+      await new Promise((resolve) => setTimeout(resolve, 1500))
+      await loadCloud()
+      const remote = await readRemote('products')
+      const saved = (Array.isArray(remote) ? remote : []).some(
+        (item) =>
+          item &&
+          (String(item.id) === String(product.id) ||
+            (product.slug && item.slug && String(item.slug) === String(product.slug)))
+      )
+      if (saved) {
+        toast.success(`“${product.name}” ক্লাউডে পাঠানো হয়েছে`)
+      } else {
+        toast.error('ক্লাউডে সেভ হয়নি — অ্যাডমিন হিসেবে লগইন আছে কি না দেখুন')
+      }
+    } catch (error) {
+      console.error(error)
+      toast.error('পণ্যটি ক্লাউডে পাঠানো যায়নি, আবার চেষ্টা করুন')
+    } finally {
+      setPushing('')
     }
   }
 
@@ -392,6 +464,7 @@ const AdminProducts = () => {
 
       replaceProducts([...missing, ...mergedById.values()])
       window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
+      loadCloud()
       const done = [
         missing.length > 0 ? `${missing.length}টি নতুন পণ্য যোগ হয়েছে` : '',
         updatedCount > 0 ? `${updatedCount}টি পণ্যের দাম আপডেট হয়েছে` : '',
@@ -440,7 +513,7 @@ const AdminProducts = () => {
         <div>
           <p className="text-sm font-semibold text-gray-800">সোর্স নোট</p>
           <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
-            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com; resellerhubbd.com থেকে নেওয়া পণ্য (যেমন মিনি রুম হিটার) আলাদাভাবে resellerhubbd.com দেখাবে। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন।
+            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com; resellerhubbd.com থেকে নেওয়া পণ্য (যেমন মিনি রুম হিটার) আলাদাভাবে resellerhubbd.com দেখাবে। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন। “ক্লাউড” কলামে সবুজ ☁ ✓ মানে পণ্যটি ক্লাউডে আছে (ওয়েবসাইটে দেখা যাচ্ছে); কমলা <b>Push</b> বাটন মানে পণ্যটি শুধু এই ডিভাইসে আছে — বাটনে চাপলেই সবার জন্য লাইভ হবে।
           </p>
         </div>
       </div>
@@ -452,6 +525,7 @@ const AdminProducts = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ছবি</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সোর্স</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্লাউড</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্যাটাগরি</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">দাম</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
@@ -466,6 +540,40 @@ const AdminProducts = () => {
                 <td className="px-6 py-4 text-gray-900 font-medium">{product.name}</td>
                 <td className="px-6 py-4">
                   <ProductSourceBadge product={product} origin={origin} />
+                </td>
+                <td className="px-6 py-4">
+                  {!cloud.ready ? (
+                    <span className="text-xs text-gray-400">…</span>
+                  ) : isInCloud(product) ? (
+                    <span
+                      className="inline-flex items-center gap-1.5 text-green-600"
+                      title="ক্লাউডে আছে — ওয়েবসাইটে সবাই দেখতে পাচ্ছে"
+                    >
+                      <span className="relative inline-flex">
+                        <Cloud size={19} />
+                        <Check
+                          size={10}
+                          strokeWidth={4}
+                          className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white text-green-600"
+                        />
+                      </span>
+                      <span className="text-[11px] font-medium">লাইভ</span>
+                    </span>
+                  ) : (
+                    <button
+                      onClick={() => handlePush(product)}
+                      disabled={Boolean(pushing)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-60 disabled:cursor-wait"
+                      title="এই পণ্যটি ক্লাউডে পাঠান (তবেই ওয়েবসাইটে দেখা যাবে)"
+                    >
+                      {pushing === String(product.id) ? (
+                        <Loader2 size={14} className="animate-spin" />
+                      ) : (
+                        <CloudUpload size={14} />
+                      )}
+                      Push
+                    </button>
+                  )}
                 </td>
                 <td className="px-6 py-4">
                   <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{categoryName(product.category)}</span>
