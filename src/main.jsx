@@ -11,8 +11,10 @@ import { ProductsProvider } from './context/ProductsContext.jsx'
 import { LanguageProvider } from './i18n/LanguageContext.jsx'
 import { SettingsProvider } from './context/SettingsContext.jsx'
 import RemoteSync from './components/RemoteSync.jsx'
+import AnalyticsTracker from './components/AnalyticsTracker.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { pullStore } from './services/store'
+import { initAnalytics } from './utils/analytics'
 import { Toaster } from 'react-hot-toast'
 
 // One-time hard reset of everything this storefront keeps in the browser.
@@ -29,6 +31,9 @@ if (localStorage.getItem('gb_boot_version') !== BOOT_VERSION) {
   localStorage.setItem('gb_boot_version', BOOT_VERSION)
 }
 
+// No-op until VITE_GA4_ID / VITE_META_PIXEL_ID exist.
+initAnalytics()
+
 const renderApp = () =>
   ReactDOM.createRoot(document.getElementById('root')).render(
     <React.StrictMode>
@@ -42,6 +47,7 @@ const renderApp = () =>
                     <WishlistProvider>
                       <ReviewProvider>
                         <RemoteSync />
+                        <AnalyticsTracker />
                         <App />
                         <Toaster
                           position="top-center"

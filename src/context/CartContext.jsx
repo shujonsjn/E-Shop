@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import toast from 'react-hot-toast'
 import { useSettings } from './SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { trackAddToCart } from '../utils/analytics'
 
 const CartContext = createContext()
 const STORAGE_KEY = 'gb_cart'
@@ -53,6 +54,7 @@ export const CartProvider = ({ children }) => {
 
   const addToCart = (product, quantity = 1) => {
     const qty = Math.max(1, Math.floor(Number(quantity) || 1))
+    trackAddToCart(product, qty)
     const existing = cartItems.find((item) => String(item.id) === String(product.id))
     setCartItems((prev) => {
       const found = prev.find((item) => String(item.id) === String(product.id))

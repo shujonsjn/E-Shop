@@ -9,6 +9,7 @@ import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getFlashSaleProducts } from '../utils/flashSale'
+import { trackSearch } from '../utils/analytics'
 
 const PAGE_SIZE = 12
 const PAGE_WINDOW = 5
@@ -329,6 +330,7 @@ const Products = () => {
   const handleSearchSubmit = (e) => {
     e.preventDefault()
     const value = searchInput.trim()
+    trackSearch(value)
     setSearchParams(value ? { q: value } : {})
   }
 

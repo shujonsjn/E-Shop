@@ -25,6 +25,7 @@ import { getMergedCategories } from '../utils/mergeCategories'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
 import CartDrawer from './CartDrawer'
+import { trackSearch } from '../utils/analytics'
 
 const HIDE_ON = ['/login', '/register', '/admin']
 
@@ -144,6 +145,7 @@ const Navbar = () => {
     if (!q) {
       navigate('/shop')
     } else {
+      trackSearch(q)
       navigate(`/search?q=${encodeURIComponent(q)}`)
     }
     setShowSuggest(false)

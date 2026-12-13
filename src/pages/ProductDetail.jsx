@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Check,
@@ -25,6 +25,7 @@ import { useAuth } from '../context/AuthContext'
 import { useReview } from '../context/ReviewContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getMergedCategories } from '../utils/mergeCategories'
+import { trackViewItem } from '../utils/analytics'
 import { useSettings } from '../context/SettingsContext'
 
 const ProductDetail = () => {
@@ -46,6 +47,13 @@ const ProductDetail = () => {
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [zoom, setZoom] = useState(false)
+
+  // One view_item per product, not on every render.
+  useEffect(() => {
+    if (product) trackViewItem(product)
+    // The product object is rebuilt on each render; the id is the real key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [product?.id])
 
   const reviews = product ? getProductReviews(product.id) : []
   const related = useMemo(() => getRelatedProducts(product, 5), [product, getRelatedProducts])

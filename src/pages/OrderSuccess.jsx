@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowRight,
@@ -12,6 +13,7 @@ import { Breadcrumbs, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { trackPurchase } from '../utils/analytics'
 
 const OrderSuccess = () => {
   const { id } = useParams()
@@ -21,6 +23,12 @@ const OrderSuccess = () => {
   const { settings } = useSettings()
 
   const order = location.state?.order || getOrderById(id)
+
+  // trackPurchase dedupes by order id, so refreshing this page is harmless.
+  useEffect(() => {
+    if (order) trackPurchase(order)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [order?.id])
 
   if (!order) {
     return (

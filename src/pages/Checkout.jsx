@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -21,6 +21,7 @@ import { useCart } from '../context/CartContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { isValidBdPhone, normalizePhone } from '../utils/phone'
+import { trackBeginCheckout } from '../utils/analytics'
 
 const Checkout = () => {
   const {
@@ -81,6 +82,15 @@ const Checkout = () => {
   const qualifiesForFree = threshold > 0 && subtotal - discount >= threshold
   const deliveryCharge = freeDelivery || qualifiesForFree ? 0 : baseCharge
   const total = subtotal - discount + deliveryCharge
+
+  // One begin_checkout per visit, with the cart contents at that moment.
+  const begun = useRef(false)
+  useEffect(() => {
+    if (begun.current || cartItems.length === 0) return
+    begun.current = true
+    trackBeginCheckout(cartItems, total)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const handleChange = (e) => {
     const { name, value } = e.target
