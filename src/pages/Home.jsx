@@ -84,7 +84,7 @@ const Home = () => {
 
   const flashProducts = getFlashSaleProducts(products, settings.flashSale)
   const topProducts = products.filter((p) => p.topSelling).slice(0, 4)
-  const featured = products.filter((p) => p.featured).slice(0, 5)
+  const featured = products.filter((p) => p.featured)
   const organicItems = products.filter((p) => p.badges?.includes('Organic')).slice(0, 5)
 
   // Real customer reviews replace the bundled demo testimonials. Only reviews
@@ -118,15 +118,19 @@ const Home = () => {
   ]
 
   const getProductRowItems = (section) => {
-    if (section.filter === 'topSelling') return topProducts.slice(0, section.limit || 4)
-    if (section.filter === 'featured') return featured.slice(0, section.limit || 5)
+    // "Just For You" is meant to be a fuller two-row block (10 items); the
+    // saved limit of 5 predates that. A larger saved limit still wins.
+    const savedLimit = Number(section.limit) || 0
+    const limit = Math.max(savedLimit || 5, section.id === 'row_featured' ? 10 : 0)
+    if (section.filter === 'topSelling') return topProducts.slice(0, savedLimit || 4)
+    if (section.filter === 'featured') return featured.slice(0, limit)
     if (section.filter === 'category' && section.category) {
       const items = products.filter((p) => p.category === section.category)
-      return items.slice(0, section.limit || 5)
+      return items.slice(0, limit)
     }
-    if (section.filter === 'organic') return organicItems.slice(0, section.limit || 5)
-    if (section.filter === 'flash') return flashProducts.slice(0, section.limit || 4)
-    return products.slice(0, section.limit || 5)
+    if (section.filter === 'organic') return organicItems.slice(0, limit)
+    if (section.filter === 'flash') return flashProducts.slice(0, savedLimit || 4)
+    return products.slice(0, limit)
   }
 
   const renderSection = (section) => {
