@@ -7,5 +7,5 @@
 //
 // Vercel Environment Variables (VITE_GA4_ID / VITE_META_PIXEL_ID) still win
 // when they exist, so either method works.
-export const GA4_MEASUREMENT_ID = ''
+export const GA4_MEASUREMENT_ID = 'G-99XHCMXG8V'
 export const META_PIXEL_ID = '1660094582584758'
