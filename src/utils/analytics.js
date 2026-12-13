@@ -10,8 +10,10 @@
 // least one ID exists, which keeps local/admin usage clean. Admin routes and
 // development builds are never tracked.
 
-const GA_ID = String(import.meta.env.VITE_GA4_ID || '').trim()
-const PIXEL_ID = String(import.meta.env.VITE_META_PIXEL_ID || '').trim()
+import { GA4_MEASUREMENT_ID, META_PIXEL_ID } from '../config/analytics'
+
+const GA_ID = String(import.meta.env.VITE_GA4_ID || GA4_MEASUREMENT_ID || '').trim()
+const PIXEL_ID = String(import.meta.env.VITE_META_PIXEL_ID || META_PIXEL_ID || '').trim()
 const CURRENCY = 'BDT'
 const PURCHASE_PREFIX = 'gb_purchase_tracked:'
 
