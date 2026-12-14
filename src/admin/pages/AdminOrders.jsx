@@ -322,6 +322,10 @@ const AdminOrders = () => {
                       COD অর্ডার অটোমেটিক পাঠানো হয়। bKash/Nagad অর্ডার পেমেন্ট যাচাইয়ের পর
                       নিচের বাটন দিয়ে পাঠান। শুধু ResellerHub-এর পণ্য থাকলে পাঠানো যাবে।
                     </p>
+                    <p className="mt-1 text-[11px] leading-5 text-amber-700">
+                      একবার <b>supabase/order-supplier.sql</b> চালালে অটো ফরওয়ার্ডের স্ট্যাটাসও
+                      ক্লাউডে সেভ হবে; ততক্ষণ এই বাটন দিয়ে ম্যানুয়ালি পাঠান।
+                    </p>
                     <button
                       type="button"
                       onClick={() => handleForwardOrder(selectedOrder)}
