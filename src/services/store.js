@@ -48,6 +48,10 @@ export const readLocal = (name) => {
 }
 
 export const writeLocal = (name, value) => {
+  // JSON.stringify(undefined) is undefined, which localStorage turns into the
+  // string "undefined". That corrupted the catalog cache and made every product
+  // disappear, so undefined is never a valid value to persist.
+  if (value === undefined) return false
   try {
     localStorage.setItem(LOCAL_KEYS[name], JSON.stringify(value))
     return true
@@ -225,6 +229,7 @@ const pushRow = (name, value) => {
 
 /** Writes locally right away and mirrors to Supabase when configured. */
 export const saveStore = (name, value) => {
+  if (value === undefined) return false
   // A full localStorage must not block the cloud save: the admin's change is
   // still valid, it just cannot be cached on this device.
   const storedLocally = writeLocal(name, value)
@@ -359,6 +364,10 @@ export const subscribeStore = (onChange) => {
         const row = payload.new
         if (!row || !(row.key in LOCAL_KEYS)) return
         if (LOCAL_ONLY.has(row.key)) return
+        // Realtime UPDATE payloads may contain only the changed columns (for
+        // example updated_at). Writing that would store `undefined` and wipe
+        // the cached row, so wait for the next full pull instead.
+        if (row.value === undefined) return
         // Never overwrite an admin's unsaved draft with someone else's save.
         if (stagedValues.has(row.key)) return
         remember(row.key, row.value)
