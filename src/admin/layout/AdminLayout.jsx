@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
 import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
+import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
+import { forwardOrderToResellerHub } from '../../services/resellerhub'
 import { commitAllStaged } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
@@ -79,11 +81,15 @@ const menuGroups = [
 ]
 
 const AdminShell = () => {
-  const { user, logout } = useAuth()
+  const { user, logout, orders, markSupplierOrder } = useAuth()
+  const { products } = useProducts()
   const { lang, setLang } = useAdminLang()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
+  const [forwardPass, setForwardPass] = useState(0)
+  const autoForwardTried = useRef(new Set())
+  const autoForwardRunning = useRef(false)
   const { saveSettingsNow } = useSettings()
   const staged = useStagedChanges()
 
@@ -92,6 +98,113 @@ const AdminShell = () => {
       navigate('/login?admin=1')
     }
   }, [user, navigate])
+
+  // COD orders that contain only ResellerHub products are forwarded to the
+  // supplier automatically while the admin panel is open. This is the safe
+  // path: the admin session can save the supplier status to the cloud, so the
+  // same order is never sent twice (unlike an anonymous checkout call).
+  // Prepaid orders and mixed orders are never forwarded here.
+  useEffect(() => {
+    if (user?.role !== 'admin' || autoForwardRunning.current) return
+    const list = Array.isArray(orders) ? orders : []
+    if (list.length === 0) return
+
+    const productById = new Map()
+    const productBySlug = new Map()
+    ;(products || []).forEach((product) => {
+      if (!product) return
+      if (product.id != null) productById.set(String(product.id), product)
+      if (product.slug) productBySlug.set(String(product.slug), product)
+    })
+
+    // Only orders placed after this panel first saw the feature are forwarded
+    // automatically. The pre-existing backlog stays manual, so an old COD order
+    // that was already handled elsewhere is never sent to the supplier twice.
+    const forwardFromKey = 'gb_rh_order_forward_from'
+    let forwardFrom = 0
+    try {
+      const saved = Number(localStorage.getItem(forwardFromKey) || 0)
+      if (saved > 0) {
+        forwardFrom = saved
+      } else {
+        forwardFrom = Date.now()
+        localStorage.setItem(forwardFromKey, String(forwardFrom))
+      }
+    } catch {
+      forwardFrom = Date.now()
+    }
+
+    const createdAtOf = (order) =>
+      new Date(order?.createdAt || order?.created_at || 0).getTime()
+
+    const now = Date.now()
+    const eligible = (order) => {
+      if (!order || order.id == null) return false
+      if (autoForwardTried.current.has(String(order.id))) return false
+      if (String(order.paymentMethod || '').toLowerCase() !== 'cod') return false
+      if (order.status !== 'Pending') return false
+      if (order.supplierOrder && order.supplierOrder.status !== 'failed') return false
+      const createdAt = createdAtOf(order)
+      if (!createdAt || createdAt < forwardFrom) return false
+      if (now - createdAt > 7 * 24 * 60 * 60 * 1000) return false
+      const items = Array.isArray(order.items) ? order.items : []
+      if (items.length === 0) return false
+      return items.every((item) => {
+        const product =
+          productById.get(String(item.id)) ||
+          productBySlug.get(String(item.slug || '')) ||
+          null
+        return Boolean(item.supplierId || item.sourceSite || product?.supplierId)
+      })
+    }
+
+    // Give a checkout-time forward a minute to finish before the panel
+    // considers the same order, so it can never be sent twice.
+    const MIN_AGE = 60 * 1000
+    const ready = []
+    let youngest = 0
+    list.forEach((order) => {
+      if (!eligible(order)) return
+      const createdAt = createdAtOf(order)
+      if (now - createdAt < MIN_AGE) {
+        if (!youngest || createdAt > youngest) youngest = createdAt
+        return
+      }
+      ready.push(order)
+    })
+
+    if (ready.length === 0) {
+      if (!youngest) return undefined
+      const delay = Math.max(1000, MIN_AGE - (now - youngest) + 500)
+      const timer = setTimeout(() => setForwardPass((pass) => pass + 1), delay)
+      return () => clearTimeout(timer)
+    }
+
+    autoForwardRunning.current = true
+    let forwarded = 0
+    ;(async () => {
+      for (const order of ready) {
+        autoForwardTried.current.add(String(order.id))
+        try {
+          const result = await forwardOrderToResellerHub(order, { admin: true })
+          if (result?.ok && result.supplierOrder) {
+            markSupplierOrder(order.id, result.supplierOrder)
+            forwarded += 1
+          }
+        } catch {
+          /* the manual button in Admin → অর্ডার stays available */
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500))
+      }
+      autoForwardRunning.current = false
+      if (forwarded > 0) {
+        toast.success(`${forwarded}টি COD অর্ডার ResellerHub-এ পাঠানো হয়েছে`)
+      }
+      // Scan again in case an order arrived while this batch was running.
+      setForwardPass((pass) => pass + 1)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [orders, products, user?.role, forwardPass])
 
   // Warn before a refresh/close throws away unsaved admin edits.
   useEffect(() => {
