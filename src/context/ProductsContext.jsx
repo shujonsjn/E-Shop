@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { saveStore } from '../services/store'
 
 const ProductsContext = createContext()
@@ -114,16 +114,53 @@ export const ProductsProvider = ({ children }) => {
   const getProductsByBrand = (brandName) =>
     products.filter((p) => (p.brand || '').toLowerCase() === String(brandName).toLowerCase())
 
+  // Normalise both the product text and the typed query the same way so cases,
+  // punctuation and extra spaces never block a match ("65W-PD" == "65w pd").
+  const normalizeSearchText = (value) =>
+    String(value || '')
+      .toLowerCase()
+      .replace(/[\u200b-\u200d\ufeff]/g, ' ')
+      .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+
+  // Descriptions, SKUs and tags are indexed too: customers often paste a whole
+  // product heading (or the supplier's copy) into the search box, and name-only
+  // matching used to answer 0 results for a product that clearly exists.
+  const searchIndex = useMemo(
+    () =>
+      (Array.isArray(products) ? products : []).map((product) => ({
+        product,
+        text: normalizeSearchText(
+          [
+            product.name,
+            product.name_bn,
+            product.description,
+            product.description_bn,
+            product.category,
+            product.subcategory,
+            product.brand,
+            product.sku,
+            product.supplierSku,
+            product.unit,
+            ...(Array.isArray(product.tags) ? product.tags : []),
+          ]
+            .filter(Boolean)
+            .join(' ')
+        ),
+      })),
+    [products]
+  )
+
   const searchProducts = (query) => {
-    const q = String(query || '').trim().toLowerCase()
+    const q = normalizeSearchText(query)
     if (!q) return products
-    const words = q.split(/\s+/)
-    return products.filter((p) => {
-      const haystack = [p.name, p.name_bn, p.category, p.subcategory, p.brand, p.unit, ...(p.tags || [])]
-        .join(' ')
-        .toLowerCase()
-      return words.every((word) => haystack.includes(word))
-    })
+    let words = q.split(' ')
+    // A pasted block of text can be hundreds of words long; matching every one
+    // of them is brittle. The first words are almost always the product name,
+    // so they are enough to find it.
+    if (words.length > 12) words = words.slice(0, 12)
+    return searchIndex.filter(({ text }) => words.every((word) => text.includes(word))).map(({ product }) => product)
   }
 
   const getRelatedProducts = (product, limit = 8) => {

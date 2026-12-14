@@ -294,8 +294,11 @@ const Products = () => {
     (_, i) => windowStart + i
   )
 
+  // A pasted product description must not turn the page heading into a wall
+  // of text; the full query stays in the search field and the URL.
+  const queryLabel = q.length > 60 ? `${q.slice(0, 60).trim()}…` : q
   const title = q
-    ? `${t('shop.searchResults')} “${q}”`
+    ? `${t('shop.searchResults')} “${queryLabel}”`
     : isOffer
       ? t('nav.offerZone')
       : subcategory
