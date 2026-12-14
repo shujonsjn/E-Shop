@@ -127,7 +127,9 @@ const AdminShell = () => {
       if (saved > 0) {
         forwardFrom = saved
       } else {
-        forwardFrom = Date.now()
+        // First run: include the last hour so a just-placed test order is not
+        // ignored, but leave older orders for a manual decision.
+        forwardFrom = Date.now() - 60 * 60 * 1000
         localStorage.setItem(forwardFromKey, String(forwardFrom))
       }
     } catch {
