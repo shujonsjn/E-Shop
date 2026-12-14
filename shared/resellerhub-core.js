@@ -281,9 +281,15 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
         sectionSlug && (!existing.subcategory || existing.subcategory === 'general')
           ? sectionSlug
           : existing.subcategory
+      // ResellerHub's API `price` is a fixed 1.8× markup over `cost`, not the
+      // reseller's own "Customer / Retail" value. Overwriting the shop price
+      // with it made prices jump unexpectedly, so an existing selling price is
+      // kept and only the supplier cost/stock are refreshed. The admin can
+      // change any price from the product form.
+      const nextPrice = Number(existing.price) > 0 ? Number(existing.price) : raw.price
       const next = {
         ...existing,
-        price: raw.price,
+        price: nextPrice,
         buyPrice: raw.buyPrice,
         oldPrice: 0,
         stock: raw.stock,

@@ -434,6 +434,15 @@ const AdminProducts = () => {
       products.forEach((product) => {
         if (!byId.has(String(product.id))) byId.set(String(product.id), product)
       })
+      // Safety net: if this device's local copy is stale or partial, a full
+      // replace would silently delete products that still exist in the cloud.
+      // Union the cloud row in before merging, so a sync can only add/update.
+      const remoteProducts = await readRemote('products')
+      if (Array.isArray(remoteProducts)) {
+        remoteProducts.forEach((product) => {
+          if (product && !byId.has(String(product.id))) byId.set(String(product.id), product)
+        })
+      }
       const current = [...byId.values()]
       // Never merge supplier categories into an empty list: that would replace
       // the admin's existing categories on the next cloud save. The local copy
@@ -553,6 +562,14 @@ const AdminProducts = () => {
       products.forEach((product) => {
         if (!byId.has(String(product.id))) byId.set(String(product.id), product)
       })
+      // Same safety net as the supplier sync: never let a stale local list
+      // drop a product that is still present in the cloud.
+      const remoteProducts = await readRemote('products')
+      if (Array.isArray(remoteProducts)) {
+        remoteProducts.forEach((product) => {
+          if (product && !byId.has(String(product.id))) byId.set(String(product.id), product)
+        })
+      }
       const current = [...byId.values()]
 
       const baseUrl = import.meta.env.BASE_URL || '/'
@@ -716,9 +733,10 @@ const AdminProducts = () => {
             <div>
               <p className="text-sm font-semibold text-emerald-950">ResellerHub লাইভ সিঙ্ক</p>
               <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-emerald-900/80">
-                সাপ্লায়ারের ৫২৫টি পণ্যের বিক্রয়মূল্য, ক্রয়মূল্য ও স্টক আপডেট করে। নতুন পণ্য
-                যোগ হয়, পুরোনো পণ্য ডুপ্লিকেট হয় না। অ্যাডমিনের লেখা নাম, বিবরণ ও ছবি
-                আগের মতোই থাকে।
+                সাপ্লায়ারের ৫২৫টি পণ্যের ক্রয়মূল্য, স্টক ও ক্যাটাগরি/সাবক্যাটাগরি আপডেট করে
+                এবং নতুন পণ্য যোগ করে (পুরোনো পণ্য ডুপ্লিকেট হয় না)। আপনার সেট করা
+                বিক্রয়মূল্য অপরিবর্তিত থাকে — নতুন পণ্য আসে ক্যাটালগের আসল খুচরা দামে।
+                অ্যাডমিনের লেখা নাম, বিবরণ ও ছবিও আগের মতোই থাকে।
               </p>
               <p className="mt-1 text-[11px] text-emerald-800">
                 শেষ সিঙ্ক:{' '}
