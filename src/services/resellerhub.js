@@ -74,6 +74,36 @@ export const fetchResellerHubCatalog = async () => {
 }
 
 /**
+ * The live API feed only returns price/stock/basic fields — its `sub` and
+ * `subsub` are empty for every product. The bundled catalogue has the scraped
+ * supplier section, all photos and the cleaned description for the same
+ * supplier ids, so blend them in. Prices and stock always come from the live
+ * feed; taxonomy, photos and description prefer the richer bundle.
+ */
+export const blendCatalogIntoFeed = (feedProducts, catalogProducts) => {
+  const bySupplier = new Map()
+  ;(Array.isArray(catalogProducts) ? catalogProducts : []).forEach((product) => {
+    if (product?.supplierId) bySupplier.set(String(product.supplierId), product)
+  })
+  return (Array.isArray(feedProducts) ? feedProducts : []).map((product) => {
+    const base = bySupplier.get(String(product?.id ?? product?.supplierId)) || null
+    if (!base) return product
+    return {
+      ...base,
+      ...product,
+      name: base.name || product.name,
+      category: product.category || base.category,
+      sub: base.section || product.sub || '',
+      subsub: base.subSection || product.subsub || '',
+      images:
+        Array.isArray(base.images) && base.images.length > 0 ? base.images : product.images,
+      description: base.description || product.description,
+      colors: Array.isArray(base.colors) && base.colors.length > 0 ? base.colors : product.colors,
+    }
+  })
+}
+
+/**
  * Merge a feed/catalog into the local product list and return the new list,
  * categories and a short summary. The caller decides when to persist.
  */

@@ -20,6 +20,7 @@ import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import {
+  blendCatalogIntoFeed,
   fetchResellerHubCatalog,
   fetchResellerHubFeed,
   mergeResellerHubData,
@@ -412,8 +413,19 @@ const AdminProducts = () => {
     if (rhSyncing) return null
     setRhSyncing(mode)
     try {
-      const feed =
-        mode === 'catalog' ? await fetchResellerHubCatalog() : await fetchResellerHubFeed()
+      let feed
+      if (mode === 'catalog') {
+        feed = await fetchResellerHubCatalog()
+      } else {
+        // Live prices/stock + the bundle's sections, photos and descriptions.
+        const [live, catalog] = await Promise.all([
+          fetchResellerHubFeed(),
+          fetchResellerHubCatalog().catch(() => null),
+        ])
+        feed = catalog
+          ? { ...live, products: blendCatalogIntoFeed(live.products, catalog.products) }
+          : live
+      }
       // Pull first so a product added on another device is not dropped.
       await pullStore()
       const stored = readLocal('products')

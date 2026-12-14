@@ -252,6 +252,12 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
   const unchanged = []
   const nextById = new Map()
 
+  // A product that already belongs to the supplier may only be matched by its
+  // supplier id. Matching it by name/slug would collapse ResellerHub's many
+  // colour/size variants (they often share one exact name) into one product.
+  // Name/slug matching is reserved for products the admin added by hand.
+  const manualOnly = (product) => (product && !product.supplierId ? product : null)
+
   for (const rawSource of Array.isArray(rawProducts) ? rawProducts : []) {
     const raw = normalizeFeedProduct(rawSource)
     if (!raw.supplierId || !raw.name || raw.price <= 0) continue
@@ -259,13 +265,22 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
     const nameKey = normalizeName(raw.name)
     const existing =
       bySupplier.get(raw.supplierId) ||
-      bySlug.get(raw.slug) ||
-      (nameKey ? byName.get(nameKey) : null) ||
+      manualOnly(bySlug.get(raw.slug)) ||
+      (nameKey ? manualOnly(byName.get(nameKey)) : null) ||
       null
 
     if (existing) {
       const images =
         raw.images.length > (existing.images?.length || 0) ? raw.images : existing.images || []
+      // Products first imported from the bare API feed have no section, so
+      // they were parked under a "General" child. A later import that does
+      // carry the supplier section may fill that in; a real admin choice is
+      // still preserved.
+      const sectionSlug = slugify(raw.section || raw.subSection)
+      const nextSubcategory =
+        sectionSlug && (!existing.subcategory || existing.subcategory === 'general')
+          ? sectionSlug
+          : existing.subcategory
       const next = {
         ...existing,
         price: raw.price,
@@ -275,6 +290,7 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
         images,
         image: images[0] || existing.image || '',
         gallery: images,
+        subcategory: nextSubcategory,
         supplierId: raw.supplierId,
         supplierSku: raw.sku || existing.supplierSku || '',
         supplierCategory: raw.category || existing.supplierCategory || '',
@@ -425,8 +441,25 @@ export function mergeCategoryCatalog(currentCategories, catalogCategories) {
       continue
     }
 
-    const currentChildren = childrenOf(existing)
-    const missing = (root.children || []).filter(
+    const incomingChildren = childrenOf(root)
+    let currentChildren = childrenOf(existing)
+    // The bare API feed has no sections, so an earlier import could have added
+    // a placeholder "General" child. Once the real supplier sections arrive,
+    // drop that empty placeholder again.
+    if (
+      incomingChildren.length > 0 &&
+      !incomingChildren.some((child) => child.slug === 'general')
+    ) {
+      const withoutGeneral = currentChildren.filter((child) => child.slug !== 'general')
+      if (withoutGeneral.length !== currentChildren.length) {
+        currentChildren = withoutGeneral
+        existing.children = withoutGeneral
+        existing.subcategoryList = withoutGeneral
+        existing.subcategories = withoutGeneral.map((child) => child.name)
+        changed = true
+      }
+    }
+    const missing = incomingChildren.filter(
       (child) => child && child.slug && !currentChildren.some((item) => item.slug === child.slug)
     )
     if (missing.length > 0) {
