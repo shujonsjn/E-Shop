@@ -63,10 +63,6 @@ export const ProductsProvider = ({ children }) => {
         /* ignore */
       }
     }
-    // The first cloud pull can finish before this effect attaches (it may be
-    // started by a provider that mounts first). Read the cache once here so the
-    // products do not stay empty until a manual reload.
-    reload()
     window.addEventListener('gb:remote', reload)
     return () => window.removeEventListener('gb:remote', reload)
   }, [])
