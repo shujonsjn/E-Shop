@@ -608,7 +608,10 @@ const AdminProducts = () => {
           // already has). Showpiece is a price feed: Market Price -> selling
           // price, Reseller Price -> purchase price, and the fake discount is
           // cleared. Everything else the admin edited stays as it is.
-          if (!source.updateExisting) continue
+          // Supplier products are excluded: their selling price now belongs to
+          // the shop (the ResellerHub sync preserves it), so a catalogue
+          // re-import must not quietly raise or lower it.
+          if (!source.updateExisting || existing.supplierId) continue
           const nextPrice = Math.max(0, Math.round(Number(product.price) || 0))
           const nextBuy = Math.max(0, Math.round(Number(product.buyPrice) || 0))
           const nextOld = Math.max(0, Math.round(Number(product.oldPrice) || 0))
