@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -76,6 +76,7 @@ const menuGroups = [
       { path: '/admin/payments', icon: CreditCard, label: 'পেমেন্ট', en: 'Payment', keywords: 'payment method bkash nagad' },
       { path: '/admin/accounts', icon: Calculator, label: 'হিসাব', en: 'Accounts', keywords: 'accounts expense income profit' },
       { path: '/admin/reports', icon: BarChart3, label: 'রিপোর্ট', en: 'Reports', keywords: 'reports analytics best selling' },
+      { path: '/admin/analytics', icon: Activity, label: 'ট্রাফিক', en: 'Traffic', keywords: 'traffic analytics visitors views product pageviews' },
     ],
   },
 ]

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import {
   Check,
   ChevronRight,
+  ExternalLink,
   Heart,
   MapPin,
   MessageCircle,
@@ -29,6 +30,8 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { trackViewItem } from '../utils/analytics'
 import { getProductColors, getProductSizes } from '../utils/variants'
+import { getProductSource } from '../utils/source'
+import { trackProductView } from '../services/traffic'
 import { useSettings } from '../context/SettingsContext'
 
 const ProductDetail = () => {
@@ -55,7 +58,11 @@ const ProductDetail = () => {
 
   // One view_item per product, not on every render.
   useEffect(() => {
-    if (product) trackViewItem(product)
+    if (product) {
+      trackViewItem(product)
+      // First-party anonymous counter used by Admin → ট্রাফিক.
+      trackProductView(product)
+    }
     // The product object is rebuilt on each render; the id is the real key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id])
@@ -129,6 +136,8 @@ const ProductDetail = () => {
     })
   }
   const brandSlug = String(product.brand || '').toLowerCase().replace(/\s+/g, '-')
+  // Shown to the signed-in admin only; customers never see the supplier link.
+  const productSource = getProductSource(product)
 
   const distribution = [5, 4, 3, 2, 1].map((star) => {
     const count = reviews.filter((review) => review.rating === star).length
@@ -484,6 +493,22 @@ const ProductDetail = () => {
               <p><span className="font-semibold text-ink">{t('product.category')}:</span> {tx(category?.name, category?.name_bn)}</p>
               {product.brand && (
                 <p><span className="font-semibold text-ink">{t('product.brand')}:</span> {product.brand}</p>
+              )}
+              {user?.role === 'admin' && productSource && (
+                <p className="col-span-2">
+                  <span className="font-semibold text-ink">{tx('Source', 'সোর্স')}:</span>{' '}
+                  <a
+                    href={productSource.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-semibold text-brand hover:underline"
+                    title={productSource.url}
+                  >
+                    {productSource.site}
+                    <ExternalLink size={11} />
+                  </a>
+                  <span className="ml-1 text-gray-400">— {tx('open supplier product', 'সাপ্লায়ার পণ্য দেখুন')}</span>
+                </p>
               )}
             </div>
           </div>

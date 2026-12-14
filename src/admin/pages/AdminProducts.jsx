@@ -19,6 +19,7 @@ import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { getProductSource } from '../../utils/source'
 import {
   blendCatalogIntoFeed,
   fetchResellerHubCatalog,
@@ -103,17 +104,20 @@ const ProductSourceBadge = ({ product, origin }) => {
     product.importSource && typeof product.importSource === 'object' ? product.importSource : null
   const matched =
     origin.bySlug.get(product.slug) || origin.byName.get(normalizeName(product.name)) || null
+  // Supplier products always link to their own supplier page. The old generic
+  // catalogue URL is upgraded here at render time, so no cloud re-sync is
+  // needed before the exact link works.
+  const specific = getProductSource(product)
+  const specificSource = specific
+    ? {
+        key: product.supplierId ? 'resellerhub' : 'new',
+        label: product.supplierId ? 'ResellerHub' : 'সোর্স',
+        site: specific.site,
+        siteUrl: specific.url,
+      }
+    : null
   const source =
-    explicit ||
-    matched ||
-    (product.sourceSite
-      ? {
-          key: 'new',
-          label: 'ক্যাটালগ',
-          site: product.sourceSite,
-          siteUrl: product.sourceUrl || '',
-        }
-      : null)
+    (product.supplierId && specificSource) || explicit || specificSource || matched
 
   if (!source) {
     return (

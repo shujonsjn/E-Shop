@@ -57,6 +57,18 @@ const CATEGORY_BY_NAME = new Map(
 export const PRODUCT_ID_BASE = 9000000
 export const PRODUCT_DESCRIPTION_LIMIT = 1600
 
+// ResellerHub's public catalogue opens product details in an on-page modal, so
+// there is no stable per-product URL. Searching the public catalogue by the
+// exact supplier product name opens that one product, and clicking its card
+// shows the supplier's own details, photos and price. This is the closest
+// honest "source product" link available from the supplier feed.
+export const sourceProductUrl = (name) => {
+  const query = String(name || '').trim()
+  return query
+    ? `https://resellerhubbd.com/products?q=${encodeURIComponent(query)}`
+    : RESELLERHUB_SOURCE.siteUrl
+}
+
 export const productIdForSupplier = (supplierId) => {
   const numeric = Number(String(supplierId ?? '').replace(/\D/g, ''))
   return Number.isFinite(numeric) && numeric > 0 ? PRODUCT_ID_BASE + numeric : null
@@ -206,8 +218,9 @@ const buildProduct = (raw, { id, slug, now, path }) => {
     colors: raw.colors,
     colorsSource: 'supplier',
     sourceSite: RESELLERHUB_SOURCE.site,
-    sourceUrl: RESELLERHUB_SOURCE.siteUrl,
+    sourceUrl: sourceProductUrl(raw.name),
     supplierId: raw.supplierId,
+    supplierName: raw.name,
     supplierSku: raw.sku,
     supplierCategory: raw.category,
     supplierSection: sectionName,
@@ -335,12 +348,15 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
         colors: nextColors,
         colorsSource: existing.colorsSource === 'admin' ? 'admin' : 'supplier',
         supplierId: raw.supplierId,
+        // The supplier's own name is kept separately so an admin-renamed
+        // product still links back to the exact supplier product.
+        supplierName: existing.supplierName || raw.name,
         supplierSku: raw.sku || existing.supplierSku || '',
         supplierCategory: raw.category || existing.supplierCategory || '',
         supplierSection: raw.section || existing.supplierSection || '',
         supplierSubSection: raw.subSection || existing.supplierSubSection || '',
         sourceSite: RESELLERHUB_SOURCE.site,
-        sourceUrl: RESELLERHUB_SOURCE.siteUrl,
+        sourceUrl: sourceProductUrl(existing.supplierName || raw.name),
         importSource:
           existing.importSource && existing.importSource.key === RESELLERHUB_SOURCE.key
             ? existing.importSource

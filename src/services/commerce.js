@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { TRAFFIC_MARKER } from './traffic'
 
 // Orders and reviews live in their own Postgres tables (see
 // supabase/security-v2.sql) instead of the shared jsonb "store" rows, so a
@@ -145,6 +146,11 @@ export const fetchReviewsRemote = async () => {
   const { data, error } = await supabase
     .from('reviews')
     .select('id, product_id, user_id, user_name, rating, comment, created_at')
+    // Anonymous traffic events live in the same append-only table (see
+    // services/traffic.js). They must never appear as customer reviews or
+    // affect a product's rating. Older rows may have a NULL name, which a plain
+    // `neq` would also drop, so NULLs are kept explicitly.
+    .or(`user_name.is.null,user_name.neq.${TRAFFIC_MARKER}`)
     .order('created_at', { ascending: false })
     .limit(1000)
   if (error) {

@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, X } from 'lucide-react'
+import { ArrowLeft, ExternalLink, X } from 'lucide-react'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import RichTextEditor from '../../components/admin/RichTextEditor'
 import { getMergedBrands } from '../../utils/mergeBrands'
+import { getProductSource, hostOf } from '../../utils/source'
 import {
   colorsFromNames,
   getProductColors,
@@ -42,6 +43,8 @@ const emptyForm = {
   imageUrl: '',
   featured: false,
   top: false,
+  sourceSite: '',
+  sourceUrl: '',
 }
 
 const AdminProductForm = () => {
@@ -98,6 +101,7 @@ const AdminProductForm = () => {
     loadedIdRef.current = String(id)
 
     const productImages = product.images || product.gallery || (product.image ? [product.image] : [])
+    const productSource = getProductSource(product)
     setFormData({
       name: product.name || '',
       name_bn: product.name_bn || '',
@@ -123,6 +127,8 @@ const AdminProductForm = () => {
       imageUrl: '',
       featured: Boolean(product.featured),
       top: Boolean(product.top),
+      sourceSite: productSource?.site || '',
+      sourceUrl: productSource?.url || '',
     })
   }, [id, isEditMode, getProductById])
 
@@ -143,6 +149,10 @@ const AdminProductForm = () => {
   const buildProductData = () => {
     const sizes = parseOptionText(formData.sizes)
     const colors = colorsFromNames(formData.colors, existingProduct?.colors || [])
+    const rawSourceUrl = formData.sourceUrl.trim()
+    const sourceUrl = rawSourceUrl && !/^https?:\/\//i.test(rawSourceUrl)
+      ? `https://${rawSourceUrl}`
+      : rawSourceUrl
     const currentSizes = Array.isArray(existingProduct?.sizes)
       ? existingProduct.sizes.map((size) => String(size))
       : []
@@ -186,6 +196,10 @@ const AdminProductForm = () => {
       images: formData.images,
       image: formData.images[0],
       gallery: formData.images,
+      // Where the product came from. Kept only for the admin panel; customers
+      // never see the supplier site or link.
+      sourceSite: formData.sourceSite.trim() || hostOf(sourceUrl),
+      sourceUrl,
       featured: formData.featured,
       top: formData.top,
       rating: existingProduct?.rating ?? 0,
@@ -202,6 +216,11 @@ const AdminProductForm = () => {
       'description', 'description_bn',
     ]
     if (textFields.some((field) => !sameText(next[field], existingProduct[field]))) return true
+    // Compare against the resolved source so an older generic supplier URL is
+    // not reported as an unsaved change.
+    const existingSource = getProductSource(existingProduct)
+    if (!sameText(next.sourceSite, existingSource?.site || '')) return true
+    if (!sameText(next.sourceUrl, existingSource?.url || '')) return true
     if (Number(next.price) !== Number(existingProduct.price ?? 0)) return true
     if (Number(next.buyPrice) !== Number(existingProduct.buyPrice ?? 0)) return true
     if (Number(next.oldPrice) !== Number(existingProduct.oldPrice ?? 0)) return true
@@ -257,6 +276,15 @@ const AdminProductForm = () => {
 
   const fieldClass =
     'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent'
+
+  // The admin can always open the exact supplier product page to verify photos,
+  // price and description. Customers never receive this link.
+  const typedSourceUrl = formData.sourceUrl.trim()
+  const sourcePreviewUrl = typedSourceUrl
+    ? /^https?:\/\//i.test(typedSourceUrl)
+      ? typedSourceUrl
+      : `https://${typedSourceUrl}`
+    : getProductSource(existingProduct)?.url || ''
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -461,6 +489,58 @@ const AdminProductForm = () => {
                     placeholder="10"
                     min="0"
                   />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-lg font-semibold text-gray-900 mb-4">সোর্স / সাপ্লায়ার</h2>
+              <div className="space-y-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">সোর্স সাইট</label>
+                  <input
+                    type="text"
+                    value={formData.sourceSite}
+                    onChange={(e) => setFormData({ ...formData, sourceSite: e.target.value })}
+                    className={fieldClass}
+                    placeholder="resellerhubbd.com"
+                  />
+                  <p className="text-xs text-gray-500 mt-1">
+                    যে সাইট থেকে পণ্যটি নেওয়া হয়েছে। খালি রাখলে লিংক থেকে নিজে থেকে বসবে।
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    সোর্স পণ্যের লিংক
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.sourceUrl}
+                    onChange={(e) => setFormData({ ...formData, sourceUrl: e.target.value })}
+                    onBlur={(e) => {
+                      const url = e.target.value.trim()
+                      if (!url || formData.sourceSite.trim()) return
+                      setFormData((prev) => ({ ...prev, sourceSite: hostOf(url) }))
+                    }}
+                    className={fieldClass}
+                    placeholder="https://resellerhubbd.com/products?q=..."
+                  />
+                  {sourcePreviewUrl && (
+                    <a
+                      href={sourcePreviewUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline"
+                      title={sourcePreviewUrl}
+                    >
+                      সাপ্লায়ারের পণ্য লিংক খুলে দেখুন
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                  <p className="text-xs text-gray-500 mt-1">
+                    শুধু অ্যাডমিন প্যানেলে দেখা যায় — কাস্টমার এই লিংক দেখবে না। সাপ্লায়ার সাইটে
+                    গিয়ে ঠিক এই পণ্যটি খুঁজে দেখাবে; পণ্যের কার্ডে ক্লিক করলে বিস্তারিত খোলে।
+                  </p>
                 </div>
               </div>
             </div>
