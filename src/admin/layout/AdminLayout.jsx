@@ -4,7 +4,7 @@ import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree,
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
-import { forwardOrderToResellerHub } from '../../services/resellerhub'
+import { forwardOrderToResellerHub, resellerHubAutoSyncDue, runResellerHubAutoSync } from '../../services/resellerhub'
 import { commitAllStaged } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
@@ -207,6 +207,29 @@ const AdminShell = () => {
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orders, products, user?.role, forwardPass])
+
+  // Pick up new ResellerHub products and fresh stock every 20 minutes while
+  // the admin panel is open. The check runs once a minute and compares against
+  // a shared timestamp, so extra tabs, a refreshed page or a sleeping laptop
+  // never cause duplicate syncs. Selling prices are preserved by the merge.
+  useEffect(() => {
+    if (user?.role !== 'admin') return undefined
+    let cancelled = false
+    const attempt = async () => {
+      if (cancelled || !resellerHubAutoSyncDue()) return
+      const result = await runResellerHubAutoSync()
+      if (!cancelled && result?.ok && result.added > 0) {
+        toast.success(`ResellerHub থেকে ${result.added}টি নতুন পণ্য অটো যোগ হয়েছে`)
+      }
+    }
+    const firstRun = setTimeout(attempt, 2500)
+    const timer = setInterval(attempt, 60 * 1000)
+    return () => {
+      cancelled = true
+      clearTimeout(firstRun)
+      clearInterval(timer)
+    }
+  }, [user?.role])
 
   // Warn before a refresh/close throws away unsaved admin edits.
   useEffect(() => {

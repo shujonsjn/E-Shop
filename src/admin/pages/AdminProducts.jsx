@@ -27,6 +27,7 @@ import {
   resellerHubAutoSyncKey,
   resellerHubLastAttemptKey,
   resellerHubLastSyncKey,
+  runResellerHubAutoSync,
 } from '../../services/resellerhub'
 
 const catalogSources = [
@@ -519,29 +520,24 @@ const AdminProducts = () => {
     }
   }
 
-  // Auto-sync when the admin opens the panel: at most once an hour, and only
-  // when the last successful/attempted sync is old. The daily Vercel cron does
-  // the same merge server-side when SUPABASE_SERVICE_ROLE_KEY is configured.
+  // The 20-minute auto-sync itself lives in AdminLayout, so it keeps running
+  // on every admin page. Here we only reflect its latest timestamp.
   useEffect(() => {
-    if (!rhAuto) return undefined
-    try {
-      const lastAttempt = Number(localStorage.getItem(resellerHubLastAttemptKey) || 0)
-      if (lastAttempt && Date.now() - lastAttempt < 60 * 60 * 1000) return undefined
-    } catch {
-      return undefined
+    const onSync = (event) => {
+      const at = event?.detail?.at
+      if (at) setRhLastSync(at)
     }
-    const timer = setTimeout(() => {
-      handleResellerHubSync({ mode: 'api', silent: true })
-    }, 1800)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rhAuto])
+    window.addEventListener('gb:rh-sync', onSync)
+    return () => window.removeEventListener('gb:rh-sync', onSync)
+  }, [])
 
   const toggleRhAuto = (checked) => {
     setRhAuto(checked)
     try {
       localStorage.setItem(resellerHubAutoSyncKey, checked ? 'on' : 'off')
     } catch {}
+    // Turning it back on should not wait for the next minute tick.
+    if (checked && !rhSyncing) runResellerHubAutoSync({ force: true })
   }
 
   // One-click import of a bundled catalogue (Vision or Showpiece) with local
@@ -736,10 +732,10 @@ const AdminProducts = () => {
             <div>
               <p className="text-sm font-semibold text-emerald-950">ResellerHub লাইভ সিঙ্ক</p>
               <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-emerald-900/80">
-                সাপ্লায়ারের ৫২৫টি পণ্যের ক্রয়মূল্য, স্টক ও ক্যাটাগরি/সাবক্যাটাগরি আপডেট করে
-                এবং নতুন পণ্য যোগ করে (পুরোনো পণ্য ডুপ্লিকেট হয় না)। আপনার সেট করা
-                বিক্রয়মূল্য অপরিবর্তিত থাকে — নতুন পণ্য আসে ক্যাটালগের আসল খুচরা দামে।
-                অ্যাডমিনের লেখা নাম, বিবরণ ও ছবিও আগের মতোই থাকে।
+                সাপ্লায়ারের সব পণ্যের ক্রয়মূল্য, স্টক ও ক্যাটাগরি/সাবক্যাটাগরি আপডেট করে
+                এবং নতুন পণ্য স্বয়ংক্রিয়ভাবে যোগ করে (পুরোনো পণ্য ডুপ্লিকেট হয় না)। আপনার
+                সেট করা বিক্রয়মূল্য অপরিবর্তিত থাকে — নতুন পণ্য আসে ক্যাটালগের আসল খুচরা
+                দামে। অ্যাডমিনের লেখা নাম, বিবরণ ও ছবিও আগের মতোই থাকে।
               </p>
               <p className="mt-1 text-[11px] text-emerald-800">
                 শেষ সিঙ্ক:{' '}
@@ -775,8 +771,10 @@ const AdminProducts = () => {
         </div>
         <p className="mt-2 flex items-start gap-1.5 text-[11px] text-emerald-800/80">
           <Clock size={12} className="mt-0.5 shrink-0" />
-          অটো সিঙ্ক অ্যাডমিন প্যানেল খোলা থাকলে প্রতি ঘণ্টায় একবার চলে। ২৪/৭ সিঙ্কের জন্য
-          Vercel-এ <b>RESELLERHUB_API_KEY</b> ও <b>SUPABASE_SERVICE_ROLE_KEY</b> যোগ করতে হবে।
+          অটো সিঙ্ক অ্যাডমিন প্যানেল খোলা থাকলে <b>প্রতি ২০ মিনিটে একবার</b> চলে — নতুন
+          ResellerHub পণ্য নিজে থেকেই যোগ হয়, স্টক আপডেট হয়, আপনার দেওয়া দাম বদলায় না।
+          সার্ভার থেকে ২৪/৭ সিঙ্কের জন্য Vercel-এ <b>SUPABASE_SERVICE_ROLE_KEY</b> যোগ
+          করতে হবে।
         </p>
       </div>
 
