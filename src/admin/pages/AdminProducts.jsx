@@ -19,7 +19,7 @@ import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
-import { getProductSource } from '../../utils/source'
+import { getProductSource, isProductUrl } from '../../utils/source'
 import {
   blendCatalogIntoFeed,
   fetchResellerHubCatalog,
@@ -110,14 +110,15 @@ const ProductSourceBadge = ({ product, origin }) => {
   const specific = getProductSource(product)
   const specificSource = specific
     ? {
-        key: product.supplierId ? 'resellerhub' : 'new',
-        label: product.supplierId ? 'ResellerHub' : 'সোর্স',
+        key: specific.key || (product.supplierId ? 'resellerhub' : 'new'),
+        label: specific.label || (product.supplierId ? 'ResellerHub' : 'সোর্স'),
         site: specific.site,
         siteUrl: specific.url,
+        product: specific.product,
       }
     : null
-  const source =
-    (product.supplierId && specificSource) || explicit || specificSource || matched
+  const exactSpecific = Boolean(specificSource && isProductUrl(specificSource.siteUrl))
+  const source = (exactSpecific && specificSource) || explicit || specificSource || matched
 
   if (!source) {
     return (
@@ -131,6 +132,8 @@ const ProductSourceBadge = ({ product, origin }) => {
   const config = catalogSources.find((item) => item.key === key)
   const site = source.site || config?.site || ''
   const siteUrl = source.siteUrl || config?.siteUrl || ''
+  const supplierProduct = source.product || ''
+  const dateLabel = explicit?.at ? shortDate(explicit.at) : 'ক্যাটালগে আছে'
   return (
     <div className="space-y-1">
       <span
@@ -143,22 +146,21 @@ const ProductSourceBadge = ({ product, origin }) => {
       >
         {source.label}
       </span>
-      {site &&
-        (siteUrl ? (
-          <a
-            href={siteUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="block text-[11px] font-medium text-blue-600 hover:underline"
-            title={`${site} থেকে নেওয়া`}
-          >
-            {site}
-          </a>
-        ) : (
-          <p className="text-[11px] text-gray-500">{site}</p>
-        ))}
+      {siteUrl ? (
+        <a
+          href={siteUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="block max-w-[210px] text-[11px] font-medium leading-4 text-blue-600 hover:underline"
+          title={supplierProduct ? `${supplierProduct} — ${site}` : `${site} থেকে নেওয়া`}
+        >
+          <span className="line-clamp-2 break-words">{supplierProduct || site}</span>
+        </a>
+      ) : site ? (
+        <p className="text-[11px] text-gray-500">{site}</p>
+      ) : null}
       <p className="text-[11px] text-gray-500">
-        {explicit?.at ? shortDate(explicit.at) : 'ক্যাটালগে আছে'}
+        {supplierProduct && site ? `${site} · ${dateLabel}` : dateLabel}
       </p>
     </div>
   )
@@ -639,13 +641,27 @@ const AdminProducts = () => {
         if (seen.has(slug) || seen.has(nameKey)) continue
         seen.add(slug)
         seen.add(nameKey)
+        // Vision catalogue entries carry no URL of their own. Resolve the exact
+        // supplier product page from the bundled Vision map so the admin panel
+        // (and future syncs) keep a working per-product link.
+        const productSource = getProductSource(product)
+        const exactSource = productSource && isProductUrl(productSource.url) ? productSource : null
+        const resolvedSite = product.sourceSite || exactSource?.site || ''
+        const resolvedUrl = product.sourceUrl || exactSource?.url || source.siteUrl
         missing.push({
           ...product,
+          ...(exactSource
+            ? {
+                sourceSite: exactSource.site,
+                sourceUrl: exactSource.url,
+                sourceProduct: exactSource.product || product.name,
+              }
+            : {}),
           importSource: {
             key: source.key,
             label: source.label,
-            site: product.sourceSite || source.site,
-            siteUrl: product.sourceUrl || source.siteUrl,
+            site: resolvedSite || source.site,
+            siteUrl: resolvedUrl,
             path: source.path,
             at: new Date().toISOString(),
           },
