@@ -423,7 +423,14 @@ const AdminProducts = () => {
         if (!byId.has(String(product.id))) byId.set(String(product.id), product)
       })
       const current = [...byId.values()]
-      const categories = readLocal('categories') || adminCategories || []
+      // Never merge supplier categories into an empty list: that would replace
+      // the admin's existing categories on the next cloud save. The local copy
+      // is normally fresh after pullStore(); the cloud read is a safety net.
+      let categories = readLocal('categories') || adminCategories || []
+      if (!Array.isArray(categories) || categories.length === 0) {
+        const remoteCategories = await readRemote('categories')
+        if (Array.isArray(remoteCategories)) categories = remoteCategories
+      }
       const merged = mergeResellerHubData({
         feed,
         products: current,
