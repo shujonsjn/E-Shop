@@ -1,7 +1,6 @@
 import {
   forwardSupplierOrder,
   getOrderByPhone,
-  getSupabaseConfig,
   readProductsStore,
   readJsonBody,
   sendJson,
@@ -136,15 +135,17 @@ export default async function handler(req, res) {
       message: result.message || result.data?.message || 'Supplier rejected the order.',
       response: result.data || null,
     }
-    const { serviceKey } = getSupabaseConfig()
-    if (serviceKey) {
-      await updateOrderSupplier(order.id, { ...data, id: order.id, supplierOrder: failure })
-    }
+    const persistedFailure = await updateOrderSupplier(
+      order.id,
+      { ...data, id: order.id, supplierOrder: failure },
+      phone
+    )
     return sendJson(res, 502, {
       ok: false,
       code: result.code || 'supplier_rejected',
       message: failure.message,
       supplierOrder: failure,
+      cloudUpdated: Boolean(persistedFailure.ok),
     })
   }
 
@@ -162,16 +163,16 @@ export default async function handler(req, res) {
     response: result.data || null,
   }
 
-  let cloudUpdated = false
-  const { serviceKey } = getSupabaseConfig()
-  if (serviceKey) {
-    const updated = await updateOrderSupplier(order.id, {
-      ...data,
-      id: order.id,
-      supplierOrder,
-    })
-    cloudUpdated = Boolean(updated.ok)
-  }
+  const persisted = await updateOrderSupplier(
+    order.id,
+    { ...data, id: order.id, supplierOrder },
+    phone
+  )
 
-  return sendJson(res, 200, { ok: true, supplierOrder, cloudUpdated })
+  return sendJson(res, 200, {
+    ok: true,
+    supplierOrder,
+    cloudUpdated: Boolean(persisted.ok),
+    cloudWrite: persisted.via || persisted.code || null,
+  })
 }

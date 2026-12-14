@@ -259,25 +259,58 @@ export const writeStoreRow = async (name, value) => {
   }
 }
 
-export const updateOrderSupplier = async (orderId, orderData) => {
-  const { url, serviceKey } = getSupabaseConfig()
-  if (!url || !serviceKey) return { ok: false, code: 'service_role_missing' }
-  try {
-    const response = await fetchWithTimeout(
-      `${url}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
-      {
-        method: 'PATCH',
-        headers: {
-          apikey: serviceKey,
-          Authorization: `Bearer ${serviceKey}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=minimal',
-        },
-        body: JSON.stringify({ data: orderData, updated_at: new Date().toISOString() }),
-      }
-    )
-    return { ok: response.ok }
-  } catch {
-    return { ok: false }
+// The supplier status lives inside `orders.data.supplierOrder`. The service
+// role can update the whole row; the id + phone RPC (supabase/order-supplier.sql)
+// can update only that one field and needs no secret in the customer's browser.
+const updateSupplierViaRpc = async (orderId, phone, supplierOrder) => {
+  const { url, anonKey } = getSupabaseConfig()
+  if (!url || !anonKey || !phone || !supplierOrder) {
+    return { ok: false, code: 'not_configured' }
   }
+  try {
+    const response = await fetchWithTimeout(`${url}/rest/v1/rpc/set_order_supplier`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_id: Number(orderId),
+        p_phone: String(phone),
+        p_supplier: supplierOrder,
+      }),
+    })
+    if (response.status === 404) return { ok: false, code: 'rpc_missing' }
+    if (!response.ok) return { ok: false, code: 'rpc_error' }
+    const data = await response.json().catch(() => false)
+    return data === true ? { ok: true, via: 'rpc' } : { ok: false, code: 'rpc_rejected' }
+  } catch {
+    return { ok: false, code: 'network_error' }
+  }
+}
+
+export const updateOrderSupplier = async (orderId, orderData, phone) => {
+  const { url, serviceKey } = getSupabaseConfig()
+  if (url && serviceKey) {
+    try {
+      const response = await fetchWithTimeout(
+        `${url}/rest/v1/orders?id=eq.${encodeURIComponent(orderId)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: serviceKey,
+            Authorization: `Bearer ${serviceKey}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=minimal',
+          },
+          body: JSON.stringify({ data: orderData, updated_at: new Date().toISOString() }),
+        }
+      )
+      if (response.ok) return { ok: true, via: 'service_role' }
+    } catch {
+      /* fall through to the id + phone RPC */
+    }
+  }
+  return updateSupplierViaRpc(orderId, phone, orderData?.supplierOrder)
 }

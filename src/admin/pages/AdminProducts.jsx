@@ -450,8 +450,14 @@ const AdminProducts = () => {
       replaceProducts(merged.products)
 
       if (isSupabaseConfigured) {
-        // saveStore is debounced; wait for the cloud write before reporting.
-        await new Promise((resolve) => setTimeout(resolve, 1600))
+        // saveStore is debounced and the catalogue can be >2 MB, so wait until
+        // the cloud row really contains the merged list before reporting.
+        const expected = merged.products.length
+        for (let attempt = 0; attempt < 15; attempt += 1) {
+          await new Promise((resolve) => setTimeout(resolve, 700))
+          const remote = await readRemote('products')
+          if (Array.isArray(remote) && remote.length >= expected) break
+        }
         await loadCloud()
       }
 
