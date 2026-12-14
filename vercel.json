@@ -15,5 +15,8 @@
   ],
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "crons": [
+    { "path": "/api/resellerhub/sync", "schedule": "0 2 * * *" }
   ]
 }

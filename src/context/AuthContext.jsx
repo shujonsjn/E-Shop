@@ -13,6 +13,7 @@ import {
   pushOrderUpdate,
   trackOrderRemote,
 } from '../services/commerce'
+import { forwardOrderToResellerHub } from '../services/resellerhub'
 
 const AuthContext = createContext()
 
@@ -436,8 +437,36 @@ export const AuthProvider = ({ children }) => {
     if (result.ok) {
       decrementStockRemote(newOrder.items).catch(() => {})
     }
+    // COD orders that contain only ResellerHub products are forwarded to the
+    // supplier in the background. A forwarding failure never blocks checkout;
+    // the admin can retry it from Admin → অর্ডার.
+    if (result.ok && String(newOrder.paymentMethod || '').toLowerCase() === 'cod') {
+      forwardOrderToResellerHub(newOrder)
+        .then((data) => {
+          if (data?.ok && data.supplierOrder) {
+            setOrders((prev) =>
+              prev.map((order) =>
+                String(order.id) === String(newOrder.id)
+                  ? { ...order, supplierOrder: data.supplierOrder }
+                  : order
+              )
+            )
+          }
+        })
+        .catch(() => {})
+    }
     toast.success(tr('Order placed successfully', 'অর্ডার সফলভাবে দেওয়া হয়েছে'))
     return newOrder
+  }
+
+  const markSupplierOrder = (orderId, supplierOrder) => {
+    const current = orders.find((order) => String(order.id) === String(orderId))
+    if (!current) return
+    const updated = { ...current, supplierOrder }
+    setOrders((prev) =>
+      prev.map((order) => (String(order.id) === String(orderId) ? updated : order))
+    )
+    pushOrderUpdate(updated).catch(() => {})
   }
 
   const updateOrderStatus = (orderId, newStatus) => {
@@ -570,6 +599,7 @@ export const AuthProvider = ({ children }) => {
         logout,
         updateProfile,
         placeOrder,
+        markSupplierOrder,
         updateOrderStatus,
         cancelOrder,
         cancelOrderByPhone,

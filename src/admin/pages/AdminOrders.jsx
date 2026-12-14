@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { Eye, Printer, Trash2 } from 'lucide-react'
+import { Eye, Printer, Trash2, RefreshCw, Loader2, CheckCircle2, XCircle } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { printDeliveryInvoice } from '../../utils/invoice'
 import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import { forwardOrderToResellerHub } from '../../services/resellerhub'
 
 // Neutral inline placeholder — never a bundled demo photo.
 const IMAGE_PLACEHOLDER =
@@ -28,9 +29,60 @@ const statusLabels = {
 }
 
 const AdminOrders = () => {
-  const { orders, updateOrderStatus, deleteOrder } = useAuth()
+  const { orders, updateOrderStatus, deleteOrder, markSupplierOrder } = useAuth()
   const { settings } = useSettings()
   const [selectedOrder, setSelectedOrder] = useState(null)
+  const [forwarding, setForwarding] = useState('')
+
+  const handleForwardOrder = async (order) => {
+    if (!order || forwarding) return
+    setForwarding(String(order.id))
+    try {
+      const result = await forwardOrderToResellerHub(order, { admin: true })
+      if (result.ok && result.supplierOrder) {
+        markSupplierOrder(order.id, result.supplierOrder)
+        setSelectedOrder((prev) =>
+          prev && String(prev.id) === String(order.id)
+            ? { ...prev, supplierOrder: result.supplierOrder }
+            : prev
+        )
+        toast.success('ResellerHub-এ অর্ডার পাঠানো হয়েছে')
+        return
+      }
+      if (result.code === 'mixed_order') {
+        toast.error('এই অর্ডারে ResellerHub-এর বাইরের পণ্য আছে — ম্যানুয়ালি পাঠাতে হবে')
+      } else if (result.code === 'prepaid_waiting') {
+        toast.error('পেমেন্ট যাচাইয়ের পর পাঠাতে হবে')
+      } else if (result.code === 'not_configured') {
+        toast.error('Vercel-এ RESELLERHUB_API_KEY যোগ করা হয়নি')
+      } else {
+        toast.error(result.message || 'ResellerHub-এ অর্ডার পাঠানো যায়নি')
+      }
+    } catch (error) {
+      toast.error(error?.message || 'ResellerHub-এ অর্ডার পাঠানো যায়নি')
+    } finally {
+      setForwarding('')
+    }
+  }
+
+  const supplierStatus = (order) => {
+    const status = order?.supplierOrder?.status
+    if (status === 'placed') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2 py-0.5 text-[11px] font-medium text-green-700">
+          <CheckCircle2 size={11} /> ResellerHub
+        </span>
+      )
+    }
+    if (status === 'failed') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700">
+          <XCircle size={11} /> ব্যর্থ
+        </span>
+      )
+    }
+    return <span className="text-[11px] text-gray-400">—</span>
+  }
 
   const handlePrintInvoice = (order) => {
     if (!order) return
@@ -93,6 +145,7 @@ const AdminOrders = () => {
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">অর্ডার আইডি</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাস্টমার</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">মোট</th>
+              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সাপ্লায়ার</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">পেমেন্ট</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">স্ট্যাটাস</th>
               <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">তারিখ</th>
@@ -112,6 +165,7 @@ const AdminOrders = () => {
                   </div>
                 </td>
                 <td className="px-6 py-4 text-gray-900">৳{order.total ?? 0}</td>
+                <td className="px-6 py-4">{supplierStatus(order)}</td>
                 <td className="px-6 py-4 text-gray-600">{paymentLabel(order)}</td>
                 <td className="px-6 py-4">
                   <select
@@ -247,6 +301,42 @@ const AdminOrders = () => {
                         <p><span className="font-medium">ট্রানজেকশন আইডি:</span> {selectedOrder.paymentDetails.transactionId}</p>
                       </>
                     )}
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-2">ResellerHub সাপ্লায়ার</h3>
+                  <div className="rounded bg-gray-50 p-3 text-sm">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">স্ট্যাটাস:</span>
+                      {supplierStatus(selectedOrder)}
+                    </p>
+                    {selectedOrder.supplierOrder?.reference && (
+                      <p className="mt-1 text-xs text-gray-500">
+                        রেফারেন্স: {selectedOrder.supplierOrder.reference}
+                      </p>
+                    )}
+                    {selectedOrder.supplierOrder?.message && (
+                      <p className="mt-1 text-xs text-red-600">{selectedOrder.supplierOrder.message}</p>
+                    )}
+                    <p className="mt-2 text-[11px] leading-5 text-gray-500">
+                      COD অর্ডার অটোমেটিক পাঠানো হয়। bKash/Nagad অর্ডার পেমেন্ট যাচাইয়ের পর
+                      নিচের বাটন দিয়ে পাঠান। শুধু ResellerHub-এর পণ্য থাকলে পাঠানো যাবে।
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleForwardOrder(selectedOrder)}
+                      disabled={Boolean(forwarding)}
+                      className="mt-2 inline-flex items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      {forwarding === String(selectedOrder.id) ? (
+                        <Loader2 size={14} className="mr-1.5 animate-spin" />
+                      ) : (
+                        <RefreshCw size={14} className="mr-1.5" />
+                      )}
+                      {selectedOrder.supplierOrder?.status === 'placed'
+                        ? 'আবার পাঠান'
+                        : 'ResellerHub-এ পাঠান'}
+                    </button>
                   </div>
                 </div>
               </div>

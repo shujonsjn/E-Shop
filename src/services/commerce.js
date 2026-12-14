@@ -26,6 +26,8 @@ const slimItem = (item) => ({
   quantity: item.quantity,
   unit: item.unit || '',
   image: slimImage(item.image || (Array.isArray(item.images) ? item.images[0] : '')),
+  supplierId: item.supplierId || item.sourceProductId || null,
+  sourceSite: item.sourceSite || null,
 })
 
 const toSlimOrder = (order) => ({

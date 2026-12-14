@@ -1,11 +1,32 @@
 import { useState, useEffect, useCallback } from 'react'
-import { Plus, Edit, Trash2, Download, Info, Cloud, Check, CloudUpload, Loader2 } from 'lucide-react'
+import {
+  Plus,
+  Edit,
+  Trash2,
+  Download,
+  Info,
+  Cloud,
+  Check,
+  CloudUpload,
+  Loader2,
+  RefreshCw,
+  Clock,
+  AlertTriangle,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import {
+  fetchResellerHubCatalog,
+  fetchResellerHubFeed,
+  mergeResellerHubData,
+  resellerHubAutoSyncKey,
+  resellerHubLastAttemptKey,
+  resellerHubLastSyncKey,
+} from '../../services/resellerhub'
 
 const catalogSources = [
   {
@@ -34,18 +55,42 @@ const catalogSources = [
     button: 'নতুন পণ্য ইমপোর্ট',
     updateExisting: true,
   },
+  {
+    key: 'resellerhub',
+    label: 'ResellerHub',
+    site: 'resellerhubbd.com',
+    siteUrl:
+      'https://resellerhubbd.com/reseller/products?cat=&page=1&per=21&q=&sub=&subsub=&tf=all',
+    path: 'data/resellerhub-catalog.json',
+    button: 'ResellerHub ইমপোর্ট',
+    updateExisting: true,
+    custom: 'resellerhub',
+  },
 ]
 
 const sourceBadgeClass = {
   vision: 'bg-blue-50 text-blue-700 border-blue-200',
   showpiece: 'bg-purple-50 text-purple-700 border-purple-200',
   new: 'bg-orange-50 text-orange-700 border-orange-200',
+  resellerhub: 'bg-emerald-50 text-emerald-700 border-emerald-200',
 }
 
 const shortDate = (value) => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+}
+
+const shortDateTime = (value) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  return date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 // One row-level note that answers "where did this product come from?".
@@ -216,6 +261,21 @@ const AdminProducts = () => {
   // are invisible to visitors until they are pushed.
   const [cloud, setCloud] = useState({ ids: new Set(), slugs: new Set(), ready: false })
   const [pushing, setPushing] = useState('')
+  const [rhSyncing, setRhSyncing] = useState('')
+  const [rhLastSync, setRhLastSync] = useState(() => {
+    try {
+      return localStorage.getItem(resellerHubLastSyncKey) || ''
+    } catch {
+      return ''
+    }
+  })
+  const [rhAuto, setRhAuto] = useState(() => {
+    try {
+      return localStorage.getItem(resellerHubAutoSyncKey) !== 'off'
+    } catch {
+      return true
+    }
+  })
 
   const loadCloud = useCallback(async () => {
     const remote = await readRemote('products')
@@ -341,6 +401,113 @@ const AdminProducts = () => {
     } finally {
       setPushing('')
     }
+  }
+
+  // ResellerHub has two modes:
+  //   catalog → the 525-product bundle checked into public/data (works now)
+  //   api     → the live supplier feed (needs RESELLERHUB_API_KEY on Vercel)
+  // Both go through the same merge so prices, purchase prices, stock and the
+  // supplier product ids stay consistent.
+  const handleResellerHubSync = async ({ mode = 'api', silent = false } = {}) => {
+    if (rhSyncing) return null
+    setRhSyncing(mode)
+    try {
+      const feed =
+        mode === 'catalog' ? await fetchResellerHubCatalog() : await fetchResellerHubFeed()
+      // Pull first so a product added on another device is not dropped.
+      await pullStore()
+      const stored = readLocal('products')
+      const base = Array.isArray(stored) && stored.length > 0 ? stored : products
+      const byId = new Map(base.map((product) => [String(product.id), product]))
+      products.forEach((product) => {
+        if (!byId.has(String(product.id))) byId.set(String(product.id), product)
+      })
+      const current = [...byId.values()]
+      const categories = readLocal('categories') || adminCategories || []
+      const merged = mergeResellerHubData({
+        feed,
+        products: current,
+        categories,
+        path: mode === 'catalog' ? 'data/resellerhub-catalog.json' : 'api/v1/products',
+        now: new Date().toISOString(),
+      })
+
+      if (mode === 'catalog' && !silent) {
+        const summary = `${merged.added.length}টি নতুন, ${merged.updated.length}টি আপডেট`
+        if (
+          !confirm(
+            `ResellerHub ক্যাটালগ থেকে ${summary} হবে। ক্যাটাগরি ও পণ্য ক্লাউডে সেভ হবে। চালিয়ে যাবেন?`
+          )
+        ) {
+          return null
+        }
+      }
+
+      if (merged.categoriesChanged) {
+        saveStore('categories', merged.categories)
+        setAdminCategories(merged.categories)
+      }
+      replaceProducts(merged.products)
+
+      if (isSupabaseConfigured) {
+        // saveStore is debounced; wait for the cloud write before reporting.
+        await new Promise((resolve) => setTimeout(resolve, 1600))
+        await loadCloud()
+      }
+
+      const now = new Date().toISOString()
+      try {
+        localStorage.setItem(resellerHubLastSyncKey, now)
+        localStorage.setItem(resellerHubLastAttemptKey, now)
+      } catch {}
+      setRhLastSync(now)
+      window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
+
+      if (!silent) {
+        const parts = [
+          merged.added.length > 0 ? `${merged.added.length}টি নতুন` : '',
+          merged.updated.length > 0 ? `${merged.updated.length}টি আপডেট` : '',
+          merged.unchanged.length > 0 ? `${merged.unchanged.length}টি অপরিবর্তিত` : '',
+        ].filter(Boolean)
+        toast.success(`ResellerHub সিঙ্ক: ${parts.join(', ') || 'কোনো পরিবর্তন নেই'}`)
+      }
+      return merged
+    } catch (error) {
+      try {
+        localStorage.setItem(resellerHubLastAttemptKey, new Date().toISOString())
+      } catch {}
+      if (!silent) {
+        toast.error(error?.message || 'ResellerHub সিঙ্ক ব্যর্থ হয়েছে')
+      }
+      return null
+    } finally {
+      setRhSyncing('')
+    }
+  }
+
+  // Auto-sync when the admin opens the panel: at most once an hour, and only
+  // when the last successful/attempted sync is old. The daily Vercel cron does
+  // the same merge server-side when SUPABASE_SERVICE_ROLE_KEY is configured.
+  useEffect(() => {
+    if (!rhAuto) return undefined
+    try {
+      const lastAttempt = Number(localStorage.getItem(resellerHubLastAttemptKey) || 0)
+      if (lastAttempt && Date.now() - lastAttempt < 60 * 60 * 1000) return undefined
+    } catch {
+      return undefined
+    }
+    const timer = setTimeout(() => {
+      handleResellerHubSync({ mode: 'api', silent: true })
+    }, 1800)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rhAuto])
+
+  const toggleRhAuto = (checked) => {
+    setRhAuto(checked)
+    try {
+      localStorage.setItem(resellerHubAutoSyncKey, checked ? 'on' : 'off')
+    } catch {}
   }
 
   // One-click import of a bundled catalogue (Vision or Showpiece) with local
@@ -489,13 +656,19 @@ const AdminProducts = () => {
           {catalogSources.map((source) => (
             <button
               key={source.key}
-              onClick={() => handleImportCatalog(source)}
-              disabled={Boolean(importing)}
+              onClick={() =>
+                source.custom === 'resellerhub'
+                  ? handleResellerHubSync({ mode: 'catalog' })
+                  : handleImportCatalog(source)
+              }
+              disabled={Boolean(importing) || Boolean(rhSyncing)}
               className="flex items-center bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:border-gray-900 transition disabled:opacity-60 disabled:cursor-wait"
               title={source.button}
             >
               <Download size={18} className="mr-2" />
-              {importing === source.key ? 'ইমপোর্ট হচ্ছে…' : source.button}
+              {importing === source.key || (source.custom === 'resellerhub' && rhSyncing === 'catalog')
+                ? 'ইমপোর্ট হচ্ছে…'
+                : source.button}
             </button>
           ))}
           <button
@@ -506,6 +679,59 @@ const AdminProducts = () => {
             নতুন পণ্য
           </button>
         </div>
+      </div>
+
+      <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex items-start gap-2.5">
+            <RefreshCw
+              size={18}
+              className={`mt-0.5 shrink-0 text-emerald-700 ${rhSyncing ? 'animate-spin' : ''}`}
+            />
+            <div>
+              <p className="text-sm font-semibold text-emerald-950">ResellerHub লাইভ সিঙ্ক</p>
+              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-emerald-900/80">
+                সাপ্লায়ারের ৫২৫টি পণ্যের বিক্রয়মূল্য, ক্রয়মূল্য ও স্টক আপডেট করে। নতুন পণ্য
+                যোগ হয়, পুরোনো পণ্য ডুপ্লিকেট হয় না। অ্যাডমিনের লেখা নাম, বিবরণ ও ছবি
+                আগের মতোই থাকে।
+              </p>
+              <p className="mt-1 text-[11px] text-emerald-800">
+                শেষ সিঙ্ক:{' '}
+                <b>{rhLastSync ? shortDateTime(rhLastSync) : 'এখনো হয়নি'}</b>
+                {rhSyncing ? ' · চলছে…' : ''}
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-[11px] font-medium text-emerald-900">
+              <input
+                type="checkbox"
+                checked={rhAuto}
+                onChange={(event) => toggleRhAuto(event.target.checked)}
+                className="h-3.5 w-3.5 accent-emerald-600"
+              />
+              অটো সিঙ্ক
+            </label>
+            <button
+              type="button"
+              onClick={() => handleResellerHubSync({ mode: 'api' })}
+              disabled={Boolean(rhSyncing)}
+              className="flex items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
+            >
+              {rhSyncing === 'api' ? (
+                <Loader2 size={14} className="mr-1.5 animate-spin" />
+              ) : (
+                <RefreshCw size={14} className="mr-1.5" />
+              )}
+              এখন সিঙ্ক করুন
+            </button>
+          </div>
+        </div>
+        <p className="mt-2 flex items-start gap-1.5 text-[11px] text-emerald-800/80">
+          <Clock size={12} className="mt-0.5 shrink-0" />
+          অটো সিঙ্ক অ্যাডমিন প্যানেল খোলা থাকলে প্রতি ঘণ্টায় একবার চলে। ২৪/৭ সিঙ্কের জন্য
+          Vercel-এ <b>RESELLERHUB_API_KEY</b> ও <b>SUPABASE_SERVICE_ROLE_KEY</b> যোগ করতে হবে।
+        </p>
       </div>
 
       <div className="mb-4 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3">
