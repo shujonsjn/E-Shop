@@ -4,15 +4,18 @@ import { deriveSizes, normalizeColors } from '../../shared/variants-core.js'
 export const getProductSizes = (product) => {
   if (!product) return []
   const stored = Array.isArray(product.sizes)
-    ? product.sizes.map((size) => String(size || '').trim()).filter(Boolean)
+    ? [...new Set(product.sizes.map((size) => String(size || '').trim()).filter(Boolean))]
     : []
-  if (stored.length > 0) return [...new Set(stored)]
-  // The admin explicitly cleared the list, so do not re-add supplier sizes.
-  if (product.sizesSource === 'admin') return []
-  return deriveSizes({
+  // The admin explicitly chose the list, so never override it.
+  if (product.sizesSource === 'admin') return stored
+  // Supplier copy can improve (new chart layout, added XXL). Re-derive on every
+  // render so the storefront does not wait for the next cloud sync; fall back to
+  // whatever was stored when the copy has no readable sizes.
+  const derived = deriveSizes({
     name: product.name,
     description: `${product.description || ''} ${product.description_bn || ''}`,
   })
+  return derived.length > 0 ? derived : stored
 }
 
 /** Colour variants stored by the admin or supplied by ResellerHub. */
