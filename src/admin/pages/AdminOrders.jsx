@@ -266,7 +266,7 @@ const AdminOrders = () => {
                   <h3 className="font-semibold text-gray-900 mb-2">পণ্য</h3>
                   <div className="space-y-2">
                     {(selectedOrder.items || []).map((item, index) => (
-                      <div key={`${item.id ?? index}-${item.size || ''}`} className="flex gap-3 bg-gray-50 p-3 rounded">
+                      <div key={`${item.id ?? index}-${item.size || ''}-${item.color || ''}`} className="flex gap-3 bg-gray-50 p-3 rounded">
                         <img
                           src={item.image || IMAGE_PLACEHOLDER}
                           alt={item.name || 'পণ্য'}
@@ -278,7 +278,9 @@ const AdminOrders = () => {
                         <div className="flex-1">
                           <p className="text-gray-900 font-medium">{item.name}</p>
                           <p className="text-sm text-gray-500">
-                            {item.size ? `সাইজ: ${item.size} | ` : ''}পরিমাণ: {item.quantity || 1}
+                            {item.size ? `সাইজ: ${item.size} | ` : ''}
+                            {item.color ? `কালার: ${item.color} | ` : ''}
+                            পরিমাণ: {item.quantity || 1}
                           </p>
                         </div>
                         <span className="text-gray-900">

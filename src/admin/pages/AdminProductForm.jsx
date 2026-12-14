@@ -7,6 +7,12 @@ import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import RichTextEditor from '../../components/admin/RichTextEditor'
 import { getMergedBrands } from '../../utils/mergeBrands'
+import {
+  colorsFromNames,
+  getProductColors,
+  getProductSizes,
+  parseOptionText,
+} from '../../utils/variants'
 
 const slugify = (value) =>
   String(value || '')
@@ -28,6 +34,8 @@ const emptyForm = {
   oldPrice: '',
   stock: '10',
   badges: '',
+  sizes: '',
+  colors: '',
   description: '',
   description_bn: '',
   images: [],
@@ -103,6 +111,8 @@ const AdminProductForm = () => {
       oldPrice: product.oldPrice || '',
       stock: product.stock ?? 10,
       badges: Array.isArray(product.badges) ? product.badges.join(', ') : '',
+      sizes: getProductSizes(product).join(', '),
+      colors: getProductColors(product).map((color) => color.name).join(', '),
       description: Array.isArray(product.description)
         ? product.description.join('\n')
         : product.description || '',
@@ -130,38 +140,59 @@ const AdminProductForm = () => {
     }))
   }
 
-  const buildProductData = () => ({
-    name: formData.name.trim(),
-    name_bn: formData.name_bn.trim() || formData.name.trim(),
-    slug: slugify(formData.slug || formData.name),
-    category: formData.category,
-    subcategory: formData.subcategory,
-    brand: formData.brand || '',
-    unit: formData.unit.trim(),
-    price: Math.max(0, Math.round(Number(formData.price) || 0)),
-    // What we pay to buy the item (reseller/purchase price). It is only used to
-    // calculate profit in the admin panel, never shown to customers.
-    buyPrice: formData.buyPrice ? Math.max(0, Math.round(Number(formData.buyPrice))) : 0,
-    // The "old price" is kept exactly as entered. It used to be reset to 0
-    // whenever the current price was raised above it, so the discount vanished
-    // on save. The storefront already hides it while it is not higher.
-    oldPrice: formData.oldPrice ? Math.max(0, Math.round(Number(formData.oldPrice))) : 0,
-    stock: formData.stock === '' ? 0 : Math.max(0, Math.round(Number(formData.stock))),
-    badges: formData.badges
-      .split(',')
-      .map((badge) => badge.trim())
-      .filter(Boolean),
-    description: formData.description,
-    description_bn: formData.description_bn || formData.description,
-    images: formData.images,
-    image: formData.images[0],
-    gallery: formData.images,
-    featured: formData.featured,
-    top: formData.top,
-    rating: existingProduct?.rating ?? 0,
-    reviewCount: existingProduct?.reviewCount ?? 0,
-    sold: existingProduct?.sold ?? 0,
-  })
+  const buildProductData = () => {
+    const sizes = parseOptionText(formData.sizes)
+    const colors = colorsFromNames(formData.colors, existingProduct?.colors || [])
+    const currentSizes = Array.isArray(existingProduct?.sizes)
+      ? existingProduct.sizes.map((size) => String(size))
+      : []
+    const currentColors = Array.isArray(existingProduct?.colors) ? existingProduct.colors : []
+    const sizesChanged = JSON.stringify(sizes) !== JSON.stringify(currentSizes)
+    const colorsChanged = JSON.stringify(colors) !== JSON.stringify(currentColors)
+
+    return {
+      name: formData.name.trim(),
+      name_bn: formData.name_bn.trim() || formData.name.trim(),
+      slug: slugify(formData.slug || formData.name),
+      category: formData.category,
+      subcategory: formData.subcategory,
+      brand: formData.brand || '',
+      unit: formData.unit.trim(),
+      price: Math.max(0, Math.round(Number(formData.price) || 0)),
+      // What we pay to buy the item (reseller/purchase price). It is only used to
+      // calculate profit in the admin panel, never shown to customers.
+      buyPrice: formData.buyPrice ? Math.max(0, Math.round(Number(formData.buyPrice))) : 0,
+      // The "old price" is kept exactly as entered. It used to be reset to 0
+      // whenever the current price was raised above it, so the discount vanished
+      // on save. The storefront already hides it while it is not higher.
+      oldPrice: formData.oldPrice ? Math.max(0, Math.round(Number(formData.oldPrice))) : 0,
+      stock: formData.stock === '' ? 0 : Math.max(0, Math.round(Number(formData.stock))),
+      badges: formData.badges
+        .split(',')
+        .map((badge) => badge.trim())
+        .filter(Boolean),
+      // Sizes/colours typed here belong to the admin from now on, so the 20-minute
+      // supplier sync must not overwrite or re-add them.
+      sizes,
+      sizesSource: sizesChanged
+        ? 'admin'
+        : existingProduct?.sizesSource || (existingProduct?.supplierId ? 'supplier' : 'admin'),
+      colors,
+      colorsSource: colorsChanged
+        ? 'admin'
+        : existingProduct?.colorsSource || (existingProduct?.supplierId ? 'supplier' : 'admin'),
+      description: formData.description,
+      description_bn: formData.description_bn || formData.description,
+      images: formData.images,
+      image: formData.images[0],
+      gallery: formData.images,
+      featured: formData.featured,
+      top: formData.top,
+      rating: existingProduct?.rating ?? 0,
+      reviewCount: existingProduct?.reviewCount ?? 0,
+      sold: existingProduct?.sold ?? 0,
+    }
+  }
 
   const dirty = Boolean(existingProduct) && (() => {
     const next = buildProductData()
@@ -177,6 +208,8 @@ const AdminProductForm = () => {
     if (Number(next.stock) !== Number(existingProduct.stock ?? 0)) return true
     if (Boolean(next.featured) !== Boolean(existingProduct.featured)) return true
     if (Boolean(next.top) !== Boolean(existingProduct.top)) return true
+    if (JSON.stringify(next.sizes) !== JSON.stringify(getProductSizes(existingProduct))) return true
+    if (JSON.stringify(next.colors) !== JSON.stringify(getProductColors(existingProduct))) return true
     const oldImages = existingProduct.images || existingProduct.gallery
       || (existingProduct.image ? [existingProduct.image] : [])
     return JSON.stringify(next.badges) !== JSON.stringify(existingProduct.badges || [])
@@ -290,6 +323,32 @@ const AdminProductForm = () => {
                     className={fieldClass}
                     placeholder="যেমন মাঝারি, ১ পিস, ৩০ সেমি"
                   />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">সাইজ অপশন</label>
+                  <input
+                    type="text"
+                    value={formData.sizes}
+                    onChange={(e) => setFormData({ ...formData, sizes: e.target.value })}
+                    className={fieldClass}
+                    placeholder="কমা দিয়ে লিখুন: M, L, XL, XXL"
+                  />
+                  <p className="mt-1 text-xs text-gray-500">
+                    খালি রাখলে সাপ্লায়ারের লেখা সাইজ ব্যবহার হবে। এখানে কিছু লিখলেই সেটাই দেখাবে।
+                  </p>
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-2">কালার অপশন</label>
+                  <input
+                    type="text"
+                    value={formData.colors}
+                    onChange={(e) => setFormData({ ...formData, colors: e.target.value })}
+                    className={fieldClass}
+                    placeholder="কমা দিয়ে লিখুন: Black, White, Maroon"
+                  />
+                  <p className="mt-1 text-xs text-gray-500">
+                    কাস্টমার অর্ডারের আগে এখান থেকে কালার বেছে নেবে।
+                  </p>
                 </div>
                 <div className="md:col-span-2">
                   <RichTextEditor

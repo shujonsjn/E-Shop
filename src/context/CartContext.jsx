@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { useSettings } from './SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackAddToCart } from '../utils/analytics'
+import { lineKey, makeLineKey } from '../utils/variants'
 
 const CartContext = createContext()
 const STORAGE_KEY = 'gb_cart'
@@ -15,6 +16,16 @@ const readJSON = (key, fallback) => {
   } catch {
     return fallback
   }
+}
+
+// A cart line is identified by its key. Older saved carts only have `id`, so
+// the key is rebuilt from the stored size/colour when `cartKey` is missing.
+const matchesLine = (item, key) => {
+  if (key === null || key === undefined) return false
+  const wanted = String(key)
+  if (lineKey(item) === wanted) return true
+  // Backwards compatibility: callers that still pass a bare product id.
+  return wanted === String(item.id) && !wanted.includes('::')
 }
 
 export const useCart = () => {
@@ -52,20 +63,23 @@ export const CartProvider = ({ children }) => {
     }
   }, [coupon])
 
-  const addToCart = (product, quantity = 1) => {
+  // Cart lines are keyed by product + chosen size + chosen colour, so the same
+  // product in two sizes stays two separate lines instead of silently merging.
+  const addToCart = (product, quantity = 1, options = {}) => {
     const qty = Math.max(1, Math.floor(Number(quantity) || 1))
+    const size = String(options?.size || '').trim()
+    const color = String(options?.color || '').trim()
+    const cartKey = makeLineKey(product.id, { size, color })
     trackAddToCart(product, qty)
-    const existing = cartItems.find((item) => String(item.id) === String(product.id))
+    const existing = cartItems.find((item) => lineKey(item) === cartKey)
     setCartItems((prev) => {
-      const found = prev.find((item) => String(item.id) === String(product.id))
+      const found = prev.find((item) => lineKey(item) === cartKey)
       if (found) {
         return prev.map((item) =>
-          String(item.id) === String(product.id)
-            ? { ...item, quantity: item.quantity + qty }
-            : item
+          lineKey(item) === cartKey ? { ...item, quantity: item.quantity + qty } : item
         )
       }
-      return [...prev, { ...product, quantity: qty }]
+      return [...prev, { ...product, size, color, cartKey, quantity: qty }]
     })
     toast.success(
       existing
@@ -76,30 +90,32 @@ export const CartProvider = ({ children }) => {
     )
   }
 
-  const removeFromCart = (id) => {
-    setCartItems((prev) => prev.filter((item) => String(item.id) !== String(id)))
+  // `key` is the cart line key (product + size + colour). Legacy callers pass a
+  // plain product id, which still matches the first line of that product.
+  const removeFromCart = (key) => {
+    setCartItems((prev) => prev.filter((item) => !matchesLine(item, key)))
     toast.success('Removed from cart')
   }
 
-  const updateQuantity = (id, quantity) => {
+  const updateQuantity = (key, quantity) => {
     const qty = Math.floor(Number(quantity) || 0)
     if (qty <= 0) {
-      removeFromCart(id)
+      removeFromCart(key)
       return
     }
     setCartItems((prev) =>
-      prev.map((item) => (String(item.id) === String(id) ? { ...item, quantity: qty } : item))
+      prev.map((item) => (matchesLine(item, key) ? { ...item, quantity: qty } : item))
     )
   }
 
-  const increaseQuantity = (id) => {
-    const item = cartItems.find((i) => String(i.id) === String(id))
-    if (item) updateQuantity(id, item.quantity + 1)
+  const increaseQuantity = (key) => {
+    const item = cartItems.find((i) => matchesLine(i, key))
+    if (item) updateQuantity(lineKey(item), item.quantity + 1)
   }
 
-  const decreaseQuantity = (id) => {
-    const item = cartItems.find((i) => String(i.id) === String(id))
-    if (item) updateQuantity(id, item.quantity - 1)
+  const decreaseQuantity = (key) => {
+    const item = cartItems.find((i) => matchesLine(i, key))
+    if (item) updateQuantity(lineKey(item), item.quantity - 1)
   }
 
   const clearCart = () => {
@@ -112,8 +128,8 @@ export const CartProvider = ({ children }) => {
 
   const getCartCount = () => cartItems.reduce((count, item) => count + item.quantity, 0)
 
-  const getItemQuantity = (id) => {
-    const item = cartItems.find((i) => String(i.id) === String(id))
+  const getItemQuantity = (key) => {
+    const item = cartItems.find((i) => matchesLine(i, key))
     return item ? item.quantity : 0
   }
 

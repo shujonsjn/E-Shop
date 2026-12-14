@@ -2,6 +2,8 @@
 // and Node APIs so the storefront, the admin panel and the Vercel cron function
 // all merge supplier data in exactly the same way.
 
+import { deriveSizes, normalizeColors } from './variants-core.js'
+
 export const RESELLERHUB_SOURCE = Object.freeze({
   key: 'resellerhub',
   label: 'ResellerHub',
@@ -141,6 +143,7 @@ export function normalizeFeedProduct(raw) {
   const stock = Math.max(0, Math.round(Number(raw?.stock) || 0))
   const section = String(raw?.section || raw?.sub || '').trim()
   const subSection = String(raw?.subSection || raw?.subsub || raw?.sub_sub || '').trim()
+  const description = cleanText(raw?.description || '')
 
   return {
     supplierId,
@@ -154,8 +157,9 @@ export function normalizeFeedProduct(raw) {
     section,
     subSection,
     sku: String(raw?.sku || '').trim(),
-    description: cleanText(raw?.description || ''),
-    colors: Array.isArray(raw?.colors) ? raw.colors.filter(Boolean) : [],
+    description,
+    sizes: deriveSizes({ name, description }),
+    colors: normalizeColors(raw?.colors),
   }
 }
 
@@ -197,6 +201,10 @@ const buildProduct = (raw, { id, slug, now, path }) => {
     gallery: raw.images,
     description: raw.description,
     description_bn: raw.description,
+    sizes: raw.sizes,
+    sizesSource: 'supplier',
+    colors: raw.colors,
+    colorsSource: 'supplier',
     sourceSite: RESELLERHUB_SOURCE.site,
     sourceUrl: RESELLERHUB_SOURCE.siteUrl,
     supplierId: raw.supplierId,
@@ -215,7 +223,9 @@ const sameProductFields = (current, next) =>
   Number(current.stock ?? 0) === Number(next.stock ?? 0) &&
   String(current.supplierId ?? '') === String(next.supplierId ?? '') &&
   String(current.sourceSite ?? '') === String(next.sourceSite ?? '') &&
-  JSON.stringify(current.images || []) === JSON.stringify(next.images || [])
+  JSON.stringify(current.images || []) === JSON.stringify(next.images || []) &&
+  JSON.stringify(current.sizes || []) === JSON.stringify(next.sizes || []) &&
+  JSON.stringify(current.colors || []) === JSON.stringify(next.colors || [])
 
 /**
  * Merge a supplier feed into the existing catalogue.
@@ -281,6 +291,29 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
         sectionSlug && (!existing.subcategory || existing.subcategory === 'general')
           ? sectionSlug
           : existing.subcategory
+      // Sizes and colours stay supplier data until the admin edits them in the
+      // product form. `sizesSource`/`colorsSource` = 'admin' means the admin
+      // chose (or cleared) the list, so a later sync must not undo that choice.
+      const nextSizes =
+        existing.sizesSource === 'admin'
+          ? Array.isArray(existing.sizes)
+            ? existing.sizes
+            : []
+          : raw.sizes.length > 0
+            ? raw.sizes
+            : Array.isArray(existing.sizes)
+              ? existing.sizes
+              : []
+      const nextColors =
+        existing.colorsSource === 'admin'
+          ? Array.isArray(existing.colors)
+            ? existing.colors
+            : []
+          : raw.colors.length > 0
+            ? raw.colors
+            : Array.isArray(existing.colors)
+              ? existing.colors
+              : []
       // ResellerHub's API `price` is a fixed 1.8× markup over `cost`, not the
       // reseller's own "Customer / Retail" value. Overwriting the shop price
       // with it made prices jump unexpectedly, so an existing selling price is
@@ -297,6 +330,10 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
         image: images[0] || existing.image || '',
         gallery: images,
         subcategory: nextSubcategory,
+        sizes: nextSizes,
+        sizesSource: existing.sizesSource === 'admin' ? 'admin' : 'supplier',
+        colors: nextColors,
+        colorsSource: existing.colorsSource === 'admin' ? 'admin' : 'supplier',
         supplierId: raw.supplierId,
         supplierSku: raw.sku || existing.supplierSku || '',
         supplierCategory: raw.category || existing.supplierCategory || '',

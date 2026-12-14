@@ -82,7 +82,11 @@ export const buildInvoiceHtml = (order, settings = {}) => {
           const quantity = Number(item.quantity || 1)
           const unit = Number(item.price || 0)
           const line = unit * quantity
-          const variant = item.size ? ` (সাইজ: ${escapeHtml(item.size)})` : ''
+          const variantParts = [
+            item.size ? `সাইজ: ${escapeHtml(item.size)}` : '',
+            item.color ? `কালার: ${escapeHtml(item.color)}` : '',
+          ].filter(Boolean)
+          const variant = variantParts.length ? ` (${variantParts.join(', ')})` : ''
           return `
             <tr>
               <td class="center">${index + 1}</td>

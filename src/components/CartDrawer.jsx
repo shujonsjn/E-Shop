@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, ShoppingBag, Trash2, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { lineKey, variantLabel } from '../utils/variants'
 import { EmptyState, QtyStepper, formatTaka } from './ui'
 import { useEffect } from 'react'
 
@@ -17,7 +18,7 @@ const CartDrawer = () => {
     subtotal,
     getCartCount,
   } = useCart()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
 
   useEffect(() => {
     if (!isCartOpen) return undefined
@@ -99,7 +100,7 @@ const CartDrawer = () => {
             <div className="flex-1 overflow-y-auto px-4 py-3">
               <ul className="space-y-3">
                 {cartItems.map((item) => (
-                  <li key={item.id} className="flex gap-3 rounded-md border border-gray-100 p-2.5">
+                  <li key={lineKey(item)} className="flex gap-3 rounded-md border border-gray-100 p-2.5">
                     <Link to={`/products/${item.slug}`} onClick={closeCart} className="shrink-0">
                       <img
                         src={item.image}
@@ -118,13 +119,18 @@ const CartDrawer = () => {
                         </Link>
                         <button
                           type="button"
-                          onClick={() => removeFromCart(item.id)}
+                          onClick={() => removeFromCart(lineKey(item))}
                           className="shrink-0 p-1 text-gray-400 transition hover:text-red-500"
                           aria-label="Remove item"
                         >
                           <Trash2 size={14} />
                         </button>
                       </div>
+                      {variantLabel(item, isBn) && (
+                        <p className="mt-0.5 text-[11px] font-medium text-brand">
+                          {variantLabel(item, isBn)}
+                        </p>
+                      )}
                       <p className="mt-0.5 text-[11px] text-gray-400">{item.unit}</p>
                       <div className="mt-2 flex items-center justify-between gap-2">
                         <QtyStepper
@@ -132,7 +138,7 @@ const CartDrawer = () => {
                           min={1}
                           max={item.stock || 99}
                           size="sm"
-                          onChange={(qty) => updateQuantity(item.id, qty)}
+                          onChange={(qty) => updateQuantity(lineKey(item), qty)}
                         />
                         <span className="text-sm font-bold text-brand">
                           {formatTaka(item.price * item.quantity)}

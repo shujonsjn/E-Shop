@@ -109,6 +109,7 @@ export default async function handler(req, res) {
   )
 
   const supplierItems = []
+  const variantNotes = []
   const missing = []
   for (const item of items) {
     const product = byId.get(String(item.id)) || bySlug.get(String(item.slug || '')) || null
@@ -117,10 +118,22 @@ export default async function handler(req, res) {
       missing.push(item.name || item.id)
       continue
     }
+    const qty = Math.max(1, Math.round(Number(item.quantity) || 1))
     supplierItems.push({
       productId: supplierId,
-      qty: Math.max(1, Math.round(Number(item.quantity) || 1)),
+      qty,
     })
+    // The supplier order API only accepts productId + qty per line, so the
+    // customer's chosen size/colour travels in the order note instead.
+    const variant = [
+      item.size ? `size ${item.size}` : '',
+      item.color ? `colour ${item.color}` : '',
+    ]
+      .filter(Boolean)
+      .join(', ')
+    if (variant) {
+      variantNotes.push(`${item.name || `#${supplierId}`} — ${variant} ×${qty}`)
+    }
   }
 
   if (missing.length > 0) {
@@ -134,6 +147,10 @@ export default async function handler(req, res) {
   }
 
   const shipping = data.shippingAddress || {}
+  const noteParts = []
+  if (data.orderNotes) noteParts.push(String(data.orderNotes))
+  if (variantNotes.length > 0) noteParts.push(`Variant — ${variantNotes.join('; ')}`)
+  const note = noteParts.join(' | ').slice(0, 600)
   const payload = {
     customer: shipping.fullName || data.fullName || data.userName || 'Customer',
     phone: shipping.phone || data.phone || phone,
@@ -141,6 +158,7 @@ export default async function handler(req, res) {
     shippingMethod: /dhaka/i.test(String(shipping.district || '')) ? 'inside' : 'outside',
     externalOrderId: `kinile-${order.id}`,
     items: supplierItems,
+    ...(note ? { note } : {}),
   }
 
   const result = await forwardSupplierOrder(payload)

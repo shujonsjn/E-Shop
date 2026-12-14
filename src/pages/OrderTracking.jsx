@@ -94,11 +94,17 @@ const OrderTracking = () => {
         <h2 className="text-xl font-bold text-gray-900 mb-4">Order Details</h2>
         <div className="space-y-3 mb-4">
           {order.items.map((item) => (
-            <div key={`${item.id}-${item.size}`} className="flex gap-3 pb-3 border-b">
+            <div key={`${item.id}-${item.size || ''}-${item.color || ''}`} className="flex gap-3 pb-3 border-b">
               <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
               <div className="flex-1">
                 <p className="text-gray-900 font-medium">{item.name}</p>
-                <p className="text-sm text-gray-500">Size: {item.size} | Qty: {item.quantity}</p>
+                <p className="text-sm text-gray-500">
+                  {item.size ? `Size: ${item.size}` : ''}
+                  {item.size && item.color ? ' | ' : ''}
+                  {item.color ? `Colour: ${item.color}` : ''}
+                  {(item.size || item.color) ? ' | ' : ''}
+                  Qty: {item.quantity}
+                </p>
               </div>
               <span className="text-gray-900">৳{item.price * item.quantity}</span>
             </div>

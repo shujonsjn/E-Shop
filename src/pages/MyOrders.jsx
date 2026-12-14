@@ -4,12 +4,13 @@ import { MapPin, Package, ShoppingBag, XCircle } from 'lucide-react'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { variantLabel } from '../utils/variants'
 import toast from 'react-hot-toast'
 
 const MyOrders = () => {
   const { user, getUserOrders, cancelOrder, refreshOrders } = useAuth()
   const navigate = useNavigate()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
 
   useEffect(() => {
     if (user) refreshOrders()
@@ -88,8 +89,8 @@ const MyOrders = () => {
                 </div>
 
                 <ul className="divide-y divide-gray-100 px-4">
-                  {(order.items || []).map((item) => (
-                    <li key={item.id} className="flex items-center gap-3 py-2.5">
+                  {(order.items || []).map((item, index) => (
+                    <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
                       <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
                       <div className="min-w-0 flex-1">
                         <Link
@@ -98,6 +99,9 @@ const MyOrders = () => {
                         >
                           {tx(item.name, item.name_bn)}
                         </Link>
+                        {variantLabel(item, isBn) && (
+                          <p className="text-[11px] font-semibold text-brand">{variantLabel(item, isBn)}</p>
+                        )}
                         <p className="text-[11px] text-ink-muted">
                           {item.unit ? `${item.unit} · ` : ''}
                           {formatTaka(item.price)} × {item.quantity}

@@ -21,6 +21,7 @@ import { useCart } from '../context/CartContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { isValidBdPhone, normalizePhone } from '../utils/phone'
+import { lineKey, variantLabel } from '../utils/variants'
 import { trackBeginCheckout } from '../utils/analytics'
 
 const Checkout = () => {
@@ -37,7 +38,7 @@ const Checkout = () => {
     freeDelivery,
   } = useCart()
   const { user, placeOrder } = useAuth()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
   const { settings } = useSettings()
   const navigate = useNavigate()
 
@@ -555,12 +556,15 @@ const Checkout = () => {
 
             <ul className="max-h-64 divide-y divide-gray-100 overflow-y-auto px-4">
               {cartItems.map((item) => (
-                <li key={item.id} className="flex gap-2.5 py-2.5">
+                <li key={lineKey(item)} className="flex gap-2.5 py-2.5">
                   <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-1 text-[12px] font-semibold text-ink">
                       {tx(item.name, item.name_bn)}
                     </p>
+                    {variantLabel(item, isBn) && (
+                      <p className="text-[10.5px] font-semibold text-brand">{variantLabel(item, isBn)}</p>
+                    )}
                     <p className="text-[10.5px] text-ink-muted">{item.unit}</p>
                     <div className="mt-1 flex items-center justify-between gap-2">
                       <QtyStepper
@@ -568,7 +572,7 @@ const Checkout = () => {
                         min={1}
                         max={item.stock || 99}
                         size="sm"
-                        onChange={(qty) => updateQuantity(item.id, qty)}
+                        onChange={(qty) => updateQuantity(lineKey(item), qty)}
                       />
                       <span className="text-[12px] font-bold text-ink">
                         {formatTaka(item.price * item.quantity)}
@@ -577,7 +581,7 @@ const Checkout = () => {
                   </div>
                   <button
                     type="button"
-                    onClick={() => removeFromCart(item.id)}
+                    onClick={() => removeFromCart(lineKey(item))}
                     className="self-start p-1 text-gray-300 hover:text-red-500"
                     aria-label="Remove"
                   >

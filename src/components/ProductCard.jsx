@@ -1,20 +1,24 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Heart, ShoppingCart } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useWishlist } from '../context/WishlistContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { getProductSizes, hasProductVariants } from '../utils/variants'
 import { RatingStars, discountPercent, formatTaka } from './ui'
 
 const ProductCard = ({ product, compact = false }) => {
   const { addToCart } = useCart()
   const { isWishlisted, toggleWishlist } = useWishlist()
   const { tx } = useLanguage()
+  const navigate = useNavigate()
 
   if (!product) return null
 
   const wished = isWishlisted(product.id)
   const off = discountPercent(product)
   const name = tx(product.name, product.name_bn)
+  const hasVariants = hasProductVariants(product)
+  const sizes = hasVariants ? getProductSizes(product) : []
   const badge = product.badges?.[0]
   const badgeBn = {
     'Best Selling': 'বেস্ট সেলিং',
@@ -87,13 +91,23 @@ const ProductCard = ({ product, compact = false }) => {
           )}
         </div>
 
+        {sizes.length > 0 && (
+          <p className="mt-1 truncate text-[10.5px] font-medium text-ink-muted">
+            {tx('Sizes', 'সাইজ')}: {sizes.join(', ')}
+          </p>
+        )}
+
         <button
           type="button"
-          onClick={() => addToCart(product, 1)}
+          onClick={() =>
+            hasVariants ? navigate(`/products/${product.slug}`) : addToCart(product, 1)
+          }
           className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-brand bg-white py-2 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white sm:text-[13px]"
         >
           <ShoppingCart size={14} />
-          {tx('Add to Cart', 'কার্টে যোগ করুন')}
+          {hasVariants
+            ? tx('Choose size', 'সাইজ বেছে নিন')
+            : tx('Add to Cart', 'কার্টে যোগ করুন')}
         </button>
       </div>
     </div>

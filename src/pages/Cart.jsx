@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext'
 import { useProducts } from '../context/ProductsContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { lineKey, variantLabel } from '../utils/variants'
 
 const Cart = () => {
   const {
@@ -22,7 +23,7 @@ const Cart = () => {
   } = useCart()
   const { products } = useProducts()
   const { settings } = useSettings()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
   const [code, setCode] = useState('')
   const [message, setMessage] = useState('')
 
@@ -89,7 +90,7 @@ const Cart = () => {
           </div>
           <ul className="divide-y divide-gray-100">
             {cartItems.map((item) => (
-              <li key={item.id} className="p-3.5 sm:p-4">
+              <li key={lineKey(item)} className="p-3.5 sm:p-4">
                 <div className="flex gap-3 sm:grid sm:grid-cols-[1fr_120px_130px_40px] sm:items-center">
                   <div className="flex min-w-0 flex-1 gap-3">
                     <Link to={`/products/${item.slug}`} className="shrink-0">
@@ -106,13 +107,18 @@ const Cart = () => {
                       >
                         {tx(item.name, item.name_bn)}
                       </Link>
+                      {variantLabel(item, isBn) && (
+                        <p className="mt-1 inline-flex rounded bg-brand-light px-2 py-0.5 text-[11px] font-semibold text-brand-dark">
+                          {variantLabel(item, isBn)}
+                        </p>
+                      )}
                       <p className="mt-1 text-[11px] text-ink-muted">{item.unit}</p>
                       <p className="mt-1 text-sm font-bold text-brand sm:hidden">
                         {formatTaka(item.price * item.quantity)}
                       </p>
                       <button
                         type="button"
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(lineKey(item))}
                         className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-red-500 hover:text-red-600"
                       >
                         <Trash2 size={12} />
@@ -127,7 +133,7 @@ const Cart = () => {
                       min={1}
                       max={item.stock || 99}
                       size="sm"
-                      onChange={(qty) => updateQuantity(item.id, qty)}
+                      onChange={(qty) => updateQuantity(lineKey(item), qty)}
                     />
                   </div>
 
@@ -139,7 +145,7 @@ const Cart = () => {
                   <div className="hidden justify-end sm:flex">
                     <button
                       type="button"
-                      onClick={() => removeFromCart(item.id)}
+                      onClick={() => removeFromCart(lineKey(item))}
                       className="p-1.5 text-gray-300 transition hover:text-red-500"
                       aria-label="Remove"
                     >

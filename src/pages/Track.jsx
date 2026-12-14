@@ -18,6 +18,7 @@ import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackOrderRemote } from '../services/commerce'
 import { isValidBdPhone, samePhone } from '../utils/phone'
+import { variantLabel } from '../utils/variants'
 
 const STEPS = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered']
 
@@ -25,7 +26,7 @@ const Track = () => {
   const { orderId: routeOrderId } = useParams()
   const { getOrderById, cancelOrder, cancelOrderByPhone, user } = useAuth()
   const { settings } = useSettings()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
 
   const [input, setInput] = useState(routeOrderId || '')
   const [phone, setPhone] = useState('')
@@ -388,8 +389,8 @@ const Track = () => {
                 {t('track.items')} ({(order.items || []).length})
               </h2>
               <ul className="divide-y divide-gray-100 px-4">
-                {(order.items || []).map((item) => (
-                  <li key={item.id} className="flex items-center gap-3 py-2.5">
+                {(order.items || []).map((item, index) => (
+                  <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
                     <img
                       src={item.image || '/images/hero/hero-1.jpg'}
                       alt=""
@@ -405,6 +406,9 @@ const Track = () => {
                       >
                         {tx(item.name, item.name_bn)}
                       </Link>
+                      {variantLabel(item, isBn) && (
+                        <p className="text-[11px] font-semibold text-brand">{variantLabel(item, isBn)}</p>
+                      )}
                       <p className="text-[11px] text-ink-muted">
                         {item.unit ? `${item.unit} · ` : ''}
                         {formatTaka(item.price)} × {item.quantity}

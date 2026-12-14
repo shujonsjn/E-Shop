@@ -9,12 +9,14 @@ import {
   Minus,
   Phone,
   RotateCcw,
+  Ruler,
   ShieldCheck,
   ShoppingCart,
   Star,
   Truck,
   ZoomIn,
 } from 'lucide-react'
+import toast from 'react-hot-toast'
 import ProductCard from '../components/ProductCard'
 import RichText from '../components/RichText'
 import { Badge, Breadcrumbs, QtyStepper, RatingStars, SectionHeading, formatTaka } from '../components/ui'
@@ -26,6 +28,7 @@ import { useReview } from '../context/ReviewContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { trackViewItem } from '../utils/analytics'
+import { getProductColors, getProductSizes } from '../utils/variants'
 import { useSettings } from '../context/SettingsContext'
 
 const ProductDetail = () => {
@@ -47,6 +50,8 @@ const ProductDetail = () => {
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [zoom, setZoom] = useState(false)
+  const [selectedSize, setSelectedSize] = useState('')
+  const [selectedColor, setSelectedColor] = useState('')
 
   // One view_item per product, not on every render.
   useEffect(() => {
@@ -54,6 +59,20 @@ const ProductDetail = () => {
     // The product object is rebuilt on each render; the id is the real key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product?.id])
+
+  const sizes = useMemo(() => getProductSizes(product), [product])
+  const colors = useMemo(() => getProductColors(product), [product])
+
+  // A new product must not keep the previous product's chosen size/colour.
+  // A single available option is picked automatically; multiple sizes must be
+  // chosen by the customer so the order never arrives without a size.
+  useEffect(() => {
+    setSelectedSize(sizes.length === 1 ? sizes[0] : '')
+  }, [product?.id, sizes.length])
+
+  useEffect(() => {
+    setSelectedColor(colors.length === 1 ? colors[0].name : '')
+  }, [product?.id, colors.length])
 
   const reviews = product ? getProductReviews(product.id) : []
   const related = useMemo(() => getRelatedProducts(product, 5), [product, getRelatedProducts])
@@ -117,8 +136,30 @@ const ProductDetail = () => {
   })
   const maxDistribution = Math.max(1, ...distribution.map((row) => row.count))
 
+  // Variant selection is mandatory: without it the supplier would receive an
+  // order with no size, which is the exact problem this screen solves.
+  const variantReady = () => {
+    if (sizes.length > 0 && !selectedSize) {
+      toast.error(isBn ? 'অর্ডার করার আগে সাইজ বেছে নিন' : 'Please choose a size first')
+      return false
+    }
+    if (colors.length > 0 && !selectedColor) {
+      toast.error(isBn ? 'অর্ডার করার আগে কালার বেছে নিন' : 'Please choose a colour first')
+      return false
+    }
+    return true
+  }
+
+  const chosenOptions = { size: selectedSize, color: selectedColor }
+
+  const handleAddToCart = () => {
+    if (!variantReady()) return
+    addToCart(product, quantity, chosenOptions)
+  }
+
   const handleBuyNow = () => {
-    addToCart(product, quantity)
+    if (!variantReady()) return
+    addToCart(product, quantity, chosenOptions)
     navigate('/checkout')
   }
 
@@ -152,8 +193,11 @@ const ProductDetail = () => {
   const rawPhone = settings?.whatsappNumber || settings?.callOrderNumber || settings?.sitePhone || '+8801321208940'
   const waPhone = String(rawPhone).replace(/[^0-9]/g, '')
   const unitLabel = String(product.unit || '').trim()
+  const variantText = [selectedSize ? `Size: ${selectedSize}` : '', selectedColor ? `Color: ${selectedColor}` : '']
+    .filter(Boolean)
+    .join(', ')
   const whatsappUrl = `https://api.whatsapp.com/send/?phone=${waPhone}&text=${encodeURIComponent(
-    `Hello ${settings?.siteName || ''}, I want to order: ${product.name}${unitLabel ? ` (${unitLabel})` : ''}`
+    `Hello ${settings?.siteName || ''}, I want to order: ${product.name}${unitLabel ? ` (${unitLabel})` : ''}${variantText ? ` — ${variantText}` : ''}`
   )}`
 
   return (
@@ -295,6 +339,84 @@ const ProductDetail = () => {
 
             <p className="mt-4 text-sm leading-6 text-ink-muted">{tx(product.short, product.short_bn)}</p>
 
+            {(sizes.length > 0 || colors.length > 0) && (
+              <div className="mt-4 space-y-3.5 rounded-lg border border-gray-100 p-3.5">
+                {sizes.length > 0 && (
+                  <div>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="text-xs font-semibold text-ink">
+                        {tx('Size', 'সাইজ')} <span className="text-red-500">*</span>
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setTab('variants')}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand hover:underline"
+                      >
+                        <Ruler size={12} />
+                        {tx('Size guide', 'সাইজ গাইড')}
+                      </button>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {sizes.map((size) => (
+                        <button
+                          key={size}
+                          type="button"
+                          onClick={() => setSelectedSize(size)}
+                          aria-pressed={selectedSize === size}
+                          className={`min-w-[48px] rounded-md border px-3 py-1.5 text-[13px] font-semibold transition ${
+                            selectedSize === size
+                              ? 'border-brand bg-brand text-white shadow-sm'
+                              : 'border-gray-200 bg-white text-ink hover:border-brand hover:text-brand'
+                          }`}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-ink-muted">
+                      {selectedSize
+                        ? tx(`Selected size: ${selectedSize}`, `নির্বাচিত সাইজ: ${selectedSize}`)
+                        : tx('Please choose your size before ordering.', 'অর্ডার করার আগে সাইজ বেছে নিন।')}
+                    </p>
+                  </div>
+                )}
+
+                {colors.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs font-semibold text-ink">
+                      {tx('Colour', 'কালার')} <span className="text-red-500">*</span>
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {colors.map((color) => (
+                        <button
+                          key={color.name}
+                          type="button"
+                          onClick={() => setSelectedColor(color.name)}
+                          aria-pressed={selectedColor === color.name}
+                          className={`inline-flex items-center gap-2 rounded-md border px-2.5 py-1.5 text-[12px] font-medium transition ${
+                            selectedColor === color.name
+                              ? 'border-brand bg-brand-light text-brand-dark'
+                              : 'border-gray-200 bg-white text-ink hover:border-brand'
+                          }`}
+                        >
+                          <span
+                            className="h-4 w-4 rounded-full border border-black/15"
+                            style={{ backgroundColor: color.hex || '#e5e7eb' }}
+                          />
+                          {color.name}
+                        </button>
+                      ))}
+                    </div>
+                    <p className="mt-1.5 text-[11px] text-ink-muted">
+                      {selectedColor
+                        ? tx(`Selected colour: ${selectedColor}`, `নির্বাচিত কালার: ${selectedColor}`)
+                        : tx('Please choose a colour before ordering.', 'অর্ডার করার আগে কালার বেছে নিন।')}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <span className="text-xs font-semibold text-ink">{t('common.quantity')}</span>
               <QtyStepper value={quantity} min={1} max={Math.max(1, Number(product.stock) || 99)} onChange={setQuantity} />
@@ -304,7 +426,7 @@ const ProductDetail = () => {
             <div className="mt-4 grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => addToCart(product, quantity)}
+                onClick={handleAddToCart}
                 disabled={!inStock}
                 className="btn-outline py-3"
               >
@@ -372,6 +494,9 @@ const ProductDetail = () => {
           <div className="flex overflow-x-auto border-b border-gray-100">
             {[
               { id: 'description', label: t('product.description') },
+              ...(sizes.length > 0 || colors.length > 0
+                ? [{ id: 'variants', label: tx('Size & variant', 'সাইজ ও ভ্যারিয়েন্ট') }]
+                : []),
               { id: 'reviews', label: `${t('product.reviews')} (${reviews.length})` },
             ].map((item) => (
               <button
@@ -420,6 +545,92 @@ const ProductDetail = () => {
                       </li>
                     ))}
                   </ul>
+                </div>
+              </div>
+            ) : tab === 'variants' ? (
+              <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
+                <div>
+                  <h3 className="mb-1 text-sm font-bold text-ink">
+                    {tx('Available sizes & variants', 'যে সাইজ ও ভ্যারিয়েন্ট পাওয়া যায়')}
+                  </h3>
+                  <p className="mb-4 text-[12.5px] text-ink-muted">
+                    {tx(
+                      'Choose one option before adding the product to the cart. Your selection is sent with the order and printed on the invoice.',
+                      'কার্টে যোগ করার আগে একটি অপশন বেছে নিন। আপনার নির্বাচন অর্ডারের সাথে সংরক্ষণ হবে এবং ইনভয়েসে লেখা থাকবে।'
+                    )}
+                  </p>
+
+                  {sizes.length > 0 && (
+                    <div className="mb-4">
+                      <p className="mb-2 text-[12px] font-semibold text-ink">{tx('Sizes', 'সাইজ')}</p>
+                      <div className="flex flex-wrap gap-2">
+                        {sizes.map((size) => (
+                          <span key={size} className="rounded-md border border-gray-200 px-3 py-1.5 text-[13px] font-semibold text-ink">
+                            {size}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="mt-2 text-[11.5px] leading-5 text-ink-muted">
+                        {tx(
+                          'Size labels follow the supplier chart. If you are between two sizes, contact us before ordering.',
+                          'সাইজের মাপ সাপ্লায়ারের চার্ট অনুযায়ী। দুই সাইজের মাঝামাঝি হলে অর্ডারের আগে যোগাযোগ করুন।'
+                        )}
+                      </p>
+                    </div>
+                  )}
+
+                  {colors.length > 0 && (
+                    <div>
+                      <p className="mb-2 text-[12px] font-semibold text-ink">{tx('Colours', 'কালার')}</p>
+                      <ul className="flex flex-wrap gap-2">
+                        {colors.map((color) => (
+                          <li key={color.name} className="inline-flex items-center gap-2 rounded-md border border-gray-200 px-2.5 py-1.5 text-[12px] text-ink">
+                            <span
+                              className="h-4 w-4 rounded-full border border-black/15"
+                              style={{ backgroundColor: color.hex || '#e5e7eb' }}
+                            />
+                            {color.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-md bg-cream/70 p-4">
+                  <h4 className="flex items-center gap-1.5 text-[13px] font-bold text-ink">
+                    <Ruler size={14} className="text-brand" />
+                    {tx('Size guide', 'সাইজ গাইড')}
+                  </h4>
+                  <ul className="mt-2 space-y-2 text-[12px] leading-5 text-ink-muted">
+                    <li>
+                      {tx(
+                        'Check the size list on this product — suppliers use letter sizes (M, L, XL) or lengths (50, 52, 54).',
+                        'এই পণ্যের সাইজ লিস্ট দেখুন — সাপ্লায়ার লেটার সাইজ (M, L, XL) বা লম্বা (৫০, ৫২, ৫৪) ব্যবহার করে।'
+                      )}
+                    </li>
+                    <li>
+                      {tx(
+                        'Still unsure? Message us on WhatsApp with your height/measurement and we will suggest the right size.',
+                        'নিশ্চিত নন? আপনার উচ্চতা/মাপ জানিয়ে হোয়াটসঅ্যাপে মেসেজ দিন, আমরা সঠিক সাইজ বলে দেব।'
+                      )}
+                    </li>
+                    <li>
+                      {tx(
+                        'Sizes can vary slightly between supplier batches.',
+                        'সাপ্লায়ারের ব্যাচ অনুযায়ী মাপে সামান্য পার্থক্য হতে পারে।'
+                      )}
+                    </li>
+                  </ul>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center gap-1.5 text-[12px] font-semibold text-brand hover:underline"
+                  >
+                    <MessageCircle size={13} />
+                    {tx('Ask about size', 'সাইজ নিয়ে জিজ্ঞাসা করুন')}
+                  </a>
                 </div>
               </div>
             ) : (
@@ -588,7 +799,7 @@ const ProductDetail = () => {
           </button>
           <button
             type="button"
-            onClick={() => addToCart(product, quantity)}
+            onClick={handleAddToCart}
             disabled={!inStock}
             className="btn-outline flex-1 py-2.5 text-xs"
           >

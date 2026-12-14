@@ -17,12 +17,13 @@ import { useAuth } from '../context/AuthContext'
 import { useWishlist } from '../context/WishlistContext'
 import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
+import { variantLabel } from '../utils/variants'
 
 const Account = () => {
   const { user, getUserOrders, updateProfile, logout } = useAuth()
   const { wishlist } = useWishlist()
   const { products } = useProducts()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = searchParams.get('tab') || 'dashboard'
@@ -332,11 +333,16 @@ const Account = () => {
                       </div>
 
                       <ul className="mt-2.5 space-y-1.5">
-                        {(order.items || []).slice(0, 3).map((item) => (
-                          <li key={item.id} className="flex items-center gap-2.5">
+                        {(order.items || []).slice(0, 3).map((item, index) => (
+                          <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-2.5">
                             <img src={item.image} alt="" className="h-10 w-10 rounded object-contain" />
                             <span className="min-w-0 flex-1 truncate text-[12px] text-ink">
                               {tx(item.name, item.name_bn)}
+                              {variantLabel(item, isBn) && (
+                                <span className="ml-1 text-[10.5px] font-semibold text-brand">
+                                  ({variantLabel(item, isBn)})
+                                </span>
+                              )}
                             </span>
                             <span className="text-[11px] text-ink-muted">× {item.quantity}</span>
                           </li>

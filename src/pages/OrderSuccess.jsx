@@ -14,12 +14,13 @@ import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackPurchase } from '../utils/analytics'
+import { variantLabel } from '../utils/variants'
 
 const OrderSuccess = () => {
   const { id } = useParams()
   const location = useLocation()
   const { getOrderById } = useAuth()
-  const { t, tx } = useLanguage()
+  const { t, tx, isBn } = useLanguage()
   const { settings } = useSettings()
 
   const order = location.state?.order || getOrderById(id)
@@ -123,8 +124,8 @@ const OrderSuccess = () => {
             </div>
 
             <ul className="mt-3 divide-y divide-gray-100">
-              {items.map((item) => (
-                <li key={item.id} className="flex items-center gap-3 py-2.5">
+              {items.map((item, index) => (
+                <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
                   <img
                     src={item.image}
                     alt={tx(item.name, item.name_bn)}
@@ -137,6 +138,9 @@ const OrderSuccess = () => {
                     >
                       {tx(item.name, item.name_bn)}
                     </Link>
+                    {variantLabel(item, isBn) && (
+                      <p className="text-[11px] font-semibold text-brand">{variantLabel(item, isBn)}</p>
+                    )}
                     <p className="text-[11px] text-ink-muted">
                       {item.unit ? `${item.unit} · ` : ''}
                       {formatTaka(item.price)} × {item.quantity}
