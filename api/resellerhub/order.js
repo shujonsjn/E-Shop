@@ -1,4 +1,5 @@
 import {
+  canPersistSupplierStatus,
   forwardSupplierOrder,
   getOrderByPhone,
   readProductsStore,
@@ -71,6 +72,24 @@ export default async function handler(req, res) {
       code: 'prepaid_waiting',
       message: 'Prepaid orders are forwarded after payment verification.',
     })
+  }
+
+  // An automatic forward must be recorded in the cloud, otherwise the admin
+  // cannot see it and might send the same order to the supplier twice. When the
+  // one-time SQL (supabase/order-supplier.sql) has not been run yet, remember
+  // the order locally and let the admin forward it from Admin -> অর্ডার.
+  if (!admin) {
+    const persistence = await canPersistSupplierStatus()
+    if (!persistence.ok) {
+      return sendJson(res, 200, {
+        ok: false,
+        code: 'sync_not_ready',
+        message:
+          persistence.code === 'rpc_missing'
+            ? 'supabase/order-supplier.sql এখনো চালানো হয়নি, তাই অটো ফরওয়ার্ড বন্ধ রাখা হয়েছে।'
+            : 'সাপ্লায়ার স্ট্যাটাস এখন ক্লাউডে সেভ করা যাচ্ছে না।',
+      })
+    }
   }
 
   const items = Array.isArray(data.items) ? data.items : []

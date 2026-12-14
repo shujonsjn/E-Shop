@@ -290,6 +290,32 @@ const updateSupplierViaRpc = async (orderId, phone, supplierOrder) => {
   }
 }
 
+/**
+ * Can the supplier status be saved without shipping a secret to the browser?
+ * The service role can always write; otherwise the id + phone RPC must exist.
+ * The probe uses a non-existent order id, so it never changes real data.
+ */
+export const canPersistSupplierStatus = async () => {
+  const { url, anonKey, serviceKey } = getSupabaseConfig()
+  if (url && serviceKey) return { ok: true, via: 'service_role' }
+  if (!url || !anonKey) return { ok: false, code: 'not_configured' }
+  try {
+    const response = await fetchWithTimeout(`${url}/rest/v1/rpc/set_order_supplier`, {
+      method: 'POST',
+      headers: {
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ p_id: 0, p_phone: '0000000000', p_supplier: { probe: true } }),
+    })
+    if (response.status === 404) return { ok: false, code: 'rpc_missing' }
+    return { ok: response.ok, code: response.ok ? null : 'rpc_error' }
+  } catch {
+    return { ok: false, code: 'network_error' }
+  }
+}
+
 export const updateOrderSupplier = async (orderId, orderData, phone) => {
   const { url, serviceKey } = getSupabaseConfig()
   if (url && serviceKey) {
