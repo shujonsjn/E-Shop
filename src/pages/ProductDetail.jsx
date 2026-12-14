@@ -56,12 +56,13 @@ const ProductDetail = () => {
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState('')
 
-  // One view_item per product, not on every render.
+  // One view_item per product, not on every render. Admin/staff views are
+  // never counted in the shop's own traffic numbers.
   useEffect(() => {
     if (product) {
       trackViewItem(product)
       // First-party anonymous counter used by Admin → ট্রাফিক.
-      trackProductView(product)
+      if (user?.role !== 'admin' && user?.role !== 'staff') trackProductView(product)
     }
     // The product object is rebuilt on each render; the id is the real key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
