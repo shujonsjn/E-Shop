@@ -150,6 +150,11 @@ const tableLetterSizes = (english) => {
     `^[ \\t]*(?:\\|[ \\t]*|[-*•][ \\t]*)?(${LETTER_ALT})(?![A-Za-z])[ \\t]*(?:\\||\\t|[:：]|[-–—]+|\\s{2,})(.+)$`,
     'gim'
   )
+  // Scraped/collapsed copy turns table tabs into single spaces: "M 40 28 23".
+  const spacedRowRe = new RegExp(
+    `^[ \\t]*(?:\\|[ \\t]*|[-*•][ \\t]*)?(${LETTER_ALT})(?![A-Za-z])[ \\t]+(\\d.+)$`,
+    'gim'
+  )
   const letters = []
   for (const match of english.matchAll(rowRe)) {
     const rest = match[2] || ''
@@ -157,6 +162,7 @@ const tableLetterSizes = (english) => {
     if (!/\d|বছর|year|সাইজ/i.test(rest) && !LETTER_ANY_RE.test(rest)) continue
     letters.push(match[1])
   }
+  for (const match of english.matchAll(spacedRowRe)) letters.push(match[1])
   return sortLetters(letters)
 }
 
