@@ -13,6 +13,18 @@
 //               "pv:..."  product view
 //               "pu:..."  product unique visitor (one per device per day)
 //
+// A site page view also carries its traffic source and coarse location in the
+// user_id string, because the reviews table has no dedicated columns for them:
+//
+//   sv:<device>:<random>:<source>:<country>:<city>
+//
+// source is one of facebook, instagram, whatsapp, messenger, x, google,
+// youtube, tiktok, linkedin, telegram, bing, yahoo, pinterest, snapchat,
+// reddit, direct, other (older rows have no source and are shown as unknown).
+// country is a two-letter code and city is URI-encoded. The source comes from
+// the referrer / UTM tag / in-app browser, and the location comes from the
+// CDN's own geo headers (api/geo.js) — no IP address is ever stored.
+//
 // Real reviews never use that marker, and fetchReviewsRemote() filters it out,
 // so customers and the admin review screen never see these rows. No personal
 // data (name, phone, IP, address) is stored. The id is a random anonymous
@@ -67,6 +79,182 @@ const getDeviceId = () => {
 const nextRowId = () => {
   idCounter = (idCounter + 1) % 1000
   return Date.now() * 1000 + idCounter
+}
+
+/* ------------------------------------------------------- source + location */
+
+const SOURCE_CACHE_KEY = 'gb_traffic_source'
+const GEO_KEY = 'gb_geo'
+const GEO_TTL = 6 * 60 * 60 * 1000
+
+const HOST_SOURCES = [
+  ['facebook', ['facebook.com', 'fb.com', 'fb.me', 'facebook.net']],
+  ['instagram', ['instagram.com', 'instagr.am']],
+  ['whatsapp', ['whatsapp.com', 'wa.me', 'whatsapp.net']],
+  ['messenger', ['messenger.com']],
+  ['x', ['x.com', 'twitter.com', 't.co']],
+  ['google', ['google.com', 'google.com.bd', 'google.co', 'g.co']],
+  ['youtube', ['youtube.com', 'youtu.be']],
+  ['tiktok', ['tiktok.com']],
+  ['linkedin', ['linkedin.com', 'lnkd.in']],
+  ['telegram', ['telegram.org', 't.me', 'telegram.me']],
+  ['bing', ['bing.com']],
+  ['yahoo', ['yahoo.com']],
+  ['pinterest', ['pinterest.com']],
+  ['snapchat', ['snapchat.com']],
+  ['reddit', ['reddit.com']],
+]
+
+const hostMatches = (host, domain) => host === domain || host.endsWith(`.${domain}`)
+
+const sourceFromHost = (host) => {
+  const clean = String(host || '').toLowerCase()
+  for (const [source, domains] of HOST_SOURCES) {
+    if (domains.some((domain) => hostMatches(clean, domain))) return source
+  }
+  return ''
+}
+
+// A UTM tag is the most explicit signal, so it wins over the referrer.
+const normalizeSource = (value) => {
+  const raw = String(value || '').trim().toLowerCase()
+  if (!raw) return ''
+  if (raw.includes('facebook') || raw === 'fb' || raw === 'meta') return 'facebook'
+  if (raw.includes('instagram') || raw === 'ig') return 'instagram'
+  if (raw.includes('whatsapp') || raw === 'wa') return 'whatsapp'
+  if (raw.includes('messenger')) return 'messenger'
+  if (raw === 'x' || raw.includes('twitter')) return 'x'
+  if (raw.includes('google')) return 'google'
+  if (raw.includes('youtube')) return 'youtube'
+  if (raw.includes('tiktok')) return 'tiktok'
+  if (raw.includes('linkedin')) return 'linkedin'
+  if (raw.includes('telegram')) return 'telegram'
+  if (raw.includes('bing')) return 'bing'
+  if (raw.includes('yahoo')) return 'yahoo'
+  if (raw.includes('pinterest')) return 'pinterest'
+  if (raw.includes('snapchat')) return 'snapchat'
+  if (raw.includes('reddit')) return 'reddit'
+  return 'other'
+}
+
+// Links opened inside a social app often carry no referrer at all; the in-app
+// browser's user agent still tells us where the visitor came from.
+const sourceFromUserAgent = () => {
+  if (typeof navigator === 'undefined') return ''
+  const ua = String(navigator.userAgent || '')
+  if (/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'facebook'
+  if (/Instagram/i.test(ua)) return 'instagram'
+  if (/WhatsApp/i.test(ua)) return 'whatsapp'
+  if (/Twitter/i.test(ua)) return 'x'
+  if (/Line\//i.test(ua)) return 'other'
+  return ''
+}
+
+const detectSource = () => {
+  try {
+    const cached = sessionStorage.getItem(SOURCE_CACHE_KEY)
+    if (cached) return cached
+  } catch {
+    /* sessionStorage can be blocked; fall through */
+  }
+
+  let source = ''
+  try {
+    const params = new URLSearchParams(window.location.search)
+    source = normalizeSource(params.get('utm_source') || params.get('source') || '')
+  } catch {
+    source = ''
+  }
+
+  if (!source) {
+    const referrer = String(document.referrer || '')
+    if (referrer) {
+      try {
+        const host = new URL(referrer).hostname.toLowerCase()
+        if (host && host !== String(window.location.hostname || '').toLowerCase()) {
+          source = sourceFromHost(host) || 'other'
+        }
+      } catch {
+        source = 'other'
+      }
+    }
+  }
+
+  if (!source) source = sourceFromUserAgent()
+  if (!source) source = 'direct'
+
+  try {
+    sessionStorage.setItem(SOURCE_CACHE_KEY, source)
+  } catch {
+    /* ignore */
+  }
+  return source
+}
+
+const cleanGeo = (value, max = 60) =>
+  String(value || '')
+    .replace(/[\u0000-\u001f:]/g, '')
+    .trim()
+    .slice(0, max)
+
+const readGeoCache = () => {
+  try {
+    const raw = localStorage.getItem(GEO_KEY)
+    const parsed = raw ? JSON.parse(raw) : null
+    if (!parsed || !parsed.at || Date.now() - Number(parsed.at) > GEO_TTL) return null
+    return {
+      country: cleanGeo(parsed.country, 2).toUpperCase(),
+      city: cleanGeo(parsed.city),
+    }
+  } catch {
+    return null
+  }
+}
+
+let geoPromise = null
+let geoUnavailable = false
+
+/**
+ * Coarse visitor location (country + city) from the CDN's own geo headers.
+ * Returns an empty object when the endpoint is unavailable (local dev), so
+ * events are still saved and simply show as unknown location.
+ */
+export const resolveGeo = () => {
+  const cached = readGeoCache()
+  if (cached) return Promise.resolve(cached)
+  if (geoUnavailable) return Promise.resolve({ country: '', city: '' })
+  if (geoPromise) return geoPromise
+  geoPromise = (async () => {
+    try {
+      const response = await fetch('/api/geo', {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store',
+      })
+      if (!response.ok) throw new Error('geo unavailable')
+      const data = await response.json()
+      const geo = {
+        country: cleanGeo(data?.country, 2).toUpperCase(),
+        city: cleanGeo(data?.city),
+      }
+      if (!geo.country) {
+        // Headers missing (self-hosting/local): do not retry on every page view.
+        geoUnavailable = true
+        return geo
+      }
+      try {
+        localStorage.setItem(GEO_KEY, JSON.stringify({ ...geo, at: Date.now() }))
+      } catch {
+        /* ignore */
+      }
+      return geo
+    } catch {
+      geoUnavailable = true
+      return { country: '', city: '' }
+    } finally {
+      geoPromise = null
+    }
+  })()
+  return geoPromise
 }
 
 // Local calendar day, because the shop's audience is in Bangladesh.
@@ -173,20 +361,44 @@ const writeLocal = (data) => {
 
 const localDay = (data, key) => {
   if (!data.days[key]) {
-    data.days[key] = { siteViews: 0, siteVisitors: [], products: {} }
+    data.days[key] = { siteViews: 0, siteVisitors: [], products: {}, sources: {}, locations: {} }
   }
   const day = data.days[key]
   if (!Array.isArray(day.siteVisitors)) day.siteVisitors = []
   if (!day.products || typeof day.products !== 'object') day.products = {}
+  if (!day.sources || typeof day.sources !== 'object') day.sources = {}
+  if (!day.locations || typeof day.locations !== 'object') day.locations = {}
   return day
 }
 
-const recordLocalSiteView = (key, device) => {
+const recordLocalSiteView = (key, device, source, geo) => {
   if (!shouldTrackLocal()) return
   const data = readLocal()
   const day = localDay(data, key)
   day.siteViews += 1
   if (!day.siteVisitors.includes(device)) day.siteVisitors.push(device)
+
+  const sourceKey = source || 'unknown'
+  const sourceEntry = day.sources[sourceKey] || { views: 0, visitors: [] }
+  sourceEntry.views += 1
+  if (!Array.isArray(sourceEntry.visitors)) sourceEntry.visitors = []
+  if (!sourceEntry.visitors.includes(device)) sourceEntry.visitors.push(device)
+  day.sources[sourceKey] = sourceEntry
+
+  if (geo?.country) {
+    const locationKey = `${geo.country}|${geo.city || ''}`
+    const location = day.locations[locationKey] || {
+      country: geo.country,
+      city: geo.city || '',
+      views: 0,
+      visitors: [],
+    }
+    location.views += 1
+    if (!Array.isArray(location.visitors)) location.visitors = []
+    if (!location.visitors.includes(device)) location.visitors.push(device)
+    day.locations[locationKey] = location
+  }
+
   writeLocal(data)
 }
 
@@ -211,19 +423,33 @@ export const trackSiteVisit = (path) => {
 
   const key = dayKey()
   const device = getDeviceId()
-  recordLocalSiteView(key, device)
+  const source = detectSource()
+  const cachedGeo = readGeoCache() || { country: '', city: '' }
+  recordLocalSiteView(key, device, source, cachedGeo)
 
   if (!shouldTrackCloud()) return
   const now = new Date()
-  insertViewRow({
-    id: nextRowId(),
-    product_id: SITE_KEY,
-    user_id: `sv:${device}:${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-    user_name: TRAFFIC_MARKER,
-    rating: 5,
-    comment: '',
-    created_at: now.toISOString(),
-  })
+  const random = `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+  const sendPageView = (geo) => {
+    insertViewRow({
+      id: nextRowId(),
+      product_id: SITE_KEY,
+      user_id: `sv:${device}:${random}:${source}:${geo.country || ''}:${encodeURIComponent(
+        geo.city || ''
+      )}`,
+      user_name: TRAFFIC_MARKER,
+      rating: 5,
+      comment: '',
+      created_at: now.toISOString(),
+    })
+  }
+  if (cachedGeo.country) {
+    sendPageView(cachedGeo)
+  } else {
+    // The first visit of a session waits for the CDN geo lookup (usually a few
+    // milliseconds) so the event is not saved without a location.
+    resolveGeo().then(sendPageView)
+  }
   if (firstOnce('site', key)) {
     insertViewRow({
       id: nextRowId(),
@@ -307,7 +533,7 @@ const fillDaily = (dailyMap, range) => {
 
 const emptyProduct = (id) => ({ id: String(id), views: 0, visitorSet: new Set() })
 
-const buildResult = ({ dailyMap, productsMap, siteViews, siteVisitors, range, source, capped, error }) => {
+const buildResult = ({ dailyMap, productsMap, sourcesMap, locationsMap, siteViews, siteVisitors, range, source, capped, error }) => {
   const topProducts = [...productsMap.values()]
     .map((entry) => ({
       id: entry.id,
@@ -315,6 +541,24 @@ const buildResult = ({ dailyMap, productsMap, siteViews, siteVisitors, range, so
       visitors: entry.visitorSet.size,
     }))
     .filter((entry) => entry.views > 0 || entry.visitors > 0)
+    .sort((a, b) => b.views - a.views || b.visitors - a.visitors)
+
+  const sources = [...(sourcesMap || new Map()).entries()]
+    .map(([key, entry]) => ({
+      key,
+      views: entry.views,
+      visitors: entry.visitorSet ? entry.visitorSet.size : 0,
+    }))
+    .sort((a, b) => b.views - a.views || b.visitors - a.visitors)
+
+  const locations = [...(locationsMap || new Map()).entries()]
+    .map(([key, entry]) => ({
+      key,
+      country: entry.country,
+      city: entry.city,
+      views: entry.views,
+      visitors: entry.visitorSet ? entry.visitorSet.size : 0,
+    }))
     .sort((a, b) => b.views - a.views || b.visitors - a.visitors)
 
   const productViews = topProducts.reduce((sum, entry) => sum + entry.views, 0)
@@ -333,6 +577,8 @@ const buildResult = ({ dailyMap, productsMap, siteViews, siteVisitors, range, so
     productVisitors,
     productsViewed: topProducts.length,
     topProducts,
+    sources,
+    locations,
     daily,
     totalEvents: siteViews + productViews,
   }
@@ -369,12 +615,15 @@ const fetchViewRows = async (start, end) => {
 const aggregateCloud = (rows, range, capped, error) => {
   const dailyMap = new Map()
   const productsMap = new Map()
+  const sourcesMap = new Map()
+  const locationsMap = new Map()
   const siteVisitorSet = new Set()
   let siteViews = 0
 
   rows.forEach((row) => {
     const userId = String(row.user_id || '')
-    const [kind, first, second] = userId.split(':')
+    const parts = userId.split(':')
+    const [kind, first, second] = parts
     if (!kind) return
     const key = dayKey(row.created_at)
     if (!key) return
@@ -388,6 +637,34 @@ const aggregateCloud = (rows, range, capped, error) => {
     if (kind === 'sv') {
       siteViews += 1
       day.views += 1
+
+      const device = String(first || '')
+      const sourceKey = parts[3] || 'unknown'
+      const country = String(parts[4] || '').toUpperCase()
+      let city = ''
+      try {
+        city = decodeURIComponent(parts[5] || '')
+      } catch {
+        city = ''
+      }
+
+      const sourceEntry = sourcesMap.get(sourceKey) || { views: 0, visitorSet: new Set() }
+      sourceEntry.views += 1
+      if (device) sourceEntry.visitorSet.add(device)
+      sourcesMap.set(sourceKey, sourceEntry)
+
+      if (country) {
+        const locationKey = `${country}|${city}`
+        const location = locationsMap.get(locationKey) || {
+          country,
+          city,
+          views: 0,
+          visitorSet: new Set(),
+        }
+        location.views += 1
+        if (device) location.visitorSet.add(device)
+        locationsMap.set(locationKey, location)
+      }
       return
     }
     if (kind === 'su') {
@@ -418,6 +695,8 @@ const aggregateCloud = (rows, range, capped, error) => {
   return buildResult({
     dailyMap,
     productsMap,
+    sourcesMap,
+    locationsMap,
     siteViews,
     siteVisitors: siteVisitorSet.size,
     range,
@@ -433,6 +712,8 @@ const aggregateLocal = (range, error) => {
   const startKey = start ? dayKey(start) : ''
   const dailyMap = new Map()
   const productsMap = new Map()
+  const sourcesMap = new Map()
+  const locationsMap = new Map()
   const siteVisitorSet = new Set()
   let siteViews = 0
 
@@ -455,6 +736,31 @@ const aggregateLocal = (range, error) => {
         daily.visitorSet.add(device)
       })
 
+      Object.entries(day.sources || {}).forEach(([sourceKey, entry]) => {
+        if (!entry) return
+        const target = sourcesMap.get(sourceKey) || { views: 0, visitorSet: new Set() }
+        target.views += Number(entry.views) || 0
+        ;(Array.isArray(entry.visitors) ? entry.visitors : []).forEach((device) =>
+          target.visitorSet.add(device)
+        )
+        sourcesMap.set(sourceKey, target)
+      })
+
+      Object.entries(day.locations || {}).forEach(([locationKey, entry]) => {
+        if (!entry || !entry.country) return
+        const target = locationsMap.get(locationKey) || {
+          country: entry.country,
+          city: entry.city || '',
+          views: 0,
+          visitorSet: new Set(),
+        }
+        target.views += Number(entry.views) || 0
+        ;(Array.isArray(entry.visitors) ? entry.visitors : []).forEach((device) =>
+          target.visitorSet.add(device)
+        )
+        locationsMap.set(locationKey, target)
+      })
+
       Object.entries(day.products || {}).forEach(([productId, entry]) => {
         if (!entry) return
         let product = productsMap.get(productId)
@@ -472,6 +778,8 @@ const aggregateLocal = (range, error) => {
   return buildResult({
     dailyMap,
     productsMap,
+    sourcesMap,
+    locationsMap,
     siteViews,
     siteVisitors: siteVisitorSet.size,
     range,

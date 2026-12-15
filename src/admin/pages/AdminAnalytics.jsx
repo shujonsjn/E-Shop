@@ -5,7 +5,9 @@ import {
   AlertTriangle,
   ExternalLink,
   Eye,
+  Globe2,
   Loader2,
+  MapPin,
   Package,
   RefreshCw,
   TrendingUp,
@@ -21,6 +23,89 @@ const RANGES = [
   { key: '30d', label: 'গত ৩০ দিন' },
   { key: 'all', label: 'সর্বকালীন' },
 ]
+
+// Every key the traffic service can store, with a Bengali label and the
+// platform's own brand colour for the bar.
+const SOURCE_META = {
+  facebook: { label: 'ফেসবুক', color: '#1877F2' },
+  instagram: { label: 'ইনস্টাগ্রাম', color: '#E1306C' },
+  whatsapp: { label: 'হোয়াটসঅ্যাপ', color: '#25D366' },
+  messenger: { label: 'মেসেঞ্জার', color: '#0084FF' },
+  x: { label: 'এক্স (টুইটার)', color: '#111827' },
+  google: { label: 'গুগল', color: '#4285F4' },
+  youtube: { label: 'ইউটিউব', color: '#FF0000' },
+  tiktok: { label: 'টিকটক', color: '#111827' },
+  linkedin: { label: 'লিংকডইন', color: '#0A66C2' },
+  telegram: { label: 'টেলিগ্রাম', color: '#229ED9' },
+  bing: { label: 'বিং', color: '#00809D' },
+  yahoo: { label: 'ইয়াহু', color: '#6001D2' },
+  pinterest: { label: 'পিন্টারেস্ট', color: '#E60023' },
+  snapchat: { label: 'স্ন্যাপচ্যাট', color: '#E3C400' },
+  reddit: { label: 'রেডডিট', color: '#FF4500' },
+  direct: { label: 'সরাসরি (লিংক/টাইপ)', color: '#6B7280' },
+  other: { label: 'অন্যান্য সাইট', color: '#9CA3AF' },
+  unknown: { label: 'অজানা (পুরোনো ডেটা)', color: '#D1D5DB' },
+}
+
+const sourceMeta = (key) => SOURCE_META[key] || SOURCE_META.other
+
+const COUNTRY_NAMES = {
+  BD: 'বাংলাদেশ',
+  IN: 'ভারত',
+  PK: 'পাকিস্তান',
+  US: 'যুক্তরাষ্ট্র',
+  GB: 'যুক্তরাজ্য',
+  AE: 'সংযুক্ত আরব আমিরাত',
+  SA: 'সৌদি আরব',
+  MY: 'মালয়েশিয়া',
+  SG: 'সিঙ্গাপুর',
+  CA: 'কানাডা',
+  AU: 'অস্ট্রেলিয়া',
+  DE: 'জার্মানি',
+  FR: 'ফ্রান্স',
+  IT: 'ইতালি',
+  ES: 'স্পেন',
+  NL: 'নেদারল্যান্ডস',
+  QA: 'কাতার',
+  KW: 'কুয়েত',
+  OM: 'ওমান',
+  BH: 'বাহরাইন',
+  JP: 'জাপান',
+  KR: 'দক্ষিণ কোরিয়া',
+  CN: 'চীন',
+  TH: 'থাইল্যান্ড',
+  NP: 'নেপাল',
+  LK: 'শ্রীলঙ্কা',
+  PH: 'ফিলিপাইন',
+  ID: 'ইন্দোনেশিয়া',
+  TR: 'তুরস্ক',
+  EG: 'মিশর',
+  ZA: 'দক্ষিণ আফ্রিকা',
+  BR: 'ব্রাজিল',
+  RU: 'রাশিয়া',
+  SE: 'সুইডেন',
+  CH: 'সুইজারল্যান্ড',
+  IE: 'আয়ারল্যান্ড',
+  NZ: 'নিউজিল্যান্ড',
+}
+
+const countryName = (code) => {
+  const key = String(code || '').toUpperCase()
+  if (!key) return 'অজানা'
+  if (COUNTRY_NAMES[key]) return COUNTRY_NAMES[key]
+  try {
+    if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') return key
+    const display = new Intl.DisplayNames(['bn'], { type: 'region' })
+    return display?.format?.(key) || key
+  } catch {
+    return key
+  }
+}
+
+const flagEmoji = (code) => {
+  if (!/^[A-Z]{2}$/.test(String(code || ''))) return '🌐'
+  return String.fromCodePoint(...[...code].map((char) => 127397 + char.charCodeAt(0)))
+}
 
 const bnNumber = (value) => {
   const number = Number(value) || 0
@@ -111,6 +196,9 @@ const AdminAnalytics = () => {
   const daily = data?.daily || []
   const maxDaily = Math.max(1, ...daily.map((day) => day.views))
   const hasTraffic = Boolean(data && (data.siteViews > 0 || data.productViews > 0))
+  const sources = data?.sources || []
+  const locations = data?.locations || []
+  const totalSourceViews = sources.reduce((sum, entry) => sum + entry.views, 0)
   const sourceText =
     data?.source === 'cloud'
       ? 'লাইভ ডেটা — সব ভিজিটর মিলিয়ে'
@@ -122,8 +210,8 @@ const AdminAnalytics = () => {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">ট্রাফিক ও ভিজিটর</h1>
           <p className="mt-1 text-sm text-gray-500">
-            কোন পণ্য কতবার দেখা হচ্ছে — অ্যানোনিমাস ডিভাইস কাউন্টার থেকে। কোনো নাম, ফোন বা ঠিকানা
-            সংরক্ষণ করা হয় না।
+            কোন সাইট থেকে ভিজিটর আসছে, কোন দেশ/শহর থেকে, আর কোন পণ্য কতবার দেখা হচ্ছে —
+            অ্যানোনিমাস ডিভাইস কাউন্টার থেকে। কোনো নাম, ফোন, IP বা ঠিকানা সংরক্ষণ করা হয় না।
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -280,6 +368,123 @@ const AdminAnalytics = () => {
         </div>
       </div>
 
+      <div className="mb-6 rounded-lg bg-white shadow">
+        <div className="border-b p-6">
+          <div className="flex items-center gap-2">
+            <Globe2 size={20} className="text-blue-600" />
+            <h2 className="text-xl font-bold text-gray-900">ট্রাফিক সোর্স</h2>
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            কোন সাইট বা অ্যাপ থেকে ভিজিটর এসেছে — রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে শনাক্ত
+            করা হয়।
+          </p>
+        </div>
+        <div className="p-6">
+          {sources.length === 0 ? (
+            <div className="py-8 text-center">
+              <Globe2 size={32} className="mx-auto text-gray-300" />
+              <p className="mt-3 text-sm font-medium text-gray-700">
+                {loading ? 'ডেটা আসছে…' : 'এই সময়ে সোর্সের কোনো তথ্য নেই'}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-xs text-gray-500">
+                নতুন ভিজিট থেকে সোর্স যোগ হবে। পুরোনো ভিজিটগুলো সোর্স ছাড়া রেকর্ড হয়েছিল, তাই সেগুলো
+                “অজানা” হিসেবে দেখাবে।
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {sources.map((entry) => {
+                const meta = sourceMeta(entry.key)
+                const percent = totalSourceViews
+                  ? Math.round((entry.views / totalSourceViews) * 100)
+                  : 0
+                return (
+                  <div key={entry.key}>
+                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-sm">
+                      <span className="flex items-center gap-2 font-medium text-gray-800" data-no-i18n>
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: meta.color }}
+                        />
+                        {meta.label}
+                      </span>
+                      <span className="text-xs text-gray-500">
+                        {bnNumber(entry.views)} ভিজিট · {bnNumber(entry.visitors)} ইউনিক ·{' '}
+                        {percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 overflow-hidden rounded-full bg-gray-100">
+                      <div
+                        className="h-full rounded-full transition-all duration-500"
+                        style={{ width: `${percent}%`, backgroundColor: meta.color }}
+                      />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <div className="mb-6 rounded-lg bg-white shadow">
+        <div className="border-b p-6">
+          <div className="flex items-center gap-2">
+            <MapPin size={20} className="text-emerald-600" />
+            <h2 className="text-xl font-bold text-gray-900">লোকেশন</h2>
+          </div>
+          <p className="mt-1 text-xs text-gray-500">
+            দেশ ও শহর অনুযায়ী ভিজিট — CDN-এর IP-ভিত্তিক আনুমানিক লোকেশন, কোনো IP সংরক্ষণ করা হয় না।
+          </p>
+        </div>
+        <div className="p-6">
+          {locations.length === 0 ? (
+            <div className="py-8 text-center">
+              <MapPin size={32} className="mx-auto text-gray-300" />
+              <p className="mt-3 text-sm font-medium text-gray-700">
+                {loading ? 'ডেটা আসছে…' : 'এই সময়ে লোকেশনের কোনো তথ্য নেই'}
+              </p>
+              <p className="mx-auto mt-1 max-w-md text-xs text-gray-500">
+                নতুন ভিজিট থেকে দেশ ও শহর যোগ হবে। লোকালহোস্টে লোকেশন পাওয়া যায় না, তাই সেখানে
+                শুধু সোর্স দেখা যাবে।
+              </p>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b text-[11px] uppercase tracking-wide text-gray-500">
+                    <th className="py-2 pr-3 font-semibold">দেশ</th>
+                    <th className="py-2 pr-3 font-semibold">শহর</th>
+                    <th className="py-2 pr-3 text-right font-semibold">ভিজিট</th>
+                    <th className="py-2 text-right font-semibold">ইউনিক</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {locations.map((entry) => (
+                    <tr key={entry.key} className="border-b last:border-0 hover:bg-gray-50">
+                      <td className="py-3 pr-3">
+                        <span className="mr-2">{flagEmoji(entry.country)}</span>
+                        <span className="font-medium text-gray-900" data-no-i18n>
+                          {countryName(entry.country)}
+                        </span>
+                      </td>
+                      <td className="py-3 pr-3 text-gray-600">{entry.city || '—'}</td>
+                      <td className="py-3 pr-3 text-right font-semibold text-gray-900">
+                        {bnNumber(entry.views)}
+                      </td>
+                      <td className="py-3 text-right text-gray-600">
+                        {bnNumber(entry.visitors)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
       <div className="rounded-lg bg-white shadow">
         <div className="flex flex-col gap-1 border-b p-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -400,9 +605,10 @@ const AdminAnalytics = () => {
         <p className="font-semibold text-gray-700">কীভাবে হিসাব হয়</p>
         <p className="mt-1">
           প্রতিটি ভিজিট একটি অ্যানোনিমাস ডিভাইস আইডি দিয়ে গণনা করা হয়। একই ডিভাইস একই দিনে একবারই
-          “ইউনিক ভিজিটর” হিসেবে গোনা হয়। প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই
-          ব্রাউজারে জমা হয় যাতে পরীক্ষার ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি
-          এটি প্রথম-পক্ষের কাউন্টার।
+          “ইউনিক ভিজিটর” হিসেবে গোনা হয়। সোর্স আসে রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে;
+          লোকেশন আসে হোস্টিং CDN-এর IP-ভিত্তিক দেশ/শহর হেডার থেকে — IP কোথাও সংরক্ষণ করা হয় না।
+          প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই ব্রাউজারে জমা হয় যাতে পরীক্ষার
+          ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি এটি প্রথম-পক্ষের কাউন্টার।
         </p>
       </div>
     </div>
