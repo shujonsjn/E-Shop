@@ -308,6 +308,8 @@ const AdminProducts = () => {
   })
   const [importMenuOpen, setImportMenuOpen] = useState(false)
   const importMenuRef = useRef(null)
+  const [noteOpen, setNoteOpen] = useState(false)
+  const noteRef = useRef(null)
 
   // Search / filter / sort state for the product table.
   const [query, setQuery] = useState('')
@@ -333,6 +335,23 @@ const AdminProducts = () => {
       document.removeEventListener('keydown', onKeyDown)
     }
   }, [importMenuOpen])
+
+  // The two long help notes now live behind the ⓘ button in the header.
+  useEffect(() => {
+    if (!noteOpen) return
+    const onPointerDown = (event) => {
+      if (!noteRef.current?.contains(event.target)) setNoteOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setNoteOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [noteOpen])
 
   const loadCloud = useCallback(async () => {
     const remote = await readRemote('products')
@@ -874,6 +893,120 @@ const AdminProducts = () => {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {/* ResellerHub sync controls, moved next to the import button */}
+          <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-white py-1 pl-1 pr-1.5 shadow-sm">
+            <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] font-medium text-emerald-900">
+              <input
+                type="checkbox"
+                checked={rhAuto}
+                onChange={(event) => toggleRhAuto(event.target.checked)}
+                className="h-3.5 w-3.5 accent-emerald-600"
+              />
+              অটো সিঙ্ক
+            </label>
+            <span aria-hidden="true" className="h-4 w-px bg-emerald-200" />
+            <button
+              type="button"
+              onClick={() => handleResellerHubSync({ mode: 'api' })}
+              disabled={Boolean(rhSyncing)}
+              title={
+                rhLastSync
+                  ? `ResellerHub সিঙ্ক · শেষ ${shortDateTime(rhLastSync)}`
+                  : 'ResellerHub সিঙ্ক · এখনো হয়নি'
+              }
+              className="flex items-center rounded-md px-2 py-1 text-[11px] font-semibold text-emerald-800 transition hover:bg-emerald-50 disabled:cursor-wait disabled:opacity-60"
+            >
+              {rhSyncing === 'api' ? (
+                <Loader2 size={13} className="mr-1 animate-spin" />
+              ) : (
+                <RefreshCw size={13} className="mr-1" />
+              )}
+              এখন সিঙ্ক করুন
+            </button>
+          </div>
+
+          {/* Both help notes live behind this icon */}
+          <div className="relative" ref={noteRef}>
+            <button
+              type="button"
+              onClick={() => setNoteOpen((open) => !open)}
+              aria-haspopup="dialog"
+              aria-expanded={noteOpen}
+              aria-label="নোট দেখুন"
+              title="সিঙ্ক ও সোর্স নোট"
+              className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-sm font-medium transition ${
+                noteOpen
+                  ? 'border-[#EF4A23] bg-orange-50 text-[#EF4A23]'
+                  : 'border-gray-300 bg-white text-gray-700 hover:border-gray-900'
+              }`}
+            >
+              <Info size={17} />
+              <span className="hidden sm:inline">নোট</span>
+            </button>
+            {noteOpen && (
+              <div
+                role="dialog"
+                aria-label="সিঙ্ক ও সোর্স নোট"
+                className="fixed left-1/2 top-20 z-50 w-[min(20rem,calc(100vw-1.5rem))] -translate-x-1/2 overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80 sm:translate-x-0"
+              >
+                <div className="flex items-center justify-between border-b border-gray-100 px-4 py-2.5">
+                  <p className="text-sm font-semibold text-gray-900">নোট</p>
+                  <button
+                    type="button"
+                    onClick={() => setNoteOpen(false)}
+                    aria-label="নোট বন্ধ করুন"
+                    className="rounded p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+                <div className="max-h-[65vh] space-y-4 overflow-y-auto p-4">
+                  <section>
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-900">
+                      <RefreshCw size={14} /> ResellerHub লাইভ সিঙ্ক
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                      সাপ্লায়ারের সব পণ্যের ক্রয়মূল্য, স্টক ও ক্যাটাগরি/সাবক্যাটাগরি আপডেট করে এবং
+                      নতুন পণ্য স্বয়ংক্রিয়ভাবে যোগ করে (পুরোনো পণ্য ডুপ্লিকেট হয় না)। আপনার সেট করা
+                      বিক্রয়মূল্য অপরিবর্তিত থাকে — নতুন পণ্য আসে ক্যাটালগের আসল খুচরা দামে।
+                      অ্যাডমিনের লেখা নাম, বিবরণ ও ছবিও আগের মতোই থাকে।
+                    </p>
+                    <p className="mt-2 text-[11px] text-gray-500">
+                      শেষ সিঙ্ক:{' '}
+                      <b className="text-gray-700">
+                        {rhLastSync ? shortDateTime(rhLastSync) : 'এখনো হয়নি'}
+                      </b>
+                      {rhSyncing ? ' · চলছে…' : ''}
+                    </p>
+                    <p className="mt-1 flex items-start gap-1 text-[11px] leading-relaxed text-gray-500">
+                      <Clock size={12} className="mt-0.5 shrink-0" />
+                      <span>
+                        অটো সিঙ্ক অ্যাডমিন প্যানেল খোলা থাকলে <b>প্রতি ২০ মিনিটে একবার</b> চলে —
+                        নতুন ResellerHub পণ্য নিজে থেকেই যোগ হয়, স্টক আপডেট হয়, আপনার দেওয়া দাম
+                        বদলায় না। সার্ভার থেকে ২৪/৭ সিঙ্কের জন্য Vercel-এ{' '}
+                        <b>SUPABASE_SERVICE_ROLE_KEY</b> যোগ করতে হবে।
+                      </span>
+                    </p>
+                  </section>
+                  <section className="border-t border-gray-100 pt-3">
+                    <p className="flex items-center gap-1.5 text-sm font-semibold text-gray-900">
+                      <Info size={14} /> সোর্স নোট
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-gray-600">
+                      প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে।
+                      Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com;
+                      resellerhubbd.com থেকে নেওয়া পণ্য (যেমন মিনি রুম হিটার) আলাদাভাবে
+                      resellerhubbd.com দেখাবে। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল
+                      থেকে যোগ করেছেন। “ক্লাউড” কলামে সবুজ ☁ ✓ মানে পণ্যটি ক্লাউডে আছে (ওয়েবসাইটে
+                      দেখা যাচ্ছে); কমলা <b>Push</b> বাটন মানে পণ্যটি শুধু এই ডিভাইসে আছে — বাটনে
+                      চাপলেই সবার জন্য লাইভ হবে।
+                    </p>
+                  </section>
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="relative" ref={importMenuRef}>
             <button
               type="button"
@@ -1082,72 +1215,6 @@ const AdminProducts = () => {
               সব ফিল্টার মুছুন
             </button>
           )}
-        </div>
-      </div>
-
-      <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50/70 px-4 py-3">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="flex items-start gap-2.5">
-            <RefreshCw
-              size={18}
-              className={`mt-0.5 shrink-0 text-emerald-700 ${rhSyncing ? 'animate-spin' : ''}`}
-            />
-            <div>
-              <p className="text-sm font-semibold text-emerald-950">ResellerHub লাইভ সিঙ্ক</p>
-              <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-emerald-900/80">
-                সাপ্লায়ারের সব পণ্যের ক্রয়মূল্য, স্টক ও ক্যাটাগরি/সাবক্যাটাগরি আপডেট করে
-                এবং নতুন পণ্য স্বয়ংক্রিয়ভাবে যোগ করে (পুরোনো পণ্য ডুপ্লিকেট হয় না)। আপনার
-                সেট করা বিক্রয়মূল্য অপরিবর্তিত থাকে — নতুন পণ্য আসে ক্যাটালগের আসল খুচরা
-                দামে। অ্যাডমিনের লেখা নাম, বিবরণ ও ছবিও আগের মতোই থাকে।
-              </p>
-              <p className="mt-1 text-[11px] text-emerald-800">
-                শেষ সিঙ্ক:{' '}
-                <b>{rhLastSync ? shortDateTime(rhLastSync) : 'এখনো হয়নি'}</b>
-                {rhSyncing ? ' · চলছে…' : ''}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-[11px] font-medium text-emerald-900">
-              <input
-                type="checkbox"
-                checked={rhAuto}
-                onChange={(event) => toggleRhAuto(event.target.checked)}
-                className="h-3.5 w-3.5 accent-emerald-600"
-              />
-              অটো সিঙ্ক
-            </label>
-            <button
-              type="button"
-              onClick={() => handleResellerHubSync({ mode: 'api' })}
-              disabled={Boolean(rhSyncing)}
-              className="flex items-center rounded-lg bg-emerald-700 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60"
-            >
-              {rhSyncing === 'api' ? (
-                <Loader2 size={14} className="mr-1.5 animate-spin" />
-              ) : (
-                <RefreshCw size={14} className="mr-1.5" />
-              )}
-              এখন সিঙ্ক করুন
-            </button>
-          </div>
-        </div>
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] text-emerald-800/80">
-          <Clock size={12} className="mt-0.5 shrink-0" />
-          অটো সিঙ্ক অ্যাডমিন প্যানেল খোলা থাকলে <b>প্রতি ২০ মিনিটে একবার</b> চলে — নতুন
-          ResellerHub পণ্য নিজে থেকেই যোগ হয়, স্টক আপডেট হয়, আপনার দেওয়া দাম বদলায় না।
-          সার্ভার থেকে ২৪/৭ সিঙ্কের জন্য Vercel-এ <b>SUPABASE_SERVICE_ROLE_KEY</b> যোগ
-          করতে হবে।
-        </p>
-      </div>
-
-      <div className="mb-4 flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50/60 px-4 py-3">
-        <Info size={16} className="mt-0.5 shrink-0 text-blue-600" />
-        <div>
-          <p className="text-sm font-semibold text-gray-800">সোর্স নোট</p>
-          <p className="mt-0.5 text-xs leading-relaxed text-gray-600">
-            প্রতিটি পণ্যের “সোর্স” কলামে দেখা যাচ্ছে সেটি কোন সাইট থেকে নেওয়া হয়েছে। Vision → vision.com.bd; Showpiece ও নতুন পণ্য → resellkori.com; resellerhubbd.com থেকে নেওয়া পণ্য (যেমন মিনি রুম হিটার) আলাদাভাবে resellerhubbd.com দেখাবে। “নিজে যোগ করা” মানে পণ্যটি আপনি নিজে অ্যাডমিন প্যানেল থেকে যোগ করেছেন। “ক্লাউড” কলামে সবুজ ☁ ✓ মানে পণ্যটি ক্লাউডে আছে (ওয়েবসাইটে দেখা যাচ্ছে); কমলা <b>Push</b> বাটন মানে পণ্যটি শুধু এই ডিভাইসে আছে — বাটনে চাপলেই সবার জন্য লাইভ হবে।
-          </p>
         </div>
       </div>
 
