@@ -58,7 +58,7 @@ const AdminSaveBar = ({ keys, onSave, note, className = '' }) => {
 
   return (
     <div
-      className={`mb-5 flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+      className={`admin-savebar mb-5 flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
         dirty ? 'border-amber-300 bg-amber-50' : 'border-green-200 bg-green-50'
       } ${className}`}
     >

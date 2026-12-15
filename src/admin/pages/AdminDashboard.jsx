@@ -1,6 +1,41 @@
+import { useEffect, useState } from 'react'
 import { Package, ShoppingBag, Users, DollarSign } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
+
+// Counts a dashboard figure up from zero once, so the panel feels alive without
+// a heavy animation library. Visitors who prefer reduced motion see the final
+// number immediately.
+const AnimatedNumber = ({ value, prefix = '' }) => {
+  const target = Number(value)
+  const finite = Number.isFinite(target)
+  const [shown, setShown] = useState(0)
+
+  useEffect(() => {
+    if (!finite) return undefined
+    const reduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+    if (reduce) {
+      setShown(target)
+      return undefined
+    }
+    let frame = 0
+    const start = performance.now()
+    const duration = 650
+    const tick = (now) => {
+      const progress = Math.min(1, (now - start) / duration)
+      const eased = 1 - Math.pow(1 - progress, 3)
+      setShown(Math.round(target * eased))
+      if (progress < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target, finite])
+
+  if (!finite) return <>{value}</>
+  return <>{`${prefix}${shown.toLocaleString('en-US')}`}</>
+}
 
 // Stored values stay English (they are shared with the storefront and the
 // database); only the label shown in the admin panel is Bengali.
@@ -32,7 +67,7 @@ const AdminDashboard = () => {
 
   const stats = [
     { title: 'মোট অর্ডার', value: orders.length, icon: ShoppingBag },
-    { title: 'মোট বিক্রয়', value: `৳${totalRevenue.toLocaleString('en-US')}`, icon: DollarSign },
+    { title: 'মোট বিক্রয়', value: totalRevenue, prefix: '৳', icon: DollarSign },
     { title: 'কাস্টমার', value: customers, icon: Users },
     { title: 'মোট পণ্য', value: products.length, icon: Package },
   ]
@@ -44,17 +79,19 @@ const AdminDashboard = () => {
         <p className="text-gray-500 mt-1">আপনার স্টোরের সারসংক্ষেপ</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="admin-stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         {stats.map((stat) => {
           const Icon = stat.icon
           return (
-            <div key={stat.title} className="bg-white rounded-xl border border-gray-200 p-6 hover:shadow-sm transition-shadow">
+            <div key={stat.title} className="admin-card bg-white rounded-xl border border-gray-200 p-6 hover:shadow-sm transition-shadow">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-gray-500 text-sm mb-1">{stat.title}</p>
-                  <p className="text-2xl font-bold text-gray-900">{stat.value}</p>
+                  <p className="text-2xl font-bold text-gray-900">
+                    <AnimatedNumber value={stat.value} prefix={stat.prefix} />
+                  </p>
                 </div>
-                <div className="bg-[#EF4A23]/10 p-3 rounded-lg">
+                <div className="admin-icon bg-[#EF4A23]/10 p-3 rounded-lg">
                   <Icon className="text-[#EF4A23]" size={22} />
                 </div>
               </div>
@@ -63,8 +100,8 @@ const AdminDashboard = () => {
         })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+      <div className="admin-stagger grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="admin-card bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">সাম্প্রতিক অর্ডার</h2>
           <div className="space-y-3">
             {orders.slice(0, 5).map((order) => (
@@ -85,7 +122,7 @@ const AdminDashboard = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <div className="admin-card bg-white rounded-xl border border-gray-200 p-6">
           <h2 className="text-lg font-semibold text-gray-900 mb-4">অর্ডারের অবস্থা</h2>
           <div className="space-y-3">
             <div className="flex items-center justify-between">

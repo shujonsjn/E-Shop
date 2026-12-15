@@ -171,3 +171,136 @@ img {
 .animate-marquee {
   animation: marquee 22s linear infinite;
 }
+
+/* ---------------------------------------------------------------------------
+   Admin panel motion
+   ---------------------------------------------------------------------------
+   Small, purposeful entrance and hover animations. Every rule is scoped to
+   admin screens so the storefront is untouched, and all of it is disabled for
+   visitors who ask their device for reduced motion.
+--------------------------------------------------------------------------- */
+
+@keyframes admin-fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes admin-slide-right {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes admin-slide-down {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes admin-bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+/* Page body: fades in when the admin opens a different screen. `backwards`
+   (not `both`) is used on purpose: after the animation the element keeps no
+   transform, so fixed-position modals inside a page stay anchored to the
+   viewport. */
+.admin-page {
+  animation: admin-fade-up 0.32s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.admin-sidebar {
+  animation: admin-slide-right 0.34s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.admin-topbar {
+  animation: admin-slide-down 0.3s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.admin-savebar {
+  animation: admin-fade-up 0.28s ease-out backwards;
+}
+
+/* Staggered cards: each direct child appears a little after the previous one. */
+.admin-stagger > * {
+  animation: admin-fade-up 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+.admin-stagger > *:nth-child(2) { animation-delay: 0.05s; }
+.admin-stagger > *:nth-child(3) { animation-delay: 0.1s; }
+.admin-stagger > *:nth-child(4) { animation-delay: 0.15s; }
+.admin-stagger > *:nth-child(5) { animation-delay: 0.2s; }
+.admin-stagger > *:nth-child(6) { animation-delay: 0.25s; }
+.admin-stagger > *:nth-child(7) { animation-delay: 0.3s; }
+.admin-stagger > *:nth-child(8) { animation-delay: 0.35s; }
+
+.admin-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  will-change: transform;
+}
+.admin-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(34, 40, 49, 0.1);
+}
+.admin-card .admin-icon {
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+.admin-card:hover .admin-icon {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+/* Sidebar links nudge to the right on hover and press in slightly on click. */
+.admin-nav-link {
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.admin-nav-link:hover {
+  transform: translateX(3px);
+}
+.admin-nav-link:active {
+  transform: translateX(3px) scale(0.985);
+}
+
+.admin-nav-active {
+  position: relative;
+}
+.admin-nav-active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 9999px;
+  background: #EF4A23;
+  transform-origin: center;
+  animation: admin-bar-grow 0.25s ease-out backwards;
+}
+
+.admin-press {
+  transition: transform 0.12s ease;
+}
+.admin-press:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-page,
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-savebar,
+  .admin-stagger > *,
+  .admin-nav-active::before {
+    animation: none !important;
+  }
+  .admin-card,
+  .admin-card .admin-icon,
+  .admin-nav-link,
+  .admin-press {
+    transition: none !important;
+  }
+  .admin-card:hover,
+  .admin-card:hover .admin-icon,
+  .admin-nav-link:hover,
+  .admin-nav-link:active,
+  .admin-press:active {
+    transform: none;
+  }
+}

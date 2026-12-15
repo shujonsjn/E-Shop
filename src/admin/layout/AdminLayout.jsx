@@ -284,10 +284,10 @@ const AdminShell = () => {
     <div className="min-h-screen bg-gray-50">
       <div className="flex">
         {/* Sidebar */}
-        <aside className="w-64 shrink-0 bg-white border-r border-gray-200 min-h-screen shadow-sm flex flex-col">
+        <aside className="admin-sidebar w-64 shrink-0 bg-white border-r border-gray-200 min-h-screen shadow-sm flex flex-col">
           <div className="p-4 border-b border-gray-200">
             <Link to="/admin" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#EF4A23] rounded-lg flex items-center justify-center">
+              <div className="w-8 h-8 bg-[#EF4A23] rounded-lg flex items-center justify-center transition-transform duration-200 hover:scale-105">
                 <Home size={18} className="text-white" />
               </div>
               <div>
@@ -344,9 +344,9 @@ const AdminShell = () => {
                         key={item.path}
                         to={item.path}
                         onClick={() => setMenuQuery('')}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-lg transition text-sm ${
+                        className={`admin-nav-link flex items-center gap-3 px-3 py-2 rounded-lg transition text-sm ${
                           isActive
-                            ? 'bg-[#EF4A23]/10 text-[#EF4A23] font-semibold'
+                            ? 'admin-nav-active bg-[#EF4A23]/10 text-[#EF4A23] font-semibold'
                             : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
                         }`}
                       >
@@ -370,7 +370,7 @@ const AdminShell = () => {
           <div className="p-3 border-t border-gray-200">
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-red-50 hover:text-red-600 w-full transition text-sm"
+              className="admin-nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-red-50 hover:text-red-600 w-full transition text-sm"
             >
               <LogOut size={18} />
               <span>{isEn ? 'Log out' : 'লগআউট'}</span>
@@ -380,7 +380,7 @@ const AdminShell = () => {
 
         {/* Main Content */}
         <main className="min-w-0 flex-1">
-          <header className="bg-white border-b border-gray-200 px-6 py-4">
+          <header className="admin-topbar bg-white border-b border-gray-200 px-6 py-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-lg font-semibold text-gray-900">
@@ -395,7 +395,7 @@ const AdminShell = () => {
                   <button
                     type="button"
                     onClick={handleSaveAll}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
+                    className="admin-press inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
                   >
                     <Save size={15} />
                     {isEn ? `Save (${staged.length})` : `সেভ (${staged.length})`}
@@ -461,7 +461,7 @@ const AdminShell = () => {
               </div>
             </div>
           </header>
-          <div className="p-6 lg:p-8">
+          <div key={location.pathname} className="admin-page p-6 lg:p-8">
             <Outlet />
           </div>
         </main>
