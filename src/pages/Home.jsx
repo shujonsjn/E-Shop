@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -19,6 +19,7 @@ import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { getFlashSaleProducts } from '../utils/flashSale'
+import { getRecommendations } from '../services/recommendations'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
 
@@ -87,6 +88,11 @@ const Home = () => {
   const featured = products.filter((p) => p.featured)
   const organicItems = products.filter((p) => p.badges?.includes('Organic')).slice(0, 5)
 
+  // "Just For You" is ranked on this device from the visitor's own product
+  // views, searches and cart activity. A first-time visitor still gets real
+  // best-sellers, so the row is never empty or made up.
+  const recommendations = useMemo(() => getRecommendations(products, 10), [products])
+
   // Real customer reviews replace the bundled demo testimonials. Only reviews
   // that actually describe the purchase are shown.
   const testimonials = [...reviews]
@@ -122,6 +128,10 @@ const Home = () => {
     // saved limit of 5 predates that. A larger saved limit still wins.
     const savedLimit = Number(section.limit) || 0
     const limit = Math.max(savedLimit || 5, section.id === 'row_featured' ? 10 : 0)
+    // Personalised row first; the generic filters below are only a fallback.
+    if (section.id === 'row_featured' && recommendations.items.length > 0) {
+      return recommendations.items.slice(0, limit)
+    }
     if (section.filter === 'topSelling') return topProducts.slice(0, savedLimit || 4)
     if (section.filter === 'featured') return featured.slice(0, limit)
     if (section.filter === 'category' && section.category) {
@@ -229,11 +239,21 @@ const Home = () => {
       case 'productRow': {
         const items = getProductRowItems(section)
         if (!items.length) return null
+        const savedSubtitle = section.subtitleBn
+          ? tx(section.subtitle, section.subtitleBn)
+          : section.subtitle || ''
+        const subtitle =
+          section.id === 'row_featured' && recommendations.personalized
+            ? tx(
+                'Picked from what you browsed and searched on this device',
+                'এই ডিভাইসে আপনার দেখা ও খোঁজার ভিত্তিতে বাছাই করা'
+              )
+            : savedSubtitle
         return (
           <section key={section.id} className="container-gb mt-10">
             <SectionHeading
               title={section.titleBn ? tx(section.title, section.titleBn) : section.title || t('home.topSelling')}
-              subtitle={section.subtitleBn ? tx(section.subtitle, section.subtitleBn) : section.subtitle || ''}
+              subtitle={subtitle}
               href={section.href || '/shop'}
               linkLabel={sectionLinkLabel(section)}
             />

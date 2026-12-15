@@ -3,6 +3,7 @@ import toast from 'react-hot-toast'
 import { useSettings } from './SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackAddToCart } from '../utils/analytics'
+import { recordProductInterest } from '../services/recommendations'
 import { lineKey, makeLineKey } from '../utils/variants'
 
 const CartContext = createContext()
@@ -71,6 +72,8 @@ export const CartProvider = ({ children }) => {
     const color = String(options?.color || '').trim()
     const cartKey = makeLineKey(product.id, { size, color })
     trackAddToCart(product, qty)
+    // Cart activity is the strongest taste signal for "Just For You".
+    recordProductInterest(product, 'cart')
     const existing = cartItems.find((item) => lineKey(item) === cartKey)
     setCartItems((prev) => {
       const found = prev.find((item) => lineKey(item) === cartKey)

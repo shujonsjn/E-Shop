@@ -32,6 +32,7 @@ import { trackViewItem } from '../utils/analytics'
 import { getProductColors, getProductSizes } from '../utils/variants'
 import { getProductSource } from '../utils/source'
 import { trackProductView } from '../services/traffic'
+import { recordProductInterest } from '../services/recommendations'
 import { useSettings } from '../context/SettingsContext'
 
 const ProductDetail = () => {
@@ -62,7 +63,10 @@ const ProductDetail = () => {
     if (product) {
       trackViewItem(product)
       // First-party anonymous counter used by Admin → ট্রাফিক.
-      if (user?.role !== 'admin' && user?.role !== 'staff') trackProductView(product)
+      if (user?.role !== 'admin' && user?.role !== 'staff') {
+        trackProductView(product)
+        recordProductInterest(product, 'view')
+      }
     }
     // The product object is rebuilt on each render; the id is the real key.
     // eslint-disable-next-line react-hooks/exhaustive-deps

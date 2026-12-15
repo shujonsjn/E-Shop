@@ -10,6 +10,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getFlashSaleProducts } from '../utils/flashSale'
 import { trackSearch } from '../utils/analytics'
+import { recordCategoryInterest, recordSearchInterest } from '../services/recommendations'
 
 const PAGE_SIZE = 12
 const PAGE_WINDOW = 5
@@ -205,6 +206,18 @@ const Products = () => {
   useEffect(() => {
     setSearchInput(q)
   }, [q])
+
+  // Feed the on-device recommendation model with what this visitor searches
+  // for. Only real search queries are stored, never account details.
+  useEffect(() => {
+    if (isSearch && q.trim().length >= 2) recordSearchInterest(q)
+  }, [isSearch, q])
+
+  // Opening a category (or subcategory) is a softer taste signal, used when a
+  // visitor browses but never opens a product page.
+  useEffect(() => {
+    if (categorySlug) recordCategoryInterest(categorySlug, subSlug || '')
+  }, [categorySlug, subSlug])
 
   useEffect(() => {
     setPage(1)
