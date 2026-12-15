@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import {
   Plus,
   Edit,
@@ -7,12 +7,16 @@ import {
   ChevronDown,
   Info,
   Cloud,
+  CloudOff,
   Check,
   CloudUpload,
   Loader2,
   RefreshCw,
   Clock,
   AlertTriangle,
+  Search,
+  X,
+  Package,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -170,6 +174,23 @@ const ProductSourceBadge = ({ product, origin }) => {
 const categoryName = (slug) =>
   getMergedCategories({ includeEmpty: true }).find((category) => category.slug === slug)?.name || slug
 
+// The list can hold several hundred supplier products, so only this many rows
+// are mounted at first; "আরও দেখুন" reveals the rest in pages of the same size.
+const PAGE_SIZE = 60
+
+const SORT_OPTIONS = [
+  { key: 'default', label: 'আগের মতো' },
+  { key: 'name', label: 'নাম (ক → হ)' },
+  { key: 'priceAsc', label: 'দাম (কম → বেশি)' },
+  { key: 'priceDesc', label: 'দাম (বেশি → কম)' },
+  { key: 'stock', label: 'স্টক (কম → বেশি)' },
+]
+
+const formatMoney = (value) => {
+  const number = Number(value) || 0
+  return `৳${number.toLocaleString('en-US')}`
+}
+
 // "VISION Kettle EK 013" and "Kettle EK 013" must dedupe to the same key, so an
 // import never duplicates a product the admin already added by hand.
 const normalizeName = (value) =>
@@ -288,6 +309,14 @@ const AdminProducts = () => {
   const [importMenuOpen, setImportMenuOpen] = useState(false)
   const importMenuRef = useRef(null)
 
+  // Search / filter / sort state for the product table.
+  const [query, setQuery] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [visibility, setVisibility] = useState('all') // all | cloud | local
+  const [sort, setSort] = useState('default')
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE)
+  const searchRef = useRef(null)
+
   // Close the import menu on an outside click or Escape, like a native menu.
   useEffect(() => {
     if (!importMenuOpen) return
@@ -321,6 +350,110 @@ const AdminProducts = () => {
       product &&
         (cloud.ids.has(String(product.id)) || (product.slug && cloud.slugs.has(String(product.slug))))
     )
+
+  // Reading the category tree hits localStorage, so it is resolved once per
+  // render instead of once per table row.
+  const categoryNames = useMemo(() => {
+    const map = new Map()
+    getMergedCategories({ includeEmpty: true }).forEach((category) => {
+      if (category?.slug) map.set(category.slug, category.name || category.slug)
+    })
+    return map
+  }, [products])
+
+  const categoryOptions = useMemo(() => {
+    const options = new Map()
+    products.forEach((product) => {
+      const slug = String(product?.category || '').trim()
+      if (!slug) return
+      options.set(slug, categoryNames.get(slug) || slug)
+    })
+    return [...options.entries()]
+      .map(([slug, name]) => ({ slug, name }))
+      .sort((a, b) => String(a.name).localeCompare(String(b.name), 'bn'))
+  }, [products, categoryNames])
+
+  const normalizedQuery = query.trim().toLowerCase()
+  const terms = normalizedQuery ? normalizedQuery.split(/\s+/).filter(Boolean) : []
+
+  const filtered = useMemo(() => {
+    const list = products.filter((product) => {
+      if (categoryFilter !== 'all' && String(product?.category || '') !== categoryFilter) return false
+
+      // The live/local switch only makes sense once the cloud list has loaded.
+      if (visibility !== 'all' && cloud.ready) {
+        const inCloud = isInCloud(product)
+        if (visibility === 'cloud' && !inCloud) return false
+        if (visibility === 'local' && inCloud) return false
+      }
+
+      if (terms.length === 0) return true
+      const haystack = [
+        product?.name,
+        product?.name_bn,
+        product?.slug,
+        product?.sku,
+        product?.brand,
+        product?.category,
+        categoryNames.get(product?.category),
+        product?.supplierId,
+        product?.sourceProduct,
+        product?.sourceSite,
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+      return terms.every((term) => haystack.includes(term))
+    })
+
+    if (sort === 'name') {
+      list.sort((a, b) => String(a?.name || '').localeCompare(String(b?.name || ''), 'bn'))
+    } else if (sort === 'priceAsc') {
+      list.sort((a, b) => (Number(a?.price) || 0) - (Number(b?.price) || 0))
+    } else if (sort === 'priceDesc') {
+      list.sort((a, b) => (Number(b?.price) || 0) - (Number(a?.price) || 0))
+    } else if (sort === 'stock') {
+      list.sort((a, b) => (Number(a?.stock) || 0) - (Number(b?.stock) || 0))
+    }
+    return list
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [products, categoryFilter, visibility, normalizedQuery, sort, categoryNames, cloud])
+
+  const liveCount = useMemo(
+    () => (cloud.ready ? products.filter((product) => isInCloud(product)).length : 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [products, cloud]
+  )
+
+  const visibleProducts = filtered.slice(0, visibleCount)
+  const filtersActive =
+    Boolean(normalizedQuery) || categoryFilter !== 'all' || visibility !== 'all' || sort !== 'default'
+
+  const clearFilters = () => {
+    setQuery('')
+    setCategoryFilter('all')
+    setVisibility('all')
+    setSort('default')
+  }
+
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE)
+  }, [query, categoryFilter, visibility, sort])
+
+  // Press "/" anywhere on the page to jump into the search box, like the
+  // storefront search. Ignored while another field is focused.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const active = document.activeElement
+      const tag = active?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active?.isContentEditable) return
+      event.preventDefault()
+      searchRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   useEffect(() => {
     try {
@@ -728,10 +861,17 @@ const AdminProducts = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">পণ্য</h1>
-          <p className="text-gray-500 mt-1">আপনার পণ্যের তালিকা পরিচালনা করুন</p>
+      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EF4A23] ring-1 ring-orange-100">
+            <Package size={22} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold text-gray-900">পণ্য</h1>
+            <p className="mt-0.5 text-sm text-gray-500">
+              খুঁজুন, ফিল্টার করুন আর এক জায়গা থেকেই পরিচালনা করুন
+            </p>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative" ref={importMenuRef}>
@@ -796,6 +936,152 @@ const AdminProducts = () => {
             <Plus size={18} className="mr-2" />
             নতুন পণ্য
           </button>
+        </div>
+      </div>
+
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {[
+          {
+            key: 'all',
+            label: 'মোট পণ্য',
+            value: products.length,
+            icon: Package,
+            tone: 'text-gray-700',
+            ring: 'ring-gray-200',
+            tint: 'bg-white',
+          },
+          {
+            key: 'cloud',
+            label: 'ক্লাউডে লাইভ',
+            value: cloud.ready ? liveCount : null,
+            icon: Cloud,
+            tone: 'text-emerald-700',
+            ring: 'ring-emerald-200',
+            tint: 'bg-emerald-50/60',
+          },
+          {
+            key: 'local',
+            label: 'শুধু এই ডিভাইস',
+            value: cloud.ready ? products.length - liveCount : null,
+            icon: CloudOff,
+            tone: 'text-orange-700',
+            ring: 'ring-orange-200',
+            tint: 'bg-orange-50/60',
+          },
+        ].map(({ key, label, value, icon: Icon, tone, ring, tint }) => {
+          const active = visibility === key
+          const disabled = key !== 'all' && !cloud.ready
+          return (
+            <button
+              key={key}
+              type="button"
+              disabled={disabled}
+              onClick={() => setVisibility(active ? 'all' : key)}
+              title={key === 'all' ? 'সব পণ্য দেখান' : key === 'cloud' ? 'শুধু লাইভ পণ্য দেখান' : 'যেগুলো এখনো ক্লাউডে যায়নি'}
+              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${tint} ${
+                active
+                  ? `border-transparent ring-2 ${ring}`
+                  : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
+              } ${disabled ? 'cursor-default opacity-60' : ''}`}
+            >
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/80 ring-1 ${ring} ${tone}`}>
+                <Icon size={18} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-lg font-bold leading-tight text-gray-900">
+                  {value == null ? '…' : value.toLocaleString('en-US')}
+                </span>
+                <span className="block truncate text-[11px] font-medium text-gray-500">{label}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
+      <div className="mb-4 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+          <div className="relative flex-1">
+            <Search
+              size={18}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              ref={searchRef}
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setQuery('')
+              }}
+              placeholder="নাম, SKU, ব্র্যান্ড বা ক্যাটাগরি দিয়ে খুঁজুন…"
+              className="w-full rounded-lg border border-gray-300 py-2.5 pl-10 pr-16 text-sm text-gray-900 transition placeholder:text-gray-400 focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20 [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query ? (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                title="সার্চ মুছুন (Esc)"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+              >
+                <X size={16} />
+              </button>
+            ) : (
+              <kbd className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 text-[10px] font-medium text-gray-400 sm:block">
+                /
+              </kbd>
+            )}
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <select
+              value={categoryFilter}
+              onChange={(event) => setCategoryFilter(event.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20 sm:w-52"
+              title="ক্যাটাগরি অনুযায়ী দেখুন"
+            >
+              <option value="all">সব ক্যাটাগরি</option>
+              {categoryOptions.map((category) => (
+                <option key={category.slug} value={category.slug}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={sort}
+              onChange={(event) => setSort(event.target.value)}
+              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-800 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20 sm:w-44"
+              title="সাজানোর ধরন"
+            >
+              {SORT_OPTIONS.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+          <span>
+            {filtersActive ? (
+              <>
+                <b className="text-gray-800">{filtered.length.toLocaleString('en-US')}টি</b> পণ্য
+                পাওয়া গেছে{products.length ? ` (মোট ${products.length.toLocaleString('en-US')}টি)` : ''}
+              </>
+            ) : (
+              <>মোট {products.length.toLocaleString('en-US')}টি পণ্য</>
+            )}
+            {filtered.length > visibleProducts.length
+              ? ` · দেখানো হচ্ছে প্রথম ${visibleProducts.length}টি`
+              : ''}
+          </span>
+          {filtersActive && (
+            <button
+              type="button"
+              onClick={clearFilters}
+              className="rounded-md px-2 py-1 font-medium text-[#EF4A23] transition hover:bg-orange-50"
+            >
+              সব ফিল্টার মুছুন
+            </button>
+          )}
         </div>
       </div>
 
@@ -865,94 +1151,184 @@ const AdminProducts = () => {
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ছবি</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সোর্স</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্লাউড</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">ক্যাটাগরি</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">দাম</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {products.map((product) => (
-              <tr key={product.id} className="hover:bg-gray-50 transition">
-                <td className="px-6 py-4">
-                  <img src={product.images?.[0] || product.image} alt={product.name} className="w-14 h-14 object-cover rounded-lg" />
-                </td>
-                <td className="px-6 py-4 text-gray-900 font-medium">{product.name}</td>
-                <td className="px-6 py-4">
-                  <ProductSourceBadge product={product} origin={origin} />
-                </td>
-                <td className="px-6 py-4">
-                  {!cloud.ready ? (
-                    <span className="text-xs text-gray-400">…</span>
-                  ) : isInCloud(product) ? (
-                    <span
-                      className="inline-flex items-center gap-1.5 text-green-600"
-                      title="ক্লাউডে আছে — ওয়েবসাইটে সবাই দেখতে পাচ্ছে"
-                    >
-                      <span className="relative inline-flex">
-                        <Cloud size={19} />
-                        <Check
-                          size={10}
-                          strokeWidth={4}
-                          className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white text-green-600"
-                        />
-                      </span>
-                      <span className="text-[11px] font-medium">লাইভ</span>
-                    </span>
-                  ) : (
-                    <button
-                      onClick={() => handlePush(product)}
-                      disabled={Boolean(pushing)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-60 disabled:cursor-wait"
-                      title="এই পণ্যটি ক্লাউডে পাঠান (তবেই ওয়েবসাইটে দেখা যাবে)"
-                    >
-                      {pushing === String(product.id) ? (
-                        <Loader2 size={14} className="animate-spin" />
-                      ) : (
-                        <CloudUpload size={14} />
-                      )}
-                      Push
-                    </button>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <span className="px-2.5 py-1 bg-gray-100 text-gray-700 text-xs rounded-full">{categoryName(product.category)}</span>
-                </td>
-                <td className="px-6 py-4 text-gray-900 font-medium">
-                  ৳{product.price}
-                  {Number(product.buyPrice) > 0 && (
-                    <span className="ml-2 text-xs font-normal text-gray-500">
-                      ক্রয় ৳{product.buyPrice}
-                    </span>
-                  )}
-                </td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => handleEdit(product)} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition" title="এডিট">
-                      <Edit size={18} />
-                    </button>
-                    <button onClick={() => handleDelete(product.id)} className="p-2 text-red-600 hover:bg-red-50 rounded-lg transition" title="মুছুন">
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
+      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[980px]">
+            <thead>
+              <tr className="bg-gray-50/80 text-left text-[11px] uppercase tracking-wide text-gray-500">
+                <th className="px-5 py-3 font-semibold">ছবি</th>
+                <th className="px-5 py-3 font-semibold">পণ্য</th>
+                <th className="px-5 py-3 font-semibold">সোর্স</th>
+                <th className="px-5 py-3 font-semibold">ক্লাউড</th>
+                <th className="px-5 py-3 font-semibold">ক্যাটাগরি</th>
+                <th className="px-5 py-3 font-semibold">দাম</th>
+                <th className="px-5 py-3 text-right font-semibold">কাজ</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-        {products.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="text-gray-700 font-medium">এখনো কোনো পণ্য নেই</p>
-            <p className="mt-1 text-sm text-gray-500">
-              “নতুন পণ্য” চেপে প্রথম পণ্যটি যোগ করুন। কোনো ডেমো পণ্য নিজে থেকে আসে না।
-            </p>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {visibleProducts.map((product) => {
+                const image = product.images?.[0] || product.image
+                const hasStock = product.stock != null && Number.isFinite(Number(product.stock))
+                const inStock = hasStock ? Number(product.stock) > 0 : true
+                const categoryLabel =
+                  categoryNames.get(product.category) || categoryName(product.category) || '—'
+                return (
+                  <tr key={product.id} className="transition hover:bg-orange-50/40">
+                    <td className="px-5 py-3.5">
+                      {image ? (
+                        <img
+                          src={image}
+                          alt={product.name}
+                          loading="lazy"
+                          className="h-14 w-14 rounded-lg bg-gray-50 object-cover ring-1 ring-gray-100"
+                        />
+                      ) : (
+                        <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-gray-50 text-gray-300 ring-1 ring-gray-100">
+                          <Package size={20} />
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p
+                        className="max-w-[280px] truncate font-medium text-gray-900"
+                        title={product.name}
+                      >
+                        {product.name}
+                      </p>
+                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] text-gray-500">
+                        {product.sku ? (
+                          <span className="rounded bg-gray-50 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 ring-1 ring-gray-200">
+                            SKU {product.sku}
+                          </span>
+                        ) : null}
+                        {product.brand ? <span>{product.brand}</span> : null}
+                        {hasStock &&
+                          (inStock ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-1.5 py-0.5 font-medium text-emerald-700">
+                              স্টক {Number(product.stock).toLocaleString('en-US')}
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-1.5 py-0.5 font-medium text-red-600">
+                              <AlertTriangle size={11} /> স্টক নেই
+                            </span>
+                          ))}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <ProductSourceBadge product={product} origin={origin} />
+                    </td>
+                    <td className="px-5 py-3.5">
+                      {!cloud.ready ? (
+                        <span className="text-xs text-gray-400">…</span>
+                      ) : isInCloud(product) ? (
+                        <span
+                          className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-100"
+                          title="ক্লাউডে আছে — ওয়েবসাইটে সবাই দেখতে পাচ্ছে"
+                        >
+                          <span className="relative inline-flex">
+                            <Cloud size={15} />
+                            <Check
+                              size={9}
+                              strokeWidth={4}
+                              className="absolute -bottom-0.5 -right-0.5 rounded-full bg-white text-emerald-600"
+                            />
+                          </span>
+                          লাইভ
+                        </span>
+                      ) : (
+                        <button
+                          onClick={() => handlePush(product)}
+                          disabled={Boolean(pushing)}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-orange-300 bg-orange-50 px-2.5 py-1.5 text-[11px] font-semibold text-orange-700 transition hover:bg-orange-100 disabled:opacity-60 disabled:cursor-wait"
+                          title="এই পণ্যটি ক্লাউডে পাঠান (তবেই ওয়েবসাইটে দেখা যাবে)"
+                        >
+                          {pushing === String(product.id) ? (
+                            <Loader2 size={14} className="animate-spin" />
+                          ) : (
+                            <CloudUpload size={14} />
+                          )}
+                          Push
+                        </button>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span
+                        className="inline-block max-w-[170px] truncate rounded-full bg-gray-100 px-2.5 py-1 text-xs text-gray-700"
+                        title={categoryLabel}
+                      >
+                        {categoryLabel}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <p className="font-semibold text-gray-900">{formatMoney(product.price)}</p>
+                      {Number(product.buyPrice) > 0 && (
+                        <p className="mt-0.5 text-[11px] text-gray-500">
+                          ক্রয় {formatMoney(product.buyPrice)}
+                        </p>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-1.5">
+                        <button
+                          onClick={() => handleEdit(product)}
+                          className="rounded-lg p-2 text-blue-600 ring-1 ring-transparent transition hover:bg-blue-50 hover:ring-blue-100"
+                          title="এডিট"
+                          aria-label="এডিট"
+                        >
+                          <Edit size={17} />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(product.id)}
+                          className="rounded-lg p-2 text-red-600 ring-1 ring-transparent transition hover:bg-red-50 hover:ring-red-100"
+                          title="মুছুন"
+                          aria-label="মুছুন"
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        {visibleProducts.length === 0 &&
+          (products.length === 0 ? (
+            <div className="px-6 py-14 text-center">
+              <Package size={30} className="mx-auto text-gray-300" />
+              <p className="mt-3 font-medium text-gray-700">এখনো কোনো পণ্য নেই</p>
+              <p className="mt-1 text-sm text-gray-500">
+                “নতুন পণ্য” চেপে প্রথম পণ্যটি যোগ করুন। কোনো ডেমো পণ্য নিজে থেকে আসে না।
+              </p>
+            </div>
+          ) : (
+            <div className="px-6 py-14 text-center">
+              <Search size={28} className="mx-auto text-gray-300" />
+              <p className="mt-3 font-medium text-gray-700">কোনো পণ্য মেলেনি</p>
+              <p className="mt-1 text-sm text-gray-500">
+                অন্য নাম, SKU বা ক্যাটাগরি দিয়ে খুঁজে দেখুন।
+              </p>
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-3 rounded-lg bg-[#EF4A23] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#d63a16]"
+              >
+                সব ফিল্টার মুছুন
+              </button>
+            </div>
+          ))}
+
+        {visibleProducts.length > 0 && filtered.length > visibleProducts.length && (
+          <div className="border-t border-gray-100 p-4 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+              className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-gray-900 hover:text-gray-900"
+            >
+              আরও {Math.min(PAGE_SIZE, filtered.length - visibleProducts.length)}টি পণ্য দেখুন
+            </button>
           </div>
         )}
       </div>
