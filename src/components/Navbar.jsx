@@ -109,6 +109,7 @@ const Navbar = () => {
   const [query, setQuery] = useState('')
   const [showSuggest, setShowSuggest] = useState(false)
   const blurTimer = useRef(null)
+  const megaTimer = useRef(null)
 
   useEffect(() => {
     setMenuOpen(false)
@@ -127,7 +128,54 @@ const Navbar = () => {
     }
   }, [menuOpen, searchOpen])
 
-  useEffect(() => () => clearTimeout(blurTimer.current), [])
+  useEffect(() => () => {
+    clearTimeout(blurTimer.current)
+    clearTimeout(megaTimer.current)
+  }, [])
+
+  // Escape or scrolling closes the mega menu, so the hover panel never stays
+  // stuck open over the page.
+  useEffect(() => {
+    if (!megaOpen) return undefined
+    const closeMega = () => {
+      setMegaOpen(false)
+      setActiveMegaCat(null)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeMega()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    window.addEventListener('scroll', closeMega, { passive: true })
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('scroll', closeMega)
+    }
+  }, [megaOpen])
+
+  // Hover open/close for "All Categories".
+  //
+  // The trigger and the panel are separate elements (the trigger lives in the
+  // nav bar, the panel hangs below the header), so a straight mouse-leave on
+  // either one would close the menu while the pointer crosses the 1px border
+  // between them. A short grace timer keeps it open across that gap and closes
+  // it as soon as the pointer actually leaves the whole trigger + panel area.
+  const openMega = () => {
+    clearTimeout(megaTimer.current)
+    setMegaOpen(true)
+    setActiveMegaCat((current) => current || categories[0]?.slug || null)
+  }
+
+  const keepMegaOpen = () => {
+    clearTimeout(megaTimer.current)
+  }
+
+  const scheduleMegaClose = () => {
+    clearTimeout(megaTimer.current)
+    megaTimer.current = setTimeout(() => {
+      setMegaOpen(false)
+      setActiveMegaCat(null)
+    }, 200)
+  }
 
   if (HIDE_ON.some((path) => location.pathname.startsWith(path))) return null
 
@@ -377,11 +425,13 @@ const Navbar = () => {
           <div className="container-gb flex h-11 items-center gap-0">
             <button
               type="button"
-              onMouseEnter={() => {
-                setMegaOpen(true)
-                setActiveMegaCat(categories[0]?.slug || null)
-              }}
-              onClick={() => setMegaOpen((open) => !open)}
+              aria-haspopup="true"
+              aria-expanded={megaOpen}
+              onMouseEnter={openMega}
+              onMouseLeave={scheduleMegaClose}
+              onFocus={openMega}
+              onBlur={scheduleMegaClose}
+              onClick={openMega}
               className="inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap bg-brand px-2 text-sm font-bold text-white"
             >
               <Grid3X3 size={16} />
@@ -456,11 +506,10 @@ const Navbar = () => {
         {megaOpen && (
           <div
             className="absolute left-0 right-0 top-full hidden lg:block"
-            onMouseEnter={() => setMegaOpen(true)}
-            onMouseLeave={() => {
-              setMegaOpen(false)
-              setActiveMegaCat(null)
-            }}
+            onMouseEnter={keepMegaOpen}
+            onMouseLeave={scheduleMegaClose}
+            onFocus={keepMegaOpen}
+            onBlur={scheduleMegaClose}
           >
             <div className="container-gb">
               <div className="inline-flex border border-t-0 border-gray-200 bg-white shadow-lg">
