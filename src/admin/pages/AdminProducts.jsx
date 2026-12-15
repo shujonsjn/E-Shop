@@ -1,9 +1,10 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   Plus,
   Edit,
   Trash2,
   Download,
+  ChevronDown,
   Info,
   Cloud,
   Check,
@@ -284,6 +285,25 @@ const AdminProducts = () => {
       return true
     }
   })
+  const [importMenuOpen, setImportMenuOpen] = useState(false)
+  const importMenuRef = useRef(null)
+
+  // Close the import menu on an outside click or Escape, like a native menu.
+  useEffect(() => {
+    if (!importMenuOpen) return
+    const onPointerDown = (event) => {
+      if (!importMenuRef.current?.contains(event.target)) setImportMenuOpen(false)
+    }
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setImportMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [importMenuOpen])
 
   const loadCloud = useCallback(async () => {
     const remote = await readRemote('products')
@@ -714,24 +734,61 @@ const AdminProducts = () => {
           <p className="text-gray-500 mt-1">আপনার পণ্যের তালিকা পরিচালনা করুন</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {catalogSources.map((source) => (
+          <div className="relative" ref={importMenuRef}>
             <button
-              key={source.key}
-              onClick={() =>
-                source.custom === 'resellerhub'
-                  ? handleResellerHubSync({ mode: 'catalog' })
-                  : handleImportCatalog(source)
-              }
+              type="button"
+              onClick={() => setImportMenuOpen((open) => !open)}
               disabled={Boolean(importing) || Boolean(rhSyncing)}
+              aria-haspopup="menu"
+              aria-expanded={importMenuOpen}
               className="flex items-center bg-white border border-gray-300 text-gray-800 px-4 py-2 rounded-lg hover:border-gray-900 transition disabled:opacity-60 disabled:cursor-wait"
-              title={source.button}
             >
               <Download size={18} className="mr-2" />
-              {importing === source.key || (source.custom === 'resellerhub' && rhSyncing === 'catalog')
-                ? 'ইমপোর্ট হচ্ছে…'
-                : source.button}
+              {importing || rhSyncing ? 'ইমপোর্ট হচ্ছে…' : 'ইমপোর্ট'}
+              <ChevronDown
+                size={16}
+                className={`ml-2 transition-transform ${importMenuOpen ? 'rotate-180' : ''}`}
+              />
             </button>
-          ))}
+            {importMenuOpen && (
+              <div
+                role="menu"
+                className="absolute right-0 z-30 mt-2 w-64 max-w-[calc(100vw-1rem)] overflow-hidden rounded-xl border border-gray-200 bg-white py-1 shadow-xl"
+              >
+                <p className="px-4 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wide text-gray-400">
+                  ক্যাটালগ
+                </p>
+                {catalogSources.map((source) => {
+                  const busy =
+                    importing === source.key ||
+                    (source.custom === 'resellerhub' && rhSyncing === 'catalog')
+                  return (
+                    <button
+                      key={source.key}
+                      type="button"
+                      role="menuitem"
+                      disabled={Boolean(importing) || Boolean(rhSyncing)}
+                      onClick={() => {
+                        setImportMenuOpen(false)
+                        if (source.custom === 'resellerhub') {
+                          handleResellerHubSync({ mode: 'catalog' })
+                        } else {
+                          handleImportCatalog(source)
+                        }
+                      }}
+                      title={source.button}
+                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-left text-sm text-gray-700 transition hover:bg-gray-50 disabled:cursor-wait disabled:opacity-60"
+                    >
+                      <Download size={16} className="shrink-0 text-gray-400" />
+                      <span className="min-w-0 flex-1 truncate">
+                        {busy ? 'ইমপোর্ট হচ্ছে…' : source.button}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </div>
           <button
             onClick={handleAdd}
             className="flex items-center bg-[#EF4A23] text-white px-4 py-2 rounded-lg hover:bg-[#d63a16] transition"
