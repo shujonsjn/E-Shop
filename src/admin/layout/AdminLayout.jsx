@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -88,6 +88,7 @@ const AdminShell = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
+  const [navOpen, setNavOpen] = useState(false)
   const [forwardPass, setForwardPass] = useState(0)
   const autoForwardTried = useRef(new Set())
   const autoForwardRunning = useRef(false)
@@ -99,6 +100,21 @@ const AdminShell = () => {
       navigate('/login?admin=1')
     }
   }, [user, navigate])
+
+  // The sidebar is a slide-over drawer on phones/tablets; close it after a
+  // navigation or with Escape so it never covers the page it opened.
+  useEffect(() => {
+    setNavOpen(false)
+  }, [location.pathname])
+
+  useEffect(() => {
+    if (!navOpen) return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setNavOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [navOpen])
 
   // COD orders that contain only ResellerHub products are forwarded to the
   // supplier automatically while the admin panel is open. This is the safe
@@ -281,10 +297,22 @@ const AdminShell = () => {
     .filter((group) => group.items.length > 0)
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="flex">
-        {/* Sidebar */}
-        <aside className="admin-sidebar w-64 shrink-0 bg-white border-r border-gray-200 min-h-screen shadow-sm flex flex-col">
+    <div className="flex h-screen min-h-0 overflow-hidden bg-gray-50">
+      <div className="flex h-full w-full min-h-0">
+        {/* Sidebar — static on desktop, slide-over drawer on small screens */}
+        {navOpen && (
+          <button
+            type="button"
+            aria-label={isEn ? 'Close menu' : 'মেনু বন্ধ করুন'}
+            onClick={() => setNavOpen(false)}
+            className="fixed inset-0 z-30 bg-gray-900/40 lg:hidden"
+          />
+        )}
+        <aside
+          className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-gray-200 bg-white shadow-sm transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
+            navOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
           <div className="p-4 border-b border-gray-200">
             <Link to="/admin" className="flex items-center gap-2">
               <div className="w-8 h-8 bg-[#EF4A23] rounded-lg flex items-center justify-center transition-transform duration-200 hover:scale-105">
@@ -379,18 +407,28 @@ const AdminShell = () => {
         </aside>
 
         {/* Main Content */}
-        <main className="min-w-0 flex-1">
-          <header className="admin-topbar bg-white border-b border-gray-200 px-6 py-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="text-lg font-semibold text-gray-900">
-                  {isEn ? 'Admin Dashboard' : 'অ্যাডমিন ড্যাশবোর্ড'}
-                </p>
-                <p className="text-sm text-gray-500">
-                  {isEn ? 'Manage your online store' : 'আপনার অনলাইন স্টোর পরিচালনা করুন'}
-                </p>
+        <main className="flex h-full min-w-0 flex-1 flex-col">
+          <header className="admin-topbar z-20 shrink-0 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setNavOpen(true)}
+                  aria-label={isEn ? 'Open menu' : 'মেনু খুলুন'}
+                  className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 lg:hidden"
+                >
+                  <Menu size={20} />
+                </button>
+                <div className="min-w-0">
+                  <p className="truncate text-lg font-semibold text-gray-900">
+                    {isEn ? 'Admin Dashboard' : 'অ্যাডমিন ড্যাশবোর্ড'}
+                  </p>
+                  <p className="truncate text-sm text-gray-500">
+                    {isEn ? 'Manage your online store' : 'আপনার অনলাইন স্টোর পরিচালনা করুন'}
+                  </p>
+                </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
                 {staged.length > 0 && (
                   <button
                     type="button"
@@ -461,7 +499,7 @@ const AdminShell = () => {
               </div>
             </div>
           </header>
-          <div key={location.pathname} className="admin-page p-6 lg:p-8">
+          <div key={location.pathname} className="admin-page min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 lg:p-8">
             <Outlet />
           </div>
         </main>

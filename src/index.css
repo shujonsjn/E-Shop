@@ -281,6 +281,14 @@ img {
   transform: scale(0.96);
 }
 
+/* Below the desktop breakpoint the sidebar becomes a slide-over drawer, so the
+   entrance animation would fight its translate-x open/close state. */
+@media (max-width: 1023px) {
+  .admin-sidebar {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .admin-page,
   .admin-sidebar,

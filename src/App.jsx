@@ -63,7 +63,7 @@ function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <Navbar />
-      <main className="flex-grow pb-14 lg:pb-0">
+      <main className={`flex-grow ${isAdmin ? '' : 'pb-14 lg:pb-0'}`}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
           <Route path="/" element={<Home />} />
