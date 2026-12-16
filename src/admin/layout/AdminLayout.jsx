@@ -11,13 +11,27 @@ import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
 import { useStagedChanges } from '../../components/admin/AdminSaveBar'
 import toast from 'react-hot-toast'
 
+// The sidebar follows the order an online shop is actually run:
+// overview → sales → catalog → marketing → website → accounts → settings.
+// Each page lives in exactly one group, and nothing sits in a catch-all
+// "Configuration" bucket (finance, analytics and settings were mixed there).
 const menuGroups = [
   {
-    key: 'main',
-    label: 'মূল',
-    en: 'Main',
+    key: 'overview',
+    label: '',
+    en: '',
+    hideLabel: true,
     items: [
       { path: '/admin', icon: LayoutDashboard, label: 'ড্যাশবোর্ড', en: 'Dashboard', exact: true, keywords: 'dashboard overview home stats' },
+    ],
+  },
+  {
+    key: 'sales',
+    label: 'বিক্রয়',
+    en: 'Sales',
+    items: [
+      { path: '/admin/orders', icon: ShoppingBag, label: 'অর্ডার', en: 'Orders', keywords: 'order sales invoice' },
+      { path: '/admin/users', icon: Users, label: 'কাস্টমার', en: 'Customers', keywords: 'customer user buyer' },
     ],
   },
   {
@@ -32,20 +46,12 @@ const menuGroups = [
     ],
   },
   {
-    key: 'sales',
-    label: 'বিক্রয়',
-    en: 'Sales',
+    key: 'marketing',
+    label: 'মার্কেটিং',
+    en: 'Marketing',
     items: [
-      { path: '/admin/orders', icon: ShoppingBag, label: 'অর্ডার', en: 'Orders', keywords: 'order sales invoice' },
-    ],
-  },
-  {
-    key: 'customers',
-    label: 'কাস্টমার',
-    en: 'Customers',
-    items: [
-      { path: '/admin/users', icon: Users, label: 'কাস্টমার', en: 'Customers', keywords: 'customer user buyer' },
-      { path: '/admin/staff', icon: UserCog, label: 'স্টাফ', en: 'Staff', keywords: 'staff team employee' },
+      { path: '/admin/marketing', icon: Megaphone, label: 'কুপন', en: 'Coupons', keywords: 'coupon discount promo offer' },
+      { path: '/admin/flash-sale', icon: Zap, label: 'ফ্ল্যাশ সেল', en: 'Flash Sale', keywords: 'flash sale timer countdown campaign marketing' },
     ],
   },
   {
@@ -59,24 +65,23 @@ const menuGroups = [
     ],
   },
   {
-    key: 'marketing',
-    label: 'মার্কেটিং',
-    en: 'Marketing',
+    key: 'reports',
+    label: 'হিসাব ও রিপোর্ট',
+    en: 'Accounts & Reports',
     items: [
-      { path: '/admin/marketing', icon: Megaphone, label: 'কুপন', en: 'Coupons', keywords: 'coupon discount promo offer' },
-      { path: '/admin/flash-sale', icon: Zap, label: 'ফ্ল্যাশ সেল', en: 'Flash Sale', keywords: 'flash sale timer countdown campaign marketing' },
-    ],
-  },
-  {
-    key: 'config',
-    label: 'কনফিগারেশন',
-    en: 'Configuration',
-    items: [
-      { path: '/admin/delivery', icon: Truck, label: 'ডেলিভারি', en: 'Delivery', keywords: 'delivery shipping charge area' },
-      { path: '/admin/payments', icon: CreditCard, label: 'পেমেন্ট', en: 'Payment', keywords: 'payment method bkash nagad' },
       { path: '/admin/accounts', icon: Calculator, label: 'হিসাব', en: 'Accounts', keywords: 'accounts expense income profit' },
       { path: '/admin/reports', icon: BarChart3, label: 'রিপোর্ট', en: 'Reports', keywords: 'reports analytics best selling' },
       { path: '/admin/analytics', icon: Activity, label: 'ট্রাফিক', en: 'Traffic', keywords: 'traffic analytics visitors views product pageviews' },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'সেটিংস',
+    en: 'Settings',
+    items: [
+      { path: '/admin/delivery', icon: Truck, label: 'ডেলিভারি', en: 'Delivery', keywords: 'delivery shipping charge area' },
+      { path: '/admin/payments', icon: CreditCard, label: 'পেমেন্ট', en: 'Payment', keywords: 'payment method bkash nagad' },
+      { path: '/admin/staff', icon: UserCog, label: 'স্টাফ', en: 'Staff', keywords: 'staff team employee access' },
     ],
   },
 ]
@@ -279,21 +284,31 @@ const AdminShell = () => {
 
   const isEn = lang === 'en'
   const query = menuQuery.trim().toLowerCase()
+  const pendingOrders = (Array.isArray(orders) ? orders : []).filter(
+    (order) => order?.status === 'Pending'
+  ).length
   // Matches both language labels plus English keywords, so "product" finds পণ্য
-  // and "পণ্য" finds Products no matter which language the panel is in.
+  // and "পণ্য" finds Products no matter which language the panel is in. A group
+  // name also matches every page inside it (e.g. "settings").
   const filteredGroups = menuGroups
-    .map((group) => ({
-      ...group,
-      items: query
-        ? group.items.filter(
-            (item) =>
-              item.label.toLowerCase().includes(query) ||
-              item.en.toLowerCase().includes(query) ||
-              item.keywords.includes(query) ||
-              item.path.toLowerCase().includes(query)
-          )
-        : group.items,
-    }))
+    .map((group) => {
+      const groupMatches =
+        query &&
+        (group.label.toLowerCase().includes(query) || group.en.toLowerCase().includes(query))
+      return {
+        ...group,
+        items: query
+          ? group.items.filter(
+              (item) =>
+                groupMatches ||
+                item.label.toLowerCase().includes(query) ||
+                item.en.toLowerCase().includes(query) ||
+                item.keywords.includes(query) ||
+                item.path.toLowerCase().includes(query)
+            )
+          : group.items,
+      }
+    })
     .filter((group) => group.items.length > 0)
 
   return (
@@ -355,18 +370,21 @@ const AdminShell = () => {
             </div>
           </div>
 
-          <nav className="p-3 space-y-4 flex-1 overflow-y-auto">
+          <nav className="p-3 space-y-3 flex-1 overflow-y-auto">
             {filteredGroups.map((group) => (
               <div key={group.key}>
-                <p className="px-3 mb-1 text-[11px] font-semibold text-gray-400 tracking-wider">
-                  {isEn ? group.en : group.label}
-                </p>
+                {!group.hideLabel && (
+                  <p className="px-3 mb-1 text-[11px] font-semibold text-gray-400 tracking-wider">
+                    {isEn ? group.en : group.label}
+                  </p>
+                )}
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
                     const isActive = item.exact
                       ? location.pathname === item.path
                       : location.pathname === item.path || (item.path !== '/admin' && location.pathname.startsWith(item.path))
+                    const badge = item.path === '/admin/orders' ? pendingOrders : 0
                     return (
                       <Link
                         key={item.path}
@@ -378,8 +396,16 @@ const AdminShell = () => {
                             : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
                         }`}
                       >
-                        <Icon size={18} />
-                        <span>{isEn ? item.en : item.label}</span>
+                        <Icon size={18} className="shrink-0" />
+                        <span className="min-w-0 flex-1 truncate">{isEn ? item.en : item.label}</span>
+                        {badge > 0 && (
+                          <span
+                            title={isEn ? `${badge} pending orders` : `${badge}টি অর্ডার অপেক্ষমাণ`}
+                            className="ml-auto shrink-0 rounded-full bg-[#EF4A23] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+                          >
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
                       </Link>
                     )
                   })}
