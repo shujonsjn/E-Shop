@@ -343,7 +343,7 @@ const AdminSiteContent = () => {
               >
                 <div>
                   <label className="mb-1 block text-xs font-medium text-gray-500">
-                    পয়েন্ট {index + 1} (ইংরেজি)
+                    {`পয়েন্ট ${index + 1} (ইংরেজি)`}
                   </label>
                   <input
                     type="text"
@@ -355,7 +355,7 @@ const AdminSiteContent = () => {
                 </div>
                 <div>
                   <label className="mb-1 block text-xs font-medium text-gray-500">
-                    পয়েন্ট {index + 1} (বাংলা)
+                    {`পয়েন্ট ${index + 1} (বাংলা)`}
                   </label>
                   <input
                     type="text"

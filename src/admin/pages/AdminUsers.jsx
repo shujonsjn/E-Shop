@@ -315,7 +315,9 @@ const AdminUsers = () => {
                               <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-gray-900">
                                 <ShoppingBag size={15} className="text-[#EF4A23]" />
                                 অর্ডারের বিস্তারিত
-                                <span className="text-xs font-normal text-gray-500">({customer.count}টি)</span>
+                                <span className="text-xs font-normal text-gray-500">
+                                  {`(${customer.count}টি)`}
+                                </span>
                               </p>
                               <div className="space-y-2">
                                 {customer.orders.map((order) => (

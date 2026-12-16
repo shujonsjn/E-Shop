@@ -1194,14 +1194,11 @@ const AdminProducts = () => {
         </div>
         <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
           <span>
-            {filtersActive ? (
-              <>
-                <b className="text-gray-800">{filtered.length.toLocaleString('en-US')}টি</b> পণ্য
-                পাওয়া গেছে{products.length ? ` (মোট ${products.length.toLocaleString('en-US')}টি)` : ''}
-              </>
-            ) : (
-              <>মোট {products.length.toLocaleString('en-US')}টি পণ্য</>
-            )}
+            {filtersActive
+              ? `${filtered.length.toLocaleString('en-US')}টি পণ্য পাওয়া গেছে${
+                  products.length ? ` (মোট ${products.length.toLocaleString('en-US')}টি)` : ''
+                }`
+              : `মোট ${products.length.toLocaleString('en-US')}টি পণ্য`}
             {filtered.length > visibleProducts.length
               ? ` · দেখানো হচ্ছে প্রথম ${visibleProducts.length}টি`
               : ''}
@@ -1394,7 +1391,7 @@ const AdminProducts = () => {
               onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
               className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-gray-900 hover:text-gray-900"
             >
-              আরও {Math.min(PAGE_SIZE, filtered.length - visibleProducts.length)}টি পণ্য দেখুন
+              {`আরও ${Math.min(PAGE_SIZE, filtered.length - visibleProducts.length)}টি পণ্য দেখুন`}
             </button>
           </div>
         )}

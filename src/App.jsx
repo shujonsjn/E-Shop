@@ -132,7 +132,7 @@ function App() {
       </main>
       {!isAdmin && <Footer />}
       <MobileBottomNav />
-      <WhatsAppFloat />
+      {!isAdmin && <WhatsAppFloat />}
     </div>
   )
 }

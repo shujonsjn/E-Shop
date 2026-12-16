@@ -16,6 +16,7 @@ import {
 import { useProducts } from '../../context/ProductsContext'
 import { fetchTrafficAnalytics } from '../../services/traffic'
 import { getProductSource } from '../../utils/source'
+import { useAdminLang } from '../i18n/AdminLanguage'
 
 const RANGES = [
   { key: 'today', label: 'আজ' },
@@ -89,13 +90,13 @@ const COUNTRY_NAMES = {
   NZ: 'নিউজিল্যান্ড',
 }
 
-const countryName = (code) => {
+const countryName = (code, lang = 'bn') => {
   const key = String(code || '').toUpperCase()
   if (!key) return 'অজানা'
   if (COUNTRY_NAMES[key]) return COUNTRY_NAMES[key]
   try {
     if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') return key
-    const display = new Intl.DisplayNames(['bn'], { type: 'region' })
+    const display = new Intl.DisplayNames([lang === 'en' ? 'en' : 'bn'], { type: 'region' })
     return display?.format?.(key) || key
   } catch {
     return key
@@ -154,6 +155,7 @@ const ProductThumb = ({ product }) => {
 }
 
 const AdminAnalytics = () => {
+  const { lang } = useAdminLang()
   const { products } = useProducts()
   const [range, setRange] = useState('7d')
   const [data, setData] = useState(null)
@@ -401,7 +403,7 @@ const AdminAnalytics = () => {
                 return (
                   <div key={entry.key}>
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-sm">
-                      <span className="flex items-center gap-2 font-medium text-gray-800" data-no-i18n>
+                      <span className="flex items-center gap-2 font-medium text-gray-800">
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{ backgroundColor: meta.color }}
@@ -409,8 +411,7 @@ const AdminAnalytics = () => {
                         {meta.label}
                       </span>
                       <span className="text-xs text-gray-500">
-                        {bnNumber(entry.views)} ভিজিট · {bnNumber(entry.visitors)} ইউনিক ·{' '}
-                        {percent}%
+                        {`${bnNumber(entry.views)} ভিজিট · ${bnNumber(entry.visitors)} ইউনিক · ${percent}%`}
                       </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-gray-100">
@@ -465,8 +466,8 @@ const AdminAnalytics = () => {
                     <tr key={entry.key} className="border-b last:border-0 hover:bg-gray-50">
                       <td className="py-3 pr-3">
                         <span className="mr-2">{flagEmoji(entry.country)}</span>
-                        <span className="font-medium text-gray-900" data-no-i18n>
-                          {countryName(entry.country)}
+                        <span className="font-medium text-gray-900">
+                          {countryName(entry.country, lang)}
                         </span>
                       </td>
                       <td className="py-3 pr-3 text-gray-600">{entry.city || '—'}</td>
@@ -546,8 +547,7 @@ const AdminAnalytics = () => {
                               )}
                               {product ? (
                                 <p className="mt-0.5 text-xs text-gray-500">
-                                  স্টক: {bnNumber(product.stock)} · দাম: ৳
-                                  {bnNumber(product.price)}
+                                  {`স্টক: ${bnNumber(product.stock)} · দাম: ৳${bnNumber(product.price)}`}
                                 </p>
                               ) : (
                                 <p className="mt-0.5 text-xs text-amber-600">

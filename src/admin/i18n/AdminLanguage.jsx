@@ -11,6 +11,19 @@ const readStoredLang = () => {
   }
 }
 
+const applyPattern = (pattern, replacement, core, lang) => {
+  // "$t1" in a replacement recursively translates capture group 1. It lets
+  // composed messages (e.g. "Vision: 2 new products added") translate both the
+  // wrapper and the dynamic part with the same dictionaries.
+  if (!replacement.includes('$t')) return core.replace(pattern, replacement)
+  return core.replace(pattern, (...args) => {
+    const groups = args.slice(1, -2)
+    return replacement
+      .replace(/\$(\d+)/g, (_, n) => groups[Number(n) - 1] ?? '')
+      .replace(/\$t(\d+)/g, (_, n) => translateAdminString(groups[Number(n) - 1] ?? '', lang))
+  })
+}
+
 let currentLang = readStoredLang()
 
 export const getAdminLang = () => currentLang
@@ -35,7 +48,7 @@ export const translateAdminString = (value, lang = currentLang) => {
     for (let i = 0; i < patterns.length; i += 1) {
       const [pattern, replacement] = patterns[i]
       if (pattern.test(core)) {
-        result = core.replace(pattern, replacement)
+        result = applyPattern(pattern, replacement, core, lang)
         break
       }
     }

@@ -143,7 +143,9 @@ const RichTextEditor = ({
       {preview ? (
         <div className="min-h-[7.5rem] rounded-lg border border-gray-200 bg-white p-3">
           {value ? (
-            <RichText value={value} />
+            <div data-no-i18n>
+              <RichText value={value} />
+            </div>
           ) : (
             <p className="text-sm text-gray-400">প্রিভিউ দেখতে প্রথমে কিছু লিখুন…</p>
           )}
