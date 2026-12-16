@@ -372,7 +372,7 @@ const AdminOrders = () => {
                   <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className="block text-sm">
-                        <span className="font-medium text-gray-800">ম্যানুয়াল ছাড় (৳)</span>
+                        <span className="font-medium text-gray-800">ছাড়</span>
                         <input
                           type="number"
                           min="0"
