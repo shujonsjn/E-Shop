@@ -35,12 +35,18 @@ const AdminOrders = () => {
   const [forwarding, setForwarding] = useState('')
   // Manual discount + note drafts for the order that is open in the modal.
   const [discountDraft, setDiscountDraft] = useState('')
+  const [deliveryDraft, setDeliveryDraft] = useState('')
   const [discountReason, setDiscountReason] = useState('')
   const [noteDraft, setNoteDraft] = useState('')
 
   const openOrder = (order) => {
     setSelectedOrder(order)
     setDiscountDraft(order?.manualDiscount ? String(order.manualDiscount) : '')
+    setDeliveryDraft(
+      order?.deliveryCharge !== undefined && order?.deliveryCharge !== null
+        ? String(order.deliveryCharge)
+        : ''
+    )
     setDiscountReason(order?.manualDiscountReason || '')
     setNoteDraft(order?.adminNote || '')
   }
@@ -58,11 +64,12 @@ const AdminOrders = () => {
     if (!selectedOrder) return
     const subtotal = subtotalOf(selectedOrder)
     const coupon = Number(selectedOrder.discount) || 0
-    const delivery = Number(selectedOrder.deliveryCharge) || 0
+    const delivery = Math.max(0, Number(deliveryDraft) || 0)
     const manualDiscount = Math.max(0, Math.min(Number(discountDraft) || 0, subtotal))
     const total = Math.max(0, subtotal - coupon - manualDiscount + delivery)
     const updated = updateOrderDetails(selectedOrder.id, {
       subtotal,
+      deliveryCharge: delivery,
       manualDiscount,
       manualDiscountReason: manualDiscount > 0 ? discountReason.trim() : '',
       adminNote: noteDraft.trim(),
@@ -70,7 +77,7 @@ const AdminOrders = () => {
     })
     if (updated) {
       setSelectedOrder(updated)
-      toast.success('ছাড় ও নোট সেভ হয়েছে')
+      toast.success('ছাড়, ডেলিভারি ও নোট সেভ হয়েছে')
     }
   }
 
@@ -368,9 +375,9 @@ const AdminOrders = () => {
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">ছাড় ও নোট</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">ছাড়, ডেলিভারি ও নোট</h3>
                   <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-3">
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-3 sm:grid-cols-3">
                       <label className="block text-sm">
                         <span className="font-medium text-gray-800">ছাড়</span>
                         <input
@@ -380,6 +387,19 @@ const AdminOrders = () => {
                           inputMode="numeric"
                           value={discountDraft}
                           onChange={(event) => setDiscountDraft(event.target.value)}
+                          placeholder="0"
+                          className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        />
+                      </label>
+                      <label className="block text-sm">
+                        <span className="font-medium text-gray-800">ডেলিভারি চার্জ (৳)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          inputMode="numeric"
+                          value={deliveryDraft}
+                          onChange={(event) => setDeliveryDraft(event.target.value)}
                           placeholder="0"
                           className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-orange-100"
                         />
@@ -415,7 +435,7 @@ const AdminOrders = () => {
                             subtotalOf(selectedOrder) -
                               (Number(selectedOrder.discount) || 0) -
                               Math.max(0, Math.min(Number(discountDraft) || 0, subtotalOf(selectedOrder))) +
-                              (Number(selectedOrder.deliveryCharge) || 0)
+                              Math.max(0, Number(deliveryDraft) || 0)
                           ).toLocaleString('en-US')}
                         </b>
                         <span className="ml-1 text-gray-500">(সাবটোটাল − ছাড় + ডেলিভারি)</span>
@@ -425,12 +445,12 @@ const AdminOrders = () => {
                         onClick={saveAdjustments}
                         className="inline-flex items-center rounded-lg bg-[#EF4A23] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#d63f1b]"
                       >
-                        ছাড় ও নোট সেভ করুন
+                        সেভ করুন
                       </button>
                     </div>
                     <p className="mt-1 text-[11px] leading-relaxed text-gray-500">
-                      সেভ করলে ইনভয়েসে ছাড়ের লাইন ও নোট দেখা যাবে, আর কাস্টমারের অর্ডার পেজেও
-                      নতুন মোট দেখাবে।
+                      সেভ করলে ইনভয়েসে ছাড় ও ডেলিভারি চার্জ এবং নোট দেখাবে, আর কাস্টমারের
+                      অর্ডার পেজেও নতুন মোট দেখাবে।
                     </p>
                   </div>
                 </div>
