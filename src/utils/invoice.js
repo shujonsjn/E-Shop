@@ -15,16 +15,6 @@ const money = (value) => {
   return `৳${safe.toLocaleString('en-US', { maximumFractionDigits: 2 })}`
 }
 
-const statusLabels = {
-  Pending: 'অপেক্ষমাণ',
-  Confirmed: 'কনফার্মড',
-  Packed: 'প্যাক করা হয়েছে',
-  Shipped: 'শিপড',
-  'Out for Delivery': 'ডেলিভারির পথে',
-  Delivered: 'ডেলিভারি সম্পন্ন',
-  Cancelled: 'বাতিল',
-}
-
 const paymentLabel = (order) => {
   const method = order?.paymentMethod
   if (!method) return '—'
@@ -307,7 +297,6 @@ export const buildInvoiceHtml = (order, settings = {}) => {
         <div class="kv"><span>ইনভয়েস নম্বর</span><span>${escapeHtml(invoiceNo)}</span></div>
         <div class="kv"><span>অর্ডার নম্বর</span><span>#${escapeHtml(order?.id ?? '')}</span></div>
         <div class="kv"><span>তারিখ</span><span>${escapeHtml(orderDate)}</span></div>
-        <div class="kv"><span>স্ট্যাটাস</span><span>${escapeHtml(statusLabels[order?.status] || order?.status || '—')}</span></div>
       </div>
     </div>
 
