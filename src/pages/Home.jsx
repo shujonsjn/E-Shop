@@ -84,7 +84,12 @@ const Home = () => {
   }, [])
 
   const flashProducts = getFlashSaleProducts(products, settings.flashSale)
-  const topProducts = products.filter((p) => p.topSelling).slice(0, 4)
+  // The admin form saves the "শীর্ষ পণ্যে দেখান" checkbox as `top`; older
+  // catalog items carry the derived `topSelling` flag, and products with the
+  // "Best Selling" badge count as best-sellers too (same rule as /shop?sort=best).
+  const topProducts = products.filter(
+    (p) => p.topSelling || p.top || p.badges?.includes('Best Selling')
+  )
   const featured = products.filter((p) => p.featured)
   const organicItems = products.filter((p) => p.badges?.includes('Organic')).slice(0, 5)
 

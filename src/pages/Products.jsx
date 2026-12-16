@@ -50,7 +50,7 @@ const flagOptions = [
 
 const matchesFlag = (product, flag) => {
   if (flag === 'offered') return product.oldPrice > product.price
-  if (flag === 'best') return product.topSelling || product.badges?.includes('Best Selling')
+  if (flag === 'best') return product.topSelling || product.top || product.badges?.includes('Best Selling')
   if (flag === 'new') return product.badges?.includes('New Arrival')
   if (flag === 'organic') return product.badges?.includes('Organic') || product.category === 'organic'
   if (flag === 'premium') return product.badges?.includes('Premium')

@@ -126,7 +126,7 @@ const AdminProductForm = () => {
       images: productImages,
       imageUrl: '',
       featured: Boolean(product.featured),
-      top: Boolean(product.top),
+      top: Boolean(product.top ?? product.topSelling),
       sourceSite: productSource?.site || '',
       sourceUrl: productSource?.url || '',
     })
@@ -202,6 +202,7 @@ const AdminProductForm = () => {
       sourceUrl,
       featured: formData.featured,
       top: formData.top,
+      topSelling: formData.top,
       rating: existingProduct?.rating ?? 0,
       reviewCount: existingProduct?.reviewCount ?? 0,
       sold: existingProduct?.sold ?? 0,
@@ -226,7 +227,7 @@ const AdminProductForm = () => {
     if (Number(next.oldPrice) !== Number(existingProduct.oldPrice ?? 0)) return true
     if (Number(next.stock) !== Number(existingProduct.stock ?? 0)) return true
     if (Boolean(next.featured) !== Boolean(existingProduct.featured)) return true
-    if (Boolean(next.top) !== Boolean(existingProduct.top)) return true
+    if (Boolean(next.top) !== Boolean(existingProduct.top ?? existingProduct.topSelling)) return true
     if (JSON.stringify(next.sizes) !== JSON.stringify(getProductSizes(existingProduct))) return true
     if (JSON.stringify(next.colors) !== JSON.stringify(getProductColors(existingProduct))) return true
     const oldImages = existingProduct.images || existingProduct.gallery
