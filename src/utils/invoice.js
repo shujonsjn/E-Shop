@@ -58,10 +58,11 @@ export const buildInvoiceHtml = (order, settings = {}) => {
     ? Number(order.subtotal)
     : items.reduce((sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 1), 0)
   const discount = Number(order?.discount || 0)
+  const manualDiscount = Number(order?.manualDiscount || 0)
   const delivery = Number(order?.deliveryCharge || 0)
   const total = Number.isFinite(Number(order?.total))
     ? Number(order.total)
-    : subtotal - discount + delivery
+    : subtotal - discount - manualDiscount + delivery
 
   const shopName = settings.siteName || 'Kinile.com'
   const shopPhone = settings.sitePhone || settings.whatsappNumber || ''
@@ -109,6 +110,26 @@ export const buildInvoiceHtml = (order, settings = {}) => {
            <td class="right">− ${money(discount)}</td>
          </tr>`
       : ''
+
+  const manualDiscountRow =
+    manualDiscount > 0
+      ? `<tr>
+           <td>ম্যানুয়াল ছাড়${order?.manualDiscountReason ? ` (${escapeHtml(order.manualDiscountReason)})` : ''}</td>
+           <td class="right">− ${money(manualDiscount)}</td>
+         </tr>`
+      : ''
+
+  // The admin note and the note the customer left at checkout are both printed
+  // in the note box, labelled so the courier knows who wrote what.
+  const noteParts = [
+    order?.adminNote
+      ? `<div class="note">${escapeHtml(order.adminNote)}</div>`
+      : '',
+    order?.orderNotes
+      ? `<div class="note note-customer"><span class="muted">কাস্টমারের নোট:</span><br />${escapeHtml(order.orderNotes)}</div>`
+      : '',
+  ].filter(Boolean)
+  const noteHtml = noteParts.length ? noteParts.join('') : '<p class="muted">কোনো নোট নেই</p>'
 
   const paymentRows =
     order?.paymentMethod !== 'cod' && order?.paymentDetails
@@ -217,6 +238,8 @@ export const buildInvoiceHtml = (order, settings = {}) => {
       font-size: 11px;
     }
     .note { margin-top: 10px; padding: 8px 10px; background: #f9fafb; border-left: 3px solid #9ca3af; }
+    .note + .note { margin-top: 6px; }
+    .note-customer { border-left-color: #d1d5db; }
     @page { size: A4; margin: 10mm; }
     @media print {
       body { padding: 0; }
@@ -305,6 +328,7 @@ export const buildInvoiceHtml = (order, settings = {}) => {
       <table class="totals">
         <tr><td>সাবটোটাল</td><td class="right">${money(subtotal)}</td></tr>
         ${discountRow}
+        ${manualDiscountRow}
         <tr><td>ডেলিভারি চার্জ</td><td class="right">${money(delivery)}</td></tr>
         <tr class="grand"><td>সর্বমোট</td><td class="right">${money(total)}</td></tr>
       </table>
@@ -319,7 +343,7 @@ export const buildInvoiceHtml = (order, settings = {}) => {
       </div>
       <div class="box">
         <h2>নোট</h2>
-        ${order?.orderNotes ? `<div class="note">${escapeHtml(order.orderNotes)}</div>` : '<p class="muted">কোনো নোট নেই</p>'}
+        ${noteHtml}
       </div>
     </div>
 

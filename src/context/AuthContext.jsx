@@ -561,6 +561,21 @@ export const AuthProvider = ({ children }) => {
   // Admin-only hard delete. Deleting the cloud row fires the database trigger
   // that returns the stock of not-yet-shipped orders, so removing a test order
   // never leaves the inventory short.
+  // Admin edit of an order's money/notes: a manual discount (with an optional
+  // reason) and an admin note that is printed on the delivery invoice. The
+  // order total is recalculated from subtotal − discount + delivery charge so
+  // the customer-facing pages and the invoice always agree.
+  const updateOrderDetails = (orderId, patch = {}) => {
+    const current = orders.find((order) => String(order.id) === String(orderId))
+    if (!current) return null
+    const updated = { ...current, ...patch }
+    setOrders((prev) =>
+      prev.map((order) => (String(order.id) === String(orderId) ? updated : order))
+    )
+    pushOrderUpdate(updated).catch(() => {})
+    return updated
+  }
+
   const deleteOrder = async (orderId) => {
     if (user?.role !== 'admin') {
       toast.error(tr('Only an admin can delete an order', 'শুধু অ্যাডমিন অর্ডার মুছতে পারেন'))
@@ -601,6 +616,7 @@ export const AuthProvider = ({ children }) => {
         placeOrder,
         markSupplierOrder,
         updateOrderStatus,
+        updateOrderDetails,
         cancelOrder,
         cancelOrderByPhone,
         deleteOrder,
