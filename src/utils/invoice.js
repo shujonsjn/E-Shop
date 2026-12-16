@@ -114,7 +114,7 @@ export const buildInvoiceHtml = (order, settings = {}) => {
   const manualDiscountRow =
     manualDiscount > 0
       ? `<tr>
-           <td>ম্যানুয়াল ছাড়${order?.manualDiscountReason ? ` (${escapeHtml(order.manualDiscountReason)})` : ''}</td>
+           <td>ছাড়${order?.manualDiscountReason ? ` (${escapeHtml(order.manualDiscountReason)})` : ''}</td>
            <td class="right">− ${money(manualDiscount)}</td>
          </tr>`
       : ''

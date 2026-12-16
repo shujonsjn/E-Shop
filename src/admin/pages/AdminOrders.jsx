@@ -351,7 +351,7 @@ const AdminOrders = () => {
                     {Number(selectedOrder.manualDiscount) > 0 && (
                       <p className="text-[#EF4A23]">
                         <span className="font-medium">
-                          ম্যানুয়াল ছাড়
+                          ছাড়
                           {selectedOrder.manualDiscountReason ? ` (${selectedOrder.manualDiscountReason})` : ''}:
                         </span>{' '}
                         − ৳{Number(selectedOrder.manualDiscount).toLocaleString('en-US')}
@@ -368,7 +368,7 @@ const AdminOrders = () => {
                   </div>
                 </div>
                 <div>
-                  <h3 className="font-semibold text-gray-900 mb-2">ছাড় ও নোট (ম্যানুয়াল)</h3>
+                  <h3 className="font-semibold text-gray-900 mb-2">ছাড় ও নোট</h3>
                   <div className="rounded-lg border border-orange-200 bg-orange-50/50 p-3">
                     <div className="grid gap-3 sm:grid-cols-2">
                       <label className="block text-sm">
