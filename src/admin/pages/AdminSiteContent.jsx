@@ -1,11 +1,12 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { useProducts } from '../../context/ProductsContext'
 import { Plus, Edit2, Trash2, CloudUpload } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
-import { migrateDataUrls } from '../../services/media'
+import { containsDataUrl, migrateDataUrls } from '../../services/media'
+import { getStaged, hasStaged, readLocal, saveStore, stageStore } from '../../services/store'
 
 const AdminSiteContent = () => {
   const { settings, saveSettingsNow, updateSettings, updateSiteContent, updateHeroSlide, addHeroSlide, deleteHeroSlide, updateSideBanner, deleteSideBanner, addSideBanner, updatePromoBanner, deletePromoBanner, addPromoBanner } = useSettings()
@@ -15,6 +16,26 @@ const AdminSiteContent = () => {
   const [editingHero, setEditingHero] = useState(null)
   const [heroForm, setHeroForm] = useState({ image: '', href: '', alt: '' })
   const [migrating, setMigrating] = useState(false)
+
+  // The cleanup banner is only useful while a base64 image really exists in
+  // settings/products/categories. After a successful migration it disappears.
+  const detectCleanupNeeded = useCallback(
+    () =>
+      containsDataUrl(readLocal('settings')) ||
+      containsDataUrl(readLocal('products')) ||
+      containsDataUrl(readLocal('categories')),
+    []
+  )
+  const [needsCleanup, setNeedsCleanup] = useState(detectCleanupNeeded)
+  useEffect(() => {
+    const refresh = () => setNeedsCleanup(detectCleanupNeeded())
+    window.addEventListener('gb:remote', refresh)
+    window.addEventListener('storage', refresh)
+    return () => {
+      window.removeEventListener('gb:remote', refresh)
+      window.removeEventListener('storage', refresh)
+    }
+  }, [detectCleanupNeeded])
 
   // Editable "Why buy from us" card shown on the product detail page.
   const whyBuyPoints = Array.isArray(settings.siteContent?.whyBuyPoints)
@@ -45,9 +66,9 @@ const AdminSiteContent = () => {
     toast.success('ডিফল্ট লেখা ফিরিয়ে আনা হয়েছে — সেভ করতে ভুলবেন না')
   }
 
-  // Moves every base64 image currently stored in settings/products into the
-  // public `media` bucket and swaps them for their URL. This is what keeps the
-  // shared store rows small and localStorage under the browser quota.
+  // Moves every base64 image currently stored in settings/products/categories
+  // into the public `media` bucket and swaps them for their URL. This is what
+  // keeps the shared store rows small and localStorage under the browser quota.
   const migrateImages = async () => {
     if (!window.confirm('সব base64 ছবি Supabase Storage-এ সরিয়ে নেওয়া হবে। চালিয়ে যাবেন?')) {
       return
@@ -57,10 +78,32 @@ const AdminSiteContent = () => {
     try {
       const settingsResult = await migrateDataUrls(settings, 'settings')
       const productsResult = await migrateDataUrls(products, 'products')
-      if (settingsResult.uploaded > 0) updateSettings(settingsResult.value)
+      // Categories may have an unsaved draft in another admin screen; migrate
+      // that draft instead of overwriting it with the last saved copy.
+      const categoriesStaged = hasStaged('categories')
+      const categoriesSource = categoriesStaged ? getStaged('categories') : readLocal('categories')
+      const categoriesResult = categoriesSource
+        ? await migrateDataUrls(categoriesSource, 'categories')
+        : { value: categoriesSource, uploaded: 0, failed: 0 }
+
+      if (settingsResult.uploaded > 0) {
+        updateSettings(settingsResult.value)
+        saveStore('settings', settingsResult.value)
+      }
       if (productsResult.uploaded > 0) replaceProducts(productsResult.value)
-      const total = settingsResult.uploaded + productsResult.uploaded
-      const failed = settingsResult.failed + productsResult.failed
+      if (categoriesResult.uploaded > 0) {
+        if (categoriesStaged) {
+          stageStore('categories', categoriesResult.value)
+        } else {
+          saveStore('categories', categoriesResult.value)
+          // Refresh the navbar/footer/home category lists in this tab right away.
+          window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories'] }))
+          window.dispatchEvent(new Event('storage'))
+        }
+      }
+
+      const total = settingsResult.uploaded + productsResult.uploaded + categoriesResult.uploaded
+      const failed = settingsResult.failed + productsResult.failed + categoriesResult.failed
       if (total === 0) {
         toast.error('কোনো base64 ছবি পাওয়া যায়নি', { id: loading })
       } else {
@@ -72,6 +115,7 @@ const AdminSiteContent = () => {
     } catch {
       toast.error('ছবি সরানো যায়নি, আবার চেষ্টা করুন।', { id: loading })
     } finally {
+      setNeedsCleanup(detectCleanupNeeded())
       setMigrating(false)
     }
   }
@@ -120,29 +164,32 @@ const AdminSiteContent = () => {
         </div>
       </div>
 
-      <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
-              <CloudUpload size={16} /> ছবির স্টোরেজ পরিষ্কার করুন
-            </p>
-            <p className="mt-1 max-w-2xl text-xs text-amber-800">
-              পুরোনো ছবিগুলো base64 হিসেবে সেটিংস ও পণ্যের ভেতরে আছে, তাই সাইট ও
-              localStorage ভারী হচ্ছে। একবার চাপলে সব ছবি Supabase Storage-এ চলে যাবে এবং
-              হালকা URL দিয়ে বদলে যাবে। নতুন আপলোডও এখন সরাসরি Storage-এ যাবে।
-            </p>
+      {needsCleanup && (
+        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="flex items-center gap-2 text-sm font-semibold text-amber-900">
+                <CloudUpload size={16} /> ছবির স্টোরেজ পরিষ্কার করুন
+              </p>
+              <p className="mt-1 max-w-2xl text-xs text-amber-800">
+                পুরোনো ছবিগুলো base64 হিসেবে সেটিংস, পণ্য ও ক্যাটাগরির ভেতরে আছে, তাই
+                সাইট ও localStorage ভারী হচ্ছে। একবার চাপলে সব ছবি Supabase Storage-এ
+                চলে যাবে এবং হালকা URL দিয়ে বদলে যাবে। নতুন আপলোডও এখন সরাসরি
+                Storage-এ যাবে।
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={migrateImages}
+              disabled={migrating}
+              className="inline-flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+            >
+              <CloudUpload size={16} />
+              {migrating ? 'সরানো হচ্ছে…' : 'ছবি Storage-এ সরান'}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={migrateImages}
-            disabled={migrating}
-            className="inline-flex items-center gap-2 rounded-md bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
-          >
-            <CloudUpload size={16} />
-            {migrating ? 'সরানো হচ্ছে…' : 'ছবি Storage-এ সরান'}
-          </button>
         </div>
-      </div>
+      )}
 
       <div className="flex gap-2 mb-6 border-b flex-wrap">
         {[

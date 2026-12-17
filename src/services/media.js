@@ -10,6 +10,14 @@ const DATA_URL_RE = /^data:(image\/[a-zA-Z0-9.+-]+);base64,/i
 
 export const isDataUrl = (value) => typeof value === 'string' && DATA_URL_RE.test(value)
 
+/** True when a JSON value contains at least one base64 image anywhere. */
+export const containsDataUrl = (value) => {
+  if (typeof value === 'string') return isDataUrl(value)
+  if (Array.isArray(value)) return value.some(containsDataUrl)
+  if (value && typeof value === 'object') return Object.values(value).some(containsDataUrl)
+  return false
+}
+
 const EXTENSIONS = {
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',

@@ -161,6 +161,7 @@ export const subscribeStage = (listener) => {
 }
 
 export const hasStaged = (name) => stagedValues.has(name)
+export const getStaged = (name) => stagedValues.get(name)
 export const stagedKeys = () => Array.from(stagedValues.keys())
 
 /**
