@@ -20,10 +20,11 @@ const Login = () => {
       new URLSearchParams(location.search).get('admin') === '1' ||
       location.state?.from === '/admin'
   )
-  const [identifier, setIdentifier] = useState('')
+  const [identifier, setIdentifier] = useState(() => location.state?.phone || '')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
+  const resetDone = Boolean(location.state?.resetDone)
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -63,6 +64,11 @@ const Login = () => {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-3.5 p-5 sm:p-6">
+              {resetDone && !adminMode && (
+                <div className="rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs font-medium text-green-800">
+                  {t('auth.resetDoneBanner')}
+                </div>
+              )}
               <div>
                 <label htmlFor="identifier" className="label">
                   {adminMode ? t('auth.email') : t('auth.phone')}
@@ -117,6 +123,17 @@ const Login = () => {
                     placeholder="••••••••"
                   />
                 </div>
+                {!adminMode && (
+                  <div className="mt-1.5 flex justify-end">
+                    <Link
+                      to="/forgot-password"
+                      state={identifier.trim() ? { phone: identifier.trim() } : undefined}
+                      className="text-[11px] font-semibold text-brand hover:underline"
+                    >
+                      {t('auth.forgot')}
+                    </Link>
+                  </div>
+                )}
               </div>
 
               <button type="submit" disabled={busy} className="btn-primary w-full py-2.5 disabled:opacity-60">

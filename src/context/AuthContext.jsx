@@ -13,6 +13,12 @@ import {
   trackOrderRemote,
 } from '../services/commerce'
 import { forwardOrderToResellerHub } from '../services/resellerhub'
+import {
+  registerCustomer,
+  loginCustomer,
+  updateCustomerProfile,
+  serverAccountsAvailable,
+} from '../services/customerAuth'
 
 const AuthContext = createContext()
 
@@ -233,8 +239,59 @@ export const AuthProvider = ({ children }) => {
     }
   }, [user?.role])
 
-  const register = (name, phone, password) => {
+  // Customer accounts live in Supabase (hashed passwords); the browser only
+  // keeps a password-free mirror in shoeshop_users for offline/admin views.
+  const customerToUser = (customer) => ({
+    id: customer.id,
+    legacyId: customer.legacyId || null,
+    name: customer.name || '',
+    phone: customer.phone || '',
+    email: customer.email || '',
+    address: customer.address || '',
+    role: 'user',
+    createdAt: customer.createdAt || new Date().toISOString(),
+  })
+
+  const mirrorCustomer = (nextUser, previousPhone = null) => {
+    if (!nextUser || nextUser.role !== 'user') return
+    const phone = normalizePhone(nextUser.phone)
+    const prevPhone = previousPhone ? normalizePhone(previousPhone) : null
+    const mirror = {
+      id: nextUser.id,
+      legacyId: nextUser.legacyId || null,
+      name: nextUser.name,
+      phone: nextUser.phone,
+      email: nextUser.email || '',
+      address: nextUser.address || '',
+      role: 'user',
+      createdAt: nextUser.createdAt || new Date().toISOString(),
+    }
+    // No password is kept for server accounts: sign-in always goes through
+    // customer_login so a stolen localStorage copy never reveals the password.
+    setUsers((prev) => {
+      const base =
+        prevPhone && prevPhone !== phone
+          ? prev.filter(
+              (u) => !(u && u.phone && normalizePhone(u.phone) === prevPhone && u.role !== 'admin')
+            )
+          : prev
+      const exists = base.some((u) => u && u.phone && normalizePhone(u.phone) === phone)
+      return exists
+        ? base.map((u) => (u && u.phone && normalizePhone(u.phone) === phone ? { ...mirror } : u))
+        : [...base, mirror]
+    })
+  }
+
+  const customerGreeting = (name) =>
+    tr(
+      `Welcome back, ${String(name || '').split(' ')[0]}`,
+      `স্বাগতম, ${String(name || '').split(' ')[0]}`
+    )
+
+  const register = async (name, phone, password, email = '') => {
     const normalizedPhone = normalizePhone(phone)
+    const cleanName = String(name || '').trim()
+    const cleanEmail = String(email || '').trim().toLowerCase()
     if (!isValidBdPhone(normalizedPhone)) {
       toast.error(
         tr(
@@ -244,8 +301,66 @@ export const AuthProvider = ({ children }) => {
       )
       return false
     }
+    if (!cleanName) {
+      toast.error(tr('Enter your full name', 'আপনার পূর্ণ নাম দিন'))
+      return false
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      toast.error(tr('Enter a valid email address', 'সঠিক ইমেইল ঠিকানা দিন'))
+      return false
+    }
+    if (String(password || '').length < 6) {
+      toast.error(tr('Password must be at least 6 characters', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'))
+      return false
+    }
+
+    if (serverAccountsAvailable()) {
+      const result = await registerCustomer({
+        name: cleanName,
+        phone: normalizedPhone,
+        email: cleanEmail,
+        password,
+      })
+      if (result.ok) {
+        const newUser = customerToUser(result.customer)
+        setAdminSignedIn(false)
+        mirrorCustomer(newUser)
+        setUser(newUser)
+        toast.success(tr('Registration successful', 'রেজিস্ট্রেশন সফল হয়েছে'))
+        return newUser
+      }
+      if (result.code === 'phone_taken') {
+        toast.error(
+          tr(
+            'An account with this mobile number already exists',
+            'এই মোবাইল নম্বর দিয়ে অ্যাকাউন্ট আগে থেকেই আছে'
+          )
+        )
+        return false
+      }
+      if (result.code === 'email_taken') {
+        toast.error(
+          tr(
+            'Another account already uses this email',
+            'এই ইমেইল দিয়ে অন্য একটি অ্যাকাউন্ট আছে'
+          )
+        )
+        return false
+      }
+      if (result.code === 'invalid_email') {
+        toast.error(tr('Enter a valid email address', 'সঠিক ইমেইল ঠিকানা দিন'))
+        return false
+      }
+      if (result.code !== 'rpc_missing' && result.code !== 'not_configured' && result.code !== 'network_error') {
+        toast.error(tr('Registration failed. Please try again.', 'রেজিস্ট্রেশন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'))
+        return false
+      }
+      // Server accounts are not reachable yet (setup SQL not applied / offline):
+      // fall through to the local account list.
+    }
+
     const existingUser = users.find(
-      (u) => u.phone && normalizePhone(u.phone) === normalizedPhone
+      (u) => u && u.phone && normalizePhone(u.phone) === normalizedPhone
     )
     if (existingUser) {
       toast.error(
@@ -258,9 +373,9 @@ export const AuthProvider = ({ children }) => {
     }
     const newUser = {
       id: Date.now(),
-      name: String(name || '').trim(),
+      name: cleanName,
       phone: normalizedPhone,
-      email: '',
+      email: cleanEmail,
       password,
       address: '',
       role: 'user',
@@ -269,7 +384,7 @@ export const AuthProvider = ({ children }) => {
     setUsers([...users, newUser])
     setUser(newUser)
     toast.success(tr('Registration successful', 'রেজিস্ট্রেশন সফল হয়েছে'))
-    return true
+    return newUser
   }
 
   const login = async (identifier, password) => {
@@ -289,18 +404,75 @@ export const AuthProvider = ({ children }) => {
         )
         return null
       }
-      const foundUser = users.find(
-        (u) =>
-          u.phone &&
-          normalizePhone(u.phone) === normalizedPhone &&
-          u.password === password
-      )
-      if (foundUser) {
+
+      const finishCustomerLogin = (account) => {
         setAdminSignedIn(false)
-        setUser(foundUser)
-        toast.success(tr(`Welcome back, ${foundUser.name.split(' ')[0]}`, `স্বাগতম, ${foundUser.name.split(' ')[0]}`))
-        return foundUser
+        setUser(account)
+        toast.success(customerGreeting(account.name))
+        return account
       }
+
+      const legacyMatch = () =>
+        users.find(
+          (u) =>
+            u &&
+            u.phone &&
+            normalizePhone(u.phone) === normalizedPhone &&
+            u.password === password &&
+            u.role !== 'admin' &&
+            u.role !== 'staff'
+        )
+
+      if (serverAccountsAvailable()) {
+        const result = await loginCustomer(normalizedPhone, password)
+        if (result.ok) {
+          const signedIn = customerToUser(result.customer)
+          mirrorCustomer(signedIn)
+          return finishCustomerLogin(signedIn)
+        }
+
+        if (result.code === 'rpc_missing' || result.code === 'not_configured' || result.code === 'network_error') {
+          // Setup SQL not applied yet or the network is down: keep the local
+          // account list working so nobody is locked out.
+          const localUser = legacyMatch()
+          if (localUser) return finishCustomerLogin(localUser)
+          toast.error(
+            tr('Incorrect mobile number or password', 'মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়')
+          )
+          return null
+        }
+
+        // The server said the password is wrong. A customer who registered
+        // before server accounts existed still has a local record: move that
+        // account to Supabase now (keeping the same account details).
+        const legacy = legacyMatch()
+        if (legacy) {
+          const migrated = await registerCustomer({
+            name: legacy.name,
+            phone: normalizedPhone,
+            email: legacy.email || '',
+            password,
+            legacyId: legacy.id,
+          })
+          if (migrated.ok) {
+            const signedIn = customerToUser(migrated.customer)
+            mirrorCustomer(signedIn)
+            return finishCustomerLogin(signedIn)
+          }
+          if (migrated.code === 'rpc_missing' || migrated.code === 'not_configured' || migrated.code === 'network_error') {
+            return finishCustomerLogin(legacy)
+          }
+        }
+
+        toast.error(
+          tr('Incorrect mobile number or password', 'মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়')
+        )
+        return null
+      }
+
+      // No Supabase configured (offline/local development): local account list.
+      const foundUser = legacyMatch()
+      if (foundUser) return finishCustomerLogin(foundUser)
       toast.error(
         tr('Incorrect mobile number or password', 'মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়')
       )
@@ -390,12 +562,15 @@ export const AuthProvider = ({ children }) => {
     toast.success(tr('Logged out successfully', 'লগআউট হয়েছে'))
   }
 
-  const updateProfile = (updates) => {
+  const updateProfile = async (updates) => {
     if (!user) return false
     const next = { ...updates }
+    const currentPassword = String(next.password || '')
+    delete next.password
 
+    let normalizedPhone = user.phone
     if (Object.prototype.hasOwnProperty.call(updates, 'phone')) {
-      const normalizedPhone = normalizePhone(updates.phone)
+      normalizedPhone = normalizePhone(updates.phone)
       if (!isValidBdPhone(normalizedPhone)) {
         toast.error(
           tr(
@@ -405,13 +580,52 @@ export const AuthProvider = ({ children }) => {
         )
         return false
       }
-      const duplicate = users.find(
-        (u) =>
-          String(u.id) !== String(user.id) &&
-          u.phone &&
-          normalizePhone(u.phone) === normalizedPhone
-      )
-      if (duplicate) {
+    }
+
+    const email = Object.prototype.hasOwnProperty.call(updates, 'email')
+      ? String(updates.email || '').trim().toLowerCase()
+      : user.email || ''
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      toast.error(tr('Enter a valid email address', 'সঠিক ইমেইল ঠিকানা দিন'))
+      return false
+    }
+    const name = Object.prototype.hasOwnProperty.call(updates, 'name')
+      ? String(updates.name || '').trim()
+      : user.name
+    const address = Object.prototype.hasOwnProperty.call(updates, 'address')
+      ? String(updates.address || '')
+      : user.address || ''
+
+    if (serverAccountsAvailable() && user.role === 'user' && user.id) {
+      if (!currentPassword) {
+        toast.error(
+          tr(
+            'Enter your current password to save changes',
+            'পরিবর্তন সেভ করতে বর্তমান পাসওয়ার্ড দিন'
+          )
+        )
+        return false
+      }
+      const result = await updateCustomerProfile({
+        phone: user.phone,
+        password: currentPassword,
+        name,
+        newPhone: normalizedPhone,
+        email,
+        address,
+      })
+      if (result.ok) {
+        const updatedUser = customerToUser(result.customer)
+        mirrorCustomer(updatedUser, user.phone)
+        setUser(updatedUser)
+        toast.success(tr('Profile updated', 'প্রোফাইল আপডেট হয়েছে'))
+        return true
+      }
+      if (result.code === 'invalid_password') {
+        toast.error(tr('Current password is incorrect', 'বর্তমান পাসওয়ার্ড সঠিক নয়'))
+        return false
+      }
+      if (result.code === 'phone_taken') {
         toast.error(
           tr(
             'Another account already uses this mobile number',
@@ -420,13 +634,55 @@ export const AuthProvider = ({ children }) => {
         )
         return false
       }
-      next.phone = normalizedPhone
+      if (result.code === 'email_taken') {
+        toast.error(
+          tr('Another account already uses this email', 'এই ইমেইল দিয়ে অন্য একটি অ্যাকাউন্ট আছে')
+        )
+        return false
+      }
+      if (result.code === 'invalid_email') {
+        toast.error(tr('Enter a valid email address', 'সঠিক ইমেইল ঠিকানা দিন'))
+        return false
+      }
+      if (result.code === 'invalid_phone') {
+        toast.error(
+          tr('Enter a valid mobile number (01XXXXXXXXX)', 'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)')
+        )
+        return false
+      }
+      if (result.code !== 'rpc_missing' && result.code !== 'not_configured' && result.code !== 'network_error') {
+        toast.error(
+          tr('Could not update profile. Please try again.', 'প্রোফাইল আপডেট করা যায়নি। আবার চেষ্টা করুন।')
+        )
+        return false
+      }
+      // Offline / rollout pending: fall back to the local account mirror.
     }
 
-    const updatedUser = { ...user, ...next }
+    const duplicate = users.find(
+      (u) =>
+        String(u.id) !== String(user.id) &&
+        u.phone &&
+        normalizePhone(u.phone) === normalizedPhone
+    )
+    if (duplicate) {
+      toast.error(
+        tr(
+          'Another account already uses this mobile number',
+          'এই মোবাইল নম্বর দিয়ে অন্য একটি অ্যাকাউন্ট আছে'
+        )
+      )
+      return false
+    }
+
+    const updatedUser = { ...user, ...next, name, phone: normalizedPhone, email, address }
     setUser(updatedUser)
     setUsers((prev) =>
-      prev.map((u) => (String(u.id) === String(user.id) ? { ...u, ...next } : u))
+      prev.map((u) =>
+        String(u.id) === String(user.id)
+          ? { ...u, ...next, name, phone: normalizedPhone, email, address }
+          : u
+      )
     )
     toast.success(tr('Profile updated', 'প্রোফাইল আপডেট হয়েছে'))
     return true
@@ -616,7 +872,12 @@ export const AuthProvider = ({ children }) => {
 
   const getUserOrders = () => {
     if (!user) return []
-    return orders.filter((order) => String(order.userId) === String(user.id))
+    // Older orders saved on this device carry the pre-migration local id, so
+    // match the server id and the legacy id of the same account.
+    const ids = new Set(
+      [user.id, user.legacyId].filter((v) => v !== null && v !== undefined).map(String)
+    )
+    return orders.filter((order) => ids.has(String(order.userId)))
   }
 
   const getOrderById = (orderId) =>

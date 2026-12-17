@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Phone, ShieldCheck, User } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
@@ -18,20 +18,23 @@ const Register = () => {
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    email: '',
     password: '',
     confirmPassword: '',
     agree: false,
   })
   const [showPassword, setShowPassword] = useState(false)
+  const [busy, setBusy] = useState(false)
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
     setForm((prev) => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!form.name.trim() || !form.phone.trim() || !form.password) {
+    if (busy) return
+    if (!form.name.trim() || !form.phone.trim() || !form.email.trim() || !form.password) {
       toast.error(t('auth.fillAll'))
       return
     }
@@ -42,6 +45,10 @@ const Register = () => {
           'সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)'
         )
       )
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      toast.error(tx('Enter a valid email address', 'সঠিক ইমেইল ঠিকানা দিন'))
       return
     }
     if (form.password.length < 6) {
@@ -56,7 +63,9 @@ const Register = () => {
       toast.error(tx('Please accept the terms to continue', 'চালিয়ে যেতে শর্তাবলিতে সম্মত হোন'))
       return
     }
-    const ok = register(form.name.trim(), form.phone.trim(), form.password)
+    setBusy(true)
+    const ok = await register(form.name.trim(), form.phone.trim(), form.password, form.email.trim())
+    setBusy(false)
     if (ok) navigate(from || '/account')
   }
 
@@ -120,6 +129,30 @@ const Register = () => {
                 </div>
                 <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">
                   {t('auth.phoneNote')}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="email" className="label">
+                  {t('auth.email')} <span className="text-red-500">*</span>
+                </label>
+                <div className="relative">
+                  <Mail size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    inputMode="email"
+                    value={form.email}
+                    onChange={handleChange}
+                    required
+                    className="input pl-9"
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                  />
+                </div>
+                <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">
+                  {t('auth.emailNote')}
                 </p>
               </div>
 
@@ -194,8 +227,8 @@ const Register = () => {
                 </span>
               </label>
 
-              <button type="submit" className="btn-primary w-full py-2.5">
-                {t('auth.register')}
+              <button type="submit" disabled={busy} className="btn-primary w-full py-2.5 disabled:opacity-60">
+                {busy ? tx('Creating account…', 'অ্যাকাউন্ট তৈরি হচ্ছে…') : t('auth.register')}
               </button>
 
               <p className="text-center text-xs text-ink-muted">

@@ -3,7 +3,9 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
   Heart,
   LayoutDashboard,
+  Lock,
   LogOut,
+  Mail,
   MapPin,
   Package,
   Phone,
@@ -31,12 +33,21 @@ const Account = () => {
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
+    email: user?.email || '',
     address: user?.address || '',
+    password: '',
   })
+  const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    setForm({ name: user?.name || '', phone: user?.phone || '', address: user?.address || '' })
-  }, [user?.id, user?.name, user?.phone, user?.address])
+    setForm({
+      name: user?.name || '',
+      phone: user?.phone || '',
+      email: user?.email || '',
+      address: user?.address || '',
+      password: '',
+    })
+  }, [user?.id, user?.name, user?.phone, user?.email, user?.address])
 
   if (!user) {
     return (
@@ -71,13 +82,19 @@ const Account = () => {
     { id: 'wishlist', label: t('account.wishlist'), icon: Heart, count: wishlist.length },
   ]
 
-  const handleProfileSave = (e) => {
+  const handleProfileSave = async (e) => {
     e.preventDefault()
-    updateProfile({
+    if (saving) return
+    setSaving(true)
+    const ok = await updateProfile({
       name: form.name.trim() || user.name,
       phone: form.phone.trim(),
+      email: form.email.trim(),
       address: form.address.trim(),
+      password: form.password,
     })
+    setSaving(false)
+    if (ok) setForm((prev) => ({ ...prev, password: '' }))
   }
 
   const handleLogout = () => {
@@ -269,12 +286,46 @@ const Account = () => {
                     {t('auth.phoneNote')}
                   </p>
                 </div>
-                {user.email && (
-                  <div>
-                    <label htmlFor="email" className="label">
-                      {t('auth.email')}
+                <div className="sm:col-span-2">
+                  <label htmlFor="email" className="label">
+                    {t('auth.email')}
+                  </label>
+                  <div className="relative">
+                    <Mail size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                    <input
+                      id="email"
+                      type="email"
+                      inputMode="email"
+                      value={form.email}
+                      onChange={(e) => setForm((prev) => ({ ...prev, email: e.target.value }))}
+                      className="input pl-9"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">{t('auth.emailNote')}</p>
+                </div>
+                {user.role === 'user' && (
+                  <div className="sm:col-span-2">
+                    <label htmlFor="profile-password" className="label">
+                      {t('auth.currentPassword')}
                     </label>
-                    <input id="email" value={user.email} className="input bg-gray-50" disabled />
+                    <div className="relative">
+                      <Lock size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                      <input
+                        id="profile-password"
+                        type="password"
+                        value={form.password}
+                        onChange={(e) => setForm((prev) => ({ ...prev, password: e.target.value }))}
+                        className="input pl-9"
+                        placeholder="••••••••"
+                        autoComplete="current-password"
+                        required
+                      />
+                    </div>
+                    <p className="mt-1.5 text-[10.5px] leading-4 text-ink-muted">
+                      {t('auth.currentPasswordNote')}
+                    </p>
                   </div>
                 )}
                 <div className="sm:col-span-2">
@@ -291,9 +342,9 @@ const Account = () => {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <button type="submit" className="btn-primary">
+                  <button type="submit" disabled={saving} className="btn-primary disabled:opacity-60">
                     <Save size={15} />
-                    {t('common.save')}
+                    {saving ? t('auth.saving') : t('common.save')}
                   </button>
                 </div>
               </form>
