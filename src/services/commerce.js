@@ -131,14 +131,6 @@ export const cancelOrderRemote = async (orderId, phone) => {
   return data || 'not_found'
 }
 
-/** Best-effort stock deduction. Never blocks checkout. */
-export const decrementStockRemote = async (items) => {
-  if (!supabase || !Array.isArray(items) || items.length === 0) return
-  const payload = items.map((item) => ({ id: item.id, quantity: item.quantity }))
-  const { error } = await supabase.rpc('decrement_stock', { p_items: payload })
-  warn('could not update stock', error)
-}
-
 /* ----------------------------------------------------------------- reviews */
 
 export const fetchReviewsRemote = async () => {

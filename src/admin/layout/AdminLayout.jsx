@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
 import { forwardOrderToResellerHub, resellerHubAutoSyncDue, runResellerHubAutoSync } from '../../services/resellerhub'
-import { commitAllStaged } from '../../services/store'
+import { adminStoreStatus, commitAllStaged, pullStoreWithStatus } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
 import { useStagedChanges } from '../../components/admin/AdminSaveBar'
@@ -90,11 +90,17 @@ const AdminShell = () => {
   const { user, logout, orders, markSupplierOrder } = useAuth()
   const { products } = useProducts()
   const { lang, setLang } = useAdminLang()
+  const isEn = lang === 'en'
   const navigate = useNavigate()
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
   const [forwardPass, setForwardPass] = useState(0)
+  const [storeReady, setStoreReady] = useState(
+    () => !isSupabaseConfigured || adminStoreStatus().loaded
+  )
+  const [storeError, setStoreError] = useState(false)
+  const [storeRetry, setStoreRetry] = useState(0)
   const autoForwardTried = useRef(new Set())
   const autoForwardRunning = useRef(false)
   const { saveSettingsNow } = useSettings()
@@ -105,6 +111,41 @@ const AdminShell = () => {
       navigate('/login?admin=1')
     }
   }, [user, navigate])
+
+  // Never let the admin edit a public/redacted catalogue. Wait for the full
+  // admin store pull (which includes costs, supplier fields and expenses).
+  useEffect(() => {
+    if (!isSupabaseConfigured || user?.role !== 'admin') return undefined
+    if (adminStoreStatus().loaded) {
+      setStoreReady(true)
+      setStoreError(false)
+      return undefined
+    }
+    let alive = true
+    setStoreError(false)
+    pullStoreWithStatus()
+      .then((result) => {
+        if (!alive) return
+        const changed = Array.isArray(result?.changed) ? result.changed : []
+        if (changed.length > 0) {
+          window.dispatchEvent(new CustomEvent('gb:remote', { detail: changed }))
+          if (changed.some((key) => key === 'categories' || key === 'brands' || key === 'pages')) {
+            window.dispatchEvent(new Event('storage'))
+          }
+        }
+        if (result?.failed?.length > 0 || !adminStoreStatus().loaded) {
+          setStoreError(true)
+          return
+        }
+        setStoreReady(true)
+      })
+      .catch(() => {
+        if (alive) setStoreError(true)
+      })
+    return () => {
+      alive = false
+    }
+  }, [user?.role, storeRetry])
 
   // The sidebar is a slide-over drawer on phones/tablets; close it after a
   // navigation or with Escape so it never covers the page it opened.
@@ -268,6 +309,37 @@ const AdminShell = () => {
     return null
   }
 
+  if (!storeReady) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-gray-50 px-4" data-no-i18n>
+        <div className="card w-full max-w-sm p-6 text-center">
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-[#EF4A23]" />
+          <p className="text-sm text-gray-600">
+            {storeError
+              ? isEn
+                ? 'Could not load admin data.'
+                : 'অ্যাডমিন ডেটা লোড করা যায়নি।'
+              : isEn
+                ? 'Loading admin data...'
+                : 'অ্যাডমিন ডেটা লোড হচ্ছে...'}
+          </p>
+          {storeError && (
+            <button
+              type="button"
+              onClick={() => {
+                setStoreError(false)
+                setStoreRetry((count) => count + 1)
+              }}
+              className="btn-primary mt-4 px-4 py-2 text-sm"
+            >
+              {isEn ? 'Retry' : 'আবার চেষ্টা করুন'}
+            </button>
+          )}
+        </div>
+      </div>
+    )
+  }
+
   const handleLogout = () => {
     logout()
     navigate('/')
@@ -282,7 +354,6 @@ const AdminShell = () => {
     }
   }
 
-  const isEn = lang === 'en'
   const query = menuQuery.trim().toLowerCase()
   const pendingOrders = (Array.isArray(orders) ? orders : []).filter(
     (order) => order?.status === 'Pending'

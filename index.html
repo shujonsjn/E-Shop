@@ -21,7 +21,15 @@
     <title>Kinile.com — Online Shopping in Bangladesh</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div style="display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif;color:#374151;background:#fffaf5">
+        <div style="text-align:center">
+          <div style="width:34px;height:34px;margin:0 auto 12px;border:3px solid #f3f4f6;border-top-color:#C0560A;border-radius:50%;animation:gb-spin .8s linear infinite"></div>
+          <div style="font-size:14px">লোড হচ্ছে…</div>
+        </div>
+      </div>
+      <style>@keyframes gb-spin{to{transform:rotate(360deg)}}</style>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

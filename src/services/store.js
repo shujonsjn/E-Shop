@@ -31,7 +31,40 @@ export const ADMIN_KEYS = new Set(['settings', 'products', 'categories', 'brands
 // `store` table again — that was the hole that let any visitor rewrite every
 // order and read plaintext passwords.
 export const LOCAL_ONLY = new Set(['orders', 'users', 'reviews'])
+const STORE_KEYS = ['settings', 'products', 'categories', 'brands', 'pages']
+const PRIVATE_TABLE = 'store'
+const PUBLIC_TABLE = 'store_public'
+const RETRY_DELAYS = [250, 700, 1500]
 let adminSignedIn = false
+let lastPullWasAdmin = false
+let lastPullFailed = []
+let activePull = null
+
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+const storeTable = () => (adminSignedIn ? PRIVATE_TABLE : PUBLIC_TABLE)
+
+// Fetch one row with retries. The shared store can occasionally hit a
+// transient Supabase statement timeout, so a failed request is retried a few
+// times instead of leaving a first-time visitor with an empty page.
+const fetchStoreRow = async (name) => {
+  if (!supabase) return { row: null, error: null }
+  let lastError = null
+  for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
+    if (attempt > 0) await wait(RETRY_DELAYS[attempt - 1])
+    try {
+      const { data, error } = await supabase
+        .from(storeTable())
+        .select('key, value')
+        .eq('key', name)
+        .maybeSingle()
+      if (!error) return { row: data && data.key ? data : null, error: null }
+      lastError = error
+    } catch (error) {
+      lastError = error
+    }
+  }
+  return { row: null, error: lastError }
+}
 
 /** Called by AuthContext whenever the Supabase admin session changes. */
 export const setAdminSignedIn = (value) => {
@@ -262,35 +295,52 @@ export const saveStore = (name, value) => {
 /** Reads one row straight from the cloud without touching the local cache. */
 export const readRemote = async (name) => {
   if (!supabase) return null
-  const { data, error } = await supabase
-    .from('store')
-    .select('value')
-    .eq('key', name)
-    .maybeSingle()
+  const { row, error } = await fetchStoreRow(name)
   if (error) return null
-  return data && data.value !== undefined ? data.value : null
+  return row && row.value !== undefined ? row.value : null
 }
 
-/** Pulls remote rows into localStorage. Returns the list of keys that changed. */
-export const pullStore = async () => {
+/** Whether the latest pull loaded the full (admin) store without any failure. */
+export const adminStoreStatus = () => ({
+  loaded: lastPullWasAdmin && lastPullFailed.length === 0,
+  failed: [...lastPullFailed],
+})
+
+const pullStoreInternal = async () => {
   if (!supabase) {
     remoteReady = true
-    return []
+    lastPullWasAdmin = false
+    lastPullFailed = []
+    return { changed: [], failed: [] }
   }
+  let isAdmin = false
   try {
     const { data: sessionData } = await supabase.auth.getSession()
-    adminSignedIn = sessionData?.session?.user?.app_metadata?.role === 'admin'
+    isAdmin = sessionData?.session?.user?.app_metadata?.role === 'admin'
   } catch {
-    adminSignedIn = false
+    isAdmin = false
   }
+  adminSignedIn = isAdmin
+
   // Snapshot the edit counters before waiting for the network, so an edit made
   // during the request can be detected and kept instead of being overwritten.
   const countersBeforePull = new Map(editCounters)
-  const { data, error } = await supabase.from('store').select('key, value')
-  if (error || !Array.isArray(data)) {
-    if (error) console.warn(`[supabase] could not load store: ${error.message}`)
+  const results = await Promise.all(
+    STORE_KEYS.map(async (key) => ({ key, ...(await fetchStoreRow(key)) }))
+  )
+  const failed = results.filter((result) => result.error).map((result) => result.key)
+  results.forEach((result) => {
+    if (!result.error) return
+    const message = result.error?.message || String(result.error)
+    console.warn(`[supabase] could not load store "${result.key}": ${message}`)
+  })
+  lastPullWasAdmin = isAdmin
+  lastPullFailed = failed
+
+  const data = results.filter((result) => result.row).map((result) => result.row)
+  if (data.length === 0) {
     remoteReady = true
-    return []
+    return { changed: [], failed }
   }
 
   const editedDuringPull = (key) => (editCounters.get(key) || 0) !== (countersBeforePull.get(key) || 0)
@@ -350,36 +400,101 @@ export const pullStore = async () => {
     saveStore(name, local)
   })
 
-  return changed
+  return { changed, failed }
 }
+
+const runPull = () => {
+  if (!activePull) {
+    activePull = pullStoreInternal().finally(() => {
+      activePull = null
+    })
+  }
+  return activePull
+}
+
+/** Pulls remote rows into localStorage. Returns the list of keys that changed. */
+export const pullStore = async () => {
+  const result = await runPull()
+  return result.changed
+}
+
+/** Same as pullStore(), plus which keys failed so the admin gate can retry. */
+export const pullStoreWithStatus = () => runPull()
 
 /** Live updates for other browsers/tabs. Returns an unsubscribe function. */
 export const subscribeStore = (onChange) => {
   if (!supabase) return () => {}
-  let channel
-  try {
-    channel = supabase
-      .channel('store-sync')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'store' }, (payload) => {
-        const row = payload.new
-        if (!row || !(row.key in LOCAL_KEYS)) return
-        if (LOCAL_ONLY.has(row.key)) return
-        // Realtime UPDATE payloads may contain only the changed columns (for
-        // example updated_at). Writing that would store `undefined` and wipe
-        // the cached row, so wait for the next full pull instead.
-        if (row.value === undefined) return
-        // Never overwrite an admin's unsaved draft with someone else's save.
-        if (stagedValues.has(row.key)) return
-        remember(row.key, row.value)
-        if (writeLocal(row.key, row.value)) onChange?.(row.key)
-      })
-      .subscribe()
-  } catch {
-    return () => {}
-  }
-  return () => {
+  // Only admins can read the base `store` table; guests read the sanitized
+  // `store_public` view, which Realtime cannot subscribe to. Opening a table
+  // subscription as a guest would just be rejected by RLS, so wait until an
+  // admin session exists and tear it down again on sign-out.
+  let channel = null
+  let disposed = false
+
+  const stop = () => {
+    if (!channel) return
     try {
       supabase.removeChannel(channel)
+    } catch {
+      /* ignore */
+    }
+    channel = null
+  }
+
+  const start = () => {
+    if (disposed || channel || !adminSignedIn) return
+    try {
+      channel = supabase
+        .channel('store-sync')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'store' }, (payload) => {
+          const row = payload.new
+          if (!row || !(row.key in LOCAL_KEYS)) return
+          if (LOCAL_ONLY.has(row.key)) return
+          // Realtime UPDATE payloads may contain only the changed columns (for
+          // example updated_at). Writing that would store `undefined` and wipe
+          // the cached row, so wait for the next full pull instead.
+          if (row.value === undefined) return
+          // Never overwrite an admin's unsaved draft with someone else's save.
+          if (stagedValues.has(row.key)) return
+          remember(row.key, row.value)
+          if (writeLocal(row.key, row.value)) onChange?.(row.key)
+        })
+        .subscribe()
+    } catch {
+      channel = null
+    }
+  }
+
+  const checkSession = async () => {
+    if (!adminSignedIn) {
+      try {
+        const { data } = await supabase.auth.getSession()
+        adminSignedIn = data?.session?.user?.app_metadata?.role === 'admin'
+      } catch {
+        adminSignedIn = false
+      }
+    }
+    if (adminSignedIn) start()
+  }
+  checkSession()
+
+  let authSub = null
+  try {
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      adminSignedIn = session?.user?.app_metadata?.role === 'admin'
+      if (adminSignedIn) start()
+      else stop()
+    })
+    authSub = data?.subscription || null
+  } catch {
+    /* ignore */
+  }
+
+  return () => {
+    disposed = true
+    stop()
+    try {
+      authSub?.unsubscribe()
     } catch {
       /* ignore */
     }

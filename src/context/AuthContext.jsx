@@ -1,12 +1,11 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
-import { saveStore, setAdminSignedIn } from '../services/store'
+import { adminStoreStatus, pullStoreWithStatus, saveStore, setAdminSignedIn } from '../services/store'
 import { useLanguage } from '../i18n/LanguageContext'
 import { normalizePhone, isValidBdPhone } from '../utils/phone'
 import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import {
   cancelOrderRemote,
-  decrementStockRemote,
   deleteOrderRemote,
   fetchOrders,
   insertOrder,
@@ -33,6 +32,26 @@ export const AuthProvider = ({ children }) => {
   // let the storefront pick the visitor's language.
   const tr = (en, bn) =>
     typeof window !== 'undefined' && window.location.pathname.startsWith('/admin') ? bn : tx(en, bn)
+
+  // After an admin signs in, reload the full private store (expenses, staff,
+  // purchase costs, supplier fields) and refresh mounted providers. Public
+  // visitors only ever read the sanitized store_public view.
+  const refreshAdminStore = async () => {
+    let result = await pullStoreWithStatus()
+    if (!result?.failed?.length && !adminStoreStatus().loaded) {
+      // A public boot pull may still have been in flight when the session
+      // changed; run once more now that the admin session is definitely active.
+      result = await pullStoreWithStatus()
+    }
+    const changed = Array.isArray(result?.changed) ? result.changed : []
+    if (changed.length > 0 && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('gb:remote', { detail: changed }))
+      if (changed.some((key) => key === 'categories' || key === 'brands' || key === 'pages')) {
+        window.dispatchEvent(new Event('storage'))
+      }
+    }
+    return result
+  }
 
   const [user, setUser] = useState(() => {
     try {
@@ -308,6 +327,7 @@ export const AuthProvider = ({ children }) => {
             address: '',
           }
           setAdminSignedIn(role === 'admin')
+          if (role === 'admin') await refreshAdminStore()
           setUser(secureUser)
           toast.success(tr(`Welcome back, ${secureUser.name.split(' ')[0]}`, `স্বাগতম, ${secureUser.name.split(' ')[0]}`))
           return secureUser
@@ -434,9 +454,8 @@ export const AuthProvider = ({ children }) => {
       throw new Error(result.error?.message || 'Order could not be saved')
     }
     setOrders((prev) => [newOrder, ...prev])
-    if (result.ok) {
-      decrementStockRemote(newOrder.items).catch(() => {})
-    }
+    // Stock is deducted by the database trigger on order insert (see
+    // supabase/stock-on-order.sql), so the browser must not call an RPC here.
     // COD orders that contain only ResellerHub products are forwarded to the
     // supplier in the background. A forwarding failure never blocks checkout;
     // the admin can retry it from Admin → অর্ডার.

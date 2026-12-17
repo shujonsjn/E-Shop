@@ -153,68 +153,9 @@ $$;
 
 grant execute on function public.cancel_order(bigint, text) to anon, authenticated;
 
--- Deduct stock from the "products" store row after a successful order.
--- Silent no-op when the product has no stock field, so it can never block a
--- sale. SECURITY DEFINER is required because guests cannot write the store.
-create or replace function public.decrement_stock(p_items jsonb)
-returns void
-language plpgsql
-security definer
-set search_path = public
-as $$
-declare
-  v_products jsonb;
-  v_item jsonb;
-  v_idx int;
-  v_stock int;
-  v_qty int;
-  v_new int;
-  v_changed boolean := false;
-begin
-  if p_items is null or jsonb_typeof(p_items) <> 'array' then
-    return;
-  end if;
-
-  select value into v_products from public.store where key = 'products';
-  if v_products is null or jsonb_typeof(v_products) <> 'array' then
-    return;
-  end if;
-
-  for v_item in select * from jsonb_array_elements(p_items)
-  loop
-    select (t.ordinality - 1) into v_idx
-    from jsonb_array_elements(v_products) with ordinality as t(elem, ordinality)
-    where t.elem ->> 'id' = v_item ->> 'id'
-    limit 1;
-
-    if v_idx is null then
-      continue;
-    end if;
-
-    -- Products without a numeric stock field are made-to-order; leave them be.
-    if jsonb_typeof(v_products -> v_idx -> 'stock') is distinct from 'number' then
-      v_idx := null;
-      continue;
-    end if;
-
-    v_stock := coalesce((v_products -> v_idx ->> 'stock')::int, 0);
-    v_qty := greatest(coalesce((v_item ->> 'quantity')::int, 1), 1);
-    v_new := greatest(v_stock - v_qty, 0);
-
-    v_products := jsonb_set(v_products, array[v_idx::text, 'stock'], to_jsonb(v_new), false);
-    v_changed := true;
-    v_idx := null;
-  end loop;
-
-  if v_changed then
-    update public.store
-    set value = v_products, updated_at = now()
-    where key = 'products';
-  end if;
-end;
-$$;
-
-grant execute on function public.decrement_stock(jsonb) to anon, authenticated;
+-- Stock deduction and restore now live in database triggers:
+--   * order insert  -> supabase/stock-on-order.sql
+--   * cancel/delete -> supabase/stock-restore.sql
 
 -- -------------------------------------------------------------- 3. reviews --
 create table if not exists public.reviews (

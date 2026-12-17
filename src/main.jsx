@@ -96,6 +96,6 @@ bootPull.then((keys) => {
   start()
 })
 if (hasCache) start()
-const timeout = new Promise((resolve) => setTimeout(resolve, 6000))
+const timeout = new Promise((resolve) => setTimeout(resolve, 15000))
 Promise.race([bootPull, timeout]).finally(start)
 

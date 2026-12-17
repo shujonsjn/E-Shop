@@ -4,9 +4,10 @@
 --
 -- What it does
 -- ------------
--- Placing an order calls public.decrement_stock(), which lowers the product
--- stock. This migration adds the opposite direction: whenever an order becomes
--- "Cancelled", the quantities it contains are added back to the product stock.
+-- A database trigger (see supabase/stock-on-order.sql) lowers the product
+-- stock when an order is inserted. This migration adds the opposite direction:
+-- whenever an order becomes "Cancelled", the quantities it contains are added
+-- back to the product stock.
 --
 -- Because it lives in a database trigger, it works for every cancellation
 -- path without any client change:
