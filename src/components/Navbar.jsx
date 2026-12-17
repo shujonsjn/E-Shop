@@ -504,15 +504,18 @@ const Navbar = () => {
 
         {/* Mega menu */}
         {megaOpen && (
-          <div
-            className="absolute left-0 right-0 top-full hidden lg:block"
-            onMouseEnter={keepMegaOpen}
-            onMouseLeave={scheduleMegaClose}
-            onFocus={keepMegaOpen}
-            onBlur={scheduleMegaClose}
-          >
+          <div className="absolute left-0 right-0 top-full hidden lg:block">
             <div className="container-gb">
-              <div className="inline-flex border border-t-0 border-gray-200 bg-white shadow-lg">
+              {/* Close handlers live on the visible panel only. The full-width
+                  wrapper above spans the whole page, so listening there kept
+                  the menu open while the pointer was anywhere to its right. */}
+              <div
+                className="inline-flex border border-t-0 border-gray-200 bg-white shadow-lg"
+                onMouseEnter={keepMegaOpen}
+                onMouseLeave={scheduleMegaClose}
+                onFocus={keepMegaOpen}
+                onBlur={scheduleMegaClose}
+              >
                 <div className="w-[250px] shrink-0 border-r border-gray-200">
                   {categories.map((category) => (
                     <button
