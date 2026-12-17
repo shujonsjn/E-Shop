@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import toast from 'react-hot-toast'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const WishlistContext = createContext()
 const STORAGE_KEY = 'gb_wishlist'
@@ -13,6 +14,7 @@ export const useWishlist = () => {
 }
 
 export const WishlistProvider = ({ children }) => {
+  const { tx } = useLanguage()
   const [wishlist, setWishlist] = useState(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY)
@@ -37,11 +39,11 @@ export const WishlistProvider = ({ children }) => {
     const id = product?.id ?? product
     if (isWishlisted(id)) {
       setWishlist((prev) => prev.filter((item) => String(item) !== String(id)))
-      toast.success('Removed from wishlist')
+      toast.success(tx('Removed from wishlist', 'উইশলিস্ট থেকে সরানো হয়েছে'))
       return false
     }
     setWishlist((prev) => [...prev, id])
-    toast.success('Saved to wishlist')
+    toast.success(tx('Saved to wishlist', 'উইশলিস্টে সেভ হয়েছে'))
     return true
   }
 

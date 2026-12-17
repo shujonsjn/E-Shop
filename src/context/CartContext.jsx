@@ -39,7 +39,7 @@ export const useCart = () => {
 
 export const CartProvider = ({ children }) => {
   const { settings } = useSettings()
-  const { t } = useLanguage()
+  const { t, tx } = useLanguage()
   const [cartItems, setCartItems] = useState(() => {
     const saved = readJSON(STORAGE_KEY, [])
     return Array.isArray(saved) ? saved : []
@@ -86,10 +86,10 @@ export const CartProvider = ({ children }) => {
     })
     toast.success(
       existing
-        ? `${product.name} — quantity updated`
+        ? tx(`${product.name} — quantity updated`, `${product.name} — পরিমাণ আপডেট হয়েছে`)
         : qty > 1
-          ? `Added ${qty} × ${product.name}`
-          : `${product.name} added to cart`
+          ? tx(`Added ${qty} × ${product.name}`, `${product.name} — ${qty}টি যোগ করা হয়েছে`)
+          : tx(`${product.name} added to cart`, `${product.name} কার্টে যোগ হয়েছে`)
     )
   }
 
@@ -97,7 +97,7 @@ export const CartProvider = ({ children }) => {
   // plain product id, which still matches the first line of that product.
   const removeFromCart = (key) => {
     setCartItems((prev) => prev.filter((item) => !matchesLine(item, key)))
-    toast.success('Removed from cart')
+    toast.success(tx('Removed from cart', 'কার্ট থেকে সরানো হয়েছে'))
   }
 
   const updateQuantity = (key, quantity) => {

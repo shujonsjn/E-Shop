@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import toast from 'react-hot-toast'
 import { saveStore } from '../services/store'
 import { deleteReviewRemote, fetchReviewsRemote, insertReviewRemote } from '../services/commerce'
+import { useLanguage } from '../i18n/LanguageContext'
 
 const ReviewContext = createContext()
 const STORAGE_KEY = 'gb_reviews'
@@ -62,6 +63,7 @@ export const useReview = () => {
 }
 
 export const ReviewProvider = ({ children }) => {
+  const { tx } = useLanguage()
   const [reviews, setReviews] = useState(loadReviews)
   // Kept in a ref so the one-time cloud merge can read the latest local list
   // without re-running the effect on every change.
@@ -121,7 +123,9 @@ export const ReviewProvider = ({ children }) => {
       (r) => String(r.productId) === String(reviewData.productId) && r.userId === reviewData.userId
     )
     if (existingReview) {
-      toast.error('You have already reviewed this product')
+      toast.error(
+        tx('You have already reviewed this product', 'আপনি ইতিমধ্যে এই পণ্যটি রিভিউ করেছেন')
+      )
       return false
     }
 
@@ -136,7 +140,7 @@ export const ReviewProvider = ({ children }) => {
     setReviews(next)
     saveStore('reviews', next)
     insertReviewRemote(newReview).catch(() => {})
-    toast.success('Review submitted successfully')
+    toast.success(tx('Review submitted successfully', 'রিভিউ সফলভাবে জমা হয়েছে'))
     return true
   }
 
@@ -154,10 +158,15 @@ export const ReviewProvider = ({ children }) => {
 
     const result = await deleteReviewRemote(id)
     if (result && result.ok === false) {
-      toast.error('Review could not be removed from the cloud. Check that you are signed in as an admin.')
+      toast.error(
+        tx(
+          'Review could not be removed from the cloud. Check that you are signed in as an admin.',
+          'রিভিউ ক্লাউড থেকে মোছা যায়নি। অ্যাডমিন হিসেবে সাইন ইন করা আছে কিনা দেখুন।'
+        )
+      )
       return false
     }
-    toast.success('Review deleted')
+    toast.success(tx('Review deleted', 'রিভিউ মুছে ফেলা হয়েছে'))
     return true
   }
 

@@ -370,6 +370,7 @@ const titleForPath = (settings, pathname) => {
   if (path.startsWith('/checkout')) return `Checkout | ${name}`
   if (path.startsWith('/login')) return `Sign In | ${name}`
   if (path.startsWith('/register')) return `Create Account | ${name}`
+  if (path.startsWith('/forgot-password')) return `Forgot Password | ${name}`
   if (path.startsWith('/admin')) return `Admin | ${name}`
   return base
 }
