@@ -455,7 +455,20 @@ export const AuthProvider = ({ children }) => {
             legacyId: legacy.id,
           })
           if (migrated.ok) {
-            const signedIn = customerToUser(migrated.customer)
+            let customer = migrated.customer
+            // Keep the saved delivery address from the old local profile.
+            if (String(legacy.address || '').trim()) {
+              const withAddress = await updateCustomerProfile({
+                phone: normalizedPhone,
+                password,
+                name: legacy.name,
+                newPhone: normalizedPhone,
+                email: legacy.email || '',
+                address: String(legacy.address).trim(),
+              })
+              if (withAddress.ok && withAddress.customer) customer = withAddress.customer
+            }
+            const signedIn = customerToUser(customer)
             mirrorCustomer(signedIn)
             return finishCustomerLogin(signedIn)
           }
