@@ -160,6 +160,9 @@ const defaultSettings = {
   
   // Expenses
   expenses: [],
+
+  // Owner investments / capital put into the business (kept separate from sales)
+  investments: [],
   
   // Staff/roles
   staff: [],
@@ -190,6 +193,8 @@ const mergeSavedSettings = (parsed) => {
   merged.siteContent = JSON.parse(JSON.stringify({ ...defaultSettings.siteContent, ...(parsed.siteContent || {}) }))
   merged.paymentMethods = { ...defaultSettings.paymentMethods, ...(parsed.paymentMethods || {}) }
   merged.pageBanners = { ...defaultSettings.pageBanners, ...(parsed.pageBanners || {}) }
+  if (!Array.isArray(merged.expenses)) merged.expenses = []
+  if (!Array.isArray(merged.investments)) merged.investments = []
   merged.flashSale = { ...defaultSettings.flashSale, ...(parsed.flashSale || {}) }
   if (!Array.isArray(merged.flashSale.productIds)) merged.flashSale.productIds = []
   // Leftover demo contact data from the bundled template must never surface on
@@ -590,10 +595,51 @@ export const SettingsProvider = ({ children }) => {
       ],
     }))
   }
+  const updateExpense = (id, updates) => {
+    setSettings((prev) => ({
+      ...prev,
+      expenses: (Array.isArray(prev.expenses) ? prev.expenses : []).map((e) =>
+        String(e.id) === String(id)
+          ? { ...e, ...updates, id: e.id, updatedAt: new Date().toISOString() }
+          : e
+      ),
+    }))
+  }
   const deleteExpense = (id) => {
     setSettings((prev) => ({
       ...prev,
-      expenses: (Array.isArray(prev.expenses) ? prev.expenses : []).filter((e) => e.id !== id),
+      expenses: (Array.isArray(prev.expenses) ? prev.expenses : []).filter(
+        (e) => String(e.id) !== String(id)
+      ),
+    }))
+  }
+
+  // Investments (owner capital records — separate from sales revenue)
+  const addInvestment = (investment) => {
+    setSettings((prev) => ({
+      ...prev,
+      investments: [
+        { ...investment, id: Date.now(), createdAt: new Date().toISOString() },
+        ...(Array.isArray(prev.investments) ? prev.investments : []),
+      ],
+    }))
+  }
+  const updateInvestment = (id, updates) => {
+    setSettings((prev) => ({
+      ...prev,
+      investments: (Array.isArray(prev.investments) ? prev.investments : []).map((inv) =>
+        String(inv.id) === String(id)
+          ? { ...inv, ...updates, id: inv.id, updatedAt: new Date().toISOString() }
+          : inv
+      ),
+    }))
+  }
+  const deleteInvestment = (id) => {
+    setSettings((prev) => ({
+      ...prev,
+      investments: (Array.isArray(prev.investments) ? prev.investments : []).filter(
+        (inv) => String(inv.id) !== String(id)
+      ),
     }))
   }
 
@@ -827,7 +873,11 @@ export const SettingsProvider = ({ children }) => {
     addNotification,
     deleteNotification,
     addExpense,
+    updateExpense,
     deleteExpense,
+    addInvestment,
+    updateInvestment,
+    deleteInvestment,
     addStaff,
     updateStaff,
     deleteStaff,

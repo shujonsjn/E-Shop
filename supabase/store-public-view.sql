@@ -6,8 +6,8 @@
 -- --------------------
 -- The storefront read the shared `store` table with the public anon key.
 -- Because `store_read` allowed every row, anyone could also fetch private
--- business data: settings.expenses, settings.staff and per-product purchase
--- cost / supplier fields (buyPrice, supplierId, supplierName, ...).
+-- business data: settings.expenses, settings.staff, settings.investments and
+-- per-product purchase cost / supplier fields (buyPrice, supplierId, ...).
 --
 -- This migration:
 --   1. creates `store_public`, a read-only view that strips those private
@@ -25,7 +25,7 @@ select
   s.key,
   case s.key
     when 'settings' then
-      coalesce(s.value, '{}'::jsonb) - 'expenses' - 'staff'
+      coalesce(s.value, '{}'::jsonb) - 'expenses' - 'staff' - 'investments'
     when 'products' then
       coalesce(
         (
