@@ -114,6 +114,33 @@ const markOrderNotified = async (order, channels = []) => {
   }
 }
 
+const classifyTelegramError = (status, result) => {
+  const description = String(result?.description || result?.message || '').toLowerCase()
+  if (
+    status === 401 ||
+    status === 404 ||
+    description.includes('unauthorized') ||
+    description.includes('token')
+  ) {
+    return 'telegram_unauthorized'
+  }
+  if (
+    status === 403 ||
+    description.includes('chat not found') ||
+    description.includes('chat_id') ||
+    description.includes('chat id') ||
+    description.includes('bot was blocked') ||
+    description.includes('initiate conversation') ||
+    description.includes('user is deactivated')
+  ) {
+    return 'telegram_chat_unavailable'
+  }
+  if (status === 409 || description.includes('terminated by other')) {
+    return 'telegram_conflict'
+  }
+  return 'telegram_api_error'
+}
+
 const sendViaTelegram = async ({ message }) => {
   // TELEGRAM_BOT_TOKEN is canonical. KINILEORDER_BOT is accepted as a fallback
   // because Vercel cannot rename an environment variable after creation.
@@ -134,13 +161,16 @@ const sendViaTelegram = async ({ message }) => {
       }
     )
     if (!response.ok) {
-      console.warn(`[telegram] Bot API returned HTTP ${response.status}`)
-      return { ok: false, code: 'telegram_api_error' }
+      const errorBody = await response.json().catch(() => null)
+      const code = classifyTelegramError(response.status, errorBody)
+      console.warn(`[telegram] Bot API returned HTTP ${response.status} (${code})`)
+      return { ok: false, code }
     }
     const result = await response.json().catch(() => null)
     if (result && result.ok === false) {
-      console.warn(`[telegram] Bot API rejected the message`)
-      return { ok: false, code: 'telegram_api_error' }
+      const code = classifyTelegramError(response.status, result)
+      console.warn(`[telegram] Bot API rejected the message (${code})`)
+      return { ok: false, code }
     }
     return { ok: true, provider: 'telegram' }
   } catch {

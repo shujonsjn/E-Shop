@@ -184,6 +184,21 @@ const AdminSiteContent = () => {
         toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
       } else if (data?.code === 'bad_recipient') {
         toast.error('টেস্ট নম্বরটি সঠিক নয়। দেশের কোডসহ নম্বর দিন।')
+      } else if (data?.code === 'telegram_unauthorized') {
+        toast.error(
+          'Telegram bot token ভুল বা পুরোনো। Vercel-এ KINILEORDER_BOT (বা TELEGRAM_BOT_TOKEN)-এর মান BotFather-এর নতুন token দিয়ে বদলে Redeploy করুন।',
+          { duration: 11000 }
+        )
+      } else if (data?.code === 'telegram_chat_unavailable') {
+        toast.error(
+          'Telegram chat ID ভুল, অথবা বটকে Start করা হয়নি। @userinfobot থেকে সঠিক chat ID নিন এবং @Kinile_order_bot-এ Start/hi পাঠান।',
+          { duration: 11000 }
+        )
+      } else if (data?.code === 'telegram_conflict') {
+        toast.error(
+          'Telegram webhook সেট আছে বলে মেসেজ পাঠানো যাচ্ছে না। BotFather-এ /deletewebhook চালিয়ে আবার চেষ্টা করুন।',
+          { duration: 11000 }
+        )
       } else if (
         ['whatsapp_api_error', 'whatsapp_network_error', 'telegram_api_error', 'telegram_network_error'].includes(
           data?.code
