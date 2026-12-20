@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  Check,
   Heart,
   LayoutDashboard,
   Lock,
@@ -11,12 +12,14 @@ import {
   Phone,
   Save,
   ShoppingBag,
+  Star,
   User as UserIcon,
 } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
 import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useReview } from '../context/ReviewContext'
 import { useWishlist } from '../context/WishlistContext'
 import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -24,6 +27,7 @@ import { variantLabel } from '../utils/variants'
 
 const Account = () => {
   const { user, getUserOrders, updateProfile, logout } = useAuth()
+  const { hasUserReviewed } = useReview()
   const { wishlist } = useWishlist()
   const { products } = useProducts()
   const { t, tx, isBn } = useLanguage()
@@ -370,7 +374,9 @@ const Account = () => {
                 />
               ) : (
                 <ul className="divide-y divide-gray-100">
-                  {orders.map((order) => (
+                  {orders.map((order) => {
+                    const canReview = String(order.status || '').toLowerCase() !== 'cancelled'
+                    return (
                     <li key={order.id} className="p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -386,8 +392,8 @@ const Account = () => {
 
                       <ul className="mt-2.5 space-y-1.5">
                         {(order.items || []).slice(0, 3).map((item, index) => (
-                          <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-2.5">
-                            <SafeImage src={item.image} alt="" className="h-10 w-10 rounded object-contain" />
+                          <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                            <SafeImage src={item.image} alt="" className="h-10 w-10 shrink-0 rounded object-contain" />
                             <span className="min-w-0 flex-1 truncate text-[12px] text-ink">
                               {tx(item.name, item.name_bn)}
                               {variantLabel(item, isBn) && (
@@ -396,14 +402,29 @@ const Account = () => {
                                 </span>
                               )}
                             </span>
-                            <span className="text-[11px] text-ink-muted">× {item.quantity}</span>
+                            <span className="shrink-0 text-[11px] text-ink-muted">× {item.quantity}</span>
+                            {canReview &&
+                              (hasUserReviewed(item.id ?? item.productId, user.id) ? (
+                                <span className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-ink-muted">
+                                  <Check size={11} />
+                                  {t('account.reviewed')}
+                                </span>
+                              ) : (
+                                <Link
+                                  to={`/products/${item.slug || item.id || item.productId}?review=1#reviews`}
+                                  className="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-semibold text-brand hover:underline"
+                                >
+                                  <Star size={12} />
+                                  {t('account.writeReview')}
+                                </Link>
+                              ))}
                           </li>
                         ))}
                       </ul>
                       {(order.items || []).length > 3 && (
-                        <p className="mt-1 text-[11px] text-ink-muted">
+                        <Link to="/my/orders" className="mt-1 inline-block text-[11px] font-semibold text-brand hover:underline">
                           + {(order.items || []).length - 3} {t('common.items')}
-                        </p>
+                        </Link>
                       )}
 
                       <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
@@ -433,7 +454,8 @@ const Account = () => {
                         </p>
                       )}
                     </li>
-                  ))}
+                    )
+                  })}
                 </ul>
               )}
             </div>

@@ -1,15 +1,20 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { MapPin, Package, ShoppingBag, XCircle } from 'lucide-react'
+import { Check, MapPin, Package, ShoppingBag, Star, XCircle } from 'lucide-react'
 import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useReview } from '../context/ReviewContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { variantLabel } from '../utils/variants'
 import toast from 'react-hot-toast'
 
+const reviewLink = (item) =>
+  `/products/${item.slug || item.id || item.productId}?review=1#reviews`
+
 const MyOrders = () => {
   const { user, getUserOrders, cancelOrder, refreshOrders } = useAuth()
+  const { hasUserReviewed } = useReview()
   const navigate = useNavigate()
   const { t, tx, isBn } = useLanguage()
 
@@ -75,6 +80,7 @@ const MyOrders = () => {
         <div className="space-y-3">
           {orders.map((order) => {
             const canCancel = !['Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].includes(order.status)
+            const canReview = String(order.status || '').toLowerCase() !== 'cancelled'
             return (
               <article key={order.id} className="card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-cream/70 px-4 py-2.5">
@@ -108,9 +114,26 @@ const MyOrders = () => {
                           {formatTaka(item.price)} × {item.quantity}
                         </p>
                       </div>
-                      <span className="text-[13px] font-bold text-ink">
-                        {formatTaka(item.price * item.quantity)}
-                      </span>
+                      <div className="flex shrink-0 flex-col items-end gap-1">
+                        <span className="text-[13px] font-bold text-ink">
+                          {formatTaka(item.price * item.quantity)}
+                        </span>
+                        {canReview &&
+                          (hasUserReviewed(item.id ?? item.productId, user.id) ? (
+                            <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-ink-muted">
+                              <Check size={11} />
+                              {t('account.reviewed')}
+                            </span>
+                          ) : (
+                            <Link
+                              to={reviewLink(item)}
+                              className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-brand hover:underline"
+                            >
+                              <Star size={11} />
+                              {t('account.writeReview')}
+                            </Link>
+                          ))}
+                      </div>
                     </li>
                   ))}
                 </ul>

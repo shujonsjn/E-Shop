@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
   Check,
   ChevronRight,
@@ -39,24 +39,30 @@ import { useSettings } from '../context/SettingsContext'
 const ProductDetail = () => {
   const params = useParams()
   const key = params.slug || params.id
+  const location = useLocation()
   const navigate = useNavigate()
   const { getProduct, getRelatedProducts } = useProducts()
   const { addToCart } = useCart()
   const { isWishlisted, toggleWishlist } = useWishlist()
-  const { user } = useAuth()
+  const { user, hasPurchasedProduct } = useAuth()
   const { getProductReviews, addReview, hasUserReviewed } = useReview()
   const { t, tx, isBn } = useLanguage()
   const { settings } = useSettings()
 
   const product = getProduct(key)
+  const reviewRequested =
+    location.hash === '#reviews' ||
+    new URLSearchParams(location.search).get('review') === '1' ||
+    new URLSearchParams(location.search).get('tab') === 'reviews'
   const [quantity, setQuantity] = useState(1)
-  const [tab, setTab] = useState('description')
+  const [tab, setTab] = useState(reviewRequested ? 'reviews' : 'description')
   const [selectedImage, setSelectedImage] = useState(0)
   const [rating, setRating] = useState(5)
   const [comment, setComment] = useState('')
   const [zoom, setZoom] = useState(false)
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState('')
+  const tabsRef = useRef(null)
 
   // One view_item per product, not on every render. Admin/staff views are
   // never counted in the shop's own traffic numbers.
@@ -90,6 +96,16 @@ const ProductDetail = () => {
   useEffect(() => {
     setSelectedImage(0)
   }, [product?.id])
+
+  // Review buttons in My Orders / Account open this tab and scroll to it.
+  useEffect(() => {
+    if (!reviewRequested) return undefined
+    setTab('reviews')
+    const timer = window.setTimeout(() => {
+      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 80)
+    return () => window.clearTimeout(timer)
+  }, [product?.id, reviewRequested, location.key])
 
   const reviews = product ? getProductReviews(product.id) : []
   const related = useMemo(() => getRelatedProducts(product, 5), [product, getRelatedProducts])
@@ -189,6 +205,10 @@ const ProductDetail = () => {
     e.preventDefault()
     if (!user) {
       navigate('/login', { state: { from: `/products/${product.slug}` } })
+      return
+    }
+    if (!hasPurchasedProduct(product.id)) {
+      toast.error(t('product.purchaseRequired'))
       return
     }
     if (!comment.trim()) return
@@ -530,7 +550,7 @@ const ProductDetail = () => {
         </div>
 
         {/* Tabs */}
-        <div className="mt-8 rounded-lg border border-gray-100 bg-white shadow-card">
+        <div ref={tabsRef} className="mt-8 scroll-mt-24 rounded-lg border border-gray-100 bg-white shadow-card">
           <div className="flex overflow-x-auto border-b border-gray-100">
             {[
               { id: 'description', label: t('product.description') },
@@ -757,6 +777,13 @@ const ProductDetail = () => {
                       </p>
                     ) : hasUserReviewed(product.id, user.id) ? (
                       <p className="mt-2 text-[13px] text-ink-muted">{t('product.alreadyReviewed')}</p>
+                    ) : !hasPurchasedProduct(product.id) ? (
+                      <div className="mt-2 space-y-1.5 text-[13px] text-ink-muted">
+                        <p>{t('product.purchaseRequired')}</p>
+                        <Link to="/my/orders" className="inline-flex font-semibold text-brand hover:underline">
+                          {t('account.orders')}
+                        </Link>
+                      </div>
                     ) : (
                       <form onSubmit={handleReviewSubmit} className="mt-3 space-y-3">
                         <div>

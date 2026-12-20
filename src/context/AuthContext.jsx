@@ -893,6 +893,23 @@ export const AuthProvider = ({ children }) => {
     return orders.filter((order) => ids.has(String(order.userId)))
   }
 
+  // Review eligibility: any order except a cancelled one counts as a purchase.
+  const hasPurchasedProduct = (productId) => {
+    if (!user || productId === null || productId === undefined) return false
+    const target = String(productId)
+    return getUserOrders().some(
+      (order) =>
+        String(order?.status || '').toLowerCase() !== 'cancelled' &&
+        (order.items || []).some(
+          (item) =>
+            String(item?.id) === target ||
+            (item?.productId !== null &&
+              item?.productId !== undefined &&
+              String(item.productId) === target)
+        )
+    )
+  }
+
   const getOrderById = (orderId) =>
     orders.find((order) => String(order.id) === String(orderId))
 
@@ -915,6 +932,7 @@ export const AuthProvider = ({ children }) => {
         deleteOrder,
         refreshOrders,
         getUserOrders,
+        hasPurchasedProduct,
         getOrderById,
       }}
     >
