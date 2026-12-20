@@ -63,6 +63,24 @@ export const insertOrder = async (order) => {
   return { ok: !error, error }
 }
 
+// Fire-and-forget owner alert. The server verifies the order by id + phone
+// before sending WhatsApp, so failures can never block or roll back checkout.
+export const notifyOrderOnWhatsApp = (order) => {
+  if (typeof window === 'undefined' || !order?.id) return
+  const phone = order.phone || order.shippingAddress?.phone || ''
+  if (!phone) return
+  try {
+    fetch('/api/notify/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: order.id, phone }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* notifications must never break checkout */
+  }
+}
+
 /** Admin only (RLS). Returns null when the table is missing or not readable. */
 export const fetchOrders = async () => {
   if (!supabase) return null
