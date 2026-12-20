@@ -115,7 +115,9 @@ const markOrderNotified = async (order, channels = []) => {
 }
 
 const sendViaTelegram = async ({ message }) => {
-  const token = env('TELEGRAM_BOT_TOKEN')
+  // TELEGRAM_BOT_TOKEN is canonical. KINILEORDER_BOT is accepted as a fallback
+  // because Vercel cannot rename an environment variable after creation.
+  const token = env('TELEGRAM_BOT_TOKEN') || env('KINILEORDER_BOT')
   const chatId = env('TELEGRAM_CHAT_ID') || env('TELEGRAM_ORDER_CHAT_ID')
   if (!token || !chatId) return null
   try {
