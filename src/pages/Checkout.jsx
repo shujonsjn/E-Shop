@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { Breadcrumbs, EmptyState, QtyStepper, Spinner, formatTaka } from '../components/ui'
+import SafeImage from '../components/SafeImage'
 import { districts, divisions, upazilas } from '../data/locations'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
@@ -557,7 +558,7 @@ const Checkout = () => {
             <ul className="max-h-64 divide-y divide-gray-100 overflow-y-auto px-4">
               {cartItems.map((item) => (
                 <li key={lineKey(item)} className="flex gap-2.5 py-2.5">
-                  <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
+                  <SafeImage src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
                   <div className="min-w-0 flex-1">
                     <p className="line-clamp-1 text-[12px] font-semibold text-ink">
                       {tx(item.name, item.name_bn)}

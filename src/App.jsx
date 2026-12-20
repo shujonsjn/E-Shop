@@ -5,22 +5,26 @@ import Footer from './components/Footer'
 import MobileBottomNav from './components/MobileBottomNav'
 import WhatsAppFloat from './components/WhatsAppFloat'
 import Home from './pages/Home'
-import Products from './pages/Products'
-import ProductDetail from './pages/ProductDetail'
-import Cart from './pages/Cart'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import ForgotPassword from './pages/ForgotPassword'
-import Checkout from './pages/Checkout'
-import OrderSuccess from './pages/OrderSuccess'
-import Track from './pages/Track'
-import MyOrders from './pages/MyOrders'
-import Wishlist from './pages/Wishlist'
-import Account from './pages/Account'
-import Brands from './pages/Brands'
-import BrandDetail from './pages/BrandDetail'
-import ContentPage from './pages/ContentPage'
-import NotFound from './pages/NotFound'
+import PageSkeleton from './components/PageSkeleton'
+
+// Every storefront screen except the home page is split into its own chunk, so
+// a visitor only downloads the code for the page they are actually viewing.
+const Products = lazy(() => import('./pages/Products'))
+const ProductDetail = lazy(() => import('./pages/ProductDetail'))
+const Cart = lazy(() => import('./pages/Cart'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'))
+const Checkout = lazy(() => import('./pages/Checkout'))
+const OrderSuccess = lazy(() => import('./pages/OrderSuccess'))
+const Track = lazy(() => import('./pages/Track'))
+const MyOrders = lazy(() => import('./pages/MyOrders'))
+const Wishlist = lazy(() => import('./pages/Wishlist'))
+const Account = lazy(() => import('./pages/Account'))
+const Brands = lazy(() => import('./pages/Brands'))
+const BrandDetail = lazy(() => import('./pages/BrandDetail'))
+const ContentPage = lazy(() => import('./pages/ContentPage'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 // Admin is split into its own chunks so shoppers never download the panel.
 const AdminLayout = lazy(() => import('./admin/layout/AdminLayout'))
@@ -65,7 +69,7 @@ function App() {
       <ScrollToTop />
       <Navbar />
       <main className={`flex-grow ${isAdmin ? '' : 'pb-14 lg:pb-0'}`}>
-        <Suspense fallback={<RouteFallback />}>
+        <Suspense fallback={isAdmin ? <RouteFallback /> : <PageSkeleton />}>
           <Routes>
           <Route path="/" element={<Home />} />
 

@@ -24,6 +24,7 @@ import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
+import SafeImage from './SafeImage'
 import CartDrawer from './CartDrawer'
 import { trackSearch } from '../utils/analytics'
 
@@ -276,7 +277,7 @@ const Navbar = () => {
           <Link to="/" className="flex shrink-0 flex-col leading-none">
             <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
               {settings.siteLogo ? (
-                <img src={settings.siteLogo} alt={settings.siteName} className="h-10" />
+                <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="h-10 w-auto object-contain" />
               ) : (
                 <span className="text-brand">{settings.siteName}</span>
               )}
@@ -326,7 +327,7 @@ const Navbar = () => {
                           onMouseDown={(e) => e.preventDefault()}
                           className="flex items-center gap-3 px-3 py-2.5 transition hover:bg-cream"
                         >
-                          <img src={product.image} alt="" className="h-10 w-10 rounded object-contain" />
+                          <SafeImage src={product.image} alt="" className="h-10 w-10 rounded object-contain" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-[13px] font-semibold text-ink">
                               {tx(product.name, product.name_bn)}
@@ -533,7 +534,7 @@ const Navbar = () => {
                       }`}
                     >
                       <span className="flex items-center gap-2">
-                        <img src={category.image} alt="" className="h-5 w-5 object-contain" />
+                        <SafeImage src={category.image} alt="" className="h-5 w-5 object-contain" />
                         <span className="line-clamp-1">{tx(category.name, category.name_bn)}</span>
                       </span>
                       {category.children.length > 0 && <ChevronRight size={14} className="text-gray-400" />}
@@ -592,7 +593,7 @@ const Navbar = () => {
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3.5">
               <Link to="/" className="flex items-center" onClick={() => setMenuOpen(false)}>
                 {settings.siteLogo ? (
-                  <img src={settings.siteLogo} alt={settings.siteName} className="h-8" />
+                  <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="h-8 w-auto object-contain" />
                 ) : (
                   <span className="text-lg font-extrabold tracking-tight text-brand">
                     {settings.siteName}
@@ -670,7 +671,7 @@ const Navbar = () => {
                           onClick={() => setMenuOpen(false)}
                           className="flex items-center gap-2.5 py-2.5 text-sm font-semibold text-ink"
                         >
-                          <img src={category.image} alt="" className="h-7 w-7 object-contain" />
+                          <SafeImage src={category.image} alt="" className="h-7 w-7 object-contain" />
                           {tx(category.name, category.name_bn)}
                         </Link>
                         {category.children.length > 0 && (
@@ -773,7 +774,7 @@ const Navbar = () => {
                           onClick={() => setSearchOpen(false)}
                           className="flex items-center gap-3 py-3"
                         >
-                          <img src={product.image} alt="" className="h-12 w-12 rounded object-contain" />
+                          <SafeImage src={product.image} alt="" className="h-12 w-12 rounded object-contain" />
                           <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold text-ink">
                               {tx(product.name, product.name_bn)}

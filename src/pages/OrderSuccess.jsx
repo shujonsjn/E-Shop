@@ -9,6 +9,7 @@ import {
   Phone,
   Truck,
 } from 'lucide-react'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
@@ -126,7 +127,7 @@ const OrderSuccess = () => {
             <ul className="mt-3 divide-y divide-gray-100">
               {items.map((item, index) => (
                 <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
-                  <img
+                  <SafeImage
                     src={item.image}
                     alt={tx(item.name, item.name_bn)}
                     className="h-14 w-14 shrink-0 rounded object-contain"

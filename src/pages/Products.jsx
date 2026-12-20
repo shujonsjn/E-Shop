@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
-import { ChevronDown, Filter, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Filter, Loader2, RefreshCw, Search, SlidersHorizontal, X } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
-import { Breadcrumbs, EmptyState, PageBanner } from '../components/ui'
+import { Breadcrumbs, EmptyState, PageBanner, SectionHeading } from '../components/ui'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { useProducts } from '../context/ProductsContext'
@@ -10,7 +10,11 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getFlashSaleProducts } from '../utils/flashSale'
 import { trackSearch } from '../utils/analytics'
-import { recordCategoryInterest, recordSearchInterest } from '../services/recommendations'
+import {
+  getRecommendations,
+  recordCategoryInterest,
+  recordSearchInterest,
+} from '../services/recommendations'
 
 const PAGE_SIZE = 12
 const PAGE_WINDOW = 5
@@ -58,6 +62,15 @@ const matchesFlag = (product, flag) => {
   return true
 }
 
+const filterByFlagsBrandsPrice = (list, { flags = [], brands = [], priceMin = '', priceMax = '' } = {}) => {
+  let next = list
+  if (flags.length) next = next.filter((p) => flags.every((flag) => matchesFlag(p, flag)))
+  if (brands.length) next = next.filter((p) => brands.includes(p.brand))
+  const min = Number(priceMin) || 0
+  const max = Number(priceMax) || Infinity
+  return next.filter((p) => p.price >= min && p.price <= max && (max > 0 || min === 0))
+}
+
 const checkClass =
   'h-4 w-4 rounded border-gray-300 text-brand accent-brand focus:ring-brand'
 
@@ -74,21 +87,24 @@ const FiltersPanel = ({
   onClear,
   t,
   tx,
+  showHeader = true,
 }) => (
   <div className="space-y-5">
-    <div className="flex items-center justify-between">
-      <h2 className="text-sm font-bold text-ink">{t('shop.filters')}</h2>
-      <button type="button" onClick={onClear} className="text-[11px] font-semibold text-brand hover:underline">
-        {t('shop.clearAll')}
-      </button>
-    </div>
+    {showHeader && (
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-bold text-ink">{t('shop.filters')}</h2>
+        <button type="button" onClick={onClear} className="text-[11px] font-semibold text-brand hover:underline">
+          {t('shop.clearAll')}
+        </button>
+      </div>
+    )}
 
-    <div className="border-t border-gray-100 pt-4">
+    <div className={showHeader ? 'border-t border-gray-100 pt-4' : ''}>
       <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">{t('shop.productFlags')}</h3>
       <ul className="space-y-2">
         {flagOptions.map((flag) => (
           <li key={flag.id}>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
+            <label className="flex min-h-[32px] cursor-pointer items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
               <input
                 type="checkbox"
                 className={checkClass}
@@ -107,6 +123,7 @@ const FiltersPanel = ({
       <div className="flex items-center gap-2">
         <input
           type="number"
+          inputMode="numeric"
           min="0"
           value={priceMin}
           onChange={(e) => setPriceMin(e.target.value)}
@@ -117,6 +134,7 @@ const FiltersPanel = ({
         <span className="text-gray-400">–</span>
         <input
           type="number"
+          inputMode="numeric"
           min="0"
           value={priceMax}
           onChange={(e) => setPriceMax(e.target.value)}
@@ -147,24 +165,26 @@ const FiltersPanel = ({
       </div>
     </div>
 
-    <div className="border-t border-gray-100 pt-4">
-      <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">{t('shop.brands')}</h3>
-      <ul className="space-y-2">
-        {brands.map((brand) => (
-          <li key={brand.slug}>
-            <label className="flex cursor-pointer items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
-              <input
-                type="checkbox"
-                className={checkClass}
-                checked={selectedBrands.includes(brand.name)}
-                onChange={() => toggleBrand(brand.name)}
-              />
-              {brand.name}
-            </label>
-          </li>
-        ))}
-      </ul>
-    </div>
+    {brands.length > 0 && (
+      <div className="border-t border-gray-100 pt-4">
+        <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-ink">{t('shop.brands')}</h3>
+        <ul className="space-y-2">
+          {brands.map((brand) => (
+            <li key={brand.slug}>
+              <label className="flex min-h-[32px] cursor-pointer items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
+                <input
+                  type="checkbox"
+                  className={checkClass}
+                  checked={selectedBrands.includes(brand.name)}
+                  onChange={() => toggleBrand(brand.name)}
+                />
+                {brand.name}
+              </label>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
   </div>
 )
 
@@ -172,7 +192,7 @@ const Products = () => {
   const { categorySlug, subSlug } = useParams()
   const location = useLocation()
   const [searchParams, setSearchParams] = useSearchParams()
-  const { products, searchProducts } = useProducts()
+  const { products, searchProducts, refreshProducts } = useProducts()
   const { t, tx } = useLanguage()
   const { settings } = useSettings()
 
@@ -192,6 +212,13 @@ const Products = () => {
   const [priceMax, setPriceMax] = useState('')
   const [page, setPage] = useState(1)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [draftFilters, setDraftFilters] = useState({
+    flags: [],
+    brands: [],
+    min: '',
+    max: '',
+  })
+  const [refreshing, setRefreshing] = useState(false)
 
   // includeEmpty: a saved category with no product yet must still show its own
   // title and empty state instead of falling back to “All products”.
@@ -223,6 +250,22 @@ const Products = () => {
     setPage(1)
   }, [categorySlug, subSlug, q, sort, selectedFlags, selectedBrands, priceMin, priceMax])
 
+  // Mobile filter drawer: keep the page behind it from scrolling and let the
+  // phone's back/escape habit close the sheet.
+  useEffect(() => {
+    if (!filtersOpen) return undefined
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKey = (event) => {
+      if (event.key === 'Escape') setFiltersOpen(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKey)
+    }
+  }, [filtersOpen])
+
   const toggleFlag = (flag) =>
     setSelectedFlags((prev) => (prev.includes(flag) ? prev.filter((f) => f !== flag) : [...prev, flag]))
 
@@ -236,7 +279,66 @@ const Products = () => {
     setPriceMax('')
   }
 
-  const filtered = useMemo(() => {
+  const clearSearch = () => {
+    setSearchInput('')
+    const next = new URLSearchParams(searchParams)
+    next.delete('q')
+    setSearchParams(next)
+  }
+
+  const clearAllRefinements = () => {
+    const next = new URLSearchParams(searchParams)
+    next.delete('q')
+    next.delete('flag')
+    next.delete('brand')
+    if (next.toString() !== searchParams.toString()) {
+      if (q) setSearchInput('')
+      setSearchParams(next, { replace: true })
+    }
+    clearFilters()
+  }
+
+  const openFilters = () => {
+    setDraftFilters({
+      flags: selectedFlags,
+      brands: selectedBrands,
+      min: priceMin,
+      max: priceMax,
+    })
+    setFiltersOpen(true)
+  }
+
+  const toggleDraftFlag = (flag) =>
+    setDraftFilters((prev) => ({
+      ...prev,
+      flags: prev.flags.includes(flag)
+        ? prev.flags.filter((f) => f !== flag)
+        : [...prev.flags, flag],
+    }))
+
+  const toggleDraftBrand = (brand) =>
+    setDraftFilters((prev) => ({
+      ...prev,
+      brands: prev.brands.includes(brand)
+        ? prev.brands.filter((b) => b !== brand)
+        : [...prev.brands, brand],
+    }))
+
+  const clearDraftFilters = () =>
+    setDraftFilters({ flags: [], brands: [], min: '', max: '' })
+
+  const applyDraftFilters = () => {
+    setSelectedFlags(draftFilters.flags)
+    setSelectedBrands(draftFilters.brands)
+    setPriceMin(draftFilters.min)
+    setPriceMax(draftFilters.max)
+    setFiltersOpen(false)
+  }
+
+  // Everything selected through the route and search box, before the filter
+  // panel is applied. Shared by the live results, the sidebar and the mobile
+  // drawer's result preview.
+  const scopeList = useMemo(() => {
     let list = products
 
     if (isOffer) {
@@ -257,15 +359,16 @@ const Products = () => {
       const searchedIds = new Set(searchProducts(q).map((p) => p.id))
       list = list.filter((p) => searchedIds.has(p.id))
     }
-    if (selectedFlags.length) {
-      list = list.filter((p) => selectedFlags.every((flag) => matchesFlag(p, flag)))
-    }
-    if (selectedBrands.length) {
-      list = list.filter((p) => selectedBrands.includes(p.brand))
-    }
-    const min = Number(priceMin) || 0
-    const max = Number(priceMax) || Infinity
-    list = list.filter((p) => p.price >= min && p.price <= max && (max > 0 || min === 0))
+    return list
+  }, [products, isOffer, categorySlug, subSlug, q, searchProducts, settings.flashSale])
+
+  const filtered = useMemo(() => {
+    const list = filterByFlagsBrandsPrice(scopeList, {
+      flags: selectedFlags,
+      brands: selectedBrands,
+      priceMin,
+      priceMax,
+    })
 
     const sorted = [...list]
     if (isShop && sort === 'default') {
@@ -279,21 +382,20 @@ const Products = () => {
     else if (sort === 'latest') sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
     else if (sort === 'best') sorted.sort((a, b) => (b.sold || 0) - (a.sold || 0))
     return sorted
-  }, [
-    products,
-    isOffer,
-    isShop,
-    categorySlug,
-    subSlug,
-    q,
-    selectedFlags,
-    selectedBrands,
-    priceMin,
-    priceMax,
-    sort,
-    searchProducts,
-    settings.flashSale,
-  ])
+  }, [scopeList, isShop, selectedFlags, selectedBrands, priceMin, priceMax, sort])
+
+  const draftCount = useMemo(
+    () =>
+      filtersOpen
+        ? filterByFlagsBrandsPrice(scopeList, {
+            flags: draftFilters.flags,
+            brands: draftFilters.brands,
+            priceMin: draftFilters.min,
+            priceMax: draftFilters.max,
+          }).length
+        : 0,
+    [filtersOpen, scopeList, draftFilters]
+  )
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
   const safePage = Math.min(page, totalPages)
@@ -312,13 +414,15 @@ const Products = () => {
   const queryLabel = q.length > 60 ? `${q.slice(0, 60).trim()}…` : q
   const title = q
     ? `${t('shop.searchResults')} “${queryLabel}”`
-    : isOffer
-      ? t('nav.offerZone')
-      : subcategory
-        ? tx(subcategory.name, subcategory.name_bn)
-        : category
-          ? tx(category.name, category.name_bn)
-          : t('shop.title')
+    : isSearch
+      ? t('shop.searchTitle')
+      : isOffer
+        ? t('nav.offerZone')
+        : subcategory
+          ? tx(subcategory.name, subcategory.name_bn)
+          : category
+            ? tx(category.name, category.name_bn)
+            : t('shop.title')
 
   const subtitle = q
     ? `${filtered.length} ${t('shop.results')}`
@@ -358,12 +462,68 @@ const Products = () => {
     setSearchParams(next, { replace: true })
   }
 
+  const handleRefreshProducts = async () => {
+    if (refreshing) return
+    setRefreshing(true)
+    try {
+      await refreshProducts()
+    } finally {
+      setRefreshing(false)
+    }
+  }
+
+  const hasPriceFilter = priceMin !== '' || priceMax !== ''
+  const activeFilterCount =
+    selectedFlags.length + selectedBrands.length + (hasPriceFilter ? 1 : 0)
+  const hasActiveFilters = activeFilterCount > 0
+  const hasActiveRefinements = Boolean(q) || hasActiveFilters
+
+  const priceChipLabel =
+    priceMin !== '' && priceMax !== ''
+      ? t('shop.priceBetween', { min: priceMin, max: priceMax })
+      : priceMin !== ''
+        ? t('shop.priceFrom', { min: priceMin })
+        : t('shop.priceUpTo', { max: priceMax })
+
+  const flagLabel = (id) => {
+    const flag = flagOptions.find((item) => item.id === id)
+    return flag ? tx(flag.en, flag.bn) : id
+  }
+
+  const activeChips = [
+    ...(q ? [{ key: 'query', label: `“${queryLabel}”`, onRemove: clearSearch }] : []),
+    ...selectedFlags.map((flag) => ({
+      key: `flag-${flag}`,
+      label: flagLabel(flag),
+      onRemove: () => toggleFlag(flag),
+    })),
+    ...selectedBrands.map((brand) => ({
+      key: `brand-${brand}`,
+      label: brand,
+      onRemove: () => toggleBrand(brand),
+    })),
+    ...(hasPriceFilter
+      ? [
+          {
+            key: 'price',
+            label: priceChipLabel,
+            onRemove: () => {
+              setPriceMin('')
+              setPriceMax('')
+            },
+          },
+        ]
+      : []),
+  ]
+
+  const brandsList = getMergedBrands()
+
   const panelProps = {
     selectedFlags,
     toggleFlag,
     selectedBrands,
     toggleBrand,
-    brands: getMergedBrands(),
+    brands: brandsList,
     priceMin,
     priceMax,
     setPriceMin,
@@ -372,6 +532,42 @@ const Products = () => {
     t,
     tx,
   }
+
+  const draftPanelProps = {
+    selectedFlags: draftFilters.flags,
+    toggleFlag: toggleDraftFlag,
+    selectedBrands: draftFilters.brands,
+    toggleBrand: toggleDraftBrand,
+    brands: brandsList,
+    priceMin: draftFilters.min,
+    priceMax: draftFilters.max,
+    setPriceMin: (value) => setDraftFilters((prev) => ({ ...prev, min: value })),
+    setPriceMax: (value) => setDraftFilters((prev) => ({ ...prev, max: value })),
+    onClear: clearDraftFilters,
+    t,
+    tx,
+    showHeader: false,
+  }
+
+  // Real catalog alternatives for a zero-result screen, so the shopper is not
+  // left at a dead end. Never uses demo or invented products.
+  const alternativeProducts = useMemo(
+    () => (pageItems.length === 0 && products.length > 0 ? getRecommendations(products, 4).items : []),
+    [pageItems.length, products]
+  )
+
+  const categoryIdeas = useMemo(() => {
+    if (pageItems.length > 0 || products.length === 0) return []
+    const used = new Set(products.map((p) => p.category).filter(Boolean))
+    const usedSubs = new Set(products.map((p) => p.subcategory).filter(Boolean))
+    return getMergedCategories({ includeEmpty: true })
+      .filter(
+        (item) =>
+          used.has(item.slug) ||
+          (item.children || []).some((child) => used.has(child.slug) || usedSubs.has(child.slug))
+      )
+      .slice(0, 12)
+  }, [pageItems.length, products])
 
   return (
     <div className="pb-6">
@@ -394,27 +590,51 @@ const Products = () => {
 
         {isSearch && (
           <div className="mb-4">
-            <form onSubmit={handleSearchSubmit} className="flex h-11 items-center overflow-hidden rounded-md border border-gray-200 bg-cream">
-              <Search size={18} className="ml-3 text-gray-400" />
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="flex h-11 items-center overflow-hidden rounded-md border border-gray-200 bg-cream focus-within:border-brand"
+            >
+              <Search size={18} className="ml-3 shrink-0 text-gray-400" />
               <input
                 type="search"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={t('common.searchPlaceholder')}
-                className="h-full w-full bg-transparent px-2.5 text-sm outline-none"
+                aria-label={t('shop.searchInputLabel')}
+                enterKeyHint="search"
+                className="h-full w-full min-w-0 bg-transparent px-2.5 text-sm outline-none"
               />
-              <button type="submit" className="h-full bg-brand px-4 text-white">
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => setSearchInput('')}
+                  aria-label={t('shop.clearSearch')}
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-gray-500 transition hover:bg-white hover:text-ink"
+                >
+                  <X size={16} />
+                </button>
+              )}
+              <button
+                type="submit"
+                aria-label={t('common.searchProducts')}
+                className="h-full shrink-0 bg-brand px-4 text-white"
+              >
                 <Search size={17} />
               </button>
             </form>
-            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-ink-muted">
-              <span className="font-semibold text-ink">{title}</span>
-              <span>·</span>
-              <span>{filtered.length} {t('shop.results')}</span>
-              <Link to="/shop" className="ml-1 font-semibold text-brand hover:underline">
-                {t('shop.clearAll')}
+            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h1 className="min-w-0 break-words text-base font-bold text-ink sm:text-lg">{title}</h1>
+              <span className="text-xs text-ink-muted">
+                · {filtered.length} {t('shop.results')}
+              </span>
+              <Link to="/shop" className="ml-auto text-xs font-semibold text-brand hover:underline">
+                {t('shop.viewAllProducts')}
               </Link>
             </div>
+            {!q && (
+              <p className="mt-1.5 text-xs text-ink-muted">{t('shop.searchEmptyPrompt')}</p>
+            )}
           </div>
         )}
 
@@ -454,54 +674,158 @@ const Products = () => {
             </div>
           </aside>
 
-          <section>
-            <div className="mb-3 flex items-center justify-between gap-2 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-card">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setFiltersOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-ink lg:hidden"
-                >
-                  <SlidersHorizontal size={14} />
-                  {t('shop.filters')}
-                </button>
-                <p className="hidden text-xs text-ink-muted sm:block">
-                  {t('shop.showing')} <span className="font-semibold text-ink">{pageItems.length}</span>{' '}
-                  {t('shop.of')} <span className="font-semibold text-ink">{filtered.length}</span>{' '}
-                  {t('shop.results')}
-                </p>
-                <p className="text-xs text-ink-muted sm:hidden">
-                  {filtered.length} {t('shop.results')}
-                </p>
+          <section className="min-w-0">
+            <div className="mb-3 rounded-lg border border-gray-100 bg-white px-3 py-2.5 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={openFilters}
+                    aria-label={t('shop.openFilters')}
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand lg:hidden"
+                  >
+                    <SlidersHorizontal size={14} />
+                    {t('shop.filters')}
+                    {activeFilterCount > 0 && (
+                      <span className="grid h-4 min-w-[16px] place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-white">
+                        {activeFilterCount}
+                      </span>
+                    )}
+                  </button>
+                  <p className="hidden text-xs text-ink-muted sm:block">
+                    {t('shop.showing')} <span className="font-semibold text-ink">{pageItems.length}</span>{' '}
+                    {t('shop.of')} <span className="font-semibold text-ink">{filtered.length}</span>{' '}
+                    {t('shop.results')}
+                  </p>
+                  <p className="text-xs text-ink-muted sm:hidden">
+                    {filtered.length} {t('shop.results')}
+                  </p>
+                </div>
+                <label className="flex items-center gap-1.5 text-xs text-ink-muted">
+                  <Filter size={13} className="hidden sm:block" />
+                  <span className="hidden sm:inline">{t('shop.sortBy')}:</span>
+                  <select
+                    value={sort}
+                    onChange={(e) => handleSort(e.target.value)}
+                    aria-label={t('shop.sortLabel')}
+                    className="min-h-[36px] max-w-[170px] rounded border border-gray-200 bg-white px-1.5 py-1 text-xs font-semibold text-ink outline-none focus:border-brand"
+                  >
+                    <option value="default">{t('shop.sortDefault')}</option>
+                    <option value="latest">{t('shop.sortLatest')}</option>
+                    <option value="price-low">{t('shop.sortPriceLow')}</option>
+                    <option value="price-high">{t('shop.sortPriceHigh')}</option>
+                    <option value="best">{t('shop.sortBest')}</option>
+                  </select>
+                </label>
               </div>
-              <label className="flex items-center gap-1.5 text-xs text-ink-muted">
-                <Filter size={13} className="hidden sm:block" />
-                <span className="hidden sm:inline">{t('shop.sortBy')}:</span>
-                <select
-                  value={sort}
-                  onChange={(e) => handleSort(e.target.value)}
-                  className="rounded border border-gray-200 bg-white px-1.5 py-1 text-xs font-semibold text-ink outline-none focus:border-brand"
-                >
-                  <option value="default">{t('shop.sortDefault')}</option>
-                  <option value="latest">{t('shop.sortLatest')}</option>
-                  <option value="price-low">{t('shop.sortPriceLow')}</option>
-                  <option value="price-high">{t('shop.sortPriceHigh')}</option>
-                  <option value="best">{t('shop.sortBest')}</option>
-                </select>
-              </label>
+
+              {activeChips.length > 0 && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-gray-100 pt-2.5">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-ink-muted">
+                    {t('shop.activeFilters')}:
+                  </span>
+                  {activeChips.map((chip) => (
+                    <button
+                      key={chip.key}
+                      type="button"
+                      onClick={chip.onRemove}
+                      aria-label={`${t('shop.removeFilter')}: ${chip.label}`}
+                      className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand/30 bg-brand-light px-2.5 py-1 text-[11px] font-semibold text-brand-dark transition hover:border-brand"
+                    >
+                      <span className="max-w-[180px] truncate">{chip.label}</span>
+                      <X size={12} className="shrink-0" />
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={clearAllRefinements}
+                    className="ml-auto text-[11px] font-semibold text-ink-muted hover:text-brand"
+                  >
+                    {t('shop.clearAll')}
+                  </button>
+                </div>
+              )}
             </div>
 
             {pageItems.length === 0 ? (
-              <EmptyState
-                icon={Search}
-                title={t('shop.noProducts')}
-                subtitle={t('shop.noProductsSub')}
-                action={
-                  <button type="button" onClick={clearFilters} className="btn-primary">
-                    {t('shop.clearAll')}
-                  </button>
-                }
-              />
+              <div>
+                {products.length === 0 ? (
+                  <EmptyState
+                    icon={Search}
+                    title={t('shop.noProducts')}
+                    subtitle={t('shop.noProductsSub')}
+                    action={
+                      <button
+                        type="button"
+                        onClick={handleRefreshProducts}
+                        disabled={refreshing}
+                        className="btn-primary"
+                      >
+                        {refreshing ? (
+                          <Loader2 size={15} className="animate-spin" />
+                        ) : (
+                          <RefreshCw size={15} />
+                        )}
+                        {refreshing ? t('common.loading') : t('shop.reloadProducts')}
+                      </button>
+                    }
+                  />
+                ) : (
+                  <>
+                    <EmptyState
+                      icon={Search}
+                      title={t('shop.noProducts')}
+                      subtitle={
+                        hasActiveFilters
+                          ? `${t('shop.noProductsSub')} ${t('shop.noResultsFilterTip')}`
+                          : t('shop.noResultsTip')
+                      }
+                      action={
+                        <div className="flex flex-wrap items-center justify-center gap-2">
+                          {hasActiveRefinements && (
+                            <button type="button" onClick={clearAllRefinements} className="btn-primary">
+                              {t('shop.clearAll')}
+                            </button>
+                          )}
+                          {!isShop && (
+                            <Link to="/shop" className={hasActiveRefinements ? 'btn-outline' : 'btn-primary'}>
+                              {t('shop.viewAllProducts')}
+                            </Link>
+                          )}
+                        </div>
+                      }
+                    />
+
+                    {categoryIdeas.length > 0 && (
+                      <div className="mt-2 rounded-lg border border-gray-100 bg-white p-4 shadow-card">
+                        <h2 className="text-sm font-bold text-ink">{t('shop.browseCategories')}</h2>
+                        <div className="mt-3 flex flex-wrap gap-2">
+                          {categoryIdeas.map((item) => (
+                            <Link
+                              key={item.slug}
+                              to={`/collections/${item.slug}`}
+                              className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand"
+                            >
+                              {tx(item.name, item.name_bn || item.name)}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {alternativeProducts.length > 0 && (
+                      <section className="mt-8">
+                        <SectionHeading title={t('shop.youMayLike')} href="/shop" />
+                        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                          {alternativeProducts.map((product) => (
+                            <ProductCard key={product.id} product={product} />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+                  </>
+                )}
+              </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
                 {pageItems.map((product) => (
@@ -511,7 +835,7 @@ const Products = () => {
             )}
 
             {totalPages > 1 && (
-              <div className="mt-6 flex items-center justify-center gap-1.5">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -559,29 +883,57 @@ const Products = () => {
 
       {/* Mobile filter drawer */}
       {filtersOpen && (
-        <div className="fixed inset-0 z-[60] lg:hidden">
+        <div
+          className="fixed inset-0 z-[60] lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('shop.filters')}
+        >
           <button
             type="button"
-            className="absolute inset-0 bg-black/45"
-            aria-label="Close filters"
+            tabIndex={-1}
+            className="absolute inset-0 h-full w-full bg-black/45"
+            aria-label={t('shop.closeFilters')}
             onClick={() => setFiltersOpen(false)}
           />
-          <div className="absolute bottom-0 left-0 right-0 max-h-[85vh] animate-slide-up overflow-y-auto rounded-t-2xl bg-white p-4">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold text-ink">{t('shop.filters')}</h2>
+          <div className="absolute bottom-0 left-0 right-0 flex max-h-[88vh] animate-slide-up flex-col overflow-hidden rounded-t-2xl bg-white shadow-lift">
+            <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-bold text-ink">{t('shop.filters')}</h2>
+                {draftCount !== filtered.length && (
+                  <span className="rounded-full bg-brand-light px-2 py-0.5 text-[11px] font-semibold text-brand-dark">
+                    {draftCount} {t('shop.results')}
+                  </span>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="grid h-8 w-8 place-items-center rounded-full text-ink-muted hover:bg-gray-100"
-                aria-label="Close"
+                className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-gray-100"
+                aria-label={t('common.close')}
               >
                 <X size={18} />
               </button>
             </div>
-            <FiltersPanel {...panelProps} />
-            <button type="button" onClick={() => setFiltersOpen(false)} className="btn-primary mt-5 w-full">
-              {t('shop.applyFilters')} ({filtered.length})
-            </button>
+            <div className="flex-1 overflow-y-auto px-4 py-4">
+              <FiltersPanel {...draftPanelProps} />
+            </div>
+            <div className="flex items-center gap-2 border-t border-gray-100 bg-white px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+              <button
+                type="button"
+                onClick={clearDraftFilters}
+                className="btn-outline shrink-0 px-3 py-2.5 text-xs"
+              >
+                {t('shop.clearAll')}
+              </button>
+              <button
+                type="button"
+                onClick={applyDraftFilters}
+                className="btn-primary min-w-0 flex-1 py-2.5 text-sm"
+              >
+                {t('shop.applyCount', { count: draftCount })}
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BadgeCheck } from 'lucide-react'
 import { Breadcrumbs, PageBanner } from '../components/ui'
+import SafeImage from '../components/SafeImage'
 import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getMergedBrands } from '../utils/mergeBrands'
@@ -53,11 +54,10 @@ const Brands = () => {
               className="group card flex flex-col p-4 transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lift"
             >
               <div className="grid h-24 place-items-center rounded-md bg-cream/70 p-4">
-                <img
+                <SafeImage
                   src={brand.logo}
                   alt={brand.name}
                   className="max-h-full max-w-full object-contain transition group-hover:scale-105"
-                  loading="lazy"
                 />
               </div>
               <h2 className="mt-3 text-base font-bold text-ink transition group-hover:text-brand">

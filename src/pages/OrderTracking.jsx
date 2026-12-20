@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { ArrowLeft, Check } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import SafeImage from '../components/SafeImage'
 
 const OrderTracking = () => {
   const { orderId } = useParams()
@@ -95,7 +96,7 @@ const OrderTracking = () => {
         <div className="space-y-3 mb-4">
           {order.items.map((item) => (
             <div key={`${item.id}-${item.size || ''}-${item.color || ''}`} className="flex gap-3 pb-3 border-b">
-              <img src={item.image} alt={item.name} className="w-16 h-16 object-cover rounded" />
+              <SafeImage src={item.image} alt={item.name} className="h-16 w-16 shrink-0 rounded object-contain" />
               <div className="flex-1">
                 <p className="text-gray-900 font-medium">{item.name}</p>
                 <p className="text-sm text-gray-500">

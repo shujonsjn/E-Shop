@@ -4,6 +4,7 @@ import { useCart } from '../context/CartContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { lineKey, variantLabel } from '../utils/variants'
 import { EmptyState, QtyStepper, formatTaka } from './ui'
+import SafeImage from './SafeImage'
 import { useEffect } from 'react'
 
 const FREE_DELIVERY_THRESHOLD = 2000
@@ -102,7 +103,7 @@ const CartDrawer = () => {
                 {cartItems.map((item) => (
                   <li key={lineKey(item)} className="flex gap-3 rounded-md border border-gray-100 p-2.5">
                     <Link to={`/products/${item.slug}`} onClick={closeCart} className="shrink-0">
-                      <img
+                      <SafeImage
                         src={item.image}
                         alt={tx(item.name, item.name_bn)}
                         className="h-20 w-20 rounded object-contain"

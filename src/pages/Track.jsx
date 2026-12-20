@@ -12,6 +12,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
@@ -391,13 +392,10 @@ const Track = () => {
               <ul className="divide-y divide-gray-100 px-4">
                 {(order.items || []).map((item, index) => (
                   <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
-                    <img
-                      src={item.image || '/images/hero/hero-1.jpg'}
+                    <SafeImage
+                      src={item.image}
                       alt=""
                       className="h-12 w-12 shrink-0 rounded object-contain"
-                      onError={(event) => {
-                        event.currentTarget.src = '/images/hero/hero-1.jpg'
-                      }}
                     />
                     <div className="min-w-0 flex-1">
                       <Link

@@ -20,6 +20,7 @@ import {
 import toast from 'react-hot-toast'
 import ProductCard from '../components/ProductCard'
 import RichText from '../components/RichText'
+import SafeImage from '../components/SafeImage'
 import { Badge, Breadcrumbs, QtyStepper, RatingStars, SectionHeading, formatTaka } from '../components/ui'
 import { useProducts } from '../context/ProductsContext'
 import { useCart } from '../context/CartContext'
@@ -86,6 +87,10 @@ const ProductDetail = () => {
     setSelectedColor(colors.length === 1 ? colors[0].name : '')
   }, [product?.id, colors.length])
 
+  useEffect(() => {
+    setSelectedImage(0)
+  }, [product?.id])
+
   const reviews = product ? getProductReviews(product.id) : []
   const related = useMemo(() => getRelatedProducts(product, 5), [product, getRelatedProducts])
 
@@ -108,7 +113,10 @@ const ProductDetail = () => {
   const subcategory =
     category?.children?.find((ch) => ch.slug === product.subcategory) || null
   const wished = isWishlisted(product.id)
-  const gallery = product.gallery?.length ? product.gallery : [product.image]
+  const galleryImages = (
+    Array.isArray(product.gallery) && product.gallery.length ? product.gallery : [product.image]
+  ).filter((image) => typeof image === 'string' && image.trim() !== '')
+  const gallery = galleryImages.length > 0 ? galleryImages : ['']
   const inStock = Number(product.stock ?? 1) > 0
   const off = product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
@@ -258,9 +266,11 @@ const ProductDetail = () => {
                 className="group block w-full cursor-zoom-in bg-white p-4 sm:p-6"
               >
                 <div className="aspect-square w-full overflow-hidden rounded">
-                  <img
+                  <SafeImage
                     src={gallery[selectedImage]}
                     alt={displayName}
+                    priority
+                    decoding="async"
                     className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -282,7 +292,7 @@ const ProductDetail = () => {
                       selectedImage === index ? 'border-brand' : 'border-gray-200'
                     }`}
                   >
-                    <img src={image} alt="" className="h-full w-full object-contain" />
+                    <SafeImage src={image} alt="" className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
@@ -846,7 +856,12 @@ const ProductDetail = () => {
           onClick={() => setZoom(false)}
           role="presentation"
         >
-          <img src={gallery[selectedImage]} alt={displayName} className="max-h-full max-w-full object-contain" />
+          <SafeImage
+            src={gallery[selectedImage]}
+            alt={displayName}
+            priority
+            className="max-h-full max-w-full object-contain"
+          />
           <button
             type="button"
             onClick={() => setZoom(false)}

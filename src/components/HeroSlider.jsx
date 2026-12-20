@@ -5,6 +5,7 @@ import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
+import SafeImage from './SafeImage'
 
 const HeroSlider = () => {
   const { settings } = useSettings()
@@ -38,9 +39,10 @@ const HeroSlider = () => {
         <div className="flex aspect-[2.1/1] w-full flex-col items-start justify-center gap-3 p-6 sm:aspect-[2.5/1] sm:p-10">
           {settings.siteLogo ? (
             <span className="inline-flex items-center rounded-lg bg-white px-3 py-2 shadow-sm">
-              <img
+              <SafeImage
                 src={settings.siteLogo}
                 alt={settings.siteName}
+                loading="eager"
                 className="h-8 w-auto max-w-[180px] object-contain"
               />
             </span>
@@ -79,10 +81,11 @@ const HeroSlider = () => {
             aria-hidden={slideIndex !== activeIndex}
             tabIndex={slideIndex === activeIndex ? 0 : -1}
           >
-            <img
+            <SafeImage
               src={slide.image}
               alt={slide.alt || settings.siteName}
               className="h-full w-full object-cover"
+              priority={slideIndex === 0}
               loading={slideIndex === 0 ? 'eager' : 'lazy'}
             />
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />

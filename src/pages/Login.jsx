@@ -4,6 +4,7 @@ import { Eye, EyeOff, Lock, Mail, Phone } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
+import SafeImage from '../components/SafeImage'
 
 const Login = () => {
   const { login } = useAuth()
@@ -52,7 +53,7 @@ const Login = () => {
             <div className="border-b border-gray-100 bg-gradient-to-r from-brand-light to-white px-6 py-6 text-center">
               <Link to="/" className="inline-block">
                 {settings.siteLogo ? (
-                  <img src={settings.siteLogo} alt={settings.siteName} className="mx-auto h-10" />
+                  <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="mx-auto h-10 w-auto object-contain" />
                 ) : (
                   <span className="text-xl font-extrabold text-brand">{settings.siteName}</span>
                 )}

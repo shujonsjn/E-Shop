@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, PackageSearch } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState } from '../components/ui'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { useProducts } from '../context/ProductsContext'
@@ -50,7 +51,7 @@ const BrandDetail = () => {
 
       <div className="card flex flex-col items-center gap-4 bg-gradient-to-r from-brand-light to-white p-5 sm:flex-row sm:p-6">
         <div className="grid h-24 w-40 shrink-0 place-items-center rounded-md bg-white p-3 shadow-sm">
-          <img src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
+          <SafeImage src={brand.logo} alt={brand.name} className="max-h-full max-w-full object-contain" />
         </div>
         <div className="text-center sm:text-left">
           <h1 className="text-xl font-bold text-ink sm:text-2xl">{tx(brand.name, brand.name_bn)}</h1>

@@ -5,6 +5,7 @@ import { useWishlist } from '../context/WishlistContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getProductSizes, hasProductVariants } from '../utils/variants'
 import { RatingStars, discountPercent, formatTaka } from './ui'
+import SafeImage from './SafeImage'
 
 const ProductCard = ({ product, compact = false }) => {
   const { addToCart } = useCart()
@@ -56,7 +57,7 @@ const ProductCard = ({ product, compact = false }) => {
 
       <Link to={`/products/${product.slug}`} className="block overflow-hidden bg-white p-3">
         <div className={`${compact ? 'aspect-square' : 'aspect-[4/3]'} w-full overflow-hidden rounded-md`}>
-          <img
+          <SafeImage
             src={product.image}
             alt={name}
             loading="lazy"

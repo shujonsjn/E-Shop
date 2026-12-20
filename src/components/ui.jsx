@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ChevronRight, Minus, Plus, Star } from 'lucide-react'
 import { useLanguage } from '../i18n/LanguageContext'
+import SafeImage from './SafeImage'
 
 export const formatTaka = (value) => `৳${Number(value || 0).toLocaleString('en-US')}`
 
@@ -189,7 +190,12 @@ export const StatusBadge = ({ status, label, className = '' }) => (
 export const PageBanner = ({ title, subtitle, image }) => (
   <div className="relative overflow-hidden rounded-lg bg-ink">
     {image && (
-      <img src={image} alt={title} className="absolute inset-0 h-full w-full object-cover opacity-35" />
+      <SafeImage
+        src={image}
+        alt={title}
+        loading="eager"
+        className="absolute inset-0 h-full w-full object-cover opacity-35"
+      />
     )}
     <div className="relative px-6 py-8 sm:px-10 sm:py-12">
       <h1 className="text-2xl font-bold text-white sm:text-3xl">{title}</h1>

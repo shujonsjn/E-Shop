@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, QtyStepper, SectionHeading, formatTaka } from '../components/ui'
 import { useCart } from '../context/CartContext'
 import { useProducts } from '../context/ProductsContext'
@@ -94,7 +95,7 @@ const Cart = () => {
                 <div className="flex gap-3 sm:grid sm:grid-cols-[1fr_120px_130px_40px] sm:items-center">
                   <div className="flex min-w-0 flex-1 gap-3">
                     <Link to={`/products/${item.slug}`} className="shrink-0">
-                      <img
+                      <SafeImage
                         src={item.image}
                         alt={tx(item.name, item.name_bn)}
                         className="h-20 w-20 rounded-md border border-gray-100 object-contain p-1"

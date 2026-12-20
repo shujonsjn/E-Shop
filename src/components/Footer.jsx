@@ -15,6 +15,7 @@ import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { isRealSocialUrl } from '../utils/media'
 import { subscribeNewsletter } from '../services/newsletter'
+import SafeImage from './SafeImage'
 
 const Footer = () => {
   const { t, tx } = useLanguage()
@@ -138,9 +139,10 @@ const Footer = () => {
                 // footer a bare <img> looks like a stray white rectangle, so it
                 // sits in a small rounded white card instead.
                 <span className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-white/20">
-                  <img
+                  <SafeImage
                     src={settings.siteLogo}
                     alt={settings.siteName}
+                    loading="eager"
                     className="h-9 w-auto max-w-[190px] object-contain"
                   />
                 </span>

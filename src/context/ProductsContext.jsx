@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { saveStore } from '../services/store'
+import { pullStore, saveStore } from '../services/store'
 
 const ProductsContext = createContext()
 const STORAGE_KEY = 'gb_products'
@@ -163,6 +163,25 @@ export const ProductsProvider = ({ children }) => {
     return searchIndex.filter(({ text }) => words.every((word) => text.includes(word))).map(({ product }) => product)
   }
 
+  // Manual retry for the catalog when the first cloud pull failed (offline /
+  // transient Supabase error). Re-pulls remote rows and tells every provider to
+  // reload from the refreshed local cache.
+  const refreshProducts = async () => {
+    try {
+      await pullStore()
+    } catch {
+      /* the status is reflected by the reloaded cache below */
+    }
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      const parsed = saved ? JSON.parse(saved) : null
+      if (Array.isArray(parsed)) setProducts(parsed)
+    } catch {
+      /* ignore */
+    }
+    window.dispatchEvent(new CustomEvent('gb:remote'))
+  }
+
   const getRelatedProducts = (product, limit = 8) => {
     if (!product) return []
     const siblings = products.filter(
@@ -190,6 +209,7 @@ export const ProductsProvider = ({ children }) => {
         getProductsByBrand,
         searchProducts,
         getRelatedProducts,
+        refreshProducts,
       }}
     >
       {children}

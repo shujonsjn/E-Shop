@@ -11,6 +11,7 @@ import {
 import HeroSlider from '../components/HeroSlider'
 import FlashSaleSection from '../components/FlashSaleSection'
 import ProductCard from '../components/ProductCard'
+import SafeImage from '../components/SafeImage'
 import { RatingStars, SectionHeading, formatTaka } from '../components/ui'
 import { useProducts } from '../context/ProductsContext'
 import { useReview } from '../context/ReviewContext'
@@ -164,11 +165,10 @@ const Home = () => {
                       to={safeHref(banner.href)}
                       className="group relative overflow-hidden rounded-lg bg-cream"
                     >
-                      <img
+                      <SafeImage
                         src={banner.image}
                         alt={banner.alt || 'Banner'}
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                        loading="lazy"
                       />
                     </Link>
                   ))}
@@ -213,11 +213,10 @@ const Home = () => {
                 >
                   <span className="relative grid aspect-square w-full place-items-center overflow-hidden rounded-full border border-gray-100 bg-cream transition group-hover:border-brand group-hover:bg-brand-light">
                     {category.image ? (
-                      <img
+                      <SafeImage
                         src={category.image}
                         alt={tx(category.name, category.name_bn)}
                         className="h-full w-full rounded-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        loading="lazy"
                       />
                     ) : (
                       <span className="text-lg font-bold text-brand">
@@ -282,11 +281,10 @@ const Home = () => {
                   to={`/brand/${brand.slug}`}
                   className="group flex h-16 items-center justify-center rounded border border-gray-200 bg-white px-3 transition hover:border-brand hover:shadow-sm sm:h-18"
                 >
-                  <img
+                  <SafeImage
                     src={brand.logo}
                     alt={brand.name}
                     className="max-h-[70%] max-w-full object-contain"
-                    loading="lazy"
                   />
                 </Link>
               ))}
@@ -304,11 +302,10 @@ const Home = () => {
                   to={safeHref(banner.href)}
                   className="group overflow-hidden rounded-lg bg-cream"
                 >
-                  <img
+                  <SafeImage
                     src={banner.image}
                     alt={banner.alt || tx('Promotion banner', 'প্রমোশন ব্যানার')}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-                    loading="lazy"
                   />
                 </Link>
               ))}
@@ -394,7 +391,7 @@ const Home = () => {
                 <div className="hidden grid-rows-2 gap-3 lg:grid">
                   {sideBanners.map((banner) => (
                     <Link key={banner.id} to={safeHref(banner.href)} className="group relative overflow-hidden rounded-lg bg-cream">
-                      <img src={banner.image} alt={banner.alt || 'Banner'} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
+                      <SafeImage src={banner.image} alt={banner.alt || 'Banner'} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
                     </Link>
                   ))}
                 </div>

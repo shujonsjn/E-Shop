@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MapPin, Package, ShoppingBag, XCircle } from 'lucide-react'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useLanguage } from '../i18n/LanguageContext'
@@ -91,7 +92,7 @@ const MyOrders = () => {
                 <ul className="divide-y divide-gray-100 px-4">
                   {(order.items || []).map((item, index) => (
                     <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-3 py-2.5">
-                      <img src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
+                      <SafeImage src={item.image} alt="" className="h-12 w-12 shrink-0 rounded object-contain" />
                       <div className="min-w-0 flex-1">
                         <Link
                           to={`/products/${item.slug}`}

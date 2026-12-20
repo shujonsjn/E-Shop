@@ -14,6 +14,7 @@ import {
   User as UserIcon,
 } from 'lucide-react'
 import ProductCard from '../components/ProductCard'
+import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useWishlist } from '../context/WishlistContext'
@@ -386,7 +387,7 @@ const Account = () => {
                       <ul className="mt-2.5 space-y-1.5">
                         {(order.items || []).slice(0, 3).map((item, index) => (
                           <li key={`${item.id}-${item.size || ''}-${item.color || ''}-${index}`} className="flex items-center gap-2.5">
-                            <img src={item.image} alt="" className="h-10 w-10 rounded object-contain" />
+                            <SafeImage src={item.image} alt="" className="h-10 w-10 rounded object-contain" />
                             <span className="min-w-0 flex-1 truncate text-[12px] text-ink">
                               {tx(item.name, item.name_bn)}
                               {variantLabel(item, isBn) && (
