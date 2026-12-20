@@ -169,10 +169,10 @@ const AdminSiteContent = () => {
       })
       const data = await response.json().catch(() => null)
       if (response.ok && data?.ok) {
-        toast.success('টেস্ট নোটিফিকেশন পাঠানো হয়েছে — WhatsApp চেক করুন।', { duration: 7000 })
+        toast.success('টেস্ট নোটিফিকেশন পাঠানো হয়েছে — WhatsApp/Telegram চেক করুন।', { duration: 7000 })
       } else if (data?.code === 'not_configured') {
         toast.error(
-          'WhatsApp প্রোভাইডার সেট করা নেই। Vercel-এ CALLMEBOT_API_KEY অথবা WHATSAPP_CLOUD_TOKEN ও WHATSAPP_PHONE_NUMBER_ID যোগ করুন।',
+          'কোনো নোটিফিকেশন প্রোভাইডার সেট করা নেই। Vercel-এ TELEGRAM_BOT_TOKEN ও TELEGRAM_CHAT_ID অথবা CALLMEBOT_API_KEY যোগ করুন।',
           { duration: 9000 }
         )
       } else if (data?.code === 'recipient_missing') {
@@ -184,9 +184,13 @@ const AdminSiteContent = () => {
         toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
       } else if (data?.code === 'bad_recipient') {
         toast.error('টেস্ট নম্বরটি সঠিক নয়। দেশের কোডসহ নম্বর দিন।')
-      } else if (data?.code === 'whatsapp_api_error' || data?.code === 'whatsapp_network_error') {
+      } else if (
+        ['whatsapp_api_error', 'whatsapp_network_error', 'telegram_api_error', 'telegram_network_error'].includes(
+          data?.code
+        )
+      ) {
         toast.error(
-          'WhatsApp প্রোভাইডার মেসেজ পাঠাতে পারেনি। API key ও নম্বর ঠিক আছে কি না দেখুন।',
+          'নোটিফিকেশন প্রোভাইডার মেসেজ পাঠাতে পারেনি। API key, bot token ও চ্যাট/নম্বর ঠিক আছে কি না দেখুন।',
           { duration: 8000 }
         )
       } else {
@@ -331,9 +335,9 @@ const AdminSiteContent = () => {
               <input type="text" value={settings.siteAddress} onChange={(e) => updateSettings({ siteAddress: e.target.value })} className="w-full px-3 py-2 border rounded" />
             </div>
             <div className="md:col-span-2 rounded-lg border border-green-200 bg-green-50/60 p-4">
-              <h3 className="text-base font-semibold text-gray-900">WhatsApp অর্ডার নোটিফিকেশন (ডেমো)</h3>
+              <h3 className="text-base font-semibold text-gray-900">নতুন অর্ডার নোটিফিকেশন (ডেমো)</h3>
               <p className="mt-1 text-sm text-gray-600">
-                নতুন অর্ডার এলে উপরের WhatsApp নম্বরে নিচের মতো মেসেজ স্বয়ংক্রিয়ভাবে যাবে। নিচের বাটন দিয়ে এখনই একটি টেস্ট মেসেজ পাঠিয়ে দেখতে পারেন।
+                নতুন অর্ডার এলে WhatsApp অথবা Telegram-এ নিচের মতো মেসেজ স্বয়ংক্রিয়ভাবে যাবে। নিচের বাটন দিয়ে এখনই একটি টেস্ট মেসেজ পাঠিয়ে দেখতে পারেন।
               </p>
               <pre className="mt-3 whitespace-pre-wrap rounded-md border border-green-200 bg-white p-3 text-sm text-gray-800 font-sans">{WHATSAPP_DEMO_MESSAGE}</pre>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
@@ -357,7 +361,7 @@ const AdminSiteContent = () => {
                 </button>
               </div>
               <p className="mt-2 text-xs text-gray-500">
-                টেস্ট পাঠাতে Vercel-এ WhatsApp প্রোভাইডার (CallMeBot অথবা Meta Cloud API) সেট থাকতে হবে।
+                টেস্ট পাঠাতে Vercel-এ Telegram বট (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID) অথবা WhatsApp প্রোভাইডার (CallMeBot/Meta Cloud API) সেট থাকতে হবে।
               </p>
             </div>
             <div>

@@ -1,10 +1,13 @@
-// New-order WhatsApp alerts.
+// New-order alerts (WhatsApp and/or Telegram).
 //
 // The storefront calls this endpoint once after an order is saved in Supabase.
 // The endpoint verifies the order with its id + phone (the same public RPC the
-// customer uses for tracking), then sends a WhatsApp message to the shop owner.
+// customer uses for tracking), then sends a message to the shop owner through
+// every configured channel.
 //
 // Providers (server-side only — never prefix these with VITE_):
+//   Telegram Bot API (free):
+//     TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 //   Meta WhatsApp Cloud API:
 //     WHATSAPP_CLOUD_TOKEN, WHATSAPP_PHONE_NUMBER_ID
 //     optional WHATSAPP_TEMPLATE_NAME + WHATSAPP_TEMPLATE_LANG
@@ -74,9 +77,23 @@ const resolveRecipient = async () => {
   )
 }
 
-const markOrderNotified = async (order) => {
+const hasWhatsAppProvider = () =>
+  Boolean(
+    env('CALLMEBOT_API_KEY') ||
+      ((env('WHATSAPP_CLOUD_TOKEN') || env('WHATSAPP_TOKEN')) &&
+        env('WHATSAPP_PHONE_NUMBER_ID'))
+  )
+
+const markOrderNotified = async (order, channels = []) => {
   const { url, serviceKey } = getSupabaseConfig()
   if (!url || !serviceKey) return false
+  const now = new Date().toISOString()
+  const data = {
+    ...(order.data || {}),
+    orderNotifiedAt: now,
+  }
+  if (channels.includes('telegram')) data.telegramNotifiedAt = now
+  if (channels.includes('whatsapp')) data.whatsappNotifiedAt = now
   try {
     const response = await fetchWithTimeout(
       `${url}/rest/v1/orders?id=eq.${encodeURIComponent(order.id)}`,
@@ -88,14 +105,44 @@ const markOrderNotified = async (order) => {
           'Content-Type': 'application/json',
           Prefer: 'return=minimal',
         },
-        body: JSON.stringify({
-          data: { ...(order.data || {}), whatsappNotifiedAt: new Date().toISOString() },
-        }),
+        body: JSON.stringify({ data }),
       }
     )
     return response.ok
   } catch {
     return false
+  }
+}
+
+const sendViaTelegram = async ({ message }) => {
+  const token = env('TELEGRAM_BOT_TOKEN')
+  const chatId = env('TELEGRAM_CHAT_ID') || env('TELEGRAM_ORDER_CHAT_ID')
+  if (!token || !chatId) return null
+  try {
+    const response = await fetchWithTimeout(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: String(message || '').slice(0, 4096),
+          disable_web_page_preview: true,
+        }),
+      }
+    )
+    if (!response.ok) {
+      console.warn(`[telegram] Bot API returned HTTP ${response.status}`)
+      return { ok: false, code: 'telegram_api_error' }
+    }
+    const result = await response.json().catch(() => null)
+    if (result && result.ok === false) {
+      console.warn(`[telegram] Bot API rejected the message`)
+      return { ok: false, code: 'telegram_api_error' }
+    }
+    return { ok: true, provider: 'telegram' }
+  } catch {
+    return { ok: false, code: 'telegram_network_error' }
   }
 }
 
@@ -173,6 +220,52 @@ const sendViaCallMeBot = async ({ to, message }) => {
   }
 }
 
+// Tries every configured channel independently. The returned array only
+// contains channels that were actually configured (attempted).
+const deliverAlert = async ({ message, order, data, whatsappTo }) => {
+  const attempts = []
+  const telegram = await sendViaTelegram({ message })
+  if (telegram) attempts.push({ channel: 'telegram', ...telegram })
+  if (whatsappTo) {
+    const cloud = await sendViaCloudApi({ to: whatsappTo, message, order, data })
+    if (cloud) {
+      attempts.push({ channel: 'whatsapp', ...cloud })
+    } else {
+      const callMeBot = await sendViaCallMeBot({ to: whatsappTo, message })
+      if (callMeBot) attempts.push({ channel: 'whatsapp', ...callMeBot })
+    }
+  }
+  return attempts
+}
+
+const resultBody = (attempts, extra = {}) => {
+  const successes = attempts.filter((item) => item.ok)
+  const failures = attempts.filter((item) => !item.ok)
+  if (successes.length > 0) {
+    const providers = successes.map((item) => item.provider || item.channel)
+    return {
+      status: 200,
+      successes,
+      body: {
+        ok: true,
+        provider: providers[0],
+        providers,
+        ...(failures.length > 0 ? { partial: true } : {}),
+        ...extra,
+      },
+    }
+  }
+  return {
+    status: 502,
+    successes,
+    body: {
+      ok: false,
+      code: failures[0]?.code || 'notify_failed',
+      ...extra,
+    },
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
@@ -196,24 +289,22 @@ export default async function handler(req, res) {
     } else {
       to = await resolveRecipient()
     }
-    if (!to) {
-      return sendJson(res, 503, { ok: false, code: 'recipient_missing', test: true })
-    }
     const message = buildMessage(DEMO_ORDER)
-    const cloud = await sendViaCloudApi({
-      to,
+    const attempts = await deliverAlert({
       message,
       order: DEMO_ORDER,
       data: DEMO_ORDER.data,
+      whatsappTo: to,
     })
-    if (cloud) {
-      return sendJson(res, cloud.ok ? 200 : 502, { ...cloud, test: true })
+    if (attempts.length === 0) {
+      return sendJson(res, 503, {
+        ok: false,
+        code: hasWhatsAppProvider() && !to ? 'recipient_missing' : 'not_configured',
+        test: true,
+      })
     }
-    const callMeBot = await sendViaCallMeBot({ to, message })
-    if (callMeBot) {
-      return sendJson(res, callMeBot.ok ? 200 : 502, { ...callMeBot, test: true })
-    }
-    return sendJson(res, 503, { ok: false, code: 'not_configured', test: true })
+    const result = resultBody(attempts, { test: true })
+    return sendJson(res, result.status, result.body)
   }
 
   const orderId = Number(String(body.orderId || '').replace(/\D/g, ''))
@@ -234,29 +325,31 @@ export default async function handler(req, res) {
 
   const order = orderResult.order
   const data = order.data || {}
-  if (data.whatsappNotifiedAt) {
+  if (data.orderNotifiedAt || data.whatsappNotifiedAt || data.telegramNotifiedAt) {
     return sendJson(res, 200, { ok: true, alreadyNotified: true })
   }
 
   const to = await resolveRecipient()
-  if (!to) {
-    return sendJson(res, 503, { ok: false, code: 'recipient_missing' })
-  }
-
   const message = buildMessage(order)
-  const cloud = await sendViaCloudApi({ to, message, order, data })
-  if (cloud) {
-    if (!cloud.ok) return sendJson(res, 502, cloud)
-    await markOrderNotified(order)
-    return sendJson(res, 200, cloud)
+  const attempts = await deliverAlert({
+    message,
+    order,
+    data,
+    whatsappTo: to,
+  })
+  if (attempts.length === 0) {
+    if (hasWhatsAppProvider() && !to) {
+      return sendJson(res, 503, { ok: false, code: 'recipient_missing' })
+    }
+    return sendJson(res, 503, { ok: false, code: 'not_configured' })
   }
 
-  const callMeBot = await sendViaCallMeBot({ to, message })
-  if (callMeBot) {
-    if (!callMeBot.ok) return sendJson(res, 502, callMeBot)
-    await markOrderNotified(order)
-    return sendJson(res, 200, callMeBot)
+  const result = resultBody(attempts)
+  if (result.successes.length > 0) {
+    await markOrderNotified(
+      order,
+      result.successes.map((item) => item.channel)
+    )
   }
-
-  return sendJson(res, 503, { ok: false, code: 'not_configured' })
+  return sendJson(res, result.status, result.body)
 }
