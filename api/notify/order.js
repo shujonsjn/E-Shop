@@ -21,7 +21,14 @@ import {
   getSupabaseConfig,
   readJsonBody,
   sendJson,
+  verifyAdmin,
 } from '../_lib/resellerhub.js'
+import {
+  buildMessage,
+  buildTemplateParams,
+  DEMO_ORDER,
+  normalizeWhatsApp,
+} from '../../shared/whatsapp-message.js'
 
 const env = (name) => String(process.env[name] || '').trim()
 
@@ -33,72 +40,6 @@ const fetchWithTimeout = async (url, options = {}, timeoutMs = 20000) => {
   } finally {
     clearTimeout(timer)
   }
-}
-
-const normalizeWhatsApp = (value) => {
-  let digits = String(value || '').replace(/\D/g, '')
-  if (!digits) return ''
-  if (digits.startsWith('00')) digits = digits.slice(2)
-  if (digits.startsWith('880')) return digits
-  if (digits.startsWith('0')) return `880${digits.slice(1)}`
-  if (digits.length === 10 && digits.startsWith('1')) return `880${digits}`
-  return digits
-}
-
-const formatTaka = (value) => {
-  const number = Number(value)
-  if (!Number.isFinite(number)) return '0'
-  return number.toLocaleString('en-US', { maximumFractionDigits: 2 })
-}
-
-const paymentLabel = (method) => {
-  const key = String(method || '').toLowerCase()
-  if (key === 'bkash') return 'bKash'
-  if (key === 'nagad') return 'Nagad'
-  if (key === 'rocket') return 'Rocket'
-  if (key === 'card') return 'Card'
-  return 'Cash on Delivery'
-}
-
-const addressOf = (data) => {
-  const shipping = data?.shippingAddress || {}
-  return [shipping.address, shipping.upazila, shipping.district, shipping.division]
-    .filter(Boolean)
-    .join(', ')
-    .trim()
-}
-
-const itemLines = (data) => {
-  const items = Array.isArray(data?.items) ? data.items : []
-  const lines = items.slice(0, 12).map((item) => {
-    const quantity = Math.max(1, Math.round(Number(item.quantity) || 1))
-    const variant = [item.size ? `size ${item.size}` : '', item.color ? `colour ${item.color}` : '']
-      .filter(Boolean)
-      .join(', ')
-    const price = Number(item.price) || 0
-    return `• ${item.name || 'Product'}${variant ? ` (${variant})` : ''} × ${quantity} — ৳${formatTaka(price * quantity)}`
-  })
-  if (items.length > 12) lines.push(`• +${items.length - 12} more items`)
-  return lines
-}
-
-const buildMessage = (order) => {
-  const data = order?.data || {}
-  const shipping = data.shippingAddress || {}
-  const name = data.fullName || shipping.fullName || data.userName || 'Customer'
-  const phone = shipping.phone || data.phone || order.phone || ''
-  const items = itemLines(data)
-  return [
-    `🛒 নতুন অর্ডার #${order.id}`,
-    `গ্রাহক: ${name}`,
-    `ফোন: ${phone || '—'}`,
-    `মোট: ৳${formatTaka(data.total)}`,
-    `পেমেন্ট: ${paymentLabel(data.paymentMethod)}`,
-    `ঠিকানা: ${addressOf(data) || '—'}`,
-    '',
-    'পণ্য:',
-    ...(items.length > 0 ? items : ['• —']),
-  ].join('\n')
 }
 
 const readPublicSettings = async () => {
@@ -165,10 +106,6 @@ const sendViaCloudApi = async ({ to, message, order, data }) => {
 
   const template = env('WHATSAPP_TEMPLATE_NAME')
   const language = env('WHATSAPP_TEMPLATE_LANG') || 'bn'
-  const shipping = data?.shippingAddress || {}
-  const name = data.fullName || shipping.fullName || data.userName || 'Customer'
-  const phone = shipping.phone || data.phone || order.phone || ''
-  const items = itemLines(data).join('\n')
 
   const payload = template
     ? {
@@ -181,14 +118,7 @@ const sendViaCloudApi = async ({ to, message, order, data }) => {
           components: [
             {
               type: 'body',
-              parameters: [
-                { type: 'text', text: String(order.id) },
-                { type: 'text', text: name },
-                { type: 'text', text: phone || '—' },
-                { type: 'text', text: formatTaka(data.total) },
-                { type: 'text', text: items || '—' },
-                { type: 'text', text: addressOf(data) || '—' },
-              ],
+              parameters: buildTemplateParams(order).map((text) => ({ type: 'text', text })),
             },
           ],
         },
@@ -249,6 +179,43 @@ export default async function handler(req, res) {
   }
 
   const body = await readJsonBody(req)
+
+  // Admin-only demo alert: sends the exact sample message through the same
+  // provider path without needing or touching a real order.
+  if (body?.test === true) {
+    const admin = await verifyAdmin(req)
+    if (!admin) {
+      return sendJson(res, 403, { ok: false, code: 'forbidden', test: true })
+    }
+    let to = ''
+    if (String(body.to || '').trim()) {
+      to = normalizeWhatsApp(body.to)
+      if (!to || to.length < 8 || to.length > 15) {
+        return sendJson(res, 400, { ok: false, code: 'bad_recipient', test: true })
+      }
+    } else {
+      to = await resolveRecipient()
+    }
+    if (!to) {
+      return sendJson(res, 503, { ok: false, code: 'recipient_missing', test: true })
+    }
+    const message = buildMessage(DEMO_ORDER)
+    const cloud = await sendViaCloudApi({
+      to,
+      message,
+      order: DEMO_ORDER,
+      data: DEMO_ORDER.data,
+    })
+    if (cloud) {
+      return sendJson(res, cloud.ok ? 200 : 502, { ...cloud, test: true })
+    }
+    const callMeBot = await sendViaCallMeBot({ to, message })
+    if (callMeBot) {
+      return sendJson(res, callMeBot.ok ? 200 : 502, { ...callMeBot, test: true })
+    }
+    return sendJson(res, 503, { ok: false, code: 'not_configured', test: true })
+  }
+
   const orderId = Number(String(body.orderId || '').replace(/\D/g, ''))
   const phone = String(body.phone || '').trim()
   if (!Number.isFinite(orderId) || orderId <= 0 || !phone) {

@@ -7,6 +7,10 @@ import ImageUpload from '../../components/admin/ImageUpload'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import { containsDataUrl, migrateDataUrls } from '../../services/media'
 import { getStaged, hasStaged, readLocal, saveStore, stageStore } from '../../services/store'
+import { supabase } from '../../lib/supabase'
+import { buildMessage, DEMO_ORDER } from '../../../shared/whatsapp-message.js'
+
+const WHATSAPP_DEMO_MESSAGE = buildMessage(DEMO_ORDER)
 
 const AdminSiteContent = () => {
   const { settings, saveSettingsNow, updateSettings, updateSiteContent, updateHeroSlide, addHeroSlide, deleteHeroSlide, updateSideBanner, deleteSideBanner, addSideBanner, updatePromoBanner, deletePromoBanner, addPromoBanner } = useSettings()
@@ -16,6 +20,8 @@ const AdminSiteContent = () => {
   const [editingHero, setEditingHero] = useState(null)
   const [heroForm, setHeroForm] = useState({ image: '', href: '', alt: '' })
   const [migrating, setMigrating] = useState(false)
+  const [testNumber, setTestNumber] = useState('')
+  const [testingWhatsApp, setTestingWhatsApp] = useState(false)
 
   // The cleanup banner is only useful while a base64 image really exists in
   // settings/products/categories. After a successful migration it disappears.
@@ -138,6 +144,59 @@ const AdminSiteContent = () => {
       setEditingHero(null)
       setHeroForm({ image: '', href: '', alt: '' })
     }, 100)
+  }
+
+  const sendTestWhatsApp = async () => {
+    if (!supabase) {
+      toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
+      return
+    }
+    setTestingWhatsApp(true)
+    try {
+      const { data: sessionData } = await supabase.auth.getSession()
+      const token = sessionData?.session?.access_token || ''
+      if (!token) {
+        toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
+        return
+      }
+      const response = await fetch('/api/notify/order', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ test: true, to: testNumber.trim() }),
+      })
+      const data = await response.json().catch(() => null)
+      if (response.ok && data?.ok) {
+        toast.success('টেস্ট নোটিফিকেশন পাঠানো হয়েছে — WhatsApp চেক করুন।', { duration: 7000 })
+      } else if (data?.code === 'not_configured') {
+        toast.error(
+          'WhatsApp প্রোভাইডার সেট করা নেই। Vercel-এ CALLMEBOT_API_KEY অথবা WHATSAPP_CLOUD_TOKEN ও WHATSAPP_PHONE_NUMBER_ID যোগ করুন।',
+          { duration: 9000 }
+        )
+      } else if (data?.code === 'recipient_missing') {
+        toast.error(
+          'প্রাপকের WhatsApp নম্বর পাওয়া যায়নি। উপরে WhatsApp নম্বর দিন বা টেস্ট নম্বর লিখুন।',
+          { duration: 7000 }
+        )
+      } else if (data?.code === 'forbidden') {
+        toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
+      } else if (data?.code === 'bad_recipient') {
+        toast.error('টেস্ট নম্বরটি সঠিক নয়। দেশের কোডসহ নম্বর দিন।')
+      } else if (data?.code === 'whatsapp_api_error' || data?.code === 'whatsapp_network_error') {
+        toast.error(
+          'WhatsApp প্রোভাইডার মেসেজ পাঠাতে পারেনি। API key ও নম্বর ঠিক আছে কি না দেখুন।',
+          { duration: 8000 }
+        )
+      } else {
+        toast.error('টেস্ট নোটিফিকেশন পাঠানো যায়নি। আবার চেষ্টা করুন।')
+      }
+    } catch {
+      toast.error('টেস্ট নোটিফিকেশন পাঠানো যায়নি। আবার চেষ্টা করুন।')
+    } finally {
+      setTestingWhatsApp(false)
+    }
   }
 
   return (
@@ -270,6 +329,36 @@ const AdminSiteContent = () => {
             <div>
               <label className="block text-sm font-medium mb-1">ঠিকানা</label>
               <input type="text" value={settings.siteAddress} onChange={(e) => updateSettings({ siteAddress: e.target.value })} className="w-full px-3 py-2 border rounded" />
+            </div>
+            <div className="md:col-span-2 rounded-lg border border-green-200 bg-green-50/60 p-4">
+              <h3 className="text-base font-semibold text-gray-900">WhatsApp অর্ডার নোটিফিকেশন (ডেমো)</h3>
+              <p className="mt-1 text-sm text-gray-600">
+                নতুন অর্ডার এলে উপরের WhatsApp নম্বরে নিচের মতো মেসেজ স্বয়ংক্রিয়ভাবে যাবে। নিচের বাটন দিয়ে এখনই একটি টেস্ট মেসেজ পাঠিয়ে দেখতে পারেন।
+              </p>
+              <pre className="mt-3 whitespace-pre-wrap rounded-md border border-green-200 bg-white p-3 text-sm text-gray-800 font-sans">{WHATSAPP_DEMO_MESSAGE}</pre>
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
+                <div className="flex-1">
+                  <label className="block text-sm font-medium mb-1">টেস্ট নম্বর (ঐচ্ছিক)</label>
+                  <input
+                    type="text"
+                    value={testNumber}
+                    onChange={(e) => setTestNumber(e.target.value)}
+                    placeholder="খালি রাখলে সেটিংসের WhatsApp নম্বরে যাবে"
+                    className="w-full px-3 py-2 border rounded bg-white"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={sendTestWhatsApp}
+                  disabled={testingWhatsApp}
+                  className="inline-flex items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+                >
+                  {testingWhatsApp ? 'পাঠানো হচ্ছে...' : 'টেস্ট নোটিফিকেশন পাঠান'}
+                </button>
+              </div>
+              <p className="mt-2 text-xs text-gray-500">
+                টেস্ট পাঠাতে Vercel-এ WhatsApp প্রোভাইডার (CallMeBot অথবা Meta Cloud API) সেট থাকতে হবে।
+              </p>
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">টপ বার লেখা (ইংরেজি)</label>
