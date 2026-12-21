@@ -1,141 +1,183 @@
+import { useMemo } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
-import { BarChart3, TrendingUp, Users, Package } from 'lucide-react'
+import { BarChart3, TrendingUp, Users, Package, Trophy } from 'lucide-react'
+import {
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminPanel,
+  AdminSectionHeader,
+  AdminStatCard,
+} from '../../components/admin/AdminUI'
+import { formatTaka } from '../constants/orderStatus'
 
 const AdminReports = () => {
   const { orders } = useAuth()
   const { products } = useProducts()
 
-  const paidOrders = orders.filter((o) => o.status !== 'Cancelled')
-  const deliveredOrders = orders.filter((o) => o.status === 'Delivered')
-  const totalRevenue = deliveredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
+  const { totalRevenue, bestSelling, topCustomers, customerCount } = useMemo(() => {
+    const paidOrders = orders.filter((o) => o.status !== 'Cancelled')
+    const deliveredOrders = orders.filter((o) => o.status === 'Delivered')
+    const revenue = deliveredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
 
-  // Best selling products
-  const productSales = {}
-  paidOrders.forEach((order) => {
-    if (order.items) {
-      order.items.forEach((item) => {
+    // Best selling products
+    const productSales = {}
+    paidOrders.forEach((order) => {
+      ;(order.items || []).forEach((item) => {
         const key = item.id || item.name
         if (!productSales[key]) {
           productSales[key] = { name: item.name, quantity: 0, revenue: 0 }
         }
         productSales[key].quantity += item.quantity || 1
-        productSales[key].revenue += (item.price || 0) * (item.quantity || 1)
+        productSales[key].revenue += (Number(item.price) || 0) * (item.quantity || 1)
       })
-    }
-  })
-  const bestSelling = Object.values(productSales).sort((a, b) => b.quantity - a.quantity).slice(0, 10)
+    })
 
-  // Customer insights (phone-based, so guest orders count too)
-  const ordersByCustomer = {}
-  paidOrders.forEach((order) => {
-    const key =
-      order.shippingAddress?.phone || order.phone || order.userEmail || order.userId || `order-${order.id}`
-    if (!ordersByCustomer[key]) {
-      ordersByCustomer[key] = {
-        name:
-          order.shippingAddress?.fullName ||
-          order.userName ||
-          order.shippingAddress?.phone ||
-          'Guest',
-        count: 0,
-        total: 0,
+    // Customer insights (phone-based, so guest orders count too)
+    const ordersByCustomer = {}
+    paidOrders.forEach((order) => {
+      const key =
+        order.shippingAddress?.phone ||
+        order.phone ||
+        order.userEmail ||
+        order.userId ||
+        `order-${order.id}`
+      if (!ordersByCustomer[key]) {
+        ordersByCustomer[key] = {
+          name:
+            order.shippingAddress?.fullName ||
+            order.userName ||
+            order.shippingAddress?.phone ||
+            'Guest',
+          count: 0,
+          total: 0,
+        }
       }
+      ordersByCustomer[key].count += 1
+      ordersByCustomer[key].total += Number(order.total) || 0
+    })
+
+    return {
+      totalRevenue: revenue,
+      bestSelling: Object.values(productSales)
+        .sort((a, b) => b.quantity - a.quantity)
+        .slice(0, 10),
+      topCustomers: Object.values(ordersByCustomer)
+        .sort((a, b) => b.count - a.count)
+        .slice(0, 10),
+      customerCount: Object.keys(ordersByCustomer).length,
     }
-    ordersByCustomer[key].count += 1
-    ordersByCustomer[key].total += Number(order.total) || 0
-  })
-  const topCustomers = Object.values(ordersByCustomer).sort((a, b) => b.count - a.count).slice(0, 10)
+  }, [orders])
+
+  const stats = [
+    {
+      label: 'ডেলিভারি হওয়া আয়',
+      value: formatTaka(totalRevenue),
+      icon: TrendingUp,
+      tone: 'green',
+    },
+    { label: 'মোট অর্ডার', value: orders.length.toLocaleString('en-US'), icon: BarChart3, tone: 'blue' },
+    {
+      label: 'কাস্টমার',
+      value: customerCount.toLocaleString('en-US'),
+      icon: Users,
+      tone: 'purple',
+    },
+    { label: 'পণ্য', value: products.length.toLocaleString('en-US'), icon: Package, tone: 'brand' },
+  ]
 
   return (
     <div>
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">রিপোর্ট ও বিশ্লেষণ</h1>
+      <AdminPageHeader
+        icon={BarChart3}
+        title="রিপোর্ট ও বিশ্লেষণ"
+        description="আয়, সর্বাধিক বিক্রিত পণ্য ও শীর্ষ কাস্টমারদের এক নজরে দেখুন"
+      />
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm">ডেলিভারি হওয়া আয়</p>
-              <p className="text-2xl font-bold text-green-600">৳{totalRevenue}</p>
-            </div>
-            <TrendingUp className="text-green-600" size={32} />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm">মোট অর্ডার</p>
-              <p className="text-2xl font-bold text-blue-600">{orders.length}</p>
-            </div>
-            <BarChart3 className="text-blue-600" size={32} />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm">কাস্টমার</p>
-              <p className="text-2xl font-bold text-purple-600">{Object.keys(ordersByCustomer).length}</p>
-            </div>
-            <Users className="text-purple-600" size={32} />
-          </div>
-        </div>
-        <div className="bg-white rounded-lg shadow p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-gray-500 text-sm">পণ্য</p>
-              <p className="text-2xl font-bold text-orange-600">{products.length}</p>
-            </div>
-            <Package className="text-orange-600" size={32} />
-          </div>
-        </div>
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <AdminStatCard
+            key={stat.label}
+            icon={stat.icon}
+            label={stat.label}
+            value={stat.value}
+            tone={stat.tone}
+          />
+        ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-lg shadow">
-          <div className="p-6 border-b">
-            <h2 className="text-xl font-bold text-gray-900">সর্বাধিক বিক্রিত পণ্য</h2>
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <AdminPanel className="overflow-hidden">
+          <div className="border-b border-gray-100 px-5 py-4">
+            <AdminSectionHeader
+              title="সর্বাধিক বিক্রিত পণ্য"
+              description="বাতিল ছাড়া সব অর্ডার থেকে হিসাব করা হয়েছে"
+            />
           </div>
-          <div className="p-6">
-            <div className="space-y-4">
+          {bestSelling.length > 0 ? (
+            <div className="divide-y divide-gray-100">
               {bestSelling.map((product, idx) => (
-                <div key={idx} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold">{idx + 1}</span>
-                    <div>
-                      <p className="font-medium text-gray-900">{product.name}</p>
-                      <p className="text-sm text-gray-500">{`${product.quantity} টি বিক্রি`}</p>
+                <div key={`${product.name}-${idx}`} className="flex items-center gap-3 px-5 py-3.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700 ring-1 ring-blue-100">
+                    {idx + 1}
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-gray-900" data-no-i18n>{product.name}</p>
+                      <p className="mt-0.5 text-xs text-gray-500">{`${product.quantity.toLocaleString('en-US')} টি বিক্রি`}</p>
                     </div>
+                    <p className="shrink-0 whitespace-nowrap text-sm font-semibold text-gray-900">
+                      {formatTaka(product.revenue)}
+                    </p>
                   </div>
-                  <p className="font-medium text-gray-900">৳{product.revenue}</p>
                 </div>
               ))}
-              {bestSelling.length === 0 && <p className="text-center text-gray-500 py-4">এখনো কোনো তথ্য নেই</p>}
             </div>
-          </div>
-        </div>
+          ) : (
+            <AdminEmptyState
+              icon={Package}
+              title="এখনো কোনো তথ্য নেই"
+              description="বিক্রি হলে সর্বাধিক বিক্রিত পণ্যের তালিকা এখানে দেখা যাবে।"
+            />
+          )}
+        </AdminPanel>
 
-        <div className="bg-white rounded-lg shadow">
-          <div className="p-6 border-b">
-            <h2 className="text-xl font-bold text-gray-900">শীর্ষ কাস্টমার</h2>
+        <AdminPanel className="overflow-hidden">
+          <div className="border-b border-gray-100 px-5 py-4">
+            <AdminSectionHeader
+              title="শীর্ষ কাস্টমার"
+              description="অর্ডারের সংখ্যা অনুযায়ী সাজানো"
+            />
           </div>
-          <div className="p-6">
-            <div className="space-y-4">
+          {topCustomers.length > 0 ? (
+            <div className="divide-y divide-gray-100">
               {topCustomers.map((customer, idx) => (
-                <div key={idx} className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 bg-purple-100 text-purple-600 rounded-full flex items-center justify-center font-bold">{idx + 1}</span>
-                    <div>
-                      <p className="font-medium text-gray-900">{customer.name === 'Guest' ? 'অতিথি' : customer.name}</p>
-                      <p className="text-sm text-gray-500">{`${customer.count} টি অর্ডার`}</p>
+                <div key={`${customer.name}-${idx}`} className="flex items-center gap-3 px-5 py-3.5">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-50 text-xs font-bold text-purple-700 ring-1 ring-purple-100">
+                    {idx + 1}
+                  </span>
+                  <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-gray-900" data-no-i18n>
+                        {customer.name === 'Guest' ? 'অতিথি' : customer.name}
+                      </p>
+                      <p className="mt-0.5 text-xs text-gray-500">{`${customer.count.toLocaleString('en-US')} টি অর্ডার`}</p>
                     </div>
+                    <p className="shrink-0 whitespace-nowrap text-sm font-semibold text-gray-900">
+                      {formatTaka(customer.total)}
+                    </p>
                   </div>
-                  <p className="font-medium text-gray-900">৳{customer.total}</p>
                 </div>
               ))}
-              {topCustomers.length === 0 && <p className="text-center text-gray-500 py-4">এখনো কোনো তথ্য নেই</p>}
             </div>
-          </div>
-        </div>
+          ) : (
+            <AdminEmptyState
+              icon={Trophy}
+              title="এখনো কোনো তথ্য নেই"
+              description="অর্ডার এলে শীর্ষ কাস্টমারদের তালিকা এখানে দেখা যাবে।"
+            />
+          )}
+        </AdminPanel>
       </div>
     </div>
   )

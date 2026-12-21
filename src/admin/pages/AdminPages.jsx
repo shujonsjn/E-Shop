@@ -1,10 +1,29 @@
 import { useEffect, useState } from 'react'
-import { Plus, Edit2, Trash2, Save, X, RotateCcw } from 'lucide-react'
+import { Plus, Edit2, Trash2, Save, RotateCcw, FileText } from 'lucide-react'
 import { pages as defaultPages } from '../../data/pages'
 import toast from 'react-hot-toast'
 import { saveStore } from '../../services/store'
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_ICON_BTN,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_TABLE_HEAD_ROW,
+  AdminEmptyState,
+  AdminModal,
+  AdminPageHeader,
+  AdminPanel,
+} from '../../components/admin/AdminUI'
 
 const STORAGE_KEY = 'gb_admin_pages'
+
+const slugify = (value) =>
+  String(value || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
 
 const emptyForm = {
   slug: '',
@@ -15,10 +34,44 @@ const emptyForm = {
   sections: [],
 }
 
+const cleanSections = (sections) =>
+  (Array.isArray(sections) ? sections : []).map((section) => {
+    const { _key, ...rest } = section || {}
+    return {
+      ...rest,
+      body: (Array.isArray(rest.body) ? rest.body : String(rest.body || '').split('\n')).filter(
+        (line) => String(line).trim()
+      ),
+      body_bn: (
+        Array.isArray(rest.body_bn) ? rest.body_bn : String(rest.body_bn || '').split('\n')
+      ).filter((line) => String(line).trim()),
+      bullets: (
+        Array.isArray(rest.bullets) ? rest.bullets : String(rest.bullets || '').split('\n')
+      ).filter((line) => String(line).trim()),
+      bullets_bn: (
+        Array.isArray(rest.bullets_bn) ? rest.bullets_bn : String(rest.bullets_bn || '').split('\n')
+      ).filter((line) => String(line).trim()),
+    }
+  })
+
+const newSection = () => ({
+  _key: `section-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  heading: '',
+  heading_bn: '',
+  body: [''],
+  body_bn: [''],
+  bullets: [''],
+  bullets_bn: [''],
+})
+
+const linesOf = (value) =>
+  Array.isArray(value) ? value.join('\n') : typeof value === 'string' ? value : ''
+
 const AdminPages = () => {
   const [pages, setPages] = useState([])
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
+  const [snapshot, setSnapshot] = useState('')
   // The editor used to be visible all the time because its condition was
   // always true. A dedicated flag makes "Add Page" a real action.
   const [showEditor, setShowEditor] = useState(false)
@@ -56,70 +109,99 @@ const AdminPages = () => {
     return true
   }
 
-  const addSection = () => {
-    setForm((prev) => ({
-      ...prev,
-      sections: [
-        ...(prev.sections || []),
-        { heading: '', heading_bn: '', body: [''], body_bn: [''], bullets: [], bullets_bn: [] },
-      ],
-    }))
-  }
-
-  const updateSection = (idx, updates) => {
-    setForm((prev) => ({
-      ...prev,
-      sections: (prev.sections || []).map((s, i) => (i === idx ? { ...s, ...updates } : s)),
-    }))
-  }
-
-  const removeSection = (idx) => {
-    setForm((prev) => ({
-      ...prev,
-      sections: (prev.sections || []).filter((_, i) => i !== idx),
-    }))
-  }
-
-  const openAdd = () => {
-    setEditing(null)
-    setForm(emptyForm)
+  const openEditor = (page) => {
+    const initial = page
+      ? {
+          ...JSON.parse(JSON.stringify(page)),
+          sections: (page.sections || []).map((section, idx) => ({
+            ...section,
+            _key: `section-${idx}-${Date.now()}`,
+            body: Array.isArray(section.body) ? section.body : [section.body || ''],
+            body_bn: Array.isArray(section.body_bn) ? section.body_bn : [section.body_bn || ''],
+            bullets: Array.isArray(section.bullets) ? section.bullets : [section.bullets || ''],
+            bullets_bn: Array.isArray(section.bullets_bn)
+              ? section.bullets_bn
+              : [section.bullets_bn || ''],
+          })),
+        }
+      : { ...emptyForm, sections: [] }
+    setEditing(page || null)
+    setForm(initial)
+    setSnapshot(JSON.stringify(initial))
     setShowEditor(true)
   }
 
+  const openAdd = () => openEditor(null)
+
+  const closeEditor = (force = false) => {
+    if (
+      !force &&
+      JSON.stringify(form) !== snapshot &&
+      !window.confirm('সেভ না করা পরিবর্তন বাতিল করবেন?')
+    ) {
+      return
+    }
+    setShowEditor(false)
+    setEditing(null)
+    setForm(emptyForm)
+    setSnapshot('')
+  }
+
+  const addSection = () => {
+    setForm((prev) => ({
+      ...prev,
+      sections: [...(prev.sections || []), newSection()],
+    }))
+  }
+
+  const updateSection = (key, updates) => {
+    setForm((prev) => ({
+      ...prev,
+      sections: (prev.sections || []).map((s, i) =>
+        (s._key || String(i)) === key ? { ...s, ...updates } : s
+      ),
+    }))
+  }
+
+  const removeSection = (key) => {
+    setForm((prev) => ({
+      ...prev,
+      sections: (prev.sections || []).filter((s, i) => (s._key || String(i)) !== key),
+    }))
+  }
+
   const handleSave = () => {
-    const slug = form.slug.trim()
+    const slug = editing ? editing.slug : slugify(form.slug)
     if (!slug) return toast.error('URL স্লাগ দিতে হবে')
     if (!form.title.trim()) return toast.error('শিরোনাম দিতে হবে')
+    const cleaned = {
+      ...form,
+      slug,
+      title: form.title.trim(),
+      sections: cleanSections(form.sections),
+    }
     if (editing) {
       const current = pages.find((p) => p.slug === editing.slug)
       if (!current) return toast.error('এই পেজটি আর নেই')
-      const next = pages.map((p) => (p.slug === editing.slug ? { ...p, ...form } : p))
+      const next = pages.map((p) => (p.slug === editing.slug ? { ...p, ...cleaned } : p))
       if (savePages(next)) toast.success('পেজ আপডেট হয়েছে')
     } else {
       // Re-using the slug of a deleted page restores it instead of failing with
       // "slug already exists" — the tombstone is replaced by the new content.
       const existing = pages.find((p) => p.slug === slug && !p.hidden)
       if (existing) return toast.error('এই URL স্লাগ আগে থেকেই আছে')
-      const next = pages
-        .filter((p) => p.slug !== slug)
-        .concat({ ...form, hidden: false })
+      const next = pages.filter((p) => p.slug !== slug).concat({ ...cleaned, hidden: false })
       if (savePages(next)) toast.success('পেজ যোগ হয়েছে')
     }
-    setShowEditor(false)
-    setEditing(null)
-    setForm(emptyForm)
+    closeEditor(true)
   }
 
-  const handleEdit = (page) => {
-    setEditing(page)
-    setForm(JSON.parse(JSON.stringify(page)))
-    setShowEditor(true)
-  }
-
-  // A real delete would just fall back to the bundled default page on the next
-  // render, so store a tombstone the storefront understands.
   const handleDelete = (slug) => {
-    if (!confirm('এই পেজটি মুছে ফেলবেন? ভিজিটররা "পেজ পাওয়া যায়নি" দেখবে। “মুছে ফেলা পেজ” তালিকা থেকে আবার ফিরিয়ে আনতে পারবেন।')) {
+    if (
+      !confirm(
+        'এই পেজটি মুছে ফেলবেন? ভিজিটররা "পেজ পাওয়া যায়নি" দেখবে। “মুছে ফেলা পেজ” তালিকা থেকে আবার ফিরিয়ে আনতে পারবেন।'
+      )
+    ) {
       return
     }
     const existing = pages.find((p) => p.slug === slug)
@@ -139,71 +221,112 @@ const AdminPages = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">পেজ</h1>
-          <p className="text-gray-500 mt-1">সাইটের স্ট্যাটিক পেজের লেখা সম্পাদনা করুন</p>
-        </div>
-        <button
-          onClick={openAdd}
-          className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700"
-        >
-          <Plus size={20} /> নতুন পেজ
-        </button>
-      </div>
+      <AdminPageHeader
+        icon={FileText}
+        title="পেজ"
+        description="সাইটের স্ট্যাটিক পেজের লেখা সম্পাদনা করুন"
+        actions={
+          <button type="button" onClick={openAdd} className={ADMIN_BTN_PRIMARY}>
+            <Plus size={18} />
+            নতুন পেজ
+          </button>
+        }
+      />
 
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-6">
-        <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">শিরোনাম</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">URL স্লাগ</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সেকশন</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {visiblePages.map((page) => (
-              <tr key={page.slug}>
-                <td className="px-6 py-4 font-medium text-gray-900">
-                  {page.title}
-                  {page.title_bn ? <span className="ml-2 text-xs text-gray-400">{page.title_bn}</span> : null}
-                </td>
-                <td className="px-6 py-4 text-gray-500">/page/{page.slug}</td>
-                <td className="px-6 py-4 text-gray-500">{(page.sections || []).length}</td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => handleEdit(page)} className="text-blue-600 hover:text-blue-800" title="এডিট">
-                      <Edit2 size={18} />
-                    </button>
-                    <button onClick={() => handleDelete(page.slug)} className="text-red-600 hover:text-red-800" title="মুছুন">
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {visiblePages.length === 0 && (
-          <p className="text-center py-8 text-gray-500">এখনো কোনো পেজ নেই। “নতুন পেজ” দিয়ে একটি তৈরি করুন।</p>
+      <AdminPanel className="mb-5 overflow-hidden">
+        {visiblePages.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[640px]">
+              <thead>
+                <tr className={ADMIN_TABLE_HEAD_ROW}>
+                  <th className="px-5 py-3">শিরোনাম</th>
+                  <th className="px-5 py-3">URL স্লাগ</th>
+                  <th className="px-5 py-3">সেকশন</th>
+                  <th className="px-5 py-3 text-right">কাজ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {visiblePages.map((page) => (
+                  <tr key={page.slug} className="transition hover:bg-orange-50/30">
+                    <td className="px-5 py-3.5">
+                      <p className="font-medium text-gray-900" data-no-i18n>
+                        {page.title}
+                      </p>
+                      {page.title_bn ? (
+                        <p className="mt-0.5 text-xs text-gray-500" data-no-i18n>
+                          {page.title_bn}
+                        </p>
+                      ) : null}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-gray-500" data-no-i18n>
+                      /page/{page.slug}
+                    </td>
+                    <td className="px-5 py-3.5 text-sm text-gray-600">
+                      {(page.sections || []).length}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => openEditor(page)}
+                          className={`${ADMIN_ICON_BTN} hover:bg-blue-50 hover:text-blue-700`}
+                          title="এডিট"
+                          aria-label={`${page.title || page.slug} এডিট করুন`}
+                        >
+                          <Edit2 size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(page.slug)}
+                          className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
+                          title="মুছুন"
+                          aria-label={`${page.title || page.slug} মুছুন`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <AdminEmptyState
+            icon={FileText}
+            title="এখনো কোনো পেজ নেই"
+            description="“নতুন পেজ” দিয়ে একটি তৈরি করুন।"
+            action={
+              <button type="button" onClick={openAdd} className={ADMIN_BTN_PRIMARY}>
+                <Plus size={17} />
+                নতুন পেজ
+              </button>
+            }
+          />
         )}
-      </div>
+      </AdminPanel>
 
       {hiddenPages.length > 0 && (
-        <div className="mb-6 rounded-xl border border-amber-200 bg-amber-50 p-4">
-          <h2 className="text-sm font-semibold text-amber-900 mb-2">
+        <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
+          <h2 className="mb-2 text-sm font-semibold text-amber-900">
             {`মুছে ফেলা পেজ (${hiddenPages.length}) — ভিজিটররা এখন "পেজ পাওয়া যায়নি" দেখছে`}
           </h2>
           <ul className="space-y-2">
             {hiddenPages.map((page) => (
-              <li key={page.slug} className="flex items-center justify-between gap-3 text-sm text-amber-900">
-                <span>
-                  {page.title || page.slug} <span className="text-amber-700">/page/{page.slug}</span>
+              <li
+                key={page.slug}
+                className="flex flex-wrap items-center justify-between gap-2 text-sm text-amber-900"
+              >
+                <span className="min-w-0">
+                  <span data-no-i18n>{page.title || page.slug}</span>{' '}
+                  <span className="font-mono text-xs text-amber-700" data-no-i18n>
+                    /page/{page.slug}
+                  </span>
                 </span>
                 <button
+                  type="button"
                   onClick={() => restorePage(page.slug)}
-                  className="flex items-center gap-1 rounded bg-white px-2 py-1 text-xs font-medium text-amber-900 shadow-sm hover:bg-amber-100"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-medium text-amber-900 shadow-sm transition hover:bg-amber-100"
                 >
                   <RotateCcw size={13} /> ফিরিয়ে আনুন
                 </button>
@@ -213,120 +336,206 @@ const AdminPages = () => {
         </div>
       )}
 
-      {showEditor && (
-        <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-bold">{editing ? 'পেজ এডিট' : 'নতুন পেজ'}</h2>
-            <button
-              onClick={() => {
-                setShowEditor(false)
-                setEditing(null)
-                setForm(emptyForm)
-              }}
-              aria-label="বন্ধ করুন"
-            >
-              <X size={20} />
+      <AdminModal
+        open={showEditor}
+        onClose={closeEditor}
+        icon={FileText}
+        title={editing ? 'পেজ এডিট' : 'নতুন পেজ'}
+        subtitle="শিরোনাম, স্লাগ ও পেজের সেকশনগুলো লিখুন"
+        maxWidth="max-w-3xl"
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => closeEditor()} className={ADMIN_BTN_SECONDARY}>
+              বাতিল
+            </button>
+            <button type="button" onClick={handleSave} className={ADMIN_BTN_PRIMARY}>
+              <Save size={17} />
+              সেভ করুন
             </button>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        }
+      >
+        <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-sm font-medium mb-1">URL স্লাগ *</label>
+              <label className={ADMIN_LABEL_CLASS}>URL স্লাগ *</label>
               <input
                 type="text"
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className={`w-full px-3 py-2 border rounded-lg ${editing ? 'bg-gray-100 text-gray-500' : ''}`}
+                onBlur={() => {
+                  if (!editing) setForm((prev) => ({ ...prev, slug: slugify(prev.slug) }))
+                }}
+                className={`${ADMIN_INPUT_CLASS} ${editing ? 'cursor-not-allowed bg-gray-50 text-gray-500' : ''}`}
                 disabled={!!editing}
                 placeholder="about-us"
               />
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="mt-1 text-xs text-gray-500">
                 {editing
                   ? 'এডিটের সময় URL স্লাগ বদলানো যায় না, কারণ লিংক আগে থেকেই এটির দিকে দেখায়।'
-                  : `/page/${form.slug || 'page-slug'}`}
+                  : `/page/${slugify(form.slug) || 'page-slug'}`}
               </p>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">শিরোনাম (ইংরেজি) *</label>
-              <input type="text" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <label className={ADMIN_LABEL_CLASS}>শিরোনাম (ইংরেজি) *</label>
+              <input
+                type="text"
+                value={form.title}
+                onChange={(e) => setForm({ ...form, title: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">শিরোনাম (বাংলা)</label>
-              <input type="text" value={form.title_bn || ''} onChange={(e) => setForm({ ...form, title_bn: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <label className={ADMIN_LABEL_CLASS}>শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={form.title_bn || ''}
+                onChange={(e) => setForm({ ...form, title_bn: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">উপ-শিরোনাম (ইংরেজি)</label>
-              <input type="text" value={form.subtitle || ''} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+              <label className={ADMIN_LABEL_CLASS}>উপ-শিরোনাম (ইংরেজি)</label>
+              <input
+                type="text"
+                value={form.subtitle || ''}
+                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
-            <div className="md:col-span-2">
-              <label className="block text-sm font-medium mb-1">উপ-শিরোনাম (বাংলা)</label>
-              <input type="text" value={form.subtitle_bn || ''} onChange={(e) => setForm({ ...form, subtitle_bn: e.target.value })} className="w-full px-3 py-2 border rounded-lg" />
+            <div className="sm:col-span-2">
+              <label className={ADMIN_LABEL_CLASS}>উপ-শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={form.subtitle_bn || ''}
+                onChange={(e) => setForm({ ...form, subtitle_bn: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
           </div>
 
-          <div className="mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <h3 className="font-semibold">সেকশন</h3>
-              <button onClick={addSection} className="flex items-center gap-1 text-sm text-blue-600">
-                <Plus size={16} /> সেকশন যোগ করুন
+          <div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-gray-900">সেকশন</h3>
+              <button
+                type="button"
+                onClick={addSection}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+              >
+                <Plus size={15} /> সেকশন যোগ করুন
               </button>
             </div>
-            <div className="space-y-4">
-              {(form.sections || []).map((section, idx) => (
-                <div key={idx} className="border rounded-lg p-4">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-sm font-medium">সেকশন {idx + 1}</span>
-                    <button onClick={() => removeSection(idx)} className="text-red-600" title="সেকশন মুছুন">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                    <div>
-                      <label className="block text-xs mb-1">শিরোনাম (ইংরেজি)</label>
-                      <input type="text" value={section.heading || ''} onChange={(e) => updateSection(idx, { heading: e.target.value })} className="w-full px-2 py-1 border rounded" />
+            {(form.sections || []).length === 0 ? (
+              <p className="rounded-xl border border-dashed border-gray-200 px-4 py-6 text-center text-sm text-gray-500">
+                এখনো কোনো সেকশন নেই। “সেকশন যোগ করুন” চেপে পেজের অংশ তৈরি করুন।
+              </p>
+            ) : (
+              <div className="space-y-4">
+                {(form.sections || []).map((section, idx) => {
+                  const key = section._key || String(idx)
+                  return (
+                    <div
+                      key={key}
+                      className="rounded-xl border border-gray-200 bg-gray-50/50 p-4"
+                    >
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <span className="text-sm font-semibold text-gray-800">
+                          {`সেকশন ${idx + 1}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => removeSection(key)}
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-red-600 transition hover:bg-red-50"
+                          title="সেকশন মুছুন"
+                          aria-label={`সেকশন ${idx + 1} মুছুন`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-600">
+                            শিরোনাম (ইংরেজি)
+                          </label>
+                          <input
+                            type="text"
+                            value={section.heading || ''}
+                            onChange={(e) => updateSection(key, { heading: e.target.value })}
+                            className={ADMIN_INPUT_CLASS}
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-gray-600">
+                            শিরোনাম (বাংলা)
+                          </label>
+                          <input
+                            type="text"
+                            value={section.heading_bn || ''}
+                            onChange={(e) => updateSection(key, { heading_bn: e.target.value })}
+                            className={ADMIN_INPUT_CLASS}
+                          />
+                        </div>
+                      </div>
+                      <div className="mb-3">
+                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                          অনুচ্ছেদ (ইংরেজি, প্রতি লাইনে একটি)
+                        </label>
+                        <textarea
+                          value={linesOf(section.body)}
+                          onChange={(e) =>
+                            updateSection(key, { body: e.target.value.split('\n') })
+                          }
+                          className={ADMIN_INPUT_CLASS}
+                          rows={3}
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                          অনুচ্ছেদ (বাংলা, প্রতি লাইনে একটি)
+                        </label>
+                        <textarea
+                          value={linesOf(section.body_bn)}
+                          onChange={(e) =>
+                            updateSection(key, { body_bn: e.target.value.split('\n') })
+                          }
+                          className={ADMIN_INPUT_CLASS}
+                          rows={3}
+                        />
+                      </div>
+                      <div className="mb-3">
+                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                          বুলেট পয়েন্ট (ইংরেজি, প্রতি লাইনে একটি)
+                        </label>
+                        <textarea
+                          value={linesOf(section.bullets)}
+                          onChange={(e) =>
+                            updateSection(key, { bullets: e.target.value.split('\n') })
+                          }
+                          className={ADMIN_INPUT_CLASS}
+                          rows={3}
+                        />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-xs font-medium text-gray-600">
+                          বুলেট পয়েন্ট (বাংলা, প্রতি লাইনে একটি)
+                        </label>
+                        <textarea
+                          value={linesOf(section.bullets_bn)}
+                          onChange={(e) =>
+                            updateSection(key, { bullets_bn: e.target.value.split('\n') })
+                          }
+                          className={ADMIN_INPUT_CLASS}
+                          rows={3}
+                        />
+                      </div>
                     </div>
-                    <div>
-                      <label className="block text-xs mb-1">শিরোনাম (বাংলা)</label>
-                      <input type="text" value={section.heading_bn || ''} onChange={(e) => updateSection(idx, { heading_bn: e.target.value })} className="w-full px-2 py-1 border rounded" />
-                    </div>
-                  </div>
-                  <div className="mb-3">
-                    <label className="block text-xs mb-1">অনুচ্ছেদ (ইংরেজি, প্রতি লাইনে একটি)</label>
-                    <textarea value={(section.body || []).join('\n')} onChange={(e) => updateSection(idx, { body: e.target.value.split('\n').filter(Boolean) })} className="w-full px-2 py-1 border rounded" rows={3} />
-                  </div>
-                  <div className="mb-3">
-                    <label className="block text-xs mb-1">অনুচ্ছেদ (বাংলা, প্রতি লাইনে একটি)</label>
-                    <textarea value={(section.body_bn || []).join('\n')} onChange={(e) => updateSection(idx, { body_bn: e.target.value.split('\n').filter(Boolean) })} className="w-full px-2 py-1 border rounded" rows={3} />
-                  </div>
-                  <div className="mb-3">
-                    <label className="block text-xs mb-1">বুলেট পয়েন্ট (ইংরেজি, প্রতি লাইনে একটি)</label>
-                    <textarea value={(section.bullets || []).join('\n')} onChange={(e) => updateSection(idx, { bullets: e.target.value.split('\n').filter(Boolean) })} className="w-full px-2 py-1 border rounded" rows={3} />
-                  </div>
-                  <div>
-                    <label className="block text-xs mb-1">বুলেট পয়েন্ট (বাংলা, প্রতি লাইনে একটি)</label>
-                    <textarea value={(section.bullets_bn || []).join('\n')} onChange={(e) => updateSection(idx, { bullets_bn: e.target.value.split('\n').filter(Boolean) })} className="w-full px-2 py-1 border rounded" rows={3} />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <button onClick={handleSave} className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700">
-              <Save size={18} /> সেভ করুন
-            </button>
-            <button
-              onClick={() => {
-                setShowEditor(false)
-                setEditing(null)
-                setForm(emptyForm)
-              }}
-              className="bg-gray-300 px-4 py-2 rounded-lg hover:bg-gray-400"
-            >
-              বাতিল
-            </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </AdminModal>
     </div>
   )
 }

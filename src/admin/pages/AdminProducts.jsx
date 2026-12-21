@@ -25,6 +25,7 @@ import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { getProductSource, isProductUrl } from '../../utils/source'
+import { AdminPageHeader, AdminStatCard } from '../../components/admin/AdminUI'
 import {
   blendCatalogIntoFeed,
   fetchResellerHubCatalog,
@@ -880,19 +881,22 @@ const AdminProducts = () => {
 
   return (
     <div>
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#EF4A23] ring-1 ring-orange-100">
-            <Package size={22} />
-          </span>
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">পণ্য</h1>
-            <p className="mt-0.5 text-sm text-gray-500">
-              খুঁজুন, ফিল্টার করুন আর এক জায়গা থেকেই পরিচালনা করুন
-            </p>
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
+      <AdminPageHeader
+        icon={Package}
+        title="পণ্য"
+        description="খুঁজুন, ফিল্টার করুন আর এক জায়গা থেকেই পরিচালনা করুন"
+        actions={
+          <button
+            onClick={handleAdd}
+            className="inline-flex items-center gap-2 rounded-lg bg-[#EF4A23] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
+          >
+            <Plus size={18} />
+            নতুন পণ্য
+          </button>
+        }
+      />
+
+      <div className="mb-4 flex flex-wrap items-center gap-2">
           {/* ResellerHub sync controls, moved next to the import button */}
           <div className="flex items-center gap-1 rounded-lg border border-emerald-200 bg-white py-1 pl-1 pr-1.5 shadow-sm">
             <label className="flex cursor-pointer items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] font-medium text-emerald-900">
@@ -1062,15 +1066,7 @@ const AdminProducts = () => {
               </div>
             )}
           </div>
-          <button
-            onClick={handleAdd}
-            className="flex items-center bg-[#EF4A23] text-white px-4 py-2 rounded-lg hover:bg-[#d63a16] transition"
-          >
-            <Plus size={18} className="mr-2" />
-            নতুন পণ্য
-          </button>
         </div>
-      </div>
 
       <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         {[
@@ -1079,56 +1075,35 @@ const AdminProducts = () => {
             label: 'মোট পণ্য',
             value: products.length,
             icon: Package,
-            tone: 'text-gray-700',
-            ring: 'ring-gray-200',
-            tint: 'bg-white',
+            tone: 'gray',
           },
           {
             key: 'cloud',
             label: 'ক্লাউডে লাইভ',
             value: cloud.ready ? liveCount : null,
             icon: Cloud,
-            tone: 'text-emerald-700',
-            ring: 'ring-emerald-200',
-            tint: 'bg-emerald-50/60',
+            tone: 'green',
           },
           {
             key: 'local',
             label: 'শুধু এই ডিভাইস',
             value: cloud.ready ? products.length - liveCount : null,
             icon: CloudOff,
-            tone: 'text-orange-700',
-            ring: 'ring-orange-200',
-            tint: 'bg-orange-50/60',
+            tone: 'amber',
           },
-        ].map(({ key, label, value, icon: Icon, tone, ring, tint }) => {
-          const active = visibility === key
-          const disabled = key !== 'all' && !cloud.ready
-          return (
-            <button
-              key={key}
-              type="button"
-              disabled={disabled}
-              onClick={() => setVisibility(active ? 'all' : key)}
-              title={key === 'all' ? 'সব পণ্য দেখান' : key === 'cloud' ? 'শুধু লাইভ পণ্য দেখান' : 'যেগুলো এখনো ক্লাউডে যায়নি'}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left transition ${tint} ${
-                active
-                  ? `border-transparent ring-2 ${ring}`
-                  : 'border-gray-200 hover:border-gray-300 hover:shadow-sm'
-              } ${disabled ? 'cursor-default opacity-60' : ''}`}
-            >
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/80 ring-1 ${ring} ${tone}`}>
-                <Icon size={18} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-lg font-bold leading-tight text-gray-900">
-                  {value == null ? '…' : value.toLocaleString('en-US')}
-                </span>
-                <span className="block truncate text-[11px] font-medium text-gray-500">{label}</span>
-              </span>
-            </button>
-          )
-        })}
+        ].map(({ key, label, value, icon: Icon, tone }) => (
+          <AdminStatCard
+            key={key}
+            icon={Icon}
+            label={label}
+            value={value == null ? '…' : value.toLocaleString('en-US')}
+            tone={tone}
+            active={visibility === key}
+            disabled={key !== 'all' && !cloud.ready}
+            onClick={() => setVisibility(visibility === key ? 'all' : key)}
+            className="py-3"
+          />
+        ))}
       </div>
 
       <div className="mb-4 rounded-xl border border-gray-200 bg-white p-3 shadow-sm">
@@ -1311,7 +1286,7 @@ const AdminProducts = () => {
                           ) : (
                             <CloudUpload size={14} />
                           )}
-                          Push
+                          ক্লাউডে পাঠান
                         </button>
                       )}
                     </td>

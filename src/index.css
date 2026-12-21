@@ -217,6 +217,10 @@ img {
 }
 
 .admin-savebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  box-shadow: 0 4px 14px rgba(34, 40, 49, 0.06);
   animation: admin-fade-up 0.28s ease-out backwards;
 }
 
@@ -281,6 +285,26 @@ img {
   transform: scale(0.96);
 }
 
+/* Shared dialog shell: a short rise on open. Modals are portalled to <body>,
+   so this never depends on a transformed page ancestor. */
+@keyframes admin-modal-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.admin-modal {
+  animation: admin-modal-in 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+/* Tables inside admin pages should never force the whole shell sideways.
+   Pages that need a minimum width already wrap their table in overflow-x-auto. */
+.admin-page table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.admin-page tbody tr {
+  transition: background-color 0.15s ease;
+}
+
 /* Below the desktop breakpoint the sidebar becomes a slide-over drawer, so the
    entrance animation would fight its translate-x open/close state. */
 @media (max-width: 1023px) {
@@ -295,6 +319,7 @@ img {
   .admin-topbar,
   .admin-savebar,
   .admin-stagger > *,
+  .admin-modal,
   .admin-nav-active::before {
     animation: none !important;
   }

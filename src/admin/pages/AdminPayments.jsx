@@ -2,9 +2,18 @@ import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useAdminLang } from '../i18n/AdminLanguage'
-import { Search, Wallet, Truck, Smartphone, Receipt } from 'lucide-react'
+import { Search, Wallet, Truck, Smartphone, Receipt, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import {
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_TABLE_HEAD_ROW,
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminPanel,
+  AdminStatCard,
+} from '../../components/admin/AdminUI'
 
 const methodFallback = {
   cod: { bn: 'ক্যাশ অন ডেলিভারি', en: 'Cash on Delivery' },
@@ -25,13 +34,13 @@ const statusLabels = {
 }
 
 const statusStyles = {
-  Pending: 'bg-amber-100 text-amber-800',
-  Confirmed: 'bg-blue-100 text-blue-800',
-  Packed: 'bg-indigo-100 text-indigo-800',
-  Shipped: 'bg-purple-100 text-purple-800',
-  'Out for Delivery': 'bg-cyan-100 text-cyan-800',
-  Delivered: 'bg-emerald-100 text-emerald-800',
-  Cancelled: 'bg-red-100 text-red-700',
+  Pending: 'bg-amber-50 text-amber-700 ring-amber-200',
+  Confirmed: 'bg-blue-50 text-blue-700 ring-blue-200',
+  Packed: 'bg-indigo-50 text-indigo-700 ring-indigo-200',
+  Shipped: 'bg-purple-50 text-purple-700 ring-purple-200',
+  'Out for Delivery': 'bg-cyan-50 text-cyan-700 ring-cyan-200',
+  Delivered: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  Cancelled: 'bg-red-50 text-red-700 ring-red-200',
 }
 
 const formatMoney = (value) => {
@@ -58,6 +67,12 @@ const formatDateTime = (value, isEn) => {
   })}`
 }
 
+const prettyKey = (key) => {
+  const value = String(key || '')
+  if (!value) return '—'
+  return value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 const AdminPayments = () => {
   const { orders } = useAuth()
   const { settings, saveSettingsNow, updatePaymentMethod } = useSettings()
@@ -79,15 +94,15 @@ const AdminPayments = () => {
     const key = String(order?.paymentMethod || '').toLowerCase()
     const configured = settings.paymentMethods?.[key]
     const fallback = methodFallback[key]
-    if (isEn) return configured?.name || fallback?.en || key || '—'
-    return configured?.name_bn || configured?.name || fallback?.bn || key || '—'
+    if (isEn) return configured?.name || fallback?.en || prettyKey(key)
+    return configured?.name_bn || configured?.name || fallback?.bn || prettyKey(key)
   }
 
   const methodOptionLabel = (key) => {
     const configured = settings.paymentMethods?.[key]
     const fallback = methodFallback[key]
-    if (isEn) return configured?.name || fallback?.en || key
-    return configured?.name_bn || configured?.name || fallback?.bn || key
+    if (isEn) return configured?.name || fallback?.en || prettyKey(key)
+    return configured?.name_bn || configured?.name || fallback?.bn || prettyKey(key)
   }
 
   const statusLabel = (value) => {
@@ -108,9 +123,11 @@ const AdminPayments = () => {
   const paidOrders = allOrders.filter((order) => order?.status !== 'Cancelled')
 
   const totalValue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
-  const deliveredValue = paidOrders
-    .filter((order) => order?.status === 'Delivered')
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const deliveredOrders = paidOrders.filter((order) => order?.status === 'Delivered')
+  const deliveredValue = deliveredOrders.reduce(
+    (sum, order) => sum + (Number(order.total) || 0),
+    0
+  )
   const pendingValue = paidOrders
     .filter((order) => order?.status !== 'Delivered')
     .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
@@ -175,6 +192,13 @@ const AdminPayments = () => {
     .filter((order) => order?.status !== 'Cancelled')
     .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
 
+  const hasActiveFilters = Boolean(search.trim() || methodFilter !== 'all' || statusFilter !== 'all')
+  const clearFilters = () => {
+    setSearch('')
+    setMethodFilter('all')
+    setStatusFilter('all')
+  }
+
   // SettingsContext keeps payment method changes as a draft until Save is pressed.
   const notifyUpdated = () => {
     toast.success(
@@ -186,117 +210,101 @@ const AdminPayments = () => {
   }
 
   const tabs = [
-    { key: 'collections', label: tx('পেমেন্ট কালেকশন', 'Payment Collections'), count: allOrders.length },
-    { key: 'methods', label: tx('পেমেন্ট মেথড', 'Payment Methods'), count: paymentMethods.length },
+    {
+      key: 'collections',
+      label: tx('পেমেন্ট কালেকশন', 'Payment Collections'),
+      count: allOrders.length,
+    },
+    {
+      key: 'methods',
+      label: tx('পেমেন্ট মেথড', 'Payment Methods'),
+      count: paymentMethods.length,
+    },
   ]
 
   return (
     <div className="pb-10">
-      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} className="mb-5" />
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
 
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-          {tx('পেমেন্ট ও কালেকশন', 'Payments & Collections')}
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {tx(
-            'প্রতিটি অর্ডারের পেমেন্টের ধরন, প্রেরকের নম্বর, ট্রানজেকশন আইডি ও আদায়ের অবস্থা দেখুন এবং চেকআউটের পেমেন্ট মেথড চালু বা বন্ধ করুন।',
-            'See every order’s payment method, sender number, transaction ID and collection status, and turn checkout payment methods on or off.'
-          )}
-        </p>
-      </div>
+      <AdminPageHeader
+        icon={Wallet}
+        title={tx('পেমেন্ট ও কালেকশন', 'Payments & Collections')}
+        description={tx(
+          'প্রতিটি অর্ডারের পেমেন্টের ধরন, প্রেরকের নম্বর, ট্রানজেকশন আইডি ও আদায়ের অবস্থা দেখুন এবং চেকআউটের পেমেন্ট মেথড চালু বা বন্ধ করুন।',
+          'See every order’s payment method, sender number, transaction ID and collection status, and turn checkout payment methods on or off.'
+        )}
+      />
 
       <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('মোট আদায়যোগ্য', 'Total Order Value')}</p>
-              <p className="mt-1 text-2xl font-bold text-gray-900">{formatMoney(totalValue)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {tx('বাতিল অর্ডার বাদে', 'Cancelled orders excluded')} · {paidOrders.length}
-                {tx('টি অর্ডার', ' orders')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-gray-100 p-2 text-gray-600">
-              <Receipt size={22} />
-            </span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('ডেলিভারিতে আদায়', 'Collected on Delivery')}</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-600">{formatMoney(deliveredValue)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {tx('ডেলিভারি সম্পন্ন অর্ডার', 'Delivered orders')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-              <Wallet size={22} />
-            </span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('বাকি আদায়', 'Pending Collection')}</p>
-              <p className="mt-1 text-2xl font-bold text-amber-600">{formatMoney(pendingValue)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {tx('এখনো ডেলিভারি হয়নি', 'Not delivered yet')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-amber-50 p-2 text-amber-600">
-              <Truck size={22} />
-            </span>
-          </div>
-        </div>
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('মোবাইল ব্যাংকিং / অগ্রিম', 'Mobile Banking / Prepaid')}</p>
-              <p className="mt-1 text-2xl font-bold text-blue-600">{formatMoney(prepaidValue)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {prepaidOrders.length}
-                {tx('টি অর্ডার', ' orders')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
-              <Smartphone size={22} />
-            </span>
-          </div>
-        </div>
+        <AdminStatCard
+          icon={Receipt}
+          tone="gray"
+          label={tx('মোট অর্ডার মূল্য', 'Total order value')}
+          value={formatMoney(totalValue)}
+          hint={`${tx('বাতিল অর্ডার বাদে', 'Cancelled orders excluded')} · ${paidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+        />
+        <AdminStatCard
+          icon={Wallet}
+          tone="green"
+          label={tx('ডেলিভারি সম্পন্ন অর্ডারের মূল্য', 'Delivered order value')}
+          value={formatMoney(deliveredValue)}
+          hint={`${deliveredOrders.length}${tx('টি অর্ডার', ' orders')}`}
+        />
+        <AdminStatCard
+          icon={Truck}
+          tone="amber"
+          label={tx('ডেলিভারি বাকি অর্ডারের মূল্য', 'Undelivered order value')}
+          value={formatMoney(pendingValue)}
+          hint={tx('এখনো ডেলিভারি হয়নি', 'Not delivered yet')}
+        />
+        <AdminStatCard
+          icon={Smartphone}
+          tone="blue"
+          label={tx('অগ্রিম / মোবাইল পেমেন্টের মূল্য', 'Prepaid / mobile payment value')}
+          value={formatMoney(prepaidValue)}
+          hint={`${tx('COD বাদে', 'Excluding COD')} · ${prepaidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+        />
       </div>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto border-b border-gray-200">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            type="button"
-            onClick={() => setActiveTab(tab.key)}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
-              activeTab === tab.key
-                ? 'border-blue-600 text-blue-600'
-                : 'border-transparent text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            {tab.label}
-            <span
-              className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === tab.key ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+      <div
+        role="tablist"
+        aria-label={tx('পেমেন্ট ট্যাব', 'Payment tabs')}
+        className="mb-4 flex gap-1 overflow-x-auto border-b border-gray-200"
+      >
+        {tabs.map((tab) => {
+          const active = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.key)}
+              className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+                active
+                  ? 'border-[#EF4A23] text-[#EF4A23]'
+                  : 'border-transparent text-gray-600 hover:text-gray-900'
               }`}
             >
-              {tab.count}
-            </span>
-          </button>
-        ))}
+              {tab.label}
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs ${
+                  active ? 'bg-orange-50 text-[#EF4A23]' : 'bg-gray-100 text-gray-600'
+                }`}
+              >
+                {tab.count}
+              </span>
+            </button>
+          )
+        })}
       </div>
 
       {activeTab === 'collections' && (
         <div>
           <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
-            <div className="relative flex-1">
+            <div className="relative min-w-0 flex-1">
               <Search
-                size={17}
+                size={16}
                 className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
               />
               <input
@@ -307,13 +315,24 @@ const AdminPayments = () => {
                   'অর্ডার আইডি, কাস্টমার, মোবাইল, প্রেরক বা ট্রানজেকশন আইডি খুঁজুন…',
                   'Search order ID, customer, mobile, sender or transaction ID…'
                 )}
-                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                aria-label={tx('পেমেন্ট খুঁজুন', 'Search payments')}
+                className={`${ADMIN_INPUT_CLASS} pl-9 pr-9`}
               />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  aria-label={tx('সার্চ মুছুন', 'Clear search')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                >
+                  <X size={14} />
+                </button>
+              )}
             </div>
             <select
               value={methodFilter}
               onChange={(event) => setMethodFilter(event.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className={`${ADMIN_INPUT_CLASS} lg:w-48`}
               aria-label={tx('পেমেন্ট মেথড', 'Payment method')}
             >
               <option value="all">{tx('সব পেমেন্ট মেথড', 'All payment methods')}</option>
@@ -326,7 +345,7 @@ const AdminPayments = () => {
             <select
               value={statusFilter}
               onChange={(event) => setStatusFilter(event.target.value)}
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+              className={`${ADMIN_INPUT_CLASS} lg:w-44`}
               aria-label={tx('স্ট্যাটাস', 'Status')}
             >
               <option value="all">{tx('সব স্ট্যাটাস', 'All statuses')}</option>
@@ -337,6 +356,18 @@ const AdminPayments = () => {
               ))}
             </select>
           </div>
+
+          {hasActiveFilters && (
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-gray-500">
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 font-medium text-gray-700 transition hover:bg-gray-50"
+              >
+                <X size={12} /> {tx('ফিল্টার মুছুন', 'Clear filters')}
+              </button>
+            </div>
+          )}
 
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-sm">
             <p className="text-gray-600">
@@ -351,106 +382,129 @@ const AdminPayments = () => {
             </p>
           </div>
 
-          <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[950px] text-sm">
-                <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
-                  <tr>
-                    <th className="px-4 py-3">{tx('তারিখ ও অর্ডার', 'Date & order')}</th>
-                    <th className="px-4 py-3">{tx('কাস্টমার', 'Customer')}</th>
-                    <th className="px-4 py-3">{tx('পেমেন্ট মেথড', 'Payment method')}</th>
-                    <th className="px-4 py-3">{tx('প্রেরকের নম্বর', 'Sender number')}</th>
-                    <th className="px-4 py-3">{tx('ট্রানজেকশন আইডি', 'Transaction ID')}</th>
-                    <th className="px-4 py-3 text-right">{tx('পরিমাণ', 'Amount')}</th>
-                    <th className="px-4 py-3">{tx('অর্ডার স্ট্যাটাস', 'Order status')}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {filteredOrders.map((order) => {
-                    const isCod = String(order?.paymentMethod || '').toLowerCase() === 'cod'
-                    const details = order?.paymentDetails || {}
-                    const isCancelled = order?.status === 'Cancelled'
-                    return (
-                      <tr
-                        key={order.id}
-                        className={isCancelled ? 'bg-red-50/40' : 'hover:bg-gray-50/60'}
-                      >
-                        <td className="px-4 py-3 align-top">
-                          <p className="font-semibold text-gray-900">#{order.id}</p>
-                          <p className="mt-0.5 text-xs text-gray-500">
-                            {formatDateTime(order.createdAt || order.created_at, isEn)}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3 align-top">
-                          <p className="font-medium text-gray-900">{customerName(order)}</p>
-                          <p className="mt-0.5 text-xs text-gray-500">{customerPhone(order)}</p>
-                        </td>
-                        <td className="px-4 py-3 align-top font-medium text-gray-900">
-                          {methodLabel(order)}
-                          {!isCod && (
-                            <p className="mt-0.5 text-xs font-normal text-gray-500">
-                              {tx('অগ্রিম / মোবাইল পেমেন্ট', 'Prepaid / mobile payment')}
+          <AdminPanel className="overflow-hidden">
+            {filteredOrders.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[980px] text-sm">
+                  <thead>
+                    <tr className={ADMIN_TABLE_HEAD_ROW}>
+                      <th className="px-4 py-3">{tx('তারিখ ও অর্ডার', 'Date & order')}</th>
+                      <th className="px-4 py-3">{tx('কাস্টমার', 'Customer')}</th>
+                      <th className="px-4 py-3">{tx('পেমেন্ট মেথড', 'Payment method')}</th>
+                      <th className="px-4 py-3">{tx('প্রেরকের নম্বর', 'Sender number')}</th>
+                      <th className="px-4 py-3">{tx('ট্রানজেকশন আইডি', 'Transaction ID')}</th>
+                      <th className="px-4 py-3 text-right">{tx('পরিমাণ', 'Amount')}</th>
+                      <th className="px-4 py-3">{tx('অর্ডার স্ট্যাটাস', 'Order status')}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {filteredOrders.map((order) => {
+                      const isCod =
+                        String(order?.paymentMethod || '').toLowerCase() === 'cod'
+                      const details = order?.paymentDetails || {}
+                      const isCancelled = order?.status === 'Cancelled'
+                      return (
+                        <tr
+                          key={order.id}
+                          className={isCancelled ? 'bg-red-50/40' : 'hover:bg-orange-50/30'}
+                        >
+                          <td className="whitespace-nowrap px-4 py-3 align-top">
+                            <p className="font-semibold text-gray-900">#{order.id}</p>
+                            <p className="mt-0.5 text-xs text-gray-500">
+                              {formatDateTime(order.createdAt || order.created_at, isEn)}
                             </p>
-                          )}
-                        </td>
-                        <td className="px-4 py-3 align-top text-gray-700">
-                          {isCod ? (
-                            <span className="text-xs text-gray-400">
-                              {tx('প্রযোজ্য নয়', 'Not applicable')}
-                            </span>
-                          ) : (
-                            details.senderNumber || (
+                          </td>
+                          <td className="px-4 py-3 align-top">
+                            <p className="font-medium text-gray-900" data-no-i18n>
+                              {customerName(order)}
+                            </p>
+                            <p className="mt-0.5 text-xs text-gray-500" data-no-i18n>
+                              {customerPhone(order)}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 align-top font-medium text-gray-900">
+                            <span data-no-i18n>{methodLabel(order)}</span>
+                            {!isCod && (
+                              <p className="mt-0.5 text-xs font-normal text-gray-500">
+                                {tx('অগ্রিম / মোবাইল পেমেন্ট', 'Prepaid / mobile payment')}
+                              </p>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 align-top text-gray-700">
+                            {isCod ? (
+                              <span className="text-gray-400" title={tx('প্রযোজ্য নয়', 'Not applicable')}>
+                                —
+                              </span>
+                            ) : details.senderNumber ? (
+                              <span data-no-i18n>{details.senderNumber}</span>
+                            ) : (
                               <span className="text-xs text-gray-400">
                                 {tx('দেওয়া হয়নি', 'Not provided')}
                               </span>
-                            )
-                          )}
-                        </td>
-                        <td className="px-4 py-3 align-top text-gray-700">
-                          {isCod ? (
-                            <span className="text-xs text-gray-400">
-                              {tx('প্রযোজ্য নয়', 'Not applicable')}
+                            )}
+                          </td>
+                          <td className="px-4 py-3 align-top text-gray-700">
+                            {isCod ? (
+                              <span className="text-gray-400" title={tx('প্রযোজ্য নয়', 'Not applicable')}>
+                                —
+                              </span>
+                            ) : details.transactionId ? (
+                              <span className="break-all font-mono text-xs" data-no-i18n>
+                                {details.transactionId}
+                              </span>
+                            ) : (
+                              <span className="text-xs text-gray-400">
+                                {tx('দেওয়া হয়নি', 'Not provided')}
+                              </span>
+                            )}
+                          </td>
+                          <td className="whitespace-nowrap px-4 py-3 text-right align-top">
+                            <p
+                              className={`font-semibold ${
+                                isCancelled ? 'text-gray-400 line-through' : 'text-gray-900'
+                              }`}
+                            >
+                              {formatMoney(order.total)}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 align-top">
+                            <span
+                              className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${
+                                statusStyles[order?.status] ||
+                                'bg-gray-50 text-gray-700 ring-gray-200'
+                              }`}
+                            >
+                              {statusLabel(order?.status)}
                             </span>
-                          ) : (
-                            <span className="break-all">
-                              {details.transactionId || (
-                                <span className="text-xs text-gray-400">
-                                  {tx('দেওয়া হয়নি', 'Not provided')}
-                                </span>
-                              )}
-                            </span>
-                          )}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3 text-right align-top">
-                          <p
-                            className={`font-semibold ${
-                              isCancelled ? 'text-gray-400 line-through' : 'text-gray-900'
-                            }`}
-                          >
-                            {formatMoney(order.total)}
-                          </p>
-                        </td>
-                        <td className="px-4 py-3 align-top">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${
-                              statusStyles[order?.status] || 'bg-gray-100 text-gray-700'
-                            }`}
-                          >
-                            {statusLabel(order?.status)}
-                          </span>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-            {filteredOrders.length === 0 && (
-              <p className="py-10 text-center text-sm text-gray-500">
-                {tx('কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি', 'No payment records found')}
-              </p>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <AdminEmptyState
+                icon={Search}
+                title={tx('কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি', 'No payment records found')}
+                description={tx(
+                  'ফিল্টার বদলে বা মুছে আবার দেখুন।',
+                  'Try changing or clearing the filters.'
+                )}
+                action={
+                  hasActiveFilters ? (
+                    <button
+                      type="button"
+                      onClick={clearFilters}
+                      className="rounded-lg bg-[#EF4A23] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#d63a16]"
+                    >
+                      {tx('ফিল্টার মুছুন', 'Clear filters')}
+                    </button>
+                  ) : null
+                }
+              />
             )}
-          </div>
+          </AdminPanel>
         </div>
       )}
 
@@ -468,33 +522,40 @@ const AdminPayments = () => {
             const usedCount = allOrders.filter(
               (order) => String(order?.paymentMethod || '').toLowerCase() === key
             ).length
+            const enabled = Boolean(method.enabled)
             return (
-              <div key={key} className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold text-gray-900">{method.name || key}</h2>
+              <AdminPanel key={key} padded>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-semibold text-gray-900" data-no-i18n>
+                      {isEn
+                        ? method.name || methodFallback[key]?.en || prettyKey(key)
+                        : method.name_bn || method.name || methodFallback[key]?.bn || prettyKey(key)}
+                    </h2>
                     <p className="mt-0.5 text-xs text-gray-500">
                       {usedCount}
                       {tx('টি অর্ডারে ব্যবহার হয়েছে', ' orders used this method')}
                     </p>
                   </div>
-                  <label className="flex items-center gap-2">
+                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5">
                     <input
                       type="checkbox"
-                      checked={Boolean(method.enabled)}
+                      checked={enabled}
                       onChange={(event) => {
                         updatePaymentMethod(key, { enabled: event.target.checked })
                         notifyUpdated()
                       }}
-                      className="h-5 w-5"
+                      className="h-4 w-4 rounded border-gray-300 accent-[#EF4A23]"
                     />
-                    <span className="text-sm font-medium">{tx('চালু', 'Enabled')}</span>
+                    <span className="text-sm font-medium text-gray-800">
+                      {enabled ? tx('চালু', 'Enabled') : tx('বন্ধ', 'Disabled')}
+                    </span>
                   </label>
                 </div>
-                {(key === 'bkash' || key === 'nagad' || key === 'rocket') && method.enabled && (
-                  <div className="space-y-3">
+                {(key === 'bkash' || key === 'nagad' || key === 'rocket') && enabled && (
+                  <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
                     <div>
-                      <label className="mb-1 block text-sm font-medium">
+                      <label className={ADMIN_LABEL_CLASS}>
                         {tx('অ্যাকাউন্ট নম্বর', 'Account number')}
                       </label>
                       <input
@@ -503,12 +564,12 @@ const AdminPayments = () => {
                         onChange={(event) =>
                           updatePaymentMethod(key, { number: event.target.value })
                         }
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        className={ADMIN_INPUT_CLASS}
                         placeholder="01XXXXXXXXX"
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium">
+                      <label className={ADMIN_LABEL_CLASS}>
                         {tx('নির্দেশনা (ইংরেজি)', 'Instructions (English)')}
                       </label>
                       <textarea
@@ -516,7 +577,7 @@ const AdminPayments = () => {
                         onChange={(event) =>
                           updatePaymentMethod(key, { instructions: event.target.value })
                         }
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        className={ADMIN_INPUT_CLASS}
                         rows={3}
                         placeholder={tx(
                           'ইংরেজি মোডে দেখানো নির্দেশনা',
@@ -525,7 +586,7 @@ const AdminPayments = () => {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-sm font-medium">
+                      <label className={ADMIN_LABEL_CLASS}>
                         {tx('নির্দেশনা (বাংলা)', 'Instructions (Bangla)')}
                       </label>
                       <textarea
@@ -533,7 +594,7 @@ const AdminPayments = () => {
                         onChange={(event) =>
                           updatePaymentMethod(key, { instructions_bn: event.target.value })
                         }
-                        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                        className={ADMIN_INPUT_CLASS}
                         rows={3}
                         placeholder={tx(
                           'কাস্টমারের জন্য বাংলা পেমেন্ট নির্দেশনা',
@@ -549,16 +610,18 @@ const AdminPayments = () => {
                     </div>
                   </div>
                 )}
-              </div>
+              </AdminPanel>
             )
           })}
           {paymentMethods.length === 0 && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-              {tx(
-                'কোনো পেমেন্ট মেথড পাওয়া যায়নি। পেজ রিফ্রেশ করুন বা সেটিংস যাচাই করুন।',
-                'No payment methods found. Refresh the page or check the settings.'
-              )}
-            </p>
+            <AdminPanel padded className="border-amber-200 bg-amber-50">
+              <p className="text-sm text-amber-800">
+                {tx(
+                  'কোনো পেমেন্ট মেথড পাওয়া যায়নি। পেজ রিফ্রেশ করুন বা সেটিংস যাচাই করুন।',
+                  'No payment methods found. Refresh the page or check the settings.'
+                )}
+              </p>
+            </AdminPanel>
           )}
         </div>
       )}

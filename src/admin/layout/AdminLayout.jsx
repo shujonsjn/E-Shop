@@ -50,7 +50,7 @@ const menuGroups = [
     label: 'মার্কেটিং',
     en: 'Marketing',
     items: [
-      { path: '/admin/marketing', icon: Megaphone, label: 'কুপন', en: 'Coupons', keywords: 'coupon discount promo offer' },
+      { path: '/admin/marketing', icon: Megaphone, label: 'মার্কেটিং', en: 'Marketing', keywords: 'coupon discount promo offer subscriber marketing' },
       { path: '/admin/flash-sale', icon: Zap, label: 'ফ্ল্যাশ সেল', en: 'Flash Sale', keywords: 'flash sale timer countdown campaign marketing' },
     ],
   },
@@ -95,6 +95,11 @@ const AdminShell = () => {
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  )
+  const menuBtnRef = useRef(null)
+  const wasNavOpen = useRef(false)
   const [forwardPass, setForwardPass] = useState(0)
   const [storeReady, setStoreReady] = useState(
     () => !isSupabaseConfigured || adminStoreStatus().loaded
@@ -105,6 +110,13 @@ const AdminShell = () => {
   const autoForwardRunning = useRef(false)
   const { saveSettingsNow } = useSettings()
   const staged = useStagedChanges()
+
+  useEffect(() => {
+    // Returning focus to the menu button after the drawer closes keeps
+    // keyboard users from being dropped at the top of the page.
+    if (!navOpen && wasNavOpen.current) menuBtnRef.current?.focus?.()
+    wasNavOpen.current = navOpen
+  }, [navOpen])
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -152,6 +164,15 @@ const AdminShell = () => {
   useEffect(() => {
     setNavOpen(false)
   }, [location.pathname])
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+    const query = window.matchMedia('(min-width: 1024px)')
+    const onChange = (event) => setIsDesktop(event.matches)
+    setIsDesktop(query.matches)
+    query.addEventListener?.('change', onChange)
+    return () => query.removeEventListener?.('change', onChange)
+  }, [])
 
   useEffect(() => {
     if (!navOpen) return undefined
@@ -382,8 +403,26 @@ const AdminShell = () => {
     })
     .filter((group) => group.items.length > 0)
 
+  // Active navigation uses a path-boundary check so /admin/pages never lights
+  // up a sibling route whose path merely shares the same prefix.
+  const isItemActive = (item) =>
+    item.exact
+      ? location.pathname === item.path
+      : location.pathname === item.path || location.pathname.startsWith(`${item.path}/`)
+  const currentItem = menuGroups
+    .flatMap((group) => group.items)
+    .filter(isItemActive)
+    .sort((a, b) => b.path.length - a.path.length)[0]
+  const pageTitle = currentItem
+    ? isEn
+      ? currentItem.en
+      : currentItem.label
+    : isEn
+      ? 'Admin Dashboard'
+      : 'অ্যাডমিন ড্যাশবোর্ড'
+
   return (
-    <div className="flex h-screen min-h-0 overflow-hidden bg-gray-50">
+    <div className="flex h-dvh min-h-0 overflow-hidden bg-gray-50">
       <div className="flex h-full w-full min-h-0">
         {/* Sidebar — static on desktop, slide-over drawer on small screens */}
         {navOpen && (
@@ -395,6 +434,10 @@ const AdminShell = () => {
           />
         )}
         <aside
+          id="admin-sidebar"
+          aria-label={isEn ? 'Admin navigation' : 'অ্যাডমিন নেভিগেশন'}
+          aria-hidden={!navOpen && !isDesktop ? 'true' : undefined}
+          inert={!navOpen && !isDesktop ? '' : undefined}
           className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-gray-200 bg-white shadow-sm transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
             navOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
@@ -452,9 +495,7 @@ const AdminShell = () => {
                 <div className="space-y-0.5">
                   {group.items.map((item) => {
                     const Icon = item.icon
-                    const isActive = item.exact
-                      ? location.pathname === item.path
-                      : location.pathname === item.path || (item.path !== '/admin' && location.pathname.startsWith(item.path))
+                    const isActive = isItemActive(item)
                     const badge = item.path === '/admin/orders' ? pendingOrders : 0
                     return (
                       <Link
@@ -510,17 +551,20 @@ const AdminShell = () => {
               <div className="flex min-w-0 items-center gap-2">
                 <button
                   type="button"
+                  ref={menuBtnRef}
                   onClick={() => setNavOpen(true)}
                   aria-label={isEn ? 'Open menu' : 'মেনু খুলুন'}
-                  className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 lg:hidden"
+                  aria-expanded={navOpen}
+                  aria-controls="admin-sidebar"
+                  className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40 lg:hidden"
                 >
                   <Menu size={20} />
                 </button>
                 <div className="min-w-0">
-                  <p className="truncate text-lg font-semibold text-gray-900">
-                    {isEn ? 'Admin Dashboard' : 'অ্যাডমিন ড্যাশবোর্ড'}
+                  <p className="truncate text-base font-semibold text-gray-900 sm:text-lg">
+                    {pageTitle}
                   </p>
-                  <p className="truncate text-sm text-gray-500">
+                  <p className="hidden truncate text-sm text-gray-500 sm:block">
                     {isEn ? 'Manage your online store' : 'আপনার অনলাইন স্টোর পরিচালনা করুন'}
                   </p>
                 </div>
@@ -564,7 +608,18 @@ const AdminShell = () => {
                     English
                   </button>
                 </div>
-                <span
+                <button
+                  type="button"
+                  onClick={() => {
+                    const info = isSupabaseConfigured
+                      ? isEn
+                        ? 'Admin changes sync to all devices through Supabase.'
+                        : 'অ্যাডমিনের পরিবর্তন Supabase দিয়ে সব ডিভাইসে সিঙ্ক হয়।'
+                      : isEn
+                        ? 'This device only — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on Vercel to sync across devices.'
+                        : 'শুধু এই ডিভাইসে — সব ডিভাইসে সিঙ্ক করতে Vercel-এ VITE_SUPABASE_URL ও VITE_SUPABASE_ANON_KEY যোগ করুন।'
+                    toast(info, { icon: isSupabaseConfigured ? '☁️' : '⚠️', duration: 6000 })
+                  }}
                   title={
                     isSupabaseConfigured
                       ? isEn
@@ -574,12 +629,21 @@ const AdminShell = () => {
                         ? 'This device only — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on Vercel to sync across devices.'
                         : 'শুধু এই ডিভাইসে — সব ডিভাইসে সিঙ্ক করতে Vercel-এ VITE_SUPABASE_URL ও VITE_SUPABASE_ANON_KEY যোগ করুন।'
                   }
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium ${
+                  aria-label={
+                    isSupabaseConfigured
+                      ? isEn
+                        ? 'Cloud sync on. Show sync details'
+                        : 'ক্লাউড সিঙ্ক চালু। সিঙ্কের বিস্তারিত দেখুন'
+                      : isEn
+                        ? 'This device only. Show sync details'
+                        : 'শুধু এই ডিভাইসে। সিঙ্কের বিস্তারিত দেখুন'
+                  }
+                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40 ${
                     isSupabaseConfigured ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
                   }`}
                 >
                   {isSupabaseConfigured ? <Cloud size={14} /> : <CloudOff size={14} />}
-                  <span>
+                  <span className="hidden sm:inline">
                     {isSupabaseConfigured
                       ? isEn
                         ? 'Cloud sync on'
@@ -588,10 +652,17 @@ const AdminShell = () => {
                         ? 'This device only'
                         : 'শুধু এই ডিভাইসে'}
                   </span>
-                </span>
-                <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-2 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-100 rounded-lg">
+                </button>
+                <a
+                  href="/"
+                  target="_blank"
+                  rel="noreferrer"
+                  title={isEn ? 'View site' : 'সাইট দেখুন'}
+                  aria-label={isEn ? 'View site in a new tab' : 'নতুন ট্যাবে সাইট দেখুন'}
+                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-gray-700 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40"
+                >
                   <Globe size={16} />
-                  {isEn ? 'View site' : 'সাইট দেখুন'}
+                  <span className="hidden sm:inline">{isEn ? 'View site' : 'সাইট দেখুন'}</span>
                 </a>
               </div>
             </div>

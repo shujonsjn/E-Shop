@@ -15,6 +15,17 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_ICON_BTN,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_TABLE_HEAD_ROW,
+  AdminModal,
+  AdminPageHeader,
+  AdminStatCard,
+} from '../../components/admin/AdminUI'
 
 // Stored values stay English; only the labels are shown in the chosen language.
 const expenseCategories = [
@@ -119,9 +130,16 @@ const formatMoney = (value) => {
 
 const formatDate = (value, isEn) => {
   if (!value) return '—'
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value
-  const date = toDate(value)
-  if (!date) return String(value)
+  let date
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    // Date-only values are local calendar dates; build them locally so the day
+    // never shifts because of UTC parsing.
+    const [year, month, day] = value.split('-').map(Number)
+    date = new Date(year, month - 1, day)
+  } else {
+    date = toDate(value)
+  }
+  if (!date || Number.isNaN(date.getTime())) return String(value)
   return date.toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', {
     day: '2-digit',
     month: 'short',
@@ -499,124 +517,89 @@ const AdminAccounts = () => {
   }
 
   const tabs = [
-    { key: 'income', label: tx('আয় ও অর্ডার', 'Income & Orders'), count: allOrders.length },
+    { key: 'income', label: tx('আয় ও অর্ডার', 'Income & Orders'), count: paidOrders.length },
     { key: 'expenses', label: tx('খরচ', 'Expenses'), count: expenses.length },
     { key: 'investments', label: tx('বিনিয়োগ', 'Investments'), count: investments.length },
   ]
 
-  const inputClass =
-    'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100'
-  const labelClass = 'mb-1 block text-sm font-medium text-gray-700'
+  const inputClass = ADMIN_INPUT_CLASS
+  const labelClass = ADMIN_LABEL_CLASS
+  const hasActiveFilters = Boolean(
+    search.trim() || period !== 'all' || (activeTab === 'income' && statusFilter !== 'all')
+  )
+  const clearFilters = () => {
+    setSearch('')
+    setPeriod('all')
+    setStatusFilter('all')
+  }
 
   return (
     <div className="pb-10">
-      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} className="mb-5" />
+      <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
 
-      <div className="mb-5">
-        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
-          {tx('পেমেন্ট ও হিসাব', 'Payments & Accounts')}
-        </h1>
-        <p className="mt-1 text-sm text-gray-500">
-          {tx(
-            'অর্ডারের আয়, খরচ ও বিনিয়োগ এক জায়গায় দেখুন। প্রতিটি খরচের নোট ও প্রতিটি পেমেন্টের বিবরণ এখানে স্পষ্ট দেখা যাবে।',
-            'See order income, expenses and investments in one place. Every expense note and payment detail is shown clearly here.'
-          )}
-        </p>
-      </div>
+      <AdminPageHeader
+        title={tx('পেমেন্ট ও হিসাব', 'Payments & Accounts')}
+        description={tx(
+          'অর্ডারের আয়, খরচ ও বিনিয়োগ এক জায়গায় দেখুন। প্রতিটি খরচের নোট ও প্রতিটি পেমেন্টের বিবরণ এখানে স্পষ্ট দেখা যাবে।',
+          'See order income, expenses and investments in one place. Every expense note and payment detail is shown clearly here.'
+        )}
+      />
 
       {/* Summary cards */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('মোট আয়', 'Total Revenue')}</p>
-              <p className="mt-1 text-2xl font-bold text-emerald-600">{formatMoney(totalRevenue)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · {paidOrders.length}
-                {tx('টি অর্ডার', ' orders')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-emerald-50 p-2 text-emerald-600">
-              <TrendingUp size={22} />
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('মোট খরচ', 'Total Expenses')}</p>
-              <p className="mt-1 text-2xl font-bold text-red-600">{formatMoney(totalExpenses)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {expenses.length}
-                {tx('টি খরচের রেকর্ড', ' expense records')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-red-50 p-2 text-red-600">
-              <Receipt size={22} />
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('মোট বিনিয়োগ', 'Total Investment')}</p>
-              <p className="mt-1 text-2xl font-bold text-blue-600">{formatMoney(totalInvestments)}</p>
-              <p className="mt-1 text-xs text-gray-400">
-                {investments.length}
-                {tx('টি রেকর্ড', ' records')} · {tx('মুনাফার হিসাবে যোগ হয় না', 'Not added to profit')}
-              </p>
-            </div>
-            <span className="rounded-lg bg-blue-50 p-2 text-blue-600">
-              <PiggyBank size={22} />
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="text-sm text-gray-500">{tx('নিট লাভ', 'Net Profit')}</p>
-              <p
-                className={`mt-1 text-2xl font-bold ${
-                  netProfit >= 0 ? 'text-blue-600' : 'text-red-600'
-                }`}
-              >
-                {formatMoney(netProfit)}
-              </p>
-              <p className="mt-1 text-xs text-gray-400">
-                {tx('আয় − খরচ', 'Revenue − expenses')}
-              </p>
-            </div>
-            <span
-              className={`rounded-lg p-2 ${
-                netProfit >= 0 ? 'bg-blue-50 text-blue-600' : 'bg-red-50 text-red-600'
-              }`}
-            >
-              <Wallet size={22} />
-            </span>
-          </div>
-        </div>
+        <AdminStatCard
+          icon={TrendingUp}
+          tone="green"
+          label={tx('মোট আয়', 'Total Revenue')}
+          value={formatMoney(totalRevenue)}
+          hint={`${tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · ${paidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+        />
+        <AdminStatCard
+          icon={Receipt}
+          tone="brand"
+          label={tx('মোট খরচ', 'Total Expenses')}
+          value={formatMoney(totalExpenses)}
+          hint={`${expenses.length}${tx('টি খরচের রেকর্ড', ' expense records')}`}
+        />
+        <AdminStatCard
+          icon={PiggyBank}
+          tone="blue"
+          label={tx('মোট বিনিয়োগ', 'Total Investment')}
+          value={formatMoney(totalInvestments)}
+          hint={`${investments.length}${tx('টি রেকর্ড', ' records')} · ${tx('মুনাফার হিসাবে যোগ হয় না', 'Not added to profit')}`}
+        />
+        <AdminStatCard
+          icon={Wallet}
+          tone={netProfit >= 0 ? 'green' : 'brand'}
+          label={tx('নিট লাভ', 'Net Profit')}
+          value={formatMoney(netProfit)}
+          hint={tx('আয় − খরচ', 'Revenue − expenses')}
+        />
       </div>
 
       {/* Tabs */}
-      <div className="mb-4 flex gap-2 overflow-x-auto border-b border-gray-200">
+      <div
+        role="tablist"
+        aria-label={tx('হিসাব ট্যাব', 'Accounts tabs')}
+        className="mb-4 flex gap-1 overflow-x-auto border-b border-gray-200"
+      >
         {tabs.map((tab) => (
           <button
             key={tab.key}
             type="button"
+            role="tab"
+            aria-selected={activeTab === tab.key}
             onClick={() => switchTab(tab.key)}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
               activeTab === tab.key
-                ? 'border-blue-600 text-blue-600'
+                ? 'border-[#EF4A23] text-[#EF4A23]'
                 : 'border-transparent text-gray-600 hover:text-gray-900'
             }`}
           >
             {tab.label}
             <span
               className={`rounded-full px-2 py-0.5 text-xs ${
-                activeTab === tab.key ? 'bg-blue-100 text-blue-700' : 'bg-gray-100 text-gray-600'
+                activeTab === tab.key ? 'bg-orange-50 text-[#EF4A23]' : 'bg-gray-100 text-gray-600'
               }`}
             >
               {tab.count}
@@ -652,13 +635,24 @@ const AdminAccounts = () => {
                       'Search investment title, source, note…'
                     )
             }
-            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-9 text-sm focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20"
+            aria-label={tx('হিসাব খুঁজুন', 'Search accounts')}
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              aria-label={tx('সার্চ মুছুন', 'Clear search')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
         <select
           value={period}
           onChange={(event) => setPeriod(event.target.value)}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+          className={ADMIN_INPUT_CLASS + ' sm:w-40'}
           aria-label={tx('সময়কাল', 'Period')}
         >
           {periods.map((item) => (
@@ -671,7 +665,7 @@ const AdminAccounts = () => {
           <select
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+            className={ADMIN_INPUT_CLASS + ' sm:w-44'}
             aria-label={tx('স্ট্যাটাস', 'Status')}
           >
             <option value="all">{tx('সব স্ট্যাটাস', 'All statuses')}</option>
@@ -681,6 +675,15 @@ const AdminAccounts = () => {
               </option>
             ))}
           </select>
+        )}
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+          >
+            <X size={14} /> {tx('ফিল্টার মুছুন', 'Clear filters')}
+          </button>
         )}
       </div>
 
@@ -703,7 +706,7 @@ const AdminAccounts = () => {
           <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[900px] text-sm">
-                <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                <thead className={ADMIN_TABLE_HEAD_ROW}>
                   <tr>
                     <th className="px-4 py-3">{tx('অর্ডার', 'Order')}</th>
                     <th className="px-4 py-3">{tx('কাস্টমার', 'Customer')}</th>
@@ -726,23 +729,29 @@ const AdminAccounts = () => {
                           </p>
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <p className="font-medium text-gray-900">{customerName(order)}</p>
-                          <p className="mt-0.5 text-xs text-gray-500">{customerPhone(order)}</p>
+                          <p className="font-medium text-gray-900" data-no-i18n>
+                            {customerName(order)}
+                          </p>
+                          <p className="mt-0.5 text-xs text-gray-500" data-no-i18n>
+                            {customerPhone(order)}
+                          </p>
                         </td>
                         <td className="px-4 py-3 align-top">
-                          <p className="font-medium text-gray-900">{methodLabel(order)}</p>
+                          <p className="font-medium text-gray-900" data-no-i18n>
+                            {methodLabel(order)}
+                          </p>
                           {String(order?.paymentMethod || '').toLowerCase() !== 'cod' &&
                           order?.paymentDetails ? (
                             <div className="mt-1 space-y-0.5 text-xs text-gray-600">
                               <p>
                                 {tx('প্রেরকের নম্বর:', 'Sender number:')}{' '}
-                                <span className="font-medium text-gray-900">
+                                <span className="font-medium text-gray-900" data-no-i18n>
                                   {order.paymentDetails.senderNumber || '—'}
                                 </span>
                               </p>
                               <p>
                                 {tx('ট্রানজেকশন আইডি:', 'Transaction ID:')}{' '}
-                                <span className="font-medium text-gray-900">
+                                <span className="break-all font-medium text-gray-900" data-no-i18n>
                                   {order.paymentDetails.transactionId || '—'}
                                 </span>
                               </p>
@@ -756,13 +765,14 @@ const AdminAccounts = () => {
                           )}
                         </td>
                         <td className="max-w-sm px-4 py-3 align-top">
-                          <p className="break-words text-gray-800">
+                          <p className="break-words text-gray-800" data-no-i18n>
                             {narration.itemsText || tx('পণ্যের তথ্য নেই', 'No item details')}
                           </p>
                           {narration.notes.map((note, index) => (
                             <p
                               key={index}
                               className="mt-1 whitespace-pre-wrap break-words text-xs text-gray-600"
+                              data-no-i18n
                             >
                               {note}
                             </p>
@@ -770,8 +780,12 @@ const AdminAccounts = () => {
                           {Number(order?.discount) > 0 && (
                             <p className="mt-1 text-xs text-emerald-700">
                               {tx('কুপন ছাড়', 'Coupon discount')}
-                              {order.couponCode ? ` (${order.couponCode})` : ''}: −
-                              {formatMoney(order.discount)}
+                              {order.couponCode ? (
+                                <span data-no-i18n>{` (${order.couponCode})`}</span>
+                              ) : (
+                                ''
+                              )}
+                              : −{formatMoney(order.discount)}
                             </p>
                           )}
                           {Number(order?.deliveryCharge) > 0 && (
@@ -832,7 +846,7 @@ const AdminAccounts = () => {
             <button
               type="button"
               onClick={openAddExpense}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className={ADMIN_BTN_PRIMARY}
             >
               <Plus size={18} />
               {tx('খরচ যোগ করুন', 'Add Expense')}
@@ -842,7 +856,7 @@ const AdminAccounts = () => {
           <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[760px] text-sm">
-                <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                <thead className={ADMIN_TABLE_HEAD_ROW}>
                   <tr>
                     <th className="px-4 py-3">{tx('শিরোনাম ও নোট / বিবরণ', 'Title & note / narration')}</th>
                     <th className="px-4 py-3">{tx('খরচের ধরন', 'Expense type')}</th>
@@ -855,9 +869,14 @@ const AdminAccounts = () => {
                   {filteredExpenses.map((expense) => (
                     <tr key={expense.id} className="align-top hover:bg-gray-50/60">
                       <td className="max-w-md px-4 py-3">
-                        <p className="font-semibold text-gray-900">{expense.title || '—'}</p>
+                        <p className="font-semibold text-gray-900" data-no-i18n>
+                          {expense.title || '—'}
+                        </p>
                         {expense.note ? (
-                          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600">
+                          <p
+                            className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600"
+                            data-no-i18n
+                          >
                             {expense.note}
                           </p>
                         ) : (
@@ -867,7 +886,8 @@ const AdminAccounts = () => {
                         )}
                         {expense.reference ? (
                           <p className="mt-1 break-words text-xs text-gray-500">
-                            {tx('রেফারেন্স / ভাউচার:', 'Reference / voucher:')} {expense.reference}
+                            {tx('রেফারেন্স / ভাউচার:', 'Reference / voucher:')}{' '}
+                            <span data-no-i18n>{expense.reference}</span>
                           </p>
                         ) : null}
                       </td>
@@ -887,7 +907,7 @@ const AdminAccounts = () => {
                           <button
                             type="button"
                             onClick={() => openEditExpense(expense)}
-                            className="rounded-lg p-1.5 text-blue-600 transition hover:bg-blue-50"
+                            className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
                             title={tx('এডিট', 'Edit')}
                             aria-label={tx('খরচ এডিট করুন', 'Edit expense')}
                           >
@@ -896,7 +916,7 @@ const AdminAccounts = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteExpense(expense)}
-                            className="rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
+                            className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
                             title={tx('মুছুন', 'Delete')}
                             aria-label={tx('খরচ মুছুন', 'Delete expense')}
                           >
@@ -958,7 +978,7 @@ const AdminAccounts = () => {
             <button
               type="button"
               onClick={openAddInvestment}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+              className={ADMIN_BTN_PRIMARY}
             >
               <Plus size={18} />
               {tx('বিনিয়োগ যোগ করুন', 'Add Investment')}
@@ -968,7 +988,7 @@ const AdminAccounts = () => {
           <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[820px] text-sm">
-                <thead className="bg-gray-50 text-left text-xs font-medium uppercase tracking-wide text-gray-500">
+                <thead className={ADMIN_TABLE_HEAD_ROW}>
                   <tr>
                     <th className="px-4 py-3">{tx('শিরোনাম ও নোট / বিবরণ', 'Title & note / narration')}</th>
                     <th className="px-4 py-3">{tx('বিনিয়োগের ধরন', 'Investment type')}</th>
@@ -982,9 +1002,14 @@ const AdminAccounts = () => {
                   {filteredInvestments.map((item) => (
                     <tr key={item.id} className="align-top hover:bg-gray-50/60">
                       <td className="max-w-md px-4 py-3">
-                        <p className="font-semibold text-gray-900">{item.title || '—'}</p>
+                        <p className="font-semibold text-gray-900" data-no-i18n>
+                          {item.title || '—'}
+                        </p>
                         {item.note ? (
-                          <p className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600">
+                          <p
+                            className="mt-1 whitespace-pre-wrap break-words text-sm text-gray-600"
+                            data-no-i18n
+                          >
                             {item.note}
                           </p>
                         ) : (
@@ -994,7 +1019,7 @@ const AdminAccounts = () => {
                         )}
                         {item.reference ? (
                           <p className="mt-1 break-words text-xs text-gray-500">
-                            {tx('রেফারেন্স:', 'Reference:')} {item.reference}
+                            {tx('রেফারেন্স:', 'Reference:')} <span data-no-i18n>{item.reference}</span>
                           </p>
                         ) : null}
                       </td>
@@ -1003,7 +1028,9 @@ const AdminAccounts = () => {
                           {investmentTypeLabel(item.type)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-gray-600">{item.source || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600" data-no-i18n>
+                        {item.source || '—'}
+                      </td>
                       <td className="whitespace-nowrap px-4 py-3 text-gray-600">
                         {formatDate(item.date, isEn)}
                       </td>
@@ -1015,7 +1042,7 @@ const AdminAccounts = () => {
                           <button
                             type="button"
                             onClick={() => openEditInvestment(item)}
-                            className="rounded-lg p-1.5 text-blue-600 transition hover:bg-blue-50"
+                            className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
                             title={tx('এডিট', 'Edit')}
                             aria-label={tx('বিনিয়োগ এডিট করুন', 'Edit investment')}
                           >
@@ -1024,7 +1051,7 @@ const AdminAccounts = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteInvestment(item)}
-                            className="rounded-lg p-1.5 text-red-600 transition hover:bg-red-50"
+                            className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
                             title={tx('মুছুন', 'Delete')}
                             aria-label={tx('বিনিয়োগ মুছুন', 'Delete investment')}
                           >
@@ -1064,286 +1091,272 @@ const AdminAccounts = () => {
       )}
 
       {/* ---------- Expense modal ---------- */}
-      {expenseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">
-                {editingExpenseId !== null
-                  ? tx('খরচ এডিট', 'Edit Expense')
-                  : tx('খরচ যোগ করুন', 'Add Expense')}
-              </h2>
+      <AdminModal
+        open={expenseModal}
+        onClose={() => setExpenseModal(false)}
+        icon={Receipt}
+        title={
+          editingExpenseId !== null
+            ? tx('খরচ এডিট', 'Edit Expense')
+            : tx('খরচ যোগ করুন', 'Add Expense')
+        }
+        subtitle={tx('খরচের বিবরণ দিন, তারপর সেভ করুন', 'Enter the expense details, then save')}
+        maxWidth="max-w-lg"
+        footer={
+          <div className="space-y-2">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setExpenseModal(false)}
-                className="rounded-lg p-1 text-gray-500 hover:bg-gray-100"
-                aria-label={tx('বন্ধ করুন', 'Close')}
+                className={ADMIN_BTN_SECONDARY}
               >
-                <X size={20} />
+                {tx('বাতিল', 'Cancel')}
+              </button>
+              <button type="submit" form="expense-form" className={ADMIN_BTN_PRIMARY}>
+                {editingExpenseId !== null
+                  ? tx('আপডেট করুন', 'Update')
+                  : tx('যোগ করুন', 'Add')}
               </button>
             </div>
-            <form onSubmit={handleExpenseSubmit} className="space-y-4">
-              <div>
-                <label className={labelClass}>{tx('শিরোনাম', 'Title')}</label>
-                <input
-                  type="text"
-                  value={expenseForm.title}
-                  onChange={(event) =>
-                    setExpenseForm({ ...expenseForm, title: event.target.value })
-                  }
-                  className={inputClass}
-                  placeholder={tx('যেমন: পণ্য কেনা, বিদ্যুৎ বিল', 'e.g. Product purchase, electricity bill')}
-                  required
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>{tx('খরচের ধরন', 'Expense type')}</label>
-                  <select
-                    value={expenseForm.category}
-                    onChange={(event) =>
-                      setExpenseForm({ ...expenseForm, category: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  >
-                    <option value="">{tx('বেছে নিন', 'Select')}</option>
-                    {expenseCategories.map((category) => (
-                      <option key={category.value} value={category.value}>
-                        {isEn ? category.en : category.bn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>{tx('পরিমাণ (৳)', 'Amount (৳)')}</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={expenseForm.amount}
-                    onChange={(event) =>
-                      setExpenseForm({ ...expenseForm, amount: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>{tx('তারিখ', 'Date')}</label>
-                  <input
-                    type="date"
-                    value={expenseForm.date}
-                    onChange={(event) =>
-                      setExpenseForm({ ...expenseForm, date: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>
-                    {tx('রেফারেন্স / ভাউচার (ঐচ্ছিক)', 'Reference / voucher (optional)')}
-                  </label>
-                  <input
-                    type="text"
-                    value={expenseForm.reference}
-                    onChange={(event) =>
-                      setExpenseForm({ ...expenseForm, reference: event.target.value })
-                    }
-                    className={inputClass}
-                    placeholder={tx('যেমন: মেমো নম্বর, বিকাশ ট্রানজেকশন আইডি', 'e.g. memo no., bKash transaction ID')}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className={labelClass}>{tx('নোট / বিবরণ', 'Note / narration')}</label>
-                <textarea
-                  value={expenseForm.note}
-                  onChange={(event) =>
-                    setExpenseForm({ ...expenseForm, note: event.target.value })
-                  }
-                  className={inputClass}
-                  rows={3}
-                  placeholder={tx(
-                    'কী কেনা হয়েছে, কার কাছ থেকে, কী কারণে খরচ — পরে বুঝতে যেন সহজ হয়',
-                    'What was bought, from whom and why — so the expense is easy to understand later'
-                  )}
-                />
-                <p className="mt-1 text-xs text-gray-500">
-                  {tx(
-                    'এই নোটটি খরচের তালিকায় সরাসরি দেখা যাবে।',
-                    'This note is shown directly in the expense list.'
-                  )}
-                </p>
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="submit"
-                  className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                >
-                  {editingExpenseId !== null
-                    ? tx('আপডেট করুন', 'Update')
-                    : tx('যোগ করুন', 'Add')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setExpenseModal(false)}
-                  className="flex-1 rounded-lg bg-gray-200 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-300"
-                >
-                  {tx('বাতিল', 'Cancel')}
-                </button>
-              </div>
-              <p className="text-center text-xs text-gray-500">
-                {tx(
-                  'সেভ করে লাইভ করতে উপরের সেভ বাটনে চাপুন।',
-                  'After adding, press the Save button above to make it live.'
-                )}
-              </p>
-            </form>
+            <p className="text-center text-xs text-gray-500 sm:text-right">
+              {tx(
+                'সেভ করে লাইভ করতে উপরের সেভ বাটনে চাপুন।',
+                'After adding, press the Save button above to make it live.'
+              )}
+            </p>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="expense-form" onSubmit={handleExpenseSubmit} className="space-y-4">
+          <div>
+            <label className={labelClass}>{tx('শিরোনাম', 'Title')}</label>
+            <input
+              type="text"
+              value={expenseForm.title}
+              onChange={(event) =>
+                setExpenseForm({ ...expenseForm, title: event.target.value })
+              }
+              className={inputClass}
+              placeholder={tx('যেমন: পণ্য কেনা, বিদ্যুৎ বিল', 'e.g. Product purchase, electricity bill')}
+              required
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{tx('খরচের ধরন', 'Expense type')}</label>
+              <select
+                value={expenseForm.category}
+                onChange={(event) =>
+                  setExpenseForm({ ...expenseForm, category: event.target.value })
+                }
+                className={inputClass}
+                required
+              >
+                <option value="">{tx('বেছে নিন', 'Select')}</option>
+                {expenseCategories.map((category) => (
+                  <option key={category.value} value={category.value}>
+                    {isEn ? category.en : category.bn}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>{tx('পরিমাণ (৳)', 'Amount (৳)')}</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                value={expenseForm.amount}
+                onChange={(event) =>
+                  setExpenseForm({ ...expenseForm, amount: event.target.value })
+                }
+                className={inputClass}
+                required
+              />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{tx('তারিখ', 'Date')}</label>
+              <input
+                type="date"
+                value={expenseForm.date}
+                onChange={(event) =>
+                  setExpenseForm({ ...expenseForm, date: event.target.value })
+                }
+                className={inputClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass}>
+                {tx('রেফারেন্স / ভাউচার (ঐচ্ছিক)', 'Reference / voucher (optional)')}
+              </label>
+              <input
+                type="text"
+                value={expenseForm.reference}
+                onChange={(event) =>
+                  setExpenseForm({ ...expenseForm, reference: event.target.value })
+                }
+                className={inputClass}
+                placeholder={tx('যেমন: মেমো নম্বর, বিকাশ ট্রানজেকশন আইডি', 'e.g. memo no., bKash transaction ID')}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelClass}>{tx('নোট / বিবরণ', 'Note / narration')}</label>
+            <textarea
+              value={expenseForm.note}
+              onChange={(event) =>
+                setExpenseForm({ ...expenseForm, note: event.target.value })
+              }
+              className={inputClass}
+              rows={3}
+              placeholder={tx(
+                'কী কেনা হয়েছে, কার কাছ থেকে, কী কারণে খরচ — পরে বুঝতে যেন সহজ হয়',
+                'What was bought, from whom and why — so the expense is easy to understand later'
+              )}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              {tx(
+                'এই নোটটি খরচের তালিকায় সরাসরি দেখা যাবে।',
+                'This note is shown directly in the expense list.'
+              )}
+            </p>
+          </div>
+        </form>
+      </AdminModal>
 
       {/* ---------- Investment modal ---------- */}
-      {investmentModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-6 shadow-xl">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-gray-900">
-                {editingInvestmentId !== null
-                  ? tx('বিনিয়োগ এডিট', 'Edit Investment')
-                  : tx('বিনিয়োগ যোগ করুন', 'Add Investment')}
-              </h2>
+      <AdminModal
+        open={investmentModal}
+        onClose={() => setInvestmentModal(false)}
+        icon={PiggyBank}
+        title={
+          editingInvestmentId !== null
+            ? tx('বিনিয়োগ এডিট', 'Edit Investment')
+            : tx('বিনিয়োগ যোগ করুন', 'Add Investment')
+        }
+        subtitle={tx('বিনিয়োগের তথ্য দিন, তারপর সেভ করুন', 'Enter the investment details, then save')}
+        maxWidth="max-w-lg"
+        footer={
+          <div className="space-y-2">
+            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <button
                 type="button"
                 onClick={() => setInvestmentModal(false)}
-                className="rounded-lg p-1 text-gray-500 hover:bg-gray-100"
-                aria-label={tx('বন্ধ করুন', 'Close')}
+                className={ADMIN_BTN_SECONDARY}
               >
-                <X size={20} />
+                {tx('বাতিল', 'Cancel')}
+              </button>
+              <button type="submit" form="investment-form" className={ADMIN_BTN_PRIMARY}>
+                {editingInvestmentId !== null
+                  ? tx('আপডেট করুন', 'Update')
+                  : tx('যোগ করুন', 'Add')}
               </button>
             </div>
-            <form onSubmit={handleInvestmentSubmit} className="space-y-4">
-              <div>
-                <label className={labelClass}>{tx('শিরোনাম', 'Title')}</label>
-                <input
-                  type="text"
-                  value={investmentForm.title}
-                  onChange={(event) =>
-                    setInvestmentForm({ ...investmentForm, title: event.target.value })
-                  }
-                  className={inputClass}
-                  placeholder={tx('যেমন: নতুন স্টকে মূলধন', 'e.g. Capital for new stock')}
-                  required
-                />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>{tx('বিনিয়োগের ধরন', 'Investment type')}</label>
-                  <select
-                    value={investmentForm.type}
-                    onChange={(event) =>
-                      setInvestmentForm({ ...investmentForm, type: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  >
-                    <option value="">{tx('বেছে নিন', 'Select')}</option>
-                    {investmentTypes.map((type) => (
-                      <option key={type.value} value={type.value}>
-                        {isEn ? type.en : type.bn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className={labelClass}>{tx('পরিমাণ (৳)', 'Amount (৳)')}</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    inputMode="decimal"
-                    value={investmentForm.amount}
-                    onChange={(event) =>
-                      setInvestmentForm({ ...investmentForm, amount: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className={labelClass}>{tx('তারিখ', 'Date')}</label>
-                  <input
-                    type="date"
-                    value={investmentForm.date}
-                    onChange={(event) =>
-                      setInvestmentForm({ ...investmentForm, date: event.target.value })
-                    }
-                    className={inputClass}
-                    required
-                  />
-                </div>
-                <div>
-                  <label className={labelClass}>{tx('উৎস (ঐচ্ছিক)', 'Source (optional)')}</label>
-                  <input
-                    type="text"
-                    value={investmentForm.source}
-                    onChange={(event) =>
-                      setInvestmentForm({ ...investmentForm, source: event.target.value })
-                    }
-                    className={inputClass}
-                    placeholder={tx('যেমন: নিজের সঞ্চয়, অংশীদার', 'e.g. Own savings, partner')}
-                  />
-                </div>
-              </div>
-              <div>
-                <label className={labelClass}>{tx('নোট / বিবরণ', 'Note / narration')}</label>
-                <textarea
-                  value={investmentForm.note}
-                  onChange={(event) =>
-                    setInvestmentForm({ ...investmentForm, note: event.target.value })
-                  }
-                  className={inputClass}
-                  rows={3}
-                  placeholder={tx(
-                    'টাকাটি কোথা থেকে এসেছে এবং কী কাজে লাগানো হচ্ছে',
-                    'Where the money came from and what it will be used for'
-                  )}
-                />
-              </div>
-              <div className="flex gap-2 pt-1">
-                <button
-                  type="submit"
-                  className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
-                >
-                  {editingInvestmentId !== null
-                    ? tx('আপডেট করুন', 'Update')
-                    : tx('যোগ করুন', 'Add')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setInvestmentModal(false)}
-                  className="flex-1 rounded-lg bg-gray-200 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-300"
-                >
-                  {tx('বাতিল', 'Cancel')}
-                </button>
-              </div>
-              <p className="text-center text-xs text-gray-500">
-                {tx(
-                  'সেভ করে লাইভ করতে উপরের সেভ বাটনে চাপুন।',
-                  'After adding, press the Save button above to make it live.'
-                )}
-              </p>
-            </form>
+            <p className="text-center text-xs text-gray-500 sm:text-right">
+              {tx(
+                'সেভ করে লাইভ করতে উপরের সেভ বাটনে চাপুন।',
+                'After adding, press the Save button above to make it live.'
+              )}
+            </p>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="investment-form" onSubmit={handleInvestmentSubmit} className="space-y-4">
+          <div>
+            <label className={labelClass}>{tx('শিরোনাম', 'Title')}</label>
+            <input
+              type="text"
+              value={investmentForm.title}
+              onChange={(event) =>
+                setInvestmentForm({ ...investmentForm, title: event.target.value })
+              }
+              className={inputClass}
+              placeholder={tx('যেমন: নতুন স্টকে মূলধন', 'e.g. Capital for new stock')}
+              required
+            />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{tx('বিনিয়োগের ধরন', 'Investment type')}</label>
+              <select
+                value={investmentForm.type}
+                onChange={(event) =>
+                  setInvestmentForm({ ...investmentForm, type: event.target.value })
+                }
+                className={inputClass}
+                required
+              >
+                <option value="">{tx('বেছে নিন', 'Select')}</option>
+                {investmentTypes.map((type) => (
+                  <option key={type.value} value={type.value}>
+                    {isEn ? type.en : type.bn}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass}>{tx('পরিমাণ (৳)', 'Amount (৳)')}</label>
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                inputMode="decimal"
+                value={investmentForm.amount}
+                onChange={(event) =>
+                  setInvestmentForm({ ...investmentForm, amount: event.target.value })
+                }
+                className={inputClass}
+                required
+              />
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass}>{tx('তারিখ', 'Date')}</label>
+              <input
+                type="date"
+                value={investmentForm.date}
+                onChange={(event) =>
+                  setInvestmentForm({ ...investmentForm, date: event.target.value })
+                }
+                className={inputClass}
+                required
+              />
+            </div>
+            <div>
+              <label className={labelClass}>{tx('উৎস (ঐচ্ছিক)', 'Source (optional)')}</label>
+              <input
+                type="text"
+                value={investmentForm.source}
+                onChange={(event) =>
+                  setInvestmentForm({ ...investmentForm, source: event.target.value })
+                }
+                className={inputClass}
+                placeholder={tx('যেমন: নিজের সঞ্চয়, অংশীদার', 'e.g. Own savings, partner')}
+              />
+            </div>
+          </div>
+          <div>
+            <label className={labelClass}>{tx('নোট / বিবরণ', 'Note / narration')}</label>
+            <textarea
+              value={investmentForm.note}
+              onChange={(event) =>
+                setInvestmentForm({ ...investmentForm, note: event.target.value })
+              }
+              className={inputClass}
+              rows={3}
+              placeholder={tx(
+                'টাকাটি কোথা থেকে এসেছে এবং কী কাজে লাগানো হচ্ছে',
+                'Where the money came from and what it will be used for'
+              )}
+            />
+          </div>
+        </form>
+      </AdminModal>
     </div>
   )
 }

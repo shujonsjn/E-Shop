@@ -1,7 +1,19 @@
-import { useEffect, useState } from 'react'
-import { Plus, Edit2, Trash2 } from 'lucide-react'
+import { useCallback, useEffect, useState } from 'react'
+import { Plus, Edit2, Trash2, Tag } from 'lucide-react'
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
+import {
+  ADMIN_BTN_PRIMARY,
+  ADMIN_BTN_SECONDARY,
+  ADMIN_ICON_BTN,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  ADMIN_TABLE_HEAD_ROW,
+  AdminEmptyState,
+  AdminModal,
+  AdminPageHeader,
+  AdminPanel,
+} from '../../components/admin/AdminUI'
 import { getMergedBrands } from '../../utils/mergeBrands'
 import { saveStore } from '../../services/store'
 import { useProducts } from '../../context/ProductsContext'
@@ -19,13 +31,34 @@ const AdminBrands = () => {
   const [brands, setBrands] = useState([])
   const { products, replaceProducts } = useProducts()
 
-  useEffect(() => {
+  const reload = useCallback(() => {
     setBrands(getMergedBrands())
   }, [])
+
+  useEffect(() => {
+    reload()
+    const onStorage = (event) => {
+      if (!event.key || event.key === 'gb_brands') reload()
+    }
+    window.addEventListener('storage', onStorage)
+    window.addEventListener('gb:remote', reload)
+    window.addEventListener('focus', reload)
+    return () => {
+      window.removeEventListener('storage', onStorage)
+      window.removeEventListener('gb:remote', reload)
+      window.removeEventListener('focus', reload)
+    }
+  }, [reload])
 
   const [showModal, setShowModal] = useState(false)
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(emptyForm)
+
+  const closeModal = () => {
+    setShowModal(false)
+    setEditing(null)
+    setForm(emptyForm)
+  }
 
   const handleSubmit = (e) => {
     e.preventDefault()
@@ -59,12 +92,12 @@ const AdminBrands = () => {
       ? brands.map((b) => (b.slug === editing.slug ? { ...b, ...nextBrand } : b))
       : [...brands, nextBrand]
 
-    setBrands(updated)
-    const ok = saveStore('brands', updated)
-    if (!ok) {
+    // Persist first so a failed save never leaves an unsaved row on screen.
+    if (!saveStore('brands', updated)) {
       toast.error('সেভ করা যায়নি। অ্যাডমিন হিসেবে লগইন আছে কিনা দেখুন।')
       return
     }
+    setBrands(updated)
 
     // Products store the brand *name*, so renaming a brand must follow through
     // or the brand page (and shop filter) would go empty.
@@ -80,9 +113,7 @@ const AdminBrands = () => {
 
     window.dispatchEvent(new Event('storage'))
     toast.success(editing ? 'ব্র্যান্ড আপডেট হয়েছে' : 'ব্র্যান্ড যোগ হয়েছে')
-    setShowModal(false)
-    setEditing(null)
-    setForm(emptyForm)
+    closeModal()
   }
 
   const handleEdit = (brand) => {
@@ -107,8 +138,8 @@ const AdminBrands = () => {
       return
     }
     const updated = brands.filter((b) => b.slug !== slug)
-    setBrands(updated)
     if (saveStore('brands', updated)) {
+      setBrands(updated)
       window.dispatchEvent(new Event('storage'))
       toast.success('ব্র্যান্ড মুছে ফেলা হয়েছে')
     } else {
@@ -124,149 +155,183 @@ const AdminBrands = () => {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">ব্র্যান্ড</h1>
-          <p className="text-gray-500 mt-1">পণ্যের ব্র্যান্ড পরিচালনা করুন</p>
-        </div>
-        <button
-          onClick={openAdd}
-          className="flex items-center gap-2 bg-[#EF4A23] text-white px-4 py-2 rounded-lg hover:bg-[#d63a16]"
-        >
-          <Plus size={18} /> নতুন ব্র্যান্ড
-        </button>
-      </div>
+      <AdminPageHeader
+        icon={Tag}
+        title="ব্র্যান্ড"
+        description="পণ্যের ব্র্যান্ড, লোগো ও ব্র্যান্ড পেজের তথ্য পরিচালনা করুন"
+        actions={
+          <button type="button" onClick={openAdd} className={ADMIN_BTN_PRIMARY}>
+            <Plus size={18} />
+            নতুন ব্র্যান্ড
+          </button>
+        }
+      />
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">লোগো</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম (ইংরেজি)</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">নাম (বাংলা)</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">URL স্লাগ</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {brands.map((brand) => (
-              <tr key={brand.slug}>
-                <td className="px-6 py-4">
-                  {brand.logo ? (
-                    <img src={brand.logo} alt={brand.name} className="h-10 w-10 object-contain" />
-                  ) : (
-                    <div className="h-10 w-10 bg-gray-100 rounded" />
-                  )}
-                </td>
-                <td className="px-6 py-4 font-medium text-gray-900">{brand.name}</td>
-                <td className="px-6 py-4 text-gray-500">{brand.name_bn || '-'}</td>
-                <td className="px-6 py-4 text-gray-500">{brand.slug}</td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-2">
-                    <button onClick={() => handleEdit(brand)} className="text-blue-600 hover:text-blue-800" title="এডিট">
-                      <Edit2 size={18} />
-                    </button>
-                    <button onClick={() => handleDelete(brand.slug)} className="text-red-600 hover:text-red-800" title="মুছুন">
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {brands.length === 0 && (
-          <div className="py-12 text-center">
-            <p className="text-gray-700 font-medium">এখনো কোনো ব্র্যান্ড নেই</p>
-            <p className="mt-1 text-sm text-gray-500">“নতুন ব্র্যান্ড” চেপে প্রথম ব্র্যান্ড তৈরি করুন।</p>
+      <AdminPanel className="overflow-hidden">
+        {brands.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px]">
+              <thead>
+                <tr className={ADMIN_TABLE_HEAD_ROW}>
+                  <th className="px-5 py-3">লোগো</th>
+                  <th className="px-5 py-3">নাম (ইংরেজি)</th>
+                  <th className="px-5 py-3">নাম (বাংলা)</th>
+                  <th className="px-5 py-3">URL স্লাগ</th>
+                  <th className="px-5 py-3 text-right">কাজ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {brands.map((brand) => (
+                  <tr key={brand.slug} className="transition hover:bg-orange-50/30">
+                    <td className="px-5 py-3.5">
+                      {brand.logo ? (
+                        <img
+                          src={brand.logo}
+                          alt={brand.name}
+                          className="h-10 w-10 rounded-lg border border-gray-100 bg-white object-contain p-1"
+                        />
+                      ) : (
+                        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-50 text-gray-400 ring-1 ring-gray-200">
+                          <Tag size={16} />
+                        </div>
+                      )}
+                    </td>
+                    <td className="px-5 py-3.5 font-medium text-gray-900" data-no-i18n>
+                      {brand.name}
+                    </td>
+                    <td className="px-5 py-3.5 text-gray-500" data-no-i18n>
+                      {brand.name_bn || '—'}
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-3.5 font-mono text-xs text-gray-500" data-no-i18n>
+                      {brand.slug}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(brand)}
+                          className={`${ADMIN_ICON_BTN} hover:bg-blue-50 hover:text-blue-700`}
+                          title="এডিট"
+                          aria-label={`${brand.name} এডিট করুন`}
+                        >
+                          <Edit2 size={16} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(brand.slug)}
+                          className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
+                          title="মুছুন"
+                          aria-label={`${brand.name} মুছুন`}
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
+        ) : (
+          <AdminEmptyState
+            icon={Tag}
+            title="এখনো কোনো ব্র্যান্ড নেই"
+            description="“নতুন ব্র্যান্ড” চেপে প্রথম ব্র্যান্ড তৈরি করুন।"
+            action={
+              <button type="button" onClick={openAdd} className={ADMIN_BTN_PRIMARY}>
+                <Plus size={17} />
+                নতুন ব্র্যান্ড
+              </button>
+            }
+          />
         )}
-      </div>
+      </AdminPanel>
 
-      {showModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
-            <h2 className="text-xl font-bold mb-4">{editing ? 'ব্র্যান্ড এডিট' : 'নতুন ব্র্যান্ড'}</h2>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-1">ব্র্যান্ডের নাম (ইংরেজি) *</label>
-                <input
-                  type="text"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  className="w-full px-3 py-2 border rounded"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">ব্র্যান্ডের নাম (বাংলা)</label>
-                <input
-                  type="text"
-                  value={form.name_bn}
-                  onChange={(e) => setForm({ ...form, name_bn: e.target.value })}
-                  className="w-full px-3 py-2 border rounded"
-                  placeholder="বাংলা নাম"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">URL স্লাগ</label>
-                <input
-                  type="text"
-                  value={form.slug}
-                  onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                  className="w-full px-3 py-2 border rounded"
-                  placeholder="নাম থেকে নিজে থেকে তৈরি হবে"
-                />
-                <p className="text-xs text-gray-500 mt-1">/brand/{form.slug || slugify(form.name) || 'brand-name'}</p>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">বিবরণ (ইংরেজি)</label>
-                <textarea
-                  value={form.description}
-                  onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  rows="2"
-                  className="w-full px-3 py-2 border rounded"
-                  placeholder="ব্র্যান্ড পেজে দেখানো সংক্ষিপ্ত পরিচিতি"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">বিবরণ (বাংলা)</label>
-                <textarea
-                  value={form.description_bn}
-                  onChange={(e) => setForm({ ...form, description_bn: e.target.value })}
-                  rows="2"
-                  className="w-full px-3 py-2 border rounded"
-                  placeholder="ব্র্যান্ড পেজে দেখানো সংক্ষিপ্ত বাংলা পরিচিতি"
-                />
-              </div>
-              <ImageUpload
-                label="ব্র্যান্ড লোগো"
-                value={form.logo}
-                onChange={(val) => setForm({ ...form, logo: val })}
-                width={320}
-                height={100}
-                fit="contain"
-              />
-              <div className="flex gap-2">
-                <button type="submit" className="flex-1 bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-                  সেভ করুন
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowModal(false)
-                    setEditing(null)
-                    setForm(emptyForm)
-                  }}
-                  className="flex-1 bg-gray-300 py-2 rounded hover:bg-gray-400"
-                >
-                  বাতিল
-                </button>
-              </div>
-            </form>
+      <AdminModal
+        open={showModal}
+        onClose={closeModal}
+        icon={Tag}
+        title={editing ? 'ব্র্যান্ড এডিট' : 'নতুন ব্র্যান্ড'}
+        subtitle="ইংরেজি ও বাংলা নাম, স্লাগ ও লোগো ঠিক করুন"
+        maxWidth="max-w-lg"
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={closeModal} className={ADMIN_BTN_SECONDARY}>
+              বাতিল
+            </button>
+            <button type="submit" form="brand-form" className={ADMIN_BTN_PRIMARY}>
+              {editing ? 'আপডেট করুন' : 'সেভ করুন'}
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <form id="brand-form" onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>ব্র্যান্ডের নাম (ইংরেজি) *</label>
+            <input
+              type="text"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              className={ADMIN_INPUT_CLASS}
+              required
+            />
+          </div>
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>ব্র্যান্ডের নাম (বাংলা)</label>
+            <input
+              type="text"
+              value={form.name_bn}
+              onChange={(e) => setForm({ ...form, name_bn: e.target.value })}
+              className={ADMIN_INPUT_CLASS}
+              placeholder="বাংলা নাম"
+            />
+          </div>
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>URL স্লাগ</label>
+            <input
+              type="text"
+              value={form.slug}
+              onChange={(e) => setForm({ ...form, slug: e.target.value })}
+              className={`${ADMIN_INPUT_CLASS} ${editing ? 'cursor-not-allowed bg-gray-50 text-gray-500' : ''}`}
+              placeholder="নাম থেকে নিজে থেকে তৈরি হবে"
+              readOnly={Boolean(editing)}
+            />
+            <p className="mt-1 text-xs text-gray-500">
+              {editing
+                ? 'স্লাগ পরে বদলালে পুরোনো ব্র্যান্ড লিংক কাজ করবে না, তাই এডিটে এটি লক থাকে।'
+                : `/brand/${form.slug || slugify(form.name) || 'brand-name'}`}
+            </p>
+          </div>
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>বিবরণ (ইংরেজি)</label>
+            <textarea
+              value={form.description}
+              onChange={(e) => setForm({ ...form, description: e.target.value })}
+              rows={2}
+              className={ADMIN_INPUT_CLASS}
+              placeholder="ব্র্যান্ড পেজে দেখানো সংক্ষিপ্ত পরিচিতি"
+            />
+          </div>
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>বিবরণ (বাংলা)</label>
+            <textarea
+              value={form.description_bn}
+              onChange={(e) => setForm({ ...form, description_bn: e.target.value })}
+              rows={2}
+              className={ADMIN_INPUT_CLASS}
+              placeholder="ব্র্যান্ড পেজে দেখানো সংক্ষিপ্ত বাংলা পরিচিতি"
+            />
+          </div>
+          <ImageUpload
+            label="ব্র্যান্ড লোগো"
+            value={form.logo}
+            onChange={(val) => setForm({ ...form, logo: val })}
+            width={320}
+            height={100}
+            fit="contain"
+          />
+        </form>
+      </AdminModal>
     </div>
   )
 }

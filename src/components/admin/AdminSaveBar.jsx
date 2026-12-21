@@ -35,6 +35,9 @@ const AdminSaveBar = ({ keys, onSave, note, className = '' }) => {
 
   const handleSave = () => {
     const ok = onSave ? onSave() : commitAllStaged()
+    // Pages with form validation can return 'invalid' after showing their own
+    // message; never stack a misleading "storage failed" toast on top of it.
+    if (ok === 'invalid') return
     if (ok !== false) {
       toast.success(isEn ? 'Changes saved' : 'পরিবর্তন সেভ হয়েছে')
     } else {
@@ -58,7 +61,7 @@ const AdminSaveBar = ({ keys, onSave, note, className = '' }) => {
 
   return (
     <div
-      className={`admin-savebar mb-5 flex flex-col gap-3 rounded-xl border px-4 py-3 sm:flex-row sm:items-center sm:justify-between ${
+      className={`admin-savebar mb-5 flex flex-col gap-3 rounded-xl border px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between ${
         dirty ? 'border-amber-300 bg-amber-50' : 'border-green-200 bg-green-50'
       } ${className}`}
     >

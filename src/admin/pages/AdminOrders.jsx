@@ -1,10 +1,34 @@
-import { useState } from 'react'
-import { Eye, Printer, Trash2, RefreshCw, Loader2, CheckCircle2, XCircle } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import {
+  ClipboardList,
+  Eye,
+  Loader2,
+  Printer,
+  RefreshCw,
+  Search,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { printDeliveryInvoice } from '../../utils/invoice'
 import AutoSaveNote from '../../components/admin/AutoSaveNote'
+import {
+  ADMIN_ICON_BTN,
+  AdminEmptyState,
+  AdminModal,
+  AdminPageHeader,
+  AdminPanel,
+} from '../../components/admin/AdminUI'
+import {
+  ORDER_STATUSES,
+  ORDER_STATUS_LABELS,
+  ORDER_STATUS_STYLES,
+  formatTaka,
+  paymentMethodLabel,
+} from '../constants/orderStatus'
 import { forwardOrderToResellerHub } from '../../services/resellerhub'
 
 // Neutral inline placeholder — never a bundled demo photo.
@@ -14,25 +38,13 @@ const IMAGE_PLACEHOLDER =
     '<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><rect width="48" height="48" fill="#f3f4f6"/><path d="M14 32l7-8 5 5 4-4 4 7z" fill="#d1d5db"/><circle cx="18" cy="17" r="3" fill="#d1d5db"/></svg>'
   )
 
-// Stored status values must stay English (they are shared with the storefront
-// and the database). Only the option label is Bengali.
-const statusOptions = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered', 'Cancelled']
-
-const statusLabels = {
-  Pending: 'অপেক্ষমাণ',
-  Confirmed: 'কনফার্মড',
-  Packed: 'প্যাক করা হয়েছে',
-  Shipped: 'শিপড',
-  'Out for Delivery': 'ডেলিভারির পথে',
-  Delivered: 'ডেলিভারি সম্পন্ন',
-  Cancelled: 'বাতিল',
-}
-
 const AdminOrders = () => {
   const { orders, updateOrderStatus, updateOrderDetails, deleteOrder, markSupplierOrder } = useAuth()
   const { settings } = useSettings()
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [forwarding, setForwarding] = useState('')
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('all')
   // Manual discount + note drafts for the order that is open in the modal.
   const [discountDraft, setDiscountDraft] = useState('')
   const [deliveryDraft, setDeliveryDraft] = useState('')
@@ -139,19 +151,7 @@ const AdminOrders = () => {
     }
   }
 
-  // Orders can arrive from older devices, from the cloud or from a migration
-  // with missing optional fields. Never let one partial row blank the page.
-  const paymentLabel = (order) => {
-    const method = order?.paymentMethod
-    if (!method) return '—'
-    return method === 'cod' ? 'ক্যাশ অন ডেলিভারি' : String(method).toUpperCase()
-  }
-
-  const paymentLabelLong = (order) => {
-    const method = order?.paymentMethod
-    if (!method) return '—'
-    return method === 'cod' ? 'ক্যাশ অন ডেলিভারি' : String(method).toUpperCase()
-  }
+  const paymentLabel = (order) => paymentMethodLabel(order?.paymentMethod)
 
   const formatDate = (value) => {
     if (!value) return '—'
@@ -159,160 +159,275 @@ const AdminOrders = () => {
     return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString('en-GB')
   }
 
-  const getStatusColor = (status) => {
-    const colors = {
-      'Pending': 'bg-yellow-100 text-yellow-800',
-      'Confirmed': 'bg-blue-100 text-blue-800',
-      'Packed': 'bg-purple-100 text-purple-800',
-      'Shipped': 'bg-indigo-100 text-indigo-800',
-      'Out for Delivery': 'bg-orange-100 text-orange-800',
-      'Delivered': 'bg-green-100 text-green-800',
-      'Cancelled': 'bg-red-100 text-red-800'
-    }
-    return colors[status] || 'bg-gray-100 text-gray-800'
-  }
+  const filteredOrders = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return orders.filter((order) => {
+      if (statusFilter !== 'all' && order.status !== statusFilter) return false
+      if (!needle) return true
+      return [
+        order.id,
+        order.userName,
+        order.shippingAddress?.fullName,
+        order.shippingAddress?.phone,
+        order.phone,
+        order.userEmail,
+        order.paymentMethod,
+        order.status,
+      ]
+        .filter((value) => value !== undefined && value !== null && value !== '')
+        .some((value) => String(value).toLowerCase().includes(needle))
+    })
+  }, [orders, query, statusFilter])
+
+  const filtersActive = statusFilter !== 'all' || Boolean(query.trim())
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">অর্ডার</h1>
-          <p className="text-gray-500 mt-1">কাস্টমারদের অর্ডার দেখুন ও পরিচালনা করুন</p>
-        </div>
-      </div>
-      <AutoSaveNote className="mb-6">
+      <AdminPageHeader
+        icon={ClipboardList}
+        title="অর্ডার"
+        description="কাস্টমারদের অর্ডার দেখুন, স্ট্যাটাস বদলান ও প্রয়োজন অনুযায়ী ছাড় বা নোট যোগ করুন"
+      />
+      <AutoSaveNote className="mb-5">
         স্ট্যাটাস বদলালেই সাথে সাথে সেভ হয়। অর্ডার মুছে ফেলা আর ফেরানো যায় না; শিপমেন্টের
         আগের অর্ডার মুছলে স্টক নিজে থেকে ফিরে যায়।
       </AutoSaveNote>
 
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-        <table className="w-full">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">অর্ডার আইডি</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাস্টমার</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">মোট</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">সাপ্লায়ার</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">পেমেন্ট</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">স্ট্যাটাস</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">তারিখ</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">কাজ</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {orders.map((order) => (
-              <tr key={order.id}>
-                <td className="px-6 py-4 text-gray-900">#{order.id}</td>
-                <td className="px-6 py-4">
-                  <div>
-                    <p className="text-gray-900">{order.userName || order.shippingAddress?.fullName || 'অতিথি'}</p>
-                    <p className="text-sm text-gray-500">
-                      {order.userEmail || order.shippingAddress?.phone || order.phone || ''}
-                    </p>
-                  </div>
-                </td>
-                <td className="px-6 py-4 text-gray-900">
-                  ৳{order.total ?? 0}
-                  {Number(order.manualDiscount) > 0 && (
-                    <span className="block text-[11px] font-medium text-[#EF4A23]">
-                      −৳{Number(order.manualDiscount).toLocaleString('en-US')} ছাড়
-                    </span>
-                  )}
-                </td>
-                <td className="px-6 py-4">{supplierStatus(order)}</td>
-                <td className="px-6 py-4 text-gray-600">{paymentLabel(order)}</td>
-                <td className="px-6 py-4">
-                  <select
-                    value={order.status}
-                    onChange={(e) => updateOrderStatus(order.id, e.target.value)}
-                    className={`px-2 py-1 rounded text-sm font-medium ${getStatusColor(order.status)}`}
-                  >
-                    {statusOptions.map((status) => (
-                      <option key={status} value={status}>
-                        {statusLabels[status] || status}
-                      </option>
-                    ))}
-                  </select>
-                </td>
-                <td className="px-6 py-4 text-gray-600">{formatDate(order.createdAt)}</td>
-                <td className="px-6 py-4">
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => openOrder(order)}
-                      className="text-blue-600 hover:text-blue-800"
-                      title="অর্ডার দেখুন"
-                    >
-                      <Eye size={18} />
-                    </button>
-                    <button
-                      onClick={() => handlePrintInvoice(order)}
-                      className="text-gray-700 hover:text-gray-900"
-                      title="ইনভয়েস প্রিন্ট করুন"
-                    >
-                      <Printer size={18} />
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (
-                          confirm(
-                            `অর্ডার #${order.id} মুছে ফেলবেন? এটি আর ফেরানো যাবে না। শিপমেন্টের আগের অর্ডারের স্টক নিজে থেকে ফিরে যাবে।`
-                          )
-                        ) {
-                          deleteOrder(order.id)
-                        }
-                      }}
-                      className="text-red-600 hover:text-red-800"
-                      title="অর্ডার মুছুন"
-                    >
-                      <Trash2 size={18} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {orders.length === 0 && (
-          <div className="text-center py-8 text-gray-500">এখনো কোনো অর্ডার নেই</div>
+      <AdminPanel className="overflow-hidden">
+        <div className="flex flex-col gap-3 border-b border-gray-100 p-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative w-full lg:max-w-sm">
+            <Search
+              size={16}
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="অর্ডার নম্বর, নাম বা মোবাইল খুঁজুন…"
+              aria-label="অর্ডার নম্বর, নাম বা মোবাইল খুঁজুন"
+              className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20"
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => setQuery('')}
+                aria-label="সার্চ মুছুন"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={statusFilter}
+              onChange={(event) => setStatusFilter(event.target.value)}
+              aria-label="স্ট্যাটাস অনুযায়ী দেখুন"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20"
+            >
+              <option value="all">সব স্ট্যাটাস</option>
+              {ORDER_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {ORDER_STATUS_LABELS[status]}
+                </option>
+              ))}
+            </select>
+            {filtersActive && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  setStatusFilter('all')
+                }}
+                className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-[#EF4A23] transition hover:bg-orange-50"
+              >
+                সব ফিল্টার মুছুন
+              </button>
+            )}
+            <span className="ml-auto whitespace-nowrap text-xs text-gray-500 sm:ml-1">
+              {orders.length === 0
+                ? 'মোট ০টি অর্ডার'
+                : filtersActive
+                  ? `${filteredOrders.length.toLocaleString('en-US')} / ${orders.length.toLocaleString('en-US')}টি অর্ডার`
+                  : `মোট ${orders.length.toLocaleString('en-US')}টি অর্ডার`}
+            </span>
+          </div>
+        </div>
+
+        {filteredOrders.length > 0 ? (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[980px]">
+              <thead className="bg-gray-50/80">
+                <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+                  <th className="px-5 py-3">অর্ডার আইডি</th>
+                  <th className="px-5 py-3">কাস্টমার</th>
+                  <th className="px-5 py-3">মোট</th>
+                  <th className="px-5 py-3">সাপ্লায়ার</th>
+                  <th className="px-5 py-3">পেমেন্ট</th>
+                  <th className="px-5 py-3">স্ট্যাটাস</th>
+                  <th className="px-5 py-3">তারিখ</th>
+                  <th className="px-5 py-3 text-right">কাজ</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {filteredOrders.map((order) => (
+                  <tr key={order.id} className="transition hover:bg-orange-50/30">
+                    <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">
+                      #{order.id}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div>
+                        <p className="font-medium text-gray-900">
+                          {order.userName || order.shippingAddress?.fullName ? (
+                            <span data-no-i18n>
+                              {order.userName || order.shippingAddress?.fullName}
+                            </span>
+                          ) : (
+                            'অতিথি'
+                          )}
+                        </p>
+                        <p className="mt-0.5 text-sm text-gray-500" data-no-i18n>
+                          {order.shippingAddress?.phone || order.phone || order.userEmail || '—'}
+                        </p>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 font-semibold text-gray-900">
+                      {formatTaka(order.total)}
+                      {Number(order.manualDiscount) > 0 && (
+                        <span className="block text-[11px] font-medium text-[#EF4A23]">
+                          −{formatTaka(order.manualDiscount)} ছাড়
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4">{supplierStatus(order)}</td>
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                      {paymentLabel(order)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <select
+                        value={order.status}
+                        onChange={(e) => updateOrderStatus(order.id, e.target.value)}
+                        aria-label={`অর্ডার #${order.id}-এর স্ট্যাটাস`}
+                        className={`rounded-full px-2.5 py-1 text-xs font-semibold ring-1 transition focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/30 ${
+                          ORDER_STATUS_STYLES[order.status] ||
+                          'bg-gray-50 text-gray-700 ring-gray-200'
+                        }`}
+                      >
+                        {ORDER_STATUSES.map((status) => (
+                          <option key={status} value={status}>
+                            {ORDER_STATUS_LABELS[status] || status}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
+                      {formatDate(order.createdAt)}
+                    </td>
+                    <td className="px-5 py-4">
+                      <div className="flex items-center justify-end gap-1">
+                        <button
+                          onClick={() => openOrder(order)}
+                          className={`${ADMIN_ICON_BTN} text-blue-600 hover:bg-blue-50 hover:text-blue-700`}
+                          title="অর্ডার দেখুন"
+                          aria-label={`অর্ডার #${order.id} দেখুন`}
+                        >
+                          <Eye size={17} />
+                        </button>
+                        <button
+                          onClick={() => handlePrintInvoice(order)}
+                          className={`${ADMIN_ICON_BTN} text-gray-600 hover:text-gray-900`}
+                          title="ইনভয়েস প্রিন্ট করুন"
+                          aria-label={`অর্ডার #${order.id}-এর ইনভয়েস প্রিন্ট করুন`}
+                        >
+                          <Printer size={17} />
+                        </button>
+                        <button
+                          onClick={() => {
+                            if (
+                              confirm(
+                                `অর্ডার #${order.id} মুছে ফেলবেন? এটি আর ফেরানো যাবে না। শিপমেন্টের আগের অর্ডারের স্টক নিজে থেকে ফিরে যাবে।`
+                              )
+                            ) {
+                              deleteOrder(order.id)
+                            }
+                          }}
+                          className={`${ADMIN_ICON_BTN} text-red-600 hover:bg-red-50 hover:text-red-700`}
+                          title="অর্ডার মুছুন"
+                          aria-label={`অর্ডার #${order.id} মুছুন`}
+                        >
+                          <Trash2 size={17} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : orders.length === 0 ? (
+          <AdminEmptyState
+            icon={ShoppingBag}
+            title="এখনো কোনো অর্ডার নেই"
+            description="কাস্টমার অর্ডার করলে সেটি এখানেই দেখা যাবে।"
+          />
+        ) : (
+          <AdminEmptyState
+            icon={Search}
+            title="কোনো অর্ডার মেলেনি"
+            description="অন্য নাম, মোবাইল নম্বর বা স্ট্যাটাস দিয়ে খুঁজে দেখুন।"
+            action={
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('')
+                  setStatusFilter('all')
+                }}
+                className="rounded-lg bg-[#EF4A23] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#d63a16]"
+              >
+                সব ফিল্টার মুছুন
+              </button>
+            }
+          />
         )}
-      </div>
+      </AdminPanel>
 
       {selectedOrder && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6">
-              <div className="flex items-center justify-between gap-3 mb-4">
-                <h2 className="text-xl font-bold text-gray-900">{`অর্ডারের বিস্তারিত - #${selectedOrder.id}`}</h2>
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => handlePrintInvoice(selectedOrder)}
-                    className="flex items-center bg-gray-900 text-white px-3 py-2 rounded-lg text-sm font-medium hover:bg-gray-700 transition"
-                    title="ইনভয়েস প্রিন্ট করুন"
-                  >
-                    <Printer size={16} className="mr-1.5" />
-                    ইনভয়েস প্রিন্ট
-                  </button>
-                  <button onClick={() => setSelectedOrder(null)} className="text-gray-500 hover:text-gray-700" aria-label="বন্ধ করুন">
-                    ✕
-                  </button>
-                </div>
-              </div>
-              <div className="space-y-4">
+        <AdminModal
+          open
+          onClose={() => setSelectedOrder(null)}
+          icon={ClipboardList}
+          title={`অর্ডারের বিস্তারিত - #${selectedOrder.id}`}
+          subtitle={`${paymentLabel(selectedOrder)} · ${formatTaka(selectedOrder.total)}`}
+          maxWidth="max-w-3xl"
+          headerActions={
+            <button
+              type="button"
+              onClick={() => handlePrintInvoice(selectedOrder)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-2.5 py-1.5 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+              title="ইনভয়েস প্রিন্ট করুন"
+            >
+              <Printer size={14} />
+              ইনভয়েস প্রিন্ট
+            </button>
+          }
+        >
+          <div className="space-y-5">
                 <div>
                   <h3 className="font-semibold text-gray-900 mb-2">কাস্টমারের তথ্য</h3>
                   <div className="bg-gray-50 p-3 rounded space-y-1 text-sm">
-                    <p><span className="font-medium">নাম:</span> {selectedOrder.shippingAddress?.fullName || selectedOrder.userName || '—'}</p>
-                    <p><span className="font-medium">মোবাইল:</span> {selectedOrder.shippingAddress?.phone || selectedOrder.phone || '—'}</p>
-                    {selectedOrder.shippingAddress?.division && <p><span className="font-medium">বিভাগ:</span> {selectedOrder.shippingAddress.division}</p>}
-                    {selectedOrder.shippingAddress?.district && <p><span className="font-medium">জেলা:</span> {selectedOrder.shippingAddress.district}</p>}
-                    {selectedOrder.shippingAddress?.upazila && <p><span className="font-medium">থানা/উপজেলা:</span> {selectedOrder.shippingAddress.upazila}</p>}
-                    {!selectedOrder.shippingAddress?.division && selectedOrder.shippingAddress?.city && <p><span className="font-medium">শহর:</span> {selectedOrder.shippingAddress.city}</p>}
-                    <p><span className="font-medium">ঠিকানা:</span> {selectedOrder.shippingAddress?.address || '—'}</p>
+                    <p><span className="font-medium">নাম:</span> <span data-no-i18n>{selectedOrder.shippingAddress?.fullName || selectedOrder.userName || '—'}</span></p>
+                    <p><span className="font-medium">মোবাইল:</span> <span data-no-i18n>{selectedOrder.shippingAddress?.phone || selectedOrder.phone || '—'}</span></p>
+                    {selectedOrder.shippingAddress?.division && <p><span className="font-medium">বিভাগ:</span> <span data-no-i18n>{selectedOrder.shippingAddress.division}</span></p>}
+                    {selectedOrder.shippingAddress?.district && <p><span className="font-medium">জেলা:</span> <span data-no-i18n>{selectedOrder.shippingAddress.district}</span></p>}
+                    {selectedOrder.shippingAddress?.upazila && <p><span className="font-medium">থানা/উপজেলা:</span> <span data-no-i18n>{selectedOrder.shippingAddress.upazila}</span></p>}
+                    {!selectedOrder.shippingAddress?.division && selectedOrder.shippingAddress?.city && <p><span className="font-medium">শহর:</span> <span data-no-i18n>{selectedOrder.shippingAddress.city}</span></p>}
+                    <p><span className="font-medium">ঠিকানা:</span> <span data-no-i18n>{selectedOrder.shippingAddress?.address || '—'}</span></p>
                     {selectedOrder.deliverySlot && (
-                      <p><span className="font-medium">পছন্দের ডেলিভারি সময়:</span> {selectedOrder.deliverySlot}</p>
+                      <p><span className="font-medium">পছন্দের ডেলিভারি সময়:</span> <span data-no-i18n>{selectedOrder.deliverySlot}</span></p>
                     )}
                     {selectedOrder.orderNotes && (
-                      <p><span className="font-medium">নোট:</span> {selectedOrder.orderNotes}</p>
+                      <p><span className="font-medium">নোট:</span> <span className="whitespace-pre-wrap break-words" data-no-i18n>{selectedOrder.orderNotes}</span></p>
                     )}
                   </div>
                 </div>
@@ -330,11 +445,11 @@ const AdminOrders = () => {
                           }}
                         />
                         <div className="flex-1">
-                          <p className="text-gray-900 font-medium">{item.name}</p>
+                          <p className="text-gray-900 font-medium" data-no-i18n>{item.name}</p>
                           <p className="text-sm text-gray-500">
-                            {item.size ? `সাইজ: ${item.size} | ` : ''}
-                            {item.color ? `কালার: ${item.color} | ` : ''}
-                            পরিমাণ: {item.quantity || 1}
+                            {item.size ? <>সাইজ: <span data-no-i18n>{item.size}</span> | </> : ''}
+                            {item.color ? <>কালার: <span data-no-i18n>{item.color}</span> | </> : ''}
+                            পরিমাণ: <span data-no-i18n>{item.quantity || 1}</span>
                           </p>
                         </div>
                         <span className="text-gray-900">
@@ -347,11 +462,11 @@ const AdminOrders = () => {
                 <div>
                   <h3 className="font-semibold text-gray-900 mb-2">পেমেন্টের তথ্য</h3>
                   <div className="bg-gray-50 p-3 rounded space-y-1 text-sm">
-                    <p><span className="font-medium">পেমেন্ট মেথড:</span> {paymentLabelLong(selectedOrder)}</p>
+                    <p><span className="font-medium">পেমেন্ট মেথড:</span> {paymentLabel(selectedOrder)}</p>
                     <p><span className="font-medium">সাবটোটাল:</span> ৳{selectedOrder.subtotal ?? 0}</p>
                     {Number(selectedOrder.discount) > 0 && (
                       <p className="text-emerald-700">
-                        <span className="font-medium">কুপন ছাড়{selectedOrder.couponCode ? ` (${selectedOrder.couponCode})` : ''}:</span>{' '}
+                        <span className="font-medium">কুপন ছাড়{selectedOrder.couponCode ? <> (<span data-no-i18n>{selectedOrder.couponCode}</span>)</> : ''}:</span>{' '}
                         − ৳{Number(selectedOrder.discount).toLocaleString('en-US')}
                       </p>
                     )}
@@ -359,7 +474,7 @@ const AdminOrders = () => {
                       <p className="text-[#EF4A23]">
                         <span className="font-medium">
                           ছাড়
-                          {selectedOrder.manualDiscountReason ? ` (${selectedOrder.manualDiscountReason})` : ''}:
+                          {selectedOrder.manualDiscountReason ? <> (<span data-no-i18n>{selectedOrder.manualDiscountReason}</span>)</> : ''}:
                         </span>{' '}
                         − ৳{Number(selectedOrder.manualDiscount).toLocaleString('en-US')}
                       </p>
@@ -368,8 +483,8 @@ const AdminOrders = () => {
                     <p className="font-bold"><span className="font-medium">মোট:</span> ৳{selectedOrder.total ?? 0}</p>
                     {selectedOrder.paymentMethod !== 'cod' && selectedOrder.paymentDetails && (
                       <>
-                        <p><span className="font-medium">প্রেরকের নম্বর:</span> {selectedOrder.paymentDetails.senderNumber}</p>
-                        <p><span className="font-medium">ট্রানজেকশন আইডি:</span> {selectedOrder.paymentDetails.transactionId}</p>
+                        <p><span className="font-medium">প্রেরকের নম্বর:</span> <span data-no-i18n>{selectedOrder.paymentDetails.senderNumber}</span></p>
+                        <p><span className="font-medium">ট্রানজেকশন আইডি:</span> <span data-no-i18n>{selectedOrder.paymentDetails.transactionId}</span></p>
                       </>
                     )}
                   </div>
@@ -496,9 +611,7 @@ const AdminOrders = () => {
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
+        </AdminModal>
       )}
     </div>
   )

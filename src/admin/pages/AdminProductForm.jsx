@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
-import { ArrowLeft, ExternalLink, X } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Package, X } from 'lucide-react'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import toast from 'react-hot-toast'
+import { AdminPageHeader, ADMIN_INPUT_CLASS } from '../../components/admin/AdminUI'
 import ImageUpload from '../../components/admin/ImageUpload'
 import RichTextEditor from '../../components/admin/RichTextEditor'
 import { getMergedBrands } from '../../utils/mergeBrands'
@@ -275,8 +276,7 @@ const AdminProductForm = () => {
     navigate('/admin/products')
   }
 
-  const fieldClass =
-    'w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-transparent'
+  const fieldClass = ADMIN_INPUT_CLASS
 
   // The admin can always open the exact supplier product page to verify photos,
   // price and description. Customers never receive this link.
@@ -288,25 +288,26 @@ const AdminProductForm = () => {
     : getProductSource(existingProduct)?.url || ''
 
   return (
-    <div className="max-w-6xl mx-auto">
-      <div className="flex items-center gap-4 mb-8">
-        <button
-          onClick={() => navigate('/admin/products')}
-          className="flex items-center gap-2 text-gray-600 hover:text-gray-900 transition"
-        >
-          <ArrowLeft size={20} />
-          <span>ফিরে যান</span>
-        </button>
-        <h1 className="text-3xl font-bold text-gray-900">
-          {isEditMode ? 'পণ্য এডিট' : 'নতুন পণ্য যোগ করুন'}
-        </h1>
-      </div>
+    <div className="mx-auto max-w-6xl">
+      <button
+        type="button"
+        onClick={() => navigate('/admin/products')}
+        className="mb-3 inline-flex items-center gap-1.5 rounded-lg text-sm font-medium text-gray-600 transition hover:text-gray-900"
+      >
+        <ArrowLeft size={17} />
+        <span>ফিরে যান</span>
+      </button>
+      <AdminPageHeader
+        icon={Package}
+        title={isEditMode ? 'পণ্য এডিট' : 'নতুন পণ্য যোগ করুন'}
+        description="ছবি, দাম, স্টক, বিবরণ ও সোর্সের তথ্য ঠিক করুন"
+      />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {/* Left Column - Main Info */}
-          <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
+          <div className="space-y-5 lg:col-span-2">
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
               <h2 className="text-lg font-semibold text-gray-900 mb-4">মৌলিক তথ্য</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -401,8 +402,8 @@ const AdminProductForm = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">ছবি</h2>
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">ছবি</h2>
               <ImageUpload label="" multiple width={800} height={800} onAddMultiple={handleAddImage} />
 
               {formData.images.length > 0 && (
@@ -419,8 +420,9 @@ const AdminProductForm = () => {
                         <button
                           type="button"
                           onClick={() => removeImage(index)}
-                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1.5 opacity-0 group-hover:opacity-100 transition shadow-lg"
+                          className="absolute right-2 top-2 rounded-full bg-red-500 p-1.5 text-white opacity-100 shadow-lg transition hover:bg-red-600 focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                           title="ছবি মুছুন"
+                          aria-label={`ছবি ${index + 1} মুছুন`}
                         >
                           <X size={16} />
                         </button>
@@ -438,9 +440,9 @@ const AdminProductForm = () => {
           </div>
 
           {/* Right Column - Pricing & Details */}
-          <div className="space-y-6">
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">দাম ও স্টক</h2>
+          <div className="space-y-5">
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">দাম ও স্টক</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">বর্তমান দাম (৳) *</label>
@@ -494,8 +496,8 @@ const AdminProductForm = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">সোর্স / সাপ্লায়ার</h2>
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">সোর্স / সাপ্লায়ার</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">সোর্স সাইট</label>
@@ -546,8 +548,8 @@ const AdminProductForm = () => {
               </div>
             </div>
 
-            <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-4">পণ্যের বিবরণ</h2>
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6">
+              <h2 className="mb-4 text-base font-semibold text-gray-900 sm:text-lg">শ্রেণি, ব্র্যান্ড ও ব্যাজ</h2>
               <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">ক্যাটাগরি *</label>
@@ -648,14 +650,14 @@ const AdminProductForm = () => {
               )}
               <button
                 type="submit"
-                className="w-full bg-gradient-to-r from-gray-900 to-gray-800 text-white py-3 rounded-lg hover:from-gray-800 hover:to-gray-700 transition font-medium shadow-md hover:shadow-lg"
+                className="w-full rounded-lg bg-[#EF4A23] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
               >
                 {isEditMode ? 'পণ্য আপডেট করুন' : 'পণ্য যোগ করুন'}
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/admin/products')}
-                className="w-full bg-gray-100 text-gray-900 py-3 rounded-lg hover:bg-gray-200 transition font-medium"
+                className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
               >
                 বাতিল
               </button>

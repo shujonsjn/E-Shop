@@ -17,12 +17,20 @@ import { useProducts } from '../../context/ProductsContext'
 import { fetchTrafficAnalytics } from '../../services/traffic'
 import { getProductSource } from '../../utils/source'
 import { useAdminLang } from '../i18n/AdminLanguage'
+import {
+  ADMIN_BTN_SECONDARY,
+  ADMIN_TABLE_HEAD_ROW,
+  AdminEmptyState,
+  AdminPageHeader,
+  AdminPanel,
+  AdminStatCard,
+} from '../../components/admin/AdminUI'
 
 const RANGES = [
-  { key: 'today', label: 'আজ' },
-  { key: '7d', label: 'গত ৭ দিন' },
-  { key: '30d', label: 'গত ৩০ দিন' },
-  { key: 'all', label: 'সর্বকালীন' },
+  { key: 'today', label: 'আজ', en: 'Today' },
+  { key: '7d', label: 'গত ৭ দিন', en: 'Last 7 days' },
+  { key: '30d', label: 'গত ৩০ দিন', en: 'Last 30 days' },
+  { key: 'all', label: 'সর্বকালীন', en: 'All time' },
 ]
 
 // Every key the traffic service can store, with a Bengali label and the
@@ -92,14 +100,14 @@ const COUNTRY_NAMES = {
 
 const countryName = (code, lang = 'bn') => {
   const key = String(code || '').toUpperCase()
-  if (!key) return 'অজানা'
-  if (COUNTRY_NAMES[key]) return COUNTRY_NAMES[key]
+  if (!key) return lang === 'en' ? 'Unknown' : 'অজানা'
+  if (lang !== 'en' && COUNTRY_NAMES[key]) return COUNTRY_NAMES[key]
   try {
     if (typeof Intl === 'undefined' || typeof Intl.DisplayNames !== 'function') return key
     const display = new Intl.DisplayNames([lang === 'en' ? 'en' : 'bn'], { type: 'region' })
     return display?.format?.(key) || key
   } catch {
-    return key
+    return lang === 'en' ? key : COUNTRY_NAMES[key] || key
   }
 }
 
@@ -113,27 +121,14 @@ const bnNumber = (value) => {
   return number.toLocaleString('en-US')
 }
 
-const dayLabel = (dateKey, short = false) => {
+const dayLabel = (dateKey, short = false, isEn = false) => {
   const date = new Date(`${dateKey}T00:00:00`)
   if (Number.isNaN(date.getTime())) return dateKey
-  return date.toLocaleDateString('en-GB', {
+  return date.toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', {
     day: '2-digit',
     month: short ? 'numeric' : 'short',
   })
 }
-
-const StatCard = ({ label, value, hint, icon, tone }) => (
-  <div className="bg-white rounded-lg shadow p-6">
-    <div className="flex items-center justify-between gap-3">
-      <div className="min-w-0">
-        <p className="text-gray-500 text-sm">{label}</p>
-        <p className={`text-2xl font-bold ${tone}`}>{bnNumber(value)}</p>
-        {hint && <p className="mt-1 text-[11px] text-gray-400">{hint}</p>}
-      </div>
-      <div className={`shrink-0 ${tone}`}>{icon}</div>
-    </div>
-  </div>
-)
 
 const ProductThumb = ({ product }) => {
   const src = product?.images?.[0] || product?.image || ''
@@ -155,7 +150,9 @@ const ProductThumb = ({ product }) => {
 }
 
 const AdminAnalytics = () => {
-  const { lang } = useAdminLang()
+  const { lang, t } = useAdminLang()
+  const isEn = lang === 'en'
+  const tx = (bn, en) => (isEn ? en : bn)
   const { products } = useProducts()
   const [range, setRange] = useState('7d')
   const [data, setData] = useState(null)
@@ -203,138 +200,167 @@ const AdminAnalytics = () => {
   const totalSourceViews = sources.reduce((sum, entry) => sum + entry.views, 0)
   const sourceText =
     data?.source === 'cloud'
-      ? 'লাইভ ডেটা — সব ভিজিটর মিলিয়ে'
-      : 'লোকাল ডেটা — শুধু এই ব্রাউজার থেকে'
+      ? tx('লাইভ ডেটা — সব ভিজিটর মিলিয়ে', 'Live data — all visitors combined')
+      : tx('লোকাল ডেটা — শুধু এই ব্রাউজার থেকে', 'Local data — this browser only')
 
   return (
     <div>
-      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">ট্রাফিক ও ভিজিটর</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            কোন সাইট থেকে ভিজিটর আসছে, কোন দেশ/শহর থেকে, আর কোন পণ্য কতবার দেখা হচ্ছে —
-            অ্যানোনিমাস ডিভাইস কাউন্টার থেকে। কোনো নাম, ফোন, IP বা ঠিকানা সংরক্ষণ করা হয় না।
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-gray-200 bg-white p-1">
-            {RANGES.map((item) => (
-              <button
-                key={item.key}
-                type="button"
-                onClick={() => setRange(item.key)}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                  range === item.key
-                    ? 'bg-gray-900 text-white'
-                    : 'text-gray-600 hover:bg-gray-100'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => load(true)}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-          >
-            {loading ? <Loader2 size={14} className="animate-spin" /> : <RefreshCw size={14} />}
-            রিফ্রেশ
-          </button>
-        </div>
-      </div>
+      <AdminPageHeader
+        icon={Activity}
+        title={tx('ট্রাফিক ও ভিজিটর', 'Traffic & Visitors')}
+        description={tx(
+          'কোন সাইট থেকে ভিজিটর আসছে, কোন দেশ/শহর থেকে, আর কোন পণ্য কতবার দেখা হচ্ছে — অ্যানোনিমাস ডিভাইস কাউন্টার থেকে। কোনো নাম, ফোন, IP বা ঠিকানা সংরক্ষণ করা হয় না।',
+          'See which site visitors come from, which country or city, and which products are viewed how many times — from an anonymous device counter. No name, phone, IP or address is stored.'
+        )}
+        actions={
+          <>
+            <div
+              role="group"
+              aria-label={tx('সময়কাল', 'Date range')}
+              className="inline-flex rounded-lg border border-gray-200 bg-white p-1"
+            >
+              {RANGES.map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  onClick={() => setRange(item.key)}
+                  aria-pressed={range === item.key}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    range === item.key
+                      ? 'bg-[#EF4A23] text-white shadow-sm'
+                      : 'text-gray-600 hover:bg-gray-100'
+                  }`}
+                >
+                  {isEn ? item.en : item.label}
+                </button>
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => load(true)}
+              disabled={loading}
+              className={ADMIN_BTN_SECONDARY}
+            >
+              {loading ? <Loader2 size={15} className="animate-spin" /> : <RefreshCw size={15} />}
+              {tx('রিফ্রেশ', 'Refresh')}
+            </button>
+          </>
+        }
+      />
 
       {error && (
-        <div className="mb-5 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="mb-5 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <p>
-            ক্লাউড ট্রাফিক পড়া যায়নি, তাই শুধু এই ডিভাইসের ডেটা দেখানো হচ্ছে।
-            <span className="ml-1 text-amber-700/80">({error})</span>
+            {tx(
+              'ক্লাউড ট্রাফিক পড়া যায়নি, তাই শুধু এই ডিভাইসের ডেটা দেখানো হচ্ছে।',
+              'Cloud traffic could not be read, so only this device’s data is shown.'
+            )}
+            <span className="ml-1 text-amber-700/80" title={error}>
+              {tx('(বিস্তারিত)', '(details)')}
+            </span>
           </p>
         </div>
       )}
 
       {data?.capped && (
-        <div className="mb-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
-          এই সময়ে অনেক ভিজিট আছে; সর্বশেষ ১২,০০০টি ইভেন্ট থেকে হিসাব করা হয়েছে। ছোট রেঞ্জ বেছে নিলে
-          সম্পূর্ণ সংখ্যা দেখা যাবে।
+        <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          {tx(
+            'এই সময়ে অনেক ভিজিট আছে; সর্বশেষ ১২,০০০টি ইভেন্ট থেকে হিসাব করা হয়েছে। ছোট রেঞ্জ বেছে নিলে সম্পূর্ণ সংখ্যা দেখা যাবে।',
+            'There are many visits in this period; the numbers are calculated from the latest 12,000 events. Choose a shorter range to see the complete count.'
+          )}
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <StatCard
-          label="মোট পেজ ভিজিট"
-          value={data?.siteViews || 0}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          icon={Activity}
+          tone="blue"
+          label={tx('মোট পেজ ভিজিট', 'Total Page Views')}
+          value={bnNumber(data?.siteViews || 0)}
           hint={sourceText}
-          tone="text-blue-600"
-          icon={<Activity size={32} />}
         />
-        <StatCard
-          label="ইউনিক ভিজিটর"
-          value={data?.siteVisitors || 0}
-          hint="প্রতি ডিভাইসে দিনে একবার"
-          tone="text-purple-600"
-          icon={<Users size={32} />}
+        <AdminStatCard
+          icon={Users}
+          tone="purple"
+          label={tx('ইউনিক ভিজিটর', 'Unique Visitors')}
+          value={bnNumber(data?.siteVisitors || 0)}
+          hint={tx('প্রতি ডিভাইসে দিনে একবার', 'Once per device per day')}
         />
-        <StatCard
-          label="পণ্য দেখা"
-          value={data?.productViews || 0}
-          hint="সব পণ্য মিলিয়ে"
-          tone="text-emerald-600"
-          icon={<Eye size={32} />}
+        <AdminStatCard
+          icon={Eye}
+          tone="green"
+          label={tx('পণ্য দেখা', 'Product Views')}
+          value={bnNumber(data?.productViews || 0)}
+          hint={tx('সব পণ্য মিলিয়ে', 'All products combined')}
         />
-        <StatCard
-          label="দেখা হয়েছে এমন পণ্য"
-          value={data?.productsViewed || 0}
-          hint="আলাদা আলাদা পণ্য"
-          tone="text-orange-600"
-          icon={<TrendingUp size={32} />}
+        <AdminStatCard
+          icon={TrendingUp}
+          tone="brand"
+          label={tx('দেখা হয়েছে এমন পণ্য', 'Products Viewed')}
+          value={bnNumber(data?.productsViewed || 0)}
+          hint={tx('আলাদা আলাদা পণ্য', 'Distinct products')}
         />
       </div>
 
-      <div className="mb-6 rounded-lg bg-white shadow">
-        <div className="flex flex-col gap-1 border-b p-6 sm:flex-row sm:items-center sm:justify-between">
+      <AdminPanel className="mb-6 overflow-hidden">
+        <div className="flex flex-col gap-1 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">দৈনিক ভিজিট</h2>
-            <p className="text-xs text-gray-500">
+            <h2 className="text-lg font-semibold text-gray-900">
+              {tx('দৈনিক ভিজিট', 'Daily Visits')}
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500">
               {data?.range === 'today'
-                ? 'আজকের পেজ ভিজিট (বারের উচ্চতা = ভিজিট সংখ্যা)'
+                ? tx('আজকের পেজ ভিজিট (বারের উচ্চতা = ভিজিট সংখ্যা)', 'Today’s page views (bar height = visit count)')
                 : data?.range === 'all'
-                  ? 'সর্বশেষ ১৪ দিনের পেজ ভিজিট; উপরের মোট সংখ্যা সর্বকালের'
-                  : 'প্রতিদিনের পেজ ভিজিট; নিচে তারিখ'}
+                  ? tx('সর্বশেষ ১৪ দিনের পেজ ভিজিট; উপরের মোট সংখ্যা সর্বকালের', 'Page views for the last 14 days; the total above is all-time')
+                  : tx('প্রতিদিনের পেজ ভিজিট; নিচে তারিখ', 'Page views per day; dates below')}
             </p>
           </div>
           <p className="text-xs text-gray-400">
             {data?.generatedAt
-              ? `হালনাগাদ: ${new Date(data.generatedAt).toLocaleString('en-GB')}`
+              ? `${tx('হালনাগাদ:', 'Updated:')} ${new Date(data.generatedAt).toLocaleString(
+                  isEn ? 'en-GB' : 'bn-BD'
+                )}`
               : ''}
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           {loading && !data ? (
             <div className="flex items-center justify-center py-12 text-sm text-gray-500">
-              <Loader2 size={18} className="mr-2 animate-spin" /> ডেটা আসছে…
+              <Loader2 size={18} className="mr-2 animate-spin" /> {tx('ডেটা আসছে…', 'Loading data…')}
             </div>
           ) : hasTraffic ? (
             <div>
-              <div className="flex h-44 items-end gap-1.5">
+              <div className="flex h-48 items-end gap-1.5">
                 {daily.map((day) => {
                   const height = Math.max(2, Math.round((day.views / maxDaily) * 100))
+                  const label = `${dayLabel(day.date, false, isEn)} — ${bnNumber(
+                    day.views
+                  )} ${tx('ভিজিট', 'visits')}, ${bnNumber(day.visitors)} ${tx('ইউনিক', 'unique')}`
                   return (
                     <div
                       key={day.date}
-                      className="group flex h-full flex-1 flex-col justify-end"
-                      title={`${dayLabel(day.date)} — ${bnNumber(day.views)} ভিজিট, ${bnNumber(
-                        day.visitors
-                      )} ইউনিক`}
+                      tabIndex={0}
+                      role="img"
+                      aria-label={label}
+                      title={label}
+                      className="group flex h-full flex-1 flex-col justify-end rounded-t focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40"
                     >
-                      <span className="mb-1 hidden text-center text-[10px] font-medium text-gray-600 group-hover:block">
+                      <span
+                        className={`mb-1 text-center text-[10px] font-medium text-gray-600 ${
+                          daily.length <= 14
+                            ? 'block'
+                            : 'hidden group-hover:block group-focus:block'
+                        }`}
+                      >
                         {bnNumber(day.views)}
                       </span>
                       <div
-                        className={`w-full rounded-t ${
-                          day.views > 0 ? 'bg-blue-500 group-hover:bg-blue-600' : 'bg-gray-200'
+                        className={`w-full rounded-t transition ${
+                          day.views > 0
+                            ? 'bg-[#EF4A23] group-hover:bg-[#d63a16]'
+                            : 'bg-gray-200'
                         }`}
                         style={{ height: `${day.views > 0 ? height : 2}%` }}
                       />
@@ -342,57 +368,61 @@ const AdminAnalytics = () => {
                   )
                 })}
               </div>
-              <div className="mt-2 flex gap-1.5">
+              <div className="mt-2 flex gap-1.5" aria-hidden="true">
                 {daily.map((day, index) => (
                   <span
                     key={`${day.date}-label`}
                     className="flex-1 text-center text-[9px] text-gray-400"
                   >
                     {daily.length <= 14 || index % 5 === 0 || index === daily.length - 1
-                      ? dayLabel(day.date, true)
+                      ? dayLabel(day.date, true, isEn)
                       : ''}
                   </span>
                 ))}
               </div>
             </div>
           ) : (
-            <div className="py-12 text-center">
-              <Activity size={36} className="mx-auto text-gray-300" />
-              <p className="mt-3 text-sm font-medium text-gray-700">
-                এই সময়ে এখনো কোনো ভিজিট রেকর্ড হয়নি
-              </p>
-              <p className="mx-auto mt-1 max-w-md text-xs text-gray-500">
-                স্টোরফ্রন্টে কেউ ঢুকলে বা কোনো পণ্য খুললে এখানে আসল সংখ্যা দেখা যাবে। কোনো নম্বর
-                নিজে থেকে বানানো হয় না।
-              </p>
-            </div>
+            <AdminEmptyState
+              icon={Activity}
+              title={tx('এই সময়ে এখনো কোনো ভিজিট রেকর্ড হয়নি', 'No visits recorded in this period yet')}
+              description={tx(
+                'স্টোরফ্রন্টে কেউ ঢুকলে বা কোনো পণ্য খুললে এখানে আসল সংখ্যা দেখা যাবে। কোনো নম্বর নিজে থেকে বানানো হয় না।',
+                'Once someone visits the storefront or opens a product, real numbers will appear here. No number is invented.'
+              )}
+            />
           )}
         </div>
-      </div>
+      </AdminPanel>
 
-      <div className="mb-6 rounded-lg bg-white shadow">
-        <div className="border-b p-6">
+      <AdminPanel className="mb-6 overflow-hidden">
+        <div className="border-b border-gray-100 p-4 sm:p-5">
           <div className="flex items-center gap-2">
-            <Globe2 size={20} className="text-blue-600" />
-            <h2 className="text-xl font-bold text-gray-900">ট্রাফিক সোর্স</h2>
+            <Globe2 size={19} className="text-[#EF4A23]" />
+            <h2 className="text-lg font-semibold text-gray-900">
+              {tx('ট্রাফিক সোর্স', 'Traffic Sources')}
+            </h2>
           </div>
           <p className="mt-1 text-xs text-gray-500">
-            কোন সাইট বা অ্যাপ থেকে ভিজিটর এসেছে — রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে শনাক্ত
-            করা হয়।
+            {tx(
+              'কোন সাইট বা অ্যাপ থেকে ভিজিটর এসেছে — রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে শনাক্ত করা হয়।',
+              'Which site or app sent the visitor — detected from the referrer, UTM tags and in-app browsers.'
+            )}
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           {sources.length === 0 ? (
-            <div className="py-8 text-center">
-              <Globe2 size={32} className="mx-auto text-gray-300" />
-              <p className="mt-3 text-sm font-medium text-gray-700">
-                {loading ? 'ডেটা আসছে…' : 'এই সময়ে সোর্সের কোনো তথ্য নেই'}
-              </p>
-              <p className="mx-auto mt-1 max-w-md text-xs text-gray-500">
-                নতুন ভিজিট থেকে সোর্স যোগ হবে। পুরোনো ভিজিটগুলো সোর্স ছাড়া রেকর্ড হয়েছিল, তাই সেগুলো
-                “অজানা” হিসেবে দেখাবে।
-              </p>
-            </div>
+            <AdminEmptyState
+              icon={Globe2}
+              title={
+                loading
+                  ? tx('ডেটা আসছে…', 'Loading data…')
+                  : tx('এই সময়ে সোর্সের কোনো তথ্য নেই', 'No source data in this period')
+              }
+              description={tx(
+                'নতুন ভিজিট থেকে সোর্স যোগ হবে। পুরোনো ভিজিটগুলো সোর্স ছাড়া রেকর্ড হয়েছিল, তাই সেগুলো “অজানা” হিসেবে দেখাবে।',
+                'New visits will add sources. Older visits were recorded without a source, so they show as “unknown”.'
+              )}
+            />
           ) : (
             <div className="space-y-4">
               {sources.map((entry) => {
@@ -408,10 +438,15 @@ const AdminAnalytics = () => {
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{ backgroundColor: meta.color }}
                         />
-                        {meta.label}
+                        {t(meta.label)}
                       </span>
-                      <span className="text-xs text-gray-500">
-                        {`${bnNumber(entry.views)} ভিজিট · ${bnNumber(entry.visitors)} ইউনিক · ${percent}%`}
+                      <span
+                        className="text-xs text-gray-500"
+                        data-no-i18n
+                      >
+                        {`${bnNumber(entry.views)} ${tx('ভিজিট', 'visits')} · ${bnNumber(
+                          entry.visitors
+                        )} ${tx('ইউনিক', 'unique')} · ${percent}%`}
                       </span>
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-gray-100">
@@ -426,55 +461,66 @@ const AdminAnalytics = () => {
             </div>
           )}
         </div>
-      </div>
+      </AdminPanel>
 
-      <div className="mb-6 rounded-lg bg-white shadow">
-        <div className="border-b p-6">
+      <AdminPanel className="mb-6 overflow-hidden">
+        <div className="border-b border-gray-100 p-4 sm:p-5">
           <div className="flex items-center gap-2">
-            <MapPin size={20} className="text-emerald-600" />
-            <h2 className="text-xl font-bold text-gray-900">লোকেশন</h2>
+            <MapPin size={19} className="text-emerald-600" />
+            <h2 className="text-lg font-semibold text-gray-900">
+              {tx('লোকেশন', 'Locations')}
+            </h2>
           </div>
           <p className="mt-1 text-xs text-gray-500">
-            দেশ ও শহর অনুযায়ী ভিজিট — CDN-এর IP-ভিত্তিক আনুমানিক লোকেশন, কোনো IP সংরক্ষণ করা হয় না।
+            {tx(
+              'দেশ ও শহর অনুযায়ী ভিজিট — CDN-এর IP-ভিত্তিক আনুমানিক লোকেশন, কোনো IP সংরক্ষণ করা হয় না।',
+              'Visits by country and city — approximate location from the CDN’s IP headers; no IP is stored.'
+            )}
           </p>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           {locations.length === 0 ? (
-            <div className="py-8 text-center">
-              <MapPin size={32} className="mx-auto text-gray-300" />
-              <p className="mt-3 text-sm font-medium text-gray-700">
-                {loading ? 'ডেটা আসছে…' : 'এই সময়ে লোকেশনের কোনো তথ্য নেই'}
-              </p>
-              <p className="mx-auto mt-1 max-w-md text-xs text-gray-500">
-                নতুন ভিজিট থেকে দেশ ও শহর যোগ হবে। লোকালহোস্টে লোকেশন পাওয়া যায় না, তাই সেখানে
-                শুধু সোর্স দেখা যাবে।
-              </p>
-            </div>
+            <AdminEmptyState
+              icon={MapPin}
+              title={
+                loading
+                  ? tx('ডেটা আসছে…', 'Loading data…')
+                  : tx('এই সময়ে লোকেশনের কোনো তথ্য নেই', 'No location data in this period')
+              }
+              description={tx(
+                'নতুন ভিজিট থেকে দেশ ও শহর যোগ হবে। লোকালহোস্টে লোকেশন পাওয়া যায় না, তাই সেখানে শুধু সোর্স দেখা যাবে।',
+                'Country and city will be added from new visits. Location is not available on localhost, so only sources are shown there.'
+              )}
+            />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[480px] text-left text-sm">
                 <thead>
-                  <tr className="border-b text-[11px] uppercase tracking-wide text-gray-500">
-                    <th className="py-2 pr-3 font-semibold">দেশ</th>
-                    <th className="py-2 pr-3 font-semibold">শহর</th>
-                    <th className="py-2 pr-3 text-right font-semibold">ভিজিট</th>
-                    <th className="py-2 text-right font-semibold">ইউনিক</th>
+                  <tr className={`${ADMIN_TABLE_HEAD_ROW} border-b border-gray-100`}>
+                    <th className="px-3 py-2.5">{tx('দেশ', 'Country')}</th>
+                    <th className="px-3 py-2.5">{tx('শহর', 'City')}</th>
+                    <th className="px-3 py-2.5 text-right">{tx('ভিজিট', 'Views')}</th>
+                    <th className="px-3 py-2.5 text-right">{tx('ইউনিক', 'Unique')}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-gray-100">
                   {locations.map((entry) => (
-                    <tr key={entry.key} className="border-b last:border-0 hover:bg-gray-50">
-                      <td className="py-3 pr-3">
-                        <span className="mr-2">{flagEmoji(entry.country)}</span>
+                    <tr key={entry.key} className="hover:bg-orange-50/30">
+                      <td className="px-3 py-3">
+                        <span className="mr-2" aria-hidden="true">
+                          {flagEmoji(entry.country)}
+                        </span>
                         <span className="font-medium text-gray-900">
                           {countryName(entry.country, lang)}
                         </span>
                       </td>
-                      <td className="py-3 pr-3 text-gray-600">{entry.city || '—'}</td>
-                      <td className="py-3 pr-3 text-right font-semibold text-gray-900">
+                      <td className="px-3 py-3 text-gray-600" data-no-i18n>
+                        {entry.city || '—'}
+                      </td>
+                      <td className="px-3 py-3 text-right font-semibold text-gray-900">
                         {bnNumber(entry.views)}
                       </td>
-                      <td className="py-3 text-right text-gray-600">
+                      <td className="px-3 py-3 text-right text-gray-600">
                         {bnNumber(entry.visitors)}
                       </td>
                     </tr>
@@ -484,86 +530,98 @@ const AdminAnalytics = () => {
             </div>
           )}
         </div>
-      </div>
+      </AdminPanel>
 
-      <div className="rounded-lg bg-white shadow">
-        <div className="flex flex-col gap-1 border-b p-6 sm:flex-row sm:items-center sm:justify-between">
+      <AdminPanel className="overflow-hidden">
+        <div className="flex flex-col gap-1 border-b border-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
           <div>
-            <h2 className="text-xl font-bold text-gray-900">সর্বাধিক দেখা পণ্য</h2>
-            <p className="text-xs text-gray-500">
-              ভিজিট সংখ্যা অনুযায়ী সাজানো; সাপ্লায়ার লিংক শুধু এখানেই দেখা যায়।
+            <h2 className="text-lg font-semibold text-gray-900">
+              {tx('সর্বাধিক দেখা পণ্য', 'Most Viewed Products')}
+            </h2>
+            <p className="mt-0.5 text-xs text-gray-500">
+              {tx(
+                'ভিজিট সংখ্যা অনুযায়ী সাজানো; সাপ্লায়ার লিংক শুধু এখানেই দেখা যায়।',
+                'Sorted by view count; supplier links are shown only here.'
+              )}
             </p>
           </div>
           <Link
             to="/admin/products"
-            className="text-xs font-medium text-blue-600 hover:underline"
+            className="text-xs font-medium text-[#EF4A23] hover:underline"
           >
-            সব পণ্য দেখুন →
+            {tx('সব পণ্য দেখুন →', 'View all products →')}
           </Link>
         </div>
-        <div className="p-6">
+        <div className="p-4 sm:p-5">
           {topProducts.length === 0 ? (
-            <p className="py-8 text-center text-sm text-gray-500">
-              {loading ? 'ডেটা আসছে…' : 'কোনো পণ্য দেখার তথ্য এখনো নেই'}
-            </p>
+            <AdminEmptyState
+              icon={Package}
+              title={
+                loading
+                  ? tx('ডেটা আসছে…', 'Loading data…')
+                  : tx('কোনো পণ্য দেখার তথ্য এখনো নেই', 'No product view data yet')
+              }
+            />
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[720px] text-left text-sm">
                 <thead>
-                  <tr className="border-b text-[11px] uppercase tracking-wide text-gray-500">
-                    <th className="py-2 pr-3 font-semibold">#</th>
-                    <th className="py-2 pr-3 font-semibold">পণ্য</th>
-                    <th className="py-2 pr-3 text-right font-semibold">ভিজিট</th>
-                    <th className="py-2 pr-3 text-right font-semibold">ইউনিক</th>
-                    <th className="py-2 pr-3 font-semibold">সোর্স</th>
-                    <th className="py-2 font-semibold">অ্যাকশন</th>
+                  <tr className={`${ADMIN_TABLE_HEAD_ROW} border-b border-gray-100`}>
+                    <th className="px-3 py-2.5">#</th>
+                    <th className="px-3 py-2.5">{tx('পণ্য', 'Product')}</th>
+                    <th className="px-3 py-2.5 text-right">{tx('ভিজিট', 'Views')}</th>
+                    <th className="px-3 py-2.5 text-right">{tx('ইউনিক', 'Unique')}</th>
+                    <th className="px-3 py-2.5">{tx('সোর্স', 'Source')}</th>
+                    <th className="px-3 py-2.5">{tx('অ্যাকশন', 'Action')}</th>
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="divide-y divide-gray-100">
                   {topProducts.map((entry, index) => {
                     const product = entry.product
                     const source = product ? getProductSource(product) : null
                     return (
-                      <tr key={entry.id} className="border-b last:border-0 hover:bg-gray-50">
-                        <td className="py-3 pr-3 text-xs font-bold text-gray-400">
+                      <tr key={entry.id} className="hover:bg-orange-50/30">
+                        <td className="px-3 py-3 text-xs font-bold text-gray-400">
                           {index + 1}
                         </td>
-                        <td className="py-3 pr-3">
+                        <td className="px-3 py-3">
                           <div className="flex items-center gap-3">
                             <ProductThumb product={product} />
                             <div className="min-w-0">
                               {product?.slug ? (
                                 <Link
                                   to={`/products/${product.slug}`}
-                                  className="line-clamp-2 font-medium text-gray-900 hover:text-blue-600"
+                                  className="line-clamp-2 font-medium text-gray-900 hover:text-[#EF4A23]"
                                   title={product.name}
+                                  data-no-i18n
                                 >
                                   {product.name}
                                 </Link>
                               ) : (
-                                <p className="font-medium text-gray-900">
-                                  {product?.name || `পণ্য #${entry.id}`}
+                                <p className="font-medium text-gray-900" data-no-i18n>
+                                  {product?.name || tx(`পণ্য #${entry.id}`, `Product #${entry.id}`)}
                                 </p>
                               )}
                               {product ? (
-                                <p className="mt-0.5 text-xs text-gray-500">
-                                  {`স্টক: ${bnNumber(product.stock)} · দাম: ৳${bnNumber(product.price)}`}
+                                <p className="mt-0.5 text-xs text-gray-500" data-no-i18n>
+                                  {tx('স্টক:', 'Stock:')} {bnNumber(product.stock)} ·{' '}
+                                  {tx('দাম:', 'Price:')} ৳{bnNumber(product.price)}
                                 </p>
                               ) : (
                                 <p className="mt-0.5 text-xs text-amber-600">
-                                  পণ্যটি ক্যাটালগে পাওয়া যায়নি
+                                  {tx('পণ্যটি ক্যাটালগে পাওয়া যায়নি', 'Product not found in catalog')}
                                 </p>
                               )}
                             </div>
                           </div>
                         </td>
-                        <td className="py-3 pr-3 text-right font-semibold text-gray-900">
+                        <td className="px-3 py-3 text-right font-semibold text-gray-900">
                           {bnNumber(entry.views)}
                         </td>
-                        <td className="py-3 pr-3 text-right text-gray-600">
+                        <td className="px-3 py-3 text-right text-gray-600">
                           {bnNumber(entry.visitors)}
                         </td>
-                        <td className="py-3 pr-3">
+                        <td className="px-3 py-3">
                           {source ? (
                             <a
                               href={source.url}
@@ -579,13 +637,13 @@ const AdminAnalytics = () => {
                             <span className="text-xs text-gray-400">—</span>
                           )}
                         </td>
-                        <td className="py-3">
+                        <td className="px-3 py-3">
                           {product ? (
                             <Link
                               to={`/admin/products/edit/${product.id}`}
                               className="rounded-md border border-gray-300 px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-100"
                             >
-                              এডিট
+                              {tx('এডিট', 'Edit')}
                             </Link>
                           ) : (
                             <span className="text-xs text-gray-400">—</span>
@@ -599,16 +657,17 @@ const AdminAnalytics = () => {
             </div>
           )}
         </div>
-      </div>
+      </AdminPanel>
 
-      <div className="mt-6 rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs leading-relaxed text-gray-500">
-        <p className="font-semibold text-gray-700">কীভাবে হিসাব হয়</p>
+      <div className="mt-6 rounded-xl border border-gray-200 bg-gray-50 p-4 text-xs leading-relaxed text-gray-500">
+        <p className="font-semibold text-gray-700">
+          {tx('কীভাবে হিসাব হয়', 'How the numbers are calculated')}
+        </p>
         <p className="mt-1">
-          প্রতিটি ভিজিট একটি অ্যানোনিমাস ডিভাইস আইডি দিয়ে গণনা করা হয়। একই ডিভাইস একই দিনে একবারই
-          “ইউনিক ভিজিটর” হিসেবে গোনা হয়। সোর্স আসে রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে;
-          লোকেশন আসে হোস্টিং CDN-এর IP-ভিত্তিক দেশ/শহর হেডার থেকে — IP কোথাও সংরক্ষণ করা হয় না।
-          প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই ব্রাউজারে জমা হয় যাতে পরীক্ষার
-          ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি এটি প্রথম-পক্ষের কাউন্টার।
+          {tx(
+            'প্রতিটি ভিজিট একটি অ্যানোনিমাস ডিভাইস আইডি দিয়ে গণনা করা হয়। একই ডিভাইস একই দিনে একবারই “ইউনিক ভিজিটর” হিসেবে গোনা হয়। সোর্স আসে রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে; লোকেশন আসে হোস্টিং CDN-এর IP-ভিত্তিক দেশ/শহর হেডার থেকে — IP কোথাও সংরক্ষণ করা হয় না। প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই ব্রাউজারে জমা হয় যাতে পরীক্ষার ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি এটি প্রথম-পক্ষের কাউন্টার।',
+            'Each visit is counted with an anonymous device ID. The same device counts once per day as a “unique visitor”. Sources come from the referrer, UTM tags and in-app browsers; location comes from the hosting CDN’s IP-based country/city headers — the IP is never stored. In production the data is stored in Supabase; on localhost it is stored only in this browser so test visits do not distort real numbers. Alongside Google Analytics, this is a first-party counter.'
+          )}
         </p>
       </div>
     </div>
