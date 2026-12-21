@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { useLocation } from 'react-router-dom'
 import { stageStore, commitStaged, clearStaged } from '../services/store'
 import { isDemoAsset, isRealSocialUrl } from '../utils/media'
 import { defaultFlashSale } from '../utils/flashSale'
@@ -330,58 +329,7 @@ const mergeSavedSettings = (parsed) => {
   return merged
 }
 
-const titleCaseSlug = (slug) =>
-  String(slug || '')
-    .split('-')
-    .filter(Boolean)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-
-// Every page gets its own <title>. Product names are read from the cached
-// catalog so a shared link shows the item name instead of the shop slogan.
-const titleForPath = (settings, pathname) => {
-  const name = settings.siteName || 'Kinile.com'
-  const base = `${name} — Online Shopping in Bangladesh`
-  const path = pathname || '/'
-  const productName = (slug) => {
-    try {
-      const list = JSON.parse(localStorage.getItem('gb_products') || '[]')
-      const product = Array.isArray(list) ? list.find((p) => p.slug === slug) : null
-      return product?.name || ''
-    } catch {
-      return ''
-    }
-  }
-
-  if (path === '/' || path === '') return base
-  if (path.startsWith('/products/')) {
-    const slug = decodeURIComponent(path.split('/')[2] || '')
-    const product = productName(slug)
-    return product ? `${product} | ${name}` : `Product | ${name}`
-  }
-  if (path.startsWith('/collections/')) {
-    return `${titleCaseSlug(path.split('/')[2])} | ${name}`
-  }
-  if (path.startsWith('/brand/')) return `${titleCaseSlug(path.split('/')[2])} | ${name}`
-  if (path.startsWith('/page/')) return `${titleCaseSlug(path.split('/')[2])} | ${name}`
-  if (path.startsWith('/order-success')) return `Order Confirmation | ${name}`
-  if (path.startsWith('/track') || path.startsWith('/order-tracking')) return `Track Order | ${name}`
-  if (path.startsWith('/account') || path.startsWith('/my')) return `My Account | ${name}`
-  if (path.startsWith('/shop')) return `Shop All Products | ${name}`
-  if (path.startsWith('/search')) return `Search | ${name}`
-  if (path.startsWith('/offer-zone')) return `Offer Zone | ${name}`
-  if (path.startsWith('/brands')) return `Brands | ${name}`
-  if (path.startsWith('/cart')) return `Cart | ${name}`
-  if (path.startsWith('/checkout')) return `Checkout | ${name}`
-  if (path.startsWith('/login')) return `Sign In | ${name}`
-  if (path.startsWith('/register')) return `Create Account | ${name}`
-  if (path.startsWith('/forgot-password')) return `Forgot Password | ${name}`
-  if (path.startsWith('/admin')) return `Admin | ${name}`
-  return base
-}
-
 export const SettingsProvider = ({ children }) => {
-  const location = useLocation()
   const [settings, setSettings] = useState(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY)
@@ -404,45 +352,10 @@ export const SettingsProvider = ({ children }) => {
   // from making the page look dirty the moment it opens.
   const persistedRef = useRef(settings)
 
+  // Page titles, descriptions, canonical links and structured data are
+  // handled centrally by <SeoManager /> so every public page gets its own
+  // metadata without touching the staged-save flow below.
   useEffect(() => {
-    document.title = titleForPath(settings, location.pathname)
-  }, [settings.siteName, location.pathname])
-
-  useEffect(() => {
-    if (settings.siteName) {
-      const setMeta = (selector, value) => {
-        const el = document.querySelector(selector)
-        if (el && value) el.setAttribute('content', value)
-      }
-      const description =
-        settings.siteDescription ||
-        'Shop kitchen and home appliances, electronics, lifestyle products and showpieces online in Bangladesh with fast home delivery from ' +
-          `${settings.siteName}.`
-      setMeta('meta[name="description"]', description)
-      setMeta('meta[property="og:title"]', settings.siteName)
-      setMeta('meta[property="og:description"]', description)
-      setMeta('meta[property="og:site_name"]', settings.siteName)
-
-      // Canonical / og:url follow the current page so shared links and search
-      // engines point at the real address instead of a stale demo one.
-      const pageUrl = `${window.location.origin}${window.location.pathname}`
-      const setLink = (rel, href) => {
-        let el = document.head.querySelector(`link[rel="${rel}"]`)
-        if (!el) {
-          el = document.createElement('link')
-          el.setAttribute('rel', rel)
-          document.head.appendChild(el)
-        }
-        el.setAttribute('href', href)
-      }
-      setLink('canonical', pageUrl)
-      setMeta('meta[property="og:url"]', pageUrl)
-      const ogImage =
-        settings.siteLogo && /^https?:/i.test(settings.siteLogo)
-          ? settings.siteLogo
-          : `${window.location.origin}/images/hero/hero-1.jpg`
-      setMeta('meta[property="og:image"]', ogImage)
-    }
     // The first run only reflects data that was just loaded from the cloud;
     // saving it again would race the pre-render pull.
     if (firstRun.current) {

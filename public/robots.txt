@@ -7,7 +7,15 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /account
 Disallow: /my
+Disallow: /my-orders
+Disallow: /wishlist
 Disallow: /order-success
 Disallow: /track
+Disallow: /order-tracking
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /search
+Disallow: /api/
 
 Sitemap: https://kinile.com/sitemap.xml

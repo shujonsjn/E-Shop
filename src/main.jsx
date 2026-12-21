@@ -12,6 +12,7 @@ import { LanguageProvider } from './i18n/LanguageContext.jsx'
 import { SettingsProvider } from './context/SettingsContext.jsx'
 import RemoteSync from './components/RemoteSync.jsx'
 import AnalyticsTracker from './components/AnalyticsTracker.jsx'
+import SeoManager from './components/SeoManager.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { pullStore } from './services/store'
 import { initAnalytics } from './utils/analytics'
@@ -48,6 +49,7 @@ const renderApp = () =>
                       <ReviewProvider>
                         <RemoteSync />
                         <AnalyticsTracker />
+                        <SeoManager />
                         <App />
                         <Toaster
                           position="top-center"
