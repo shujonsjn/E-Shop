@@ -1,0 +1,307 @@
+import crypto from 'node:crypto'
+import {
+  getSupabaseConfig,
+  isCronRequest,
+  readStoreRow,
+  sendJson,
+  writeStoreRow,
+} from '../_lib/resellerhub.js'
+
+// Copies remote product artwork into the shop's own Supabase Storage bucket.
+//
+// ResellerHub's image host started timing out, which left the catalogue with
+// broken thumbnails. This job mirrors each external image once, rewrites the
+// `store` rows to the Storage URL and skips images that are already there, so
+// daily syncs never need to download the same file twice.
+//
+// Runs from the daily Vercel Cron (see vercel.json) and can be triggered on
+// demand with `vercel crons run /api/resellerhub/images`.
+
+const BUCKET = 'media'
+const STORE_KEYS = ['products', 'categories', 'brands', 'settings']
+const IMAGE_KEY_RE = /^(image|images|gallery|logo|siteLogo|icon|thumbnail|photo)$/i
+const DEFAULT_BATCH = 80
+const MAX_BATCH = 120
+const CONCURRENCY = 8
+const IMAGE_PROXY = 'https://images.weserv.nl/'
+
+const fetchWithTimeout = async (url, options = {}, timeoutMs = 20000) => {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    return await fetch(url, { ...options, signal: controller.signal })
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+const isHostedAsset = (value, projectUrl) => {
+  if (typeof value !== 'string') return false
+  const src = value.trim()
+  if (!src) return true
+  if (src.startsWith('data:') || src.startsWith('/')) return true
+  if (src.startsWith(`${projectUrl}/storage/v1/object/public/${BUCKET}/`)) return true
+  return false
+}
+
+const isExternalImage = (value, projectUrl) => {
+  if (typeof value !== 'string') return false
+  const src = value.trim()
+  if (!/^https?:\/\//i.test(src)) return false
+  return !isHostedAsset(src, projectUrl)
+}
+
+const walkImages = (value, visit, key = '') => {
+  if (typeof value === 'string') {
+    if (IMAGE_KEY_RE.test(key)) visit(value)
+    return
+  }
+  if (Array.isArray(value)) {
+    value.forEach((item) => walkImages(item, visit, key))
+    return
+  }
+  if (value && typeof value === 'object') {
+    for (const [childKey, childValue] of Object.entries(value)) {
+      walkImages(childValue, visit, childKey)
+    }
+  }
+}
+
+const collectExternalImages = (rows, projectUrl) => {
+  const urls = new Set()
+  rows.forEach((row) => {
+    walkImages(row.value, (src) => {
+      if (isExternalImage(src, projectUrl)) urls.add(src.trim())
+    })
+  })
+  return [...urls]
+}
+
+const applyImageMap = (value, urlMap, projectUrl) => {
+  let changed = 0
+  const walk = (node, key = '') => {
+    if (typeof node === 'string') {
+      if (!IMAGE_KEY_RE.test(key) || !isExternalImage(node, projectUrl)) return node
+      const replacement = urlMap.get(node.trim())
+      if (!replacement) return node
+      changed += 1
+      return replacement
+    }
+    if (Array.isArray(node)) return node.map((item) => walk(item, key))
+    if (node && typeof node === 'object') {
+      const next = {}
+      for (const [childKey, childValue] of Object.entries(node)) {
+        next[childKey] = walk(childValue, childKey)
+      }
+      return next
+    }
+    return node
+  }
+  return { value: walk(value), changed }
+}
+
+const objectPathFor = (src) => {
+  const hash = crypto.createHash('sha256').update(src).digest('hex').slice(0, 28)
+  return `products/catalog/${hash}.webp`
+}
+
+const objectExists = async (publicUrl) => {
+  try {
+    const response = await fetchWithTimeout(publicUrl, { method: 'HEAD' }, 10000)
+    return response.ok
+  } catch {
+    return false
+  }
+}
+
+const downloadImage = async (src) => {
+  const proxyUrl =
+    `${IMAGE_PROXY}?url=${encodeURIComponent(src)}` +
+    '&w=800&h=800&fit=inside&we&output=webp&q=78'
+  const attempts = [proxyUrl, src]
+  let lastError = ''
+
+  for (const url of attempts) {
+    try {
+      const response = await fetchWithTimeout(
+        url,
+        {
+          headers: {
+            Accept: 'image/webp,image/apng,image/*,*/*;q=0.8',
+            'User-Agent':
+              'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36',
+          },
+        },
+        20000
+      )
+      if (!response.ok) {
+        lastError = `HTTP ${response.status}`
+        continue
+      }
+      const contentType = String(response.headers.get('content-type') || '')
+        .split(';')[0]
+        .trim()
+        .toLowerCase()
+      if (!contentType.startsWith('image/')) {
+        lastError = `unexpected content-type: ${contentType || 'none'}`
+        continue
+      }
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      if (bytes.byteLength < 64) {
+        lastError = 'empty image'
+        continue
+      }
+      return { bytes, contentType }
+    } catch (error) {
+      lastError = error?.name === 'AbortError' ? 'timeout' : error?.message || 'fetch failed'
+    }
+  }
+  throw new Error(lastError || 'download failed')
+}
+
+const uploadImage = async (projectUrl, serviceKey, src) => {
+  const path = objectPathFor(src)
+  const publicUrl = `${projectUrl}/storage/v1/object/public/${BUCKET}/${path}`
+  if (await objectExists(publicUrl)) return { url: publicUrl, reused: true }
+
+  const { bytes, contentType } = await downloadImage(src)
+  const uploadUrl = `${projectUrl}/storage/v1/object/${BUCKET}/${path}`
+  const response = await fetchWithTimeout(
+    uploadUrl,
+    {
+      method: 'POST',
+      headers: {
+        apikey: serviceKey,
+        Authorization: `Bearer ${serviceKey}`,
+        'Content-Type': contentType,
+        'x-upsert': 'true',
+        'cache-control': 'public, max-age=31536000, immutable',
+      },
+      body: bytes,
+    },
+    30000
+  )
+  if (!response.ok) {
+    const text = await response.text().catch(() => '')
+    throw new Error(
+      `storage upload HTTP ${response.status}${text ? `: ${text.slice(0, 140)}` : ''}`
+    )
+  }
+  return { url: publicUrl, reused: false }
+}
+
+export default async function handler(req, res) {
+  if (req.method !== 'GET' && req.method !== 'POST') {
+    return sendJson(res, 405, { ok: false, message: 'Method not allowed' })
+  }
+  if (!isCronRequest(req)) {
+    return sendJson(res, 401, {
+      ok: false,
+      code: 'unauthorized',
+      message: 'Cron secret is required.',
+    })
+  }
+
+  const { url, serviceKey } = getSupabaseConfig()
+  if (!url || !serviceKey) {
+    return sendJson(res, 503, {
+      ok: false,
+      code: 'service_role_missing',
+      message: 'SUPABASE_SERVICE_ROLE_KEY is not set for this deployment.',
+    })
+  }
+  const projectUrl = url.replace(/\/+$/, '')
+
+  const parsedUrl = new URL(req.url || '/', 'https://local')
+  const requested = Number(parsedUrl.searchParams.get('limit') || DEFAULT_BATCH)
+  const batchSize = Math.max(
+    1,
+    Math.min(MAX_BATCH, Number.isFinite(requested) ? Math.floor(requested) : DEFAULT_BATCH)
+  )
+
+  const rows = []
+  for (const key of STORE_KEYS) {
+    const row = await readStoreRow(key, true)
+    if (!row.ok) {
+      return sendJson(res, 502, {
+        ok: false,
+        code: 'supabase_error',
+        message: `Could not read the ${key} row.`,
+      })
+    }
+    if (row.value !== null && row.value !== undefined) {
+      rows.push({ key, value: row.value })
+    }
+  }
+
+  const candidates = collectExternalImages(rows, projectUrl)
+  const batch = candidates.slice(0, batchSize)
+  const urlMap = new Map()
+  const failures = []
+  let reused = 0
+
+  if (batch.length > 0) {
+    let nextIndex = 0
+    const worker = async () => {
+      while (true) {
+        const index = nextIndex
+        nextIndex += 1
+        if (index >= batch.length) return
+        const src = batch[index]
+        try {
+          const result = await uploadImage(projectUrl, serviceKey, src)
+          urlMap.set(src, result.url)
+          if (result.reused) reused += 1
+        } catch (error) {
+          failures.push({
+            url: src,
+            message: String(error?.message || error).slice(0, 180),
+          })
+        }
+      }
+    }
+    await Promise.all(
+      Array.from({ length: Math.min(CONCURRENCY, batch.length) }, () => worker())
+    )
+  }
+
+  let updatedRows = 0
+  let replaced = 0
+  if (urlMap.size > 0) {
+    // Re-read right before saving so an admin save happening during this run
+    // is not overwritten by the earlier snapshot.
+    for (const key of STORE_KEYS) {
+      const current = await readStoreRow(key, true)
+      if (!current.ok || current.value === null || current.value === undefined) continue
+      const mapped = applyImageMap(current.value, urlMap, projectUrl)
+      if (mapped.changed === 0) continue
+      const saved = await writeStoreRow(key, mapped.value)
+      if (!saved.ok) {
+        return sendJson(res, 502, {
+          ok: false,
+          code: 'supabase_write_failed',
+          message: saved.message || `Could not save the ${key} row.`,
+          migrated: urlMap.size,
+          failed: failures.length,
+        })
+      }
+      updatedRows += 1
+      replaced += mapped.changed
+    }
+  }
+
+  const remaining = Math.max(0, candidates.length - urlMap.size)
+  return sendJson(res, 200, {
+    ok: true,
+    total: candidates.length,
+    processed: batch.length,
+    migrated: urlMap.size,
+    reused,
+    replaced,
+    updatedRows,
+    failed: failures.length,
+    failures: failures.slice(0, 5),
+    remaining,
+    at: new Date().toISOString(),
+  })
+}
