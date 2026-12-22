@@ -3,7 +3,7 @@ import toast from 'react-hot-toast'
 import { adminStoreStatus, pullStoreWithStatus, saveStore, setAdminSignedIn } from '../services/store'
 import { useLanguage } from '../i18n/LanguageContext'
 import { normalizePhone, isValidBdPhone } from '../utils/phone'
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 import {
   cancelOrderRemote,
   deleteOrderRemote,
@@ -121,11 +121,12 @@ export const AuthProvider = ({ children }) => {
   // cached "admin" local user is cleared, so the panel cannot be entered with
   // a stale localStorage flag alone.
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
+    if (!isSupabaseConfigured) {
       setAdminSignedIn(true)
-      return
+      return undefined
     }
     let alive = true
+    let subscription = null
 
     const applySession = (session) => {
       if (!alive) return
@@ -150,17 +151,28 @@ export const AuthProvider = ({ children }) => {
       }
     }
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => applySession(data.session))
+    getSupabase()
+      .then((supabase) => {
+        if (!supabase || !alive) return
+        supabase.auth
+          .getSession()
+          .then(({ data }) => applySession(data.session))
+          .catch(() => {})
+        const { data } = supabase.auth.onAuthStateChange((_event, session) =>
+          applySession(session)
+        )
+        subscription = data?.subscription || null
+        if (!alive) {
+          subscription?.unsubscribe()
+          subscription = null
+        }
+      })
       .catch(() => {})
-    const { data: subscription } = supabase.auth.onAuthStateChange((_event, session) =>
-      applySession(session)
-    )
 
     return () => {
       alive = false
-      subscription?.subscription?.unsubscribe()
+      subscription?.unsubscribe()
+      subscription = null
     }
   }, [])
 
@@ -203,8 +215,10 @@ export const AuthProvider = ({ children }) => {
   // The admin panel needs every customer's order, not just the ones placed in
   // this browser. RLS only returns them for an authenticated admin session.
   useEffect(() => {
-    if (!supabase || user?.role !== 'admin') return undefined
+    if (!isSupabaseConfigured || user?.role !== 'admin') return undefined
     let alive = true
+    let channel = null
+    let client = null
 
     const load = async () => {
       const cloud = await fetchOrders()
@@ -220,20 +234,25 @@ export const AuthProvider = ({ children }) => {
 
     load()
 
-    let channel
-    try {
-      channel = supabase
-        .channel('admin-orders')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => load())
-        .subscribe()
-    } catch {
-      channel = null
-    }
+    getSupabase()
+      .then((supabase) => {
+        if (!supabase || !alive) return
+        client = supabase
+        try {
+          channel = supabase
+            .channel('admin-orders')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => load())
+            .subscribe()
+        } catch {
+          channel = null
+        }
+      })
+      .catch(() => {})
 
     return () => {
       alive = false
       try {
-        if (channel) supabase.removeChannel(channel)
+        if (channel && client) client.removeChannel(channel)
       } catch {
         /* ignore */
       }
@@ -496,27 +515,30 @@ export const AuthProvider = ({ children }) => {
     // Email sign-in is only for admin/staff accounts backed by Supabase Auth.
     const normalizedEmail = raw.toLowerCase()
 
-    if (isSupabaseConfigured && supabase) {
+    if (isSupabaseConfigured) {
       try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: normalizedEmail,
-          password,
-        })
-        if (!error && data?.user) {
-          const role = data.user.app_metadata?.role === 'admin' ? 'admin' : 'user'
-          const secureUser = {
-            id: data.user.id,
-            name: data.user.user_metadata?.name || 'Admin',
-            email: data.user.email,
-            role,
-            phone: '',
-            address: '',
+        const supabase = await getSupabase()
+        if (supabase) {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email: normalizedEmail,
+            password,
+          })
+          if (!error && data?.user) {
+            const role = data.user.app_metadata?.role === 'admin' ? 'admin' : 'user'
+            const secureUser = {
+              id: data.user.id,
+              name: data.user.user_metadata?.name || 'Admin',
+              email: data.user.email,
+              role,
+              phone: '',
+              address: '',
+            }
+            setAdminSignedIn(role === 'admin')
+            if (role === 'admin') await refreshAdminStore()
+            setUser(secureUser)
+            toast.success(tr(`Welcome back, ${secureUser.name.split(' ')[0]}`, `স্বাগতম, ${secureUser.name.split(' ')[0]}`))
+            return secureUser
           }
-          setAdminSignedIn(role === 'admin')
-          if (role === 'admin') await refreshAdminStore()
-          setUser(secureUser)
-          toast.success(tr(`Welcome back, ${secureUser.name.split(' ')[0]}`, `স্বাগতম, ${secureUser.name.split(' ')[0]}`))
-          return secureUser
         }
       } catch {
         /* fall through to the local admin check below */
@@ -567,8 +589,10 @@ export const AuthProvider = ({ children }) => {
   }
 
   const logout = () => {
-    if (isSupabaseConfigured && supabase) {
-      supabase.auth.signOut().catch(() => {})
+    if (isSupabaseConfigured) {
+      getSupabase()
+        .then((supabase) => supabase?.auth.signOut())
+        .catch(() => {})
     }
     setAdminSignedIn(false)
     setUser(null)

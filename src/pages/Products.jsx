@@ -19,6 +19,14 @@ import {
 const PAGE_SIZE = 12
 const PAGE_WINDOW = 5
 
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' &&
+  Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
+
+const scrollPageTop = () => {
+  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+}
+
 // A new random order is chosen on every full page load, but stays the same
 // while the visitor moves between /shop pages or opens a product and comes
 // back. Sorting by price/latest/best still overrides this.
@@ -72,7 +80,7 @@ const filterByFlagsBrandsPrice = (list, { flags = [], brands = [], priceMin = ''
 }
 
 const checkClass =
-  'h-4 w-4 rounded border-gray-300 text-brand accent-brand focus:ring-brand'
+  'h-[18px] w-[18px] shrink-0 rounded border-gray-300 text-brand accent-brand focus:ring-brand sm:h-4 sm:w-4'
 
 const FiltersPanel = ({
   selectedFlags,
@@ -93,7 +101,11 @@ const FiltersPanel = ({
     {showHeader && (
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-bold text-ink">{t('shop.filters')}</h2>
-        <button type="button" onClick={onClear} className="text-[11px] font-semibold text-brand hover:underline">
+        <button
+          type="button"
+          onClick={onClear}
+          className="inline-flex min-h-[36px] items-center text-[11px] font-semibold text-brand hover:underline sm:min-h-0"
+        >
           {t('shop.clearAll')}
         </button>
       </div>
@@ -157,7 +169,7 @@ const FiltersPanel = ({
               setPriceMin(String(min))
               setPriceMax(String(max))
             }}
-            className="rounded-full border border-gray-200 px-2.5 py-1 text-[10.5px] font-medium text-ink-muted transition hover:border-brand hover:text-brand"
+            className="inline-flex min-h-[40px] items-center rounded-full border border-gray-200 px-3 py-1.5 text-[11px] font-medium text-ink-muted transition hover:border-brand hover:text-brand sm:min-h-[30px] sm:px-2.5 sm:py-1 sm:text-[10.5px]"
           >
             ৳{min} – ৳{max}
           </button>
@@ -171,7 +183,7 @@ const FiltersPanel = ({
         <ul className="space-y-2">
           {brands.map((brand) => (
             <li key={brand.slug}>
-              <label className="flex min-h-[32px] cursor-pointer items-center gap-2 text-[13px] text-ink-muted hover:text-ink">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-[13px] text-ink-muted hover:text-ink sm:min-h-[34px] sm:gap-2">
                 <input
                   type="checkbox"
                   className={checkClass}
@@ -642,7 +654,7 @@ const Products = () => {
           <div className="no-scrollbar -mx-1 mb-4 flex gap-2 overflow-x-auto px-1 pb-1">
             <Link
               to={`/collections/${category.slug}`}
-              className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[32px] sm:px-3 ${
                 !subSlug
                   ? 'border-brand bg-brand text-white'
                   : 'border-gray-200 bg-white text-ink-muted hover:border-brand hover:text-brand'
@@ -654,7 +666,7 @@ const Products = () => {
               <Link
                 key={child.slug}
                 to={`/collections/${category.slug}/${child.slug}`}
-                className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
+                className={`inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full border px-3.5 py-1.5 text-xs font-semibold transition sm:min-h-[32px] sm:px-3 ${
                   subSlug === child.slug
                     ? 'border-brand bg-brand text-white'
                     : 'border-gray-200 bg-white text-ink-muted hover:border-brand hover:text-brand'
@@ -682,7 +694,7 @@ const Products = () => {
                     type="button"
                     onClick={openFilters}
                     aria-label={t('shop.openFilters')}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-gray-200 px-2.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand lg:hidden"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded border border-gray-200 px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand hover:text-brand lg:hidden"
                   >
                     <SlidersHorizontal size={14} />
                     {t('shop.filters')}
@@ -708,7 +720,7 @@ const Products = () => {
                     value={sort}
                     onChange={(e) => handleSort(e.target.value)}
                     aria-label={t('shop.sortLabel')}
-                    className="min-h-[36px] max-w-[170px] rounded border border-gray-200 bg-white px-1.5 py-1 text-xs font-semibold text-ink outline-none focus:border-brand"
+                    className="min-h-[44px] max-w-[170px] rounded border border-gray-200 bg-white px-2 py-1.5 text-xs font-semibold text-ink outline-none focus:border-brand sm:min-h-[36px]"
                   >
                     <option value="default">{t('shop.sortDefault')}</option>
                     <option value="latest">{t('shop.sortLatest')}</option>
@@ -730,7 +742,7 @@ const Products = () => {
                       type="button"
                       onClick={chip.onRemove}
                       aria-label={`${t('shop.removeFilter')}: ${chip.label}`}
-                      className="inline-flex max-w-full items-center gap-1 rounded-full border border-brand/30 bg-brand-light px-2.5 py-1 text-[11px] font-semibold text-brand-dark transition hover:border-brand"
+                      className="inline-flex min-h-[40px] max-w-full items-center gap-1 rounded-full border border-brand/30 bg-brand-light px-3 py-1.5 text-[11px] font-semibold text-brand-dark transition hover:border-brand sm:min-h-[32px] sm:px-2.5 sm:py-1"
                     >
                       <span className="max-w-[180px] truncate">{chip.label}</span>
                       <X size={12} className="shrink-0" />
@@ -739,7 +751,7 @@ const Products = () => {
                   <button
                     type="button"
                     onClick={clearAllRefinements}
-                    className="ml-auto text-[11px] font-semibold text-ink-muted hover:text-brand"
+                    className="ml-auto inline-flex min-h-[40px] items-center text-[11px] font-semibold text-ink-muted hover:text-brand sm:min-h-[32px]"
                   >
                     {t('shop.clearAll')}
                   </button>
@@ -804,7 +816,7 @@ const Products = () => {
                             <Link
                               key={item.slug}
                               to={`/collections/${item.slug}`}
-                              className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand"
+                              className="inline-flex min-h-[40px] items-center rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand sm:min-h-[32px] sm:px-3"
                             >
                               {tx(item.name, item.name_bn || item.name)}
                             </Link>
@@ -828,8 +840,8 @@ const Products = () => {
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-4">
-                {pageItems.map((product) => (
-                  <ProductCard key={product.id} product={product} />
+                {pageItems.map((product, index) => (
+                  <ProductCard key={product.id} product={product} priority={index < 4} />
                 ))}
               </div>
             )}
@@ -840,10 +852,10 @@ const Products = () => {
                   type="button"
                   onClick={() => {
                     setPage(Math.max(1, safePage - 1))
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    scrollPageTop()
                   }}
                   disabled={safePage === 1}
-                  className="rounded border border-gray-200 px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-40"
+                  className="inline-flex min-h-[40px] items-center rounded border border-gray-200 px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-40 sm:min-h-0"
                 >
                   {t('shop.previous')}
                 </button>
@@ -853,9 +865,9 @@ const Products = () => {
                     type="button"
                     onClick={() => {
                       setPage(number)
-                      window.scrollTo({ top: 0, behavior: 'smooth' })
+                      scrollPageTop()
                     }}
-                    className={`grid h-8 w-8 place-items-center rounded text-xs font-semibold transition ${
+                    className={`grid h-10 w-10 place-items-center rounded text-xs font-semibold transition sm:h-8 sm:w-8 ${
                       number === safePage
                         ? 'bg-brand text-white'
                         : 'border border-gray-200 text-ink-muted hover:border-brand hover:text-brand'
@@ -868,10 +880,10 @@ const Products = () => {
                   type="button"
                   onClick={() => {
                     setPage(Math.min(totalPages, safePage + 1))
-                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                    scrollPageTop()
                   }}
                   disabled={safePage === totalPages}
-                  className="rounded border border-gray-200 px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-40"
+                  className="inline-flex min-h-[40px] items-center rounded border border-gray-200 px-3 py-1.5 text-xs font-semibold text-ink-muted transition hover:border-brand hover:text-brand disabled:opacity-40 sm:min-h-0"
                 >
                   {t('shop.next')}
                 </button>
@@ -909,7 +921,7 @@ const Products = () => {
               <button
                 type="button"
                 onClick={() => setFiltersOpen(false)}
-                className="grid h-9 w-9 place-items-center rounded-full text-ink-muted hover:bg-gray-100"
+                className="grid h-10 w-10 place-items-center rounded-full text-ink-muted hover:bg-gray-100"
                 aria-label={t('common.close')}
               >
                 <X size={18} />

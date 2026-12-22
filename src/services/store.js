@@ -1,4 +1,4 @@
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 
 // Every admin-managed collection lives in one table (`store`) as jsonb so the
 // whole app can sync without a schema change for each new field.
@@ -47,6 +47,7 @@ const storeTable = () => (adminSignedIn ? PRIVATE_TABLE : PUBLIC_TABLE)
 // transient Supabase statement timeout, so a failed request is retried a few
 // times instead of leaving a first-time visitor with an empty page.
 const fetchStoreRow = async (name) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { row: null, error: null }
   let lastError = null
   for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
@@ -227,7 +228,7 @@ export const discardStaged = (names) => {
 }
 
 const pushRow = (name, value) => {
-  if (!supabase) return
+  if (!isSupabaseConfigured) return
   pendingValues.set(name, value)
   if (pushTimers.has(name)) clearTimeout(pushTimers.get(name))
   pushTimers.set(
@@ -239,6 +240,11 @@ const pushRow = (name, value) => {
       if (latest === undefined) return
 
       const run = async () => {
+        const supabase = await getSupabase().catch(() => null)
+        if (!supabase) {
+          lastSynced.delete(name)
+          return
+        }
         const { error } = await supabase
           .from('store')
           .upsert(
@@ -295,7 +301,6 @@ export const saveStore = (name, value) => {
 
 /** Reads one row straight from the cloud without touching the local cache. */
 export const readRemote = async (name) => {
-  if (!supabase) return null
   const { row, error } = await fetchStoreRow(name)
   if (error) return null
   return row && row.value !== undefined ? row.value : null
@@ -308,6 +313,7 @@ export const adminStoreStatus = () => ({
 })
 
 const pullStoreInternal = async () => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) {
     remoteReady = true
     lastPullWasAdmin = false
@@ -424,18 +430,20 @@ export const pullStoreWithStatus = () => runPull()
 
 /** Live updates for other browsers/tabs. Returns an unsubscribe function. */
 export const subscribeStore = (onChange) => {
-  if (!supabase) return () => {}
+  if (!isSupabaseConfigured) return () => {}
   // Only admins can read the base `store` table; guests read the sanitized
   // `store_public` view, which Realtime cannot subscribe to. Opening a table
   // subscription as a guest would just be rejected by RLS, so wait until an
   // admin session exists and tear it down again on sign-out.
   let channel = null
+  let client = null
+  let authSub = null
   let disposed = false
 
   const stop = () => {
-    if (!channel) return
+    if (!channel || !client) return
     try {
-      supabase.removeChannel(channel)
+      client.removeChannel(channel)
     } catch {
       /* ignore */
     }
@@ -443,9 +451,9 @@ export const subscribeStore = (onChange) => {
   }
 
   const start = () => {
-    if (disposed || channel || !adminSignedIn) return
+    if (disposed || channel || !adminSignedIn || !client) return
     try {
-      channel = supabase
+      channel = client
         .channel('store-sync')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'store' }, (payload) => {
           const row = payload.new
@@ -466,30 +474,43 @@ export const subscribeStore = (onChange) => {
     }
   }
 
-  const checkSession = async () => {
+  const connect = async () => {
+    client = await getSupabase().catch(() => null)
+    if (!client || disposed) return
+
     if (!adminSignedIn) {
       try {
-        const { data } = await supabase.auth.getSession()
+        const { data } = await client.auth.getSession()
         adminSignedIn = data?.session?.user?.app_metadata?.role === 'admin'
       } catch {
         adminSignedIn = false
       }
     }
+    if (disposed) return
     if (adminSignedIn) start()
-  }
-  checkSession()
 
-  let authSub = null
-  try {
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
-      adminSignedIn = session?.user?.app_metadata?.role === 'admin'
-      if (adminSignedIn) start()
-      else stop()
-    })
-    authSub = data?.subscription || null
-  } catch {
-    /* ignore */
+    try {
+      const { data } = client.auth.onAuthStateChange((_event, session) => {
+        adminSignedIn = session?.user?.app_metadata?.role === 'admin'
+        if (adminSignedIn) start()
+        else stop()
+      })
+      authSub = data?.subscription || null
+    } catch {
+      /* ignore */
+    }
+
+    if (disposed) {
+      stop()
+      try {
+        authSub?.unsubscribe()
+      } catch {
+        /* ignore */
+      }
+      authSub = null
+    }
   }
+  connect()
 
   return () => {
     disposed = true

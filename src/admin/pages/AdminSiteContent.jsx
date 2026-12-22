@@ -19,7 +19,7 @@ import {
 } from '../../components/admin/AdminUI'
 import { containsDataUrl, migrateDataUrls } from '../../services/media'
 import { getStaged, hasStaged, readLocal, saveStore, stageStore } from '../../services/store'
-import { supabase } from '../../lib/supabase'
+import { getSupabase } from '../../lib/supabase'
 import { buildMessage, DEMO_ORDER } from '../../../shared/whatsapp-message.js'
 
 const WHATSAPP_DEMO_MESSAGE = buildMessage(DEMO_ORDER)
@@ -182,6 +182,7 @@ const AdminSiteContent = () => {
   }
 
   const sendTestWhatsApp = async () => {
+    const supabase = await getSupabase().catch(() => null)
     if (!supabase) {
       toast.error('অ্যাডমিন সেশন পাওয়া যায়নি। আবার লগইন করুন।')
       return

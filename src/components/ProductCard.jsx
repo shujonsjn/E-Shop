@@ -7,7 +7,7 @@ import { getProductSizes, hasProductVariants } from '../utils/variants'
 import { RatingStars, discountPercent, formatTaka } from './ui'
 import SafeImage from './SafeImage'
 
-const ProductCard = ({ product, compact = false }) => {
+const ProductCard = ({ product, compact = false, priority = false }) => {
   const { addToCart } = useCart()
   const { isWishlisted, toggleWishlist } = useWishlist()
   const { tx } = useLanguage()
@@ -20,6 +20,15 @@ const ProductCard = ({ product, compact = false }) => {
   const name = tx(product.name, product.name_bn)
   const hasVariants = hasProductVariants(product)
   const sizes = hasVariants ? getProductSizes(product) : []
+  const inStock = product.stock == null || Number(product.stock) > 0
+  const actionLabel = !inStock
+    ? tx('Out of stock', 'স্টকে নেই')
+    : hasVariants
+      ? tx('Choose size', 'সাইজ বেছে নিন')
+      : tx('Add to Cart', 'কার্টে যোগ করুন')
+  const wishlistLabel = wished
+    ? tx('Remove from wishlist', 'উইশলিস্ট থেকে সরান')
+    : tx('Add to wishlist', 'উইশলিস্টে যোগ করুন')
   const badge = product.badges?.[0]
   const badgeBn = {
     'Best Selling': 'বেস্ট সেলিং',
@@ -47,12 +56,13 @@ const ProductCard = ({ product, compact = false }) => {
       <button
         type="button"
         onClick={() => toggleWishlist(product)}
-        aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
-        className={`absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full border bg-white/95 shadow-sm transition ${
+        aria-label={wishlistLabel}
+        title={wishlistLabel}
+        className={`absolute right-2 top-2 z-10 grid h-10 w-10 place-items-center rounded-full border bg-white/95 shadow-sm transition sm:h-8 sm:w-8 ${
           wished ? 'border-brand text-brand' : 'border-gray-200 text-ink-muted hover:border-brand hover:text-brand'
         }`}
       >
-        <Heart size={15} className={wished ? 'fill-brand' : ''} />
+        <Heart size={16} className={wished ? 'fill-brand' : ''} />
       </button>
 
       <Link to={`/products/${product.slug}`} className="block overflow-hidden bg-white p-3">
@@ -60,7 +70,8 @@ const ProductCard = ({ product, compact = false }) => {
           <SafeImage
             src={product.image}
             alt={name}
-            loading="lazy"
+            priority={priority}
+            loading={priority ? 'eager' : 'lazy'}
             className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
           />
         </div>
@@ -103,12 +114,16 @@ const ProductCard = ({ product, compact = false }) => {
           onClick={() =>
             hasVariants ? navigate(`/products/${product.slug}`) : addToCart(product, 1)
           }
-          className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-brand bg-white py-2 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white sm:text-[13px]"
+          disabled={!inStock}
+          aria-label={
+            hasVariants && inStock
+              ? `${tx('Choose size for', 'সাইজ বেছে নিন')} ${name}`
+              : `${actionLabel}: ${name}`
+          }
+          className="mt-2.5 inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-md border border-brand bg-white px-2 py-2 text-xs font-bold text-brand transition-colors hover:bg-brand hover:text-white disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-50 disabled:text-gray-400 disabled:hover:border-gray-200 disabled:hover:bg-gray-50 disabled:hover:text-gray-400 sm:min-h-[34px] sm:text-[13px]"
         >
           <ShoppingCart size={14} />
-          {hasVariants
-            ? tx('Choose size', 'সাইজ বেছে নিন')
-            : tx('Add to Cart', 'কার্টে যোগ করুন')}
+          {actionLabel}
         </button>
       </div>
     </div>

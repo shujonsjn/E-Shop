@@ -268,7 +268,7 @@ const Navbar = () => {
           <button
             type="button"
             onClick={() => setMenuOpen(true)}
-            className="grid h-9 w-9 place-items-center rounded-md text-ink transition hover:bg-gray-100 lg:hidden"
+            className="grid h-10 w-10 place-items-center rounded-md text-ink transition hover:bg-gray-100 lg:hidden"
             aria-label="Open menu"
           >
             <Menu size={22} />
@@ -375,7 +375,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="grid h-9 w-9 place-items-center rounded-md text-ink-muted transition hover:text-brand md:hidden"
+              className="grid h-10 w-10 place-items-center rounded-md text-ink-muted transition hover:text-brand md:hidden"
               aria-label="Search"
             >
               <Search size={20} />
@@ -383,7 +383,7 @@ const Navbar = () => {
             <button
               type="button"
               onClick={openCart}
-              className="relative flex items-center gap-2 rounded-md px-1.5 py-1 text-ink-muted transition hover:text-brand sm:px-2"
+              className="relative flex min-h-[40px] min-w-[40px] items-center justify-center gap-2 rounded-md px-1.5 py-1 text-ink-muted transition hover:text-brand sm:px-2"
             >
               <span className="sr-only lg:hidden">{t('nav.cart')}</span>
               <span className="relative">

@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { pages as defaultPages, getPage } from '../data/pages'
 import { useProducts } from '../context/ProductsContext'
 import { useReview } from '../context/ReviewContext'
 import { useSettings } from '../context/SettingsContext'
@@ -24,6 +23,121 @@ const PAGES_STORAGE_KEY = 'gb_admin_pages'
 const PUBLIC_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
 const PRIVATE_ROBOTS = 'noindex, nofollow'
 const NAV_ROBOTS = 'noindex, follow'
+
+// Content page copy is a sizeable chunk that only `/page/:slug` routes need,
+// so the storefront shell does not import it eagerly.
+let defaultPagesPromise = null
+const loadDefaultPages = () => {
+  if (!defaultPagesPromise) {
+    defaultPagesPromise = import('../data/pages')
+      .then((module) => ({ pages: module.pages || {}, getPage: module.getPage }))
+      .catch((error) => {
+        defaultPagesPromise = null
+        throw error
+      })
+  }
+  return defaultPagesPromise
+}
+
+const toLines = (value) => (Array.isArray(value) ? value : value == null ? [] : [value])
+const pickLines = (lang, en, bn) => {
+  const primary = toLines(lang === 'bn' ? bn : en)
+  const fallback = toLines(lang === 'bn' ? en : bn)
+  return primary.length ? primary : fallback
+}
+
+const fillPageTokens = (value, settings) => {
+  const charges = Array.isArray(settings.deliveryCharges) ? settings.deliveryCharges : []
+  const chargeInside = charges.find((row) => /inside/i.test(row?.area || ''))?.charge
+  const chargeOutside = charges.find((row) => /outside/i.test(row?.area || ''))?.charge
+  const freeAt = Number(settings.freeDeliveryThreshold || 0)
+  const money = (amount) =>
+    Number.isFinite(Number(amount)) ? `৳${Number(amount)}` : ''
+  return String(value ?? '')
+    .replace(/\{\{site\}\}/g, settings.siteName || '')
+    .replace(/\{\{phone\}\}/g, String(settings.callOrderNumber || settings.sitePhone || ''))
+    .replace(/\{\{address\}\}/g, String(settings.siteAddress || ''))
+    .replace(/\{\{email\}\}/g, settings.siteEmail || '__noemail__')
+    .replace(/\{\{chargeInside\}\}/g, money(chargeInside))
+    .replace(/\{\{chargeOutside\}\}/g, money(chargeOutside))
+    .replace(/\{\{freeAt\}\}/g, freeAt > 0 ? money(freeAt) : '')
+}
+
+const collectPageText = (lines, settings) =>
+  lines
+    .map((line) => fillPageTokens(line, settings))
+    .filter((line) => line && !line.includes('__noemail__'))
+    .map((line) => stripHtml(line))
+    .filter(Boolean)
+    .join(' ')
+
+const buildContactPoint = (settings) => {
+  const telephone = String(settings.callOrderNumber || settings.sitePhone || '').trim()
+  const email = String(settings.siteEmail || '').trim()
+  if (!telephone && !email) return null
+  return {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    ...(telephone ? { telephone } : {}),
+    ...(email ? { email } : {}),
+    areaServed: 'BD',
+    availableLanguage: ['bn', 'en'],
+  }
+}
+
+// Shipping rates come from the same admin-managed delivery charges used at
+// checkout; transit windows follow the published Shipping policy.
+const buildShippingDetails = (settings) => {
+  const rows = Array.isArray(settings.deliveryCharges) ? settings.deliveryCharges : []
+  return rows
+    .map((row) => {
+      const value = Number(row?.charge)
+      if (!Number.isFinite(value) || value < 0) return null
+      const area = String(row?.area || '')
+      const inside = /inside/i.test(area)
+      return {
+        '@type': 'OfferShippingDetails',
+        shippingDestination: {
+          '@type': 'DefinedRegion',
+          addressCountry: 'BD',
+          ...(inside ? { addressRegion: 'Dhaka' } : {}),
+        },
+        shippingRate: {
+          '@type': 'MonetaryAmount',
+          value,
+          currency: 'BDT',
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: {
+            '@type': 'QuantitativeValue',
+            minValue: 0,
+            maxValue: 1,
+            unitCode: 'DAY',
+          },
+          transitTime: {
+            '@type': 'QuantitativeValue',
+            minValue: inside ? 1 : 2,
+            maxValue: inside ? 2 : 4,
+            unitCode: 'DAY',
+          },
+        },
+      }
+    })
+    .filter(Boolean)
+    .slice(0, 4)
+}
+
+// Matches the published Happy Return / Refund policy pages.
+const buildReturnPolicy = (origin) => ({
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: 'BD',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: 7,
+  returnMethod: 'https://schema.org/ReturnByMail',
+  returnFees: 'https://schema.org/ReturnShippingFees',
+  merchantReturnLink: absoluteUrl('/page/happy-return', origin),
+})
 
 const safeSegments = (pathname) =>
   String(pathname || '/')
@@ -170,11 +284,15 @@ const pageDescription = (page, lang) => {
   return body
 }
 
-const resolvePage = (slug) => {
+const resolvePage = (slug, library) => {
+  const cleaned = String(slug || '').replace(/^\/?page\//, '').replace(/\/$/, '')
   const saved = readSavedPages()
-  const savedEntry = saved?.[slug]
+  const savedEntry = saved?.[slug] || saved?.[cleaned]
   if (savedEntry?.hidden) return null
-  return savedEntry || getPage(slug) || (defaultPages?.[slug] ?? null)
+  const fallback = library?.getPage
+    ? library.getPage(cleaned) || library.getPage(slug)
+    : library?.pages?.[cleaned] ?? library?.pages?.[slug] ?? null
+  return savedEntry || fallback || null
 }
 
 const SeoManager = () => {
@@ -183,9 +301,25 @@ const SeoManager = () => {
   const { reviews } = useReview()
   const { settings } = useSettings()
   const { lang } = useLanguage()
+  const [pageLibrary, setPageLibrary] = useState(null)
   // Categories, brands and pages are read from localStorage; re-run the tags
   // when the cloud sync or an admin save replaces them.
   const [syncTick, setSyncTick] = useState(0)
+
+  // Only content-page routes need the bundled page library, so fetch it the
+  // first time one is opened instead of shipping it in the main bundle.
+  useEffect(() => {
+    if (safeSegments(location.pathname)[0] !== 'page' || pageLibrary) return undefined
+    let alive = true
+    loadDefaultPages()
+      .then((library) => {
+        if (alive) setPageLibrary(library)
+      })
+      .catch(() => {})
+    return () => {
+      alive = false
+    }
+  }, [location.pathname, pageLibrary])
 
   useEffect(() => {
     const refresh = () => setSyncTick((tick) => tick + 1)
@@ -239,6 +373,7 @@ const SeoManager = () => {
 
     if (!first) {
       canonicalPath = '/'
+      const contactPoint = buildContactPoint(settings)
       const organization = {
         '@context': 'https://schema.org',
         '@type': 'OnlineStore',
@@ -251,6 +386,7 @@ const SeoManager = () => {
           ? { telephone: String(settings.callOrderNumber || settings.sitePhone) }
           : {}),
         ...(settings.siteEmail ? { email: String(settings.siteEmail) } : {}),
+        ...(contactPoint ? { contactPoint: [contactPoint] } : {}),
         ...(settings.siteAddress
           ? {
               address: {
@@ -416,13 +552,45 @@ const SeoManager = () => {
           ? pickText(lang, category.name, category.name_bn) || titleFromSlug(category.slug)
           : titleFromSlug(product.category || '')
         const productUrl = listPath(canonicalPath)
-        const productReviews = (Array.isArray(reviews) ? reviews : [])
-          .filter((review) => String(review.productId) === String(product.id))
+        const productReviews = (Array.isArray(reviews) ? reviews : []).filter(
+          (review) => String(review.productId) === String(product.id)
+        )
+        const validRatings = productReviews
           .map((review) => Number(review.rating))
           .filter((rating) => Number.isFinite(rating) && rating > 0)
-        const averageRating = productReviews.length
-          ? productReviews.reduce((sum, rating) => sum + rating, 0) / productReviews.length
-          : 0
+        const averageRating = validRatings.length
+          ? validRatings.reduce((sum, rating) => sum + rating, 0) / validRatings.length
+          : Number(product.rating) > 0
+            ? Number(product.rating)
+            : 0
+        const ratingCount =
+          validRatings.length ||
+          (averageRating > 0 ? Math.max(0, Number(product.reviewCount) || 0) : 0)
+        const schemaReviews = productReviews
+          .filter((review) => Number(review.rating) > 0)
+          .slice(0, 5)
+          .map((review) => {
+            const reviewBody = stripHtml(review.comment || '').slice(0, 1000)
+            const created = review.createdAt ? new Date(review.createdAt) : null
+            const datePublished =
+              created && !Number.isNaN(created.getTime()) ? created.toISOString() : ''
+            return {
+              '@type': 'Review',
+              reviewRating: {
+                '@type': 'Rating',
+                ratingValue: Math.max(1, Math.min(5, Number(review.rating))),
+                bestRating: '5',
+                worstRating: '1',
+              },
+              author: {
+                '@type': 'Person',
+                name: String(review.userName || 'Customer').slice(0, 80),
+              },
+              ...(reviewBody ? { reviewBody } : {}),
+              ...(datePublished ? { datePublished } : {}),
+            }
+          })
+        const shippingDetails = buildShippingDetails(settings)
         const schemaDescription = stripHtml(
           pickText(lang, product.description, product.description_bn) ||
             rawDescription ||
@@ -454,13 +622,16 @@ const SeoManager = () => {
                 : 'https://schema.org/OutOfStock',
             itemCondition: 'https://schema.org/NewCondition',
             seller: { '@type': 'OnlineStore', name: siteName },
+            ...(shippingDetails.length > 0 ? { shippingDetails } : {}),
+            hasMerchantReturnPolicy: buildReturnPolicy(origin),
           },
-          ...(productReviews.length > 0
+          ...(schemaReviews.length > 0 ? { review: schemaReviews } : {}),
+          ...(averageRating > 0 && ratingCount > 0
             ? {
                 aggregateRating: {
                   '@type': 'AggregateRating',
                   ratingValue: averageRating.toFixed(1),
-                  reviewCount: productReviews.length,
+                  reviewCount: ratingCount,
                   bestRating: '5',
                   worstRating: '1',
                 },
@@ -540,16 +711,30 @@ const SeoManager = () => {
           (product) =>
             String(product.brand || '').toLowerCase() === String(brand.name || '').toLowerCase()
         )
+        const brandUrl = listPath(canonicalPath)
+        const brandSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'Brand',
+          '@id': `${brandUrl}#brand`,
+          name,
+          url: brandUrl,
+          ...(brandDescription ? { description: brandDescription } : {}),
+          ...(logo ? { logo } : {}),
+        }
         structured = [
-          buildCollectionSchema({
-            origin,
-            siteName,
-            lang,
-            name,
-            description,
-            path: canonicalPath,
-            items,
-          }),
+          brandSchema,
+          {
+            ...buildCollectionSchema({
+              origin,
+              siteName,
+              lang,
+              name,
+              description,
+              path: canonicalPath,
+              items,
+            }),
+            about: { '@id': brandSchema['@id'] },
+          },
           buildBreadcrumbs(
             [
               { name: homeLabel, path: '/' },
@@ -565,7 +750,7 @@ const SeoManager = () => {
       }
     } else if (first === 'page') {
       const slug = segments[1] || ''
-      const page = resolvePage(slug)
+      const page = resolvePage(slug, pageLibrary)
       if (page) {
         const pageTitle =
           pickText(lang, page.title, page.title_bn) || titleFromSlug(slug)
@@ -574,16 +759,53 @@ const SeoManager = () => {
         description = truncateText(
           pageDescription(page, lang) || `${pageTitle} | ${siteName}`
         )
+        const pageUrl = listPath(canonicalPath)
+        const pageSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: pageTitle,
+          description,
+          url: pageUrl,
+          inLanguage: lang === 'bn' ? 'bn-BD' : 'en',
+          isPartOf: { '@type': 'WebSite', name: siteName, url: `${origin}/` },
+        }
+        const pageKey = String(slug || '').replace(/^\/?page\//, '').replace(/\/$/, '')
+        if (pageKey === 'faq') {
+          const questions = (Array.isArray(page.sections) ? page.sections : [])
+            .map((section) => {
+              const question = stripHtml(
+                fillPageTokens(pickText(lang, section.heading, section.heading_bn), settings)
+              )
+              const answer = collectPageText(
+                [
+                  ...pickLines(lang, section.body, section.body_bn),
+                  ...pickLines(lang, section.bullets, section.bullets_bn),
+                ],
+                settings
+              )
+              return question && answer
+                ? {
+                    '@type': 'Question',
+                    name: question,
+                    acceptedAnswer: { '@type': 'Answer', text: answer },
+                  }
+                : null
+            })
+            .filter(Boolean)
+          if (questions.length > 0) {
+            pageSchema['@type'] = 'FAQPage'
+            pageSchema.mainEntity = questions
+          }
+        } else if (pageKey === 'contact-us') {
+          pageSchema['@type'] = 'ContactPage'
+          const contactPoint = buildContactPoint(settings)
+          if (contactPoint) pageSchema.mainEntity = contactPoint
+        } else if (pageKey === 'about-us') {
+          pageSchema['@type'] = 'AboutPage'
+          pageSchema.about = { '@type': 'OnlineStore', name: siteName, url: `${origin}/` }
+        }
         structured = [
-          {
-            '@context': 'https://schema.org',
-            '@type': 'WebPage',
-            name: pageTitle,
-            description,
-            url: listPath(canonicalPath),
-            inLanguage: lang === 'bn' ? 'bn-BD' : 'en',
-            isPartOf: { '@type': 'WebSite', name: siteName, url: `${origin}/` },
-          },
+          pageSchema,
           buildBreadcrumbs(
             [
               { name: homeLabel, path: '/' },
@@ -664,7 +886,7 @@ const SeoManager = () => {
     writeJsonLd(structured)
     // syncTick is intentionally part of the dependencies so a cloud refresh
     // re-reads the saved categories, brands and pages.
-  }, [location.pathname, location.search, settings, products, reviews, lang, syncTick])
+  }, [location.pathname, location.search, settings, products, reviews, lang, syncTick, pageLibrary])
 
   return null
 }

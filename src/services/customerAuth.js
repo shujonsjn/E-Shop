@@ -5,13 +5,17 @@
 // with bcrypt inside Postgres and the OTP RPCs are not callable from the
 // browser at all (service_role only).
 
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 
-export const serverAccountsAvailable = () => Boolean(isSupabaseConfigured && supabase)
+// The account RPCs need the cloud backend; check configuration synchronously
+// so the sign-in screen can still offer local fallback while the SDK loads.
+export const serverAccountsAvailable = () => isSupabaseConfigured
 
 const callRpc = async (name, args) => {
   if (!serverAccountsAvailable()) return { ok: false, code: 'not_configured' }
   try {
+    const supabase = await getSupabase()
+    if (!supabase) return { ok: false, code: 'not_configured' }
     const { data, error } = await supabase.rpc(name, args)
     if (error) {
       const text = `${error.code || ''} ${error.message || ''}`.toLowerCase()

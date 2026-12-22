@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 import { TRAFFIC_MARKER } from './traffic'
 
 // Orders and reviews live in their own Postgres tables (see
@@ -49,6 +49,7 @@ const rowToOrder = (row) => ({
 /* ------------------------------------------------------------------ orders */
 
 export const insertOrder = async (order) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false }
   const { error } = await supabase.from('orders').insert({
     id: order.id,
@@ -83,6 +84,7 @@ export const notifyOrderOnWhatsApp = (order) => {
 
 /** Admin only (RLS). Returns null when the table is missing or not readable. */
 export const fetchOrders = async () => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return null
   const { data, error } = await supabase
     .from('orders')
@@ -97,6 +99,7 @@ export const fetchOrders = async () => {
 }
 
 export const pushOrderUpdate = async (order) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return
   const { error } = await supabase
     .from('orders')
@@ -110,6 +113,7 @@ export const pushOrderUpdate = async (order) => {
 }
 
 export const deleteOrderRemote = async (orderId) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return true
   const { error } = await supabase.from('orders').delete().eq('id', orderId)
   warn('could not delete order', error)
@@ -118,6 +122,7 @@ export const deleteOrderRemote = async (orderId) => {
 
 /** Guest lookup with id + phone. Returns `{ order, error }`. */
 export const trackOrderRemote = async (orderId, phone) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { order: null, error: null }
   const id = Number(String(orderId).replace(/\D/g, ''))
   if (!Number.isFinite(id) || id <= 0) return { order: null, error: null }
@@ -135,6 +140,7 @@ export const trackOrderRemote = async (orderId, phone) => {
 
 /** Guest cancellation with id + phone. Resolves 'cancelled' | 'locked' | 'not_found'. */
 export const cancelOrderRemote = async (orderId, phone) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return 'not_found'
   const id = Number(String(orderId).replace(/\D/g, ''))
   if (!Number.isFinite(id) || id <= 0) return 'not_found'
@@ -152,6 +158,7 @@ export const cancelOrderRemote = async (orderId, phone) => {
 /* ----------------------------------------------------------------- reviews */
 
 export const fetchReviewsRemote = async () => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return null
   const { data, error } = await supabase
     .from('reviews')
@@ -179,6 +186,7 @@ export const fetchReviewsRemote = async () => {
 }
 
 export const insertReviewRemote = async (review) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false }
   const { error } = await supabase.from('reviews').insert({
     id: review.id,
@@ -196,6 +204,7 @@ export const insertReviewRemote = async (review) => {
 }
 
 export const deleteReviewRemote = async (reviewId) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false, error: null }
   // `select` makes PostgREST report the affected rows. Without it a delete that
   // RLS silently blocks still looks successful and the review reappears later.

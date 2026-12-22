@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 import { pullStore, readLocal, readRemote, saveStore } from './store'
 import {
   buildCategoryCatalog,
@@ -13,6 +13,7 @@ const basePath = () => {
 }
 
 const adminToken = async () => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return ''
   try {
     const { data } = await supabase.auth.getSession()

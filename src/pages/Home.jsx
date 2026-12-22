@@ -24,14 +24,14 @@ import { getRecommendations } from '../services/recommendations'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
 
-const ProductRow = ({ title, subtitle, items, href, linkLabel }) => {
+const ProductRow = ({ title, subtitle, items, href, linkLabel, priority = false }) => {
   if (!items.length) return null
   return (
     <section className="container-gb mt-10">
       <SectionHeading title={title} subtitle={subtitle} href={href} linkLabel={linkLabel} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-        {items.map((product) => (
-          <ProductCard key={product.id} product={product} />
+        {items.map((product, index) => (
+          <ProductCard key={product.id} product={product} priority={priority && index < 4} />
         ))}
       </div>
     </section>
@@ -98,6 +98,12 @@ const Home = () => {
   // views, searches and cart activity. A first-time visitor still gets real
   // best-sellers, so the row is never empty or made up.
   const recommendations = useMemo(() => getRecommendations(products, 10), [products])
+
+  // Only the first product row is close enough to the top of the page to
+  // benefit from eager images; later rows keep native lazy loading.
+  const firstProductRowId = homeLayout.find(
+    (section) => section.type === 'productRow' && section.enabled !== false
+  )?.id
 
   // Real customer reviews replace the bundled demo testimonials. Only reviews
   // that actually describe the purchase are shown.
@@ -262,8 +268,12 @@ const Home = () => {
               linkLabel={sectionLinkLabel(section)}
             />
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-              {items.map((product) => (
-                <ProductCard key={product.id} product={product} />
+              {items.map((product, index) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  priority={section.id === firstProductRowId && index < 4}
+                />
               ))}
             </div>
           </section>

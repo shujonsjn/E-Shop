@@ -33,7 +33,7 @@
 // The traffic screen reads these rows back and aggregates them in the browser.
 // A dedicated table/RPC can replace this later without changing the screen.
 
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
+import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 
 export const TRAFFIC_MARKER = '__view__'
 const SITE_KEY = '__site__'
@@ -278,7 +278,7 @@ const isLocalHost = () => {
 }
 
 const canUseCloud = () =>
-  typeof window !== 'undefined' && isSupabaseConfigured && Boolean(supabase)
+  typeof window !== 'undefined' && isSupabaseConfigured
 
 const shouldTrackCloud = () => {
   if (!canUseCloud()) return false
@@ -311,6 +311,8 @@ const firstOnce = (kind, id) => {
 const insertViewRow = async (row) => {
   if (!shouldTrackCloud()) return
   try {
+    const supabase = await getSupabase().catch(() => null)
+    if (!supabase) return
     const { error } = await supabase.from('reviews').insert(row)
     if (error && error.code !== '23505' && !warnOnce) {
       warnOnce = true
@@ -585,6 +587,7 @@ const buildResult = ({ dailyMap, productsMap, sourcesMap, locationsMap, siteView
 }
 
 const fetchViewRows = async (start, end) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { rows: [], capped: false, error: null }
   const rows = []
   let from = 0

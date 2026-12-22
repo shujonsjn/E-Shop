@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 
 // Base64 images inside `settings` / `products` made the store rows huge
 // (settings alone was ~700 KB) and could fill localStorage on phones. This
@@ -39,8 +39,10 @@ const dataUrlToBlob = (dataUrl) => {
 }
 
 export const uploadDataUrl = async (dataUrl, prefix = 'media') => {
-  if (!supabase || !isDataUrl(dataUrl)) return null
+  if (!isDataUrl(dataUrl)) return null
   try {
+    const supabase = await getSupabase()
+    if (!supabase) return null
     const { blob, mime } = dataUrlToBlob(dataUrl)
     const ext = EXTENSIONS[mime.toLowerCase()] || 'jpg'
     const path = `${prefix}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`

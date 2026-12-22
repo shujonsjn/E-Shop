@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { getSupabase } from '../lib/supabase'
 
 // Footer newsletter signup. Rows live in public.newsletter_subscribers (see
 // supabase/newsletter.sql). Guests may only insert; the admin panel reads and
@@ -18,6 +18,7 @@ export const subscribeNewsletter = async (email, source = 'footer') => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
     return { ok: false, reason: 'invalid' }
   }
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false, reason: 'offline' }
   const { error } = await supabase.from(TABLE).insert({ email: normalized, source })
   if (!error) return { ok: true }
@@ -28,6 +29,7 @@ export const subscribeNewsletter = async (email, source = 'footer') => {
 }
 
 export const fetchNewsletterSubscribers = async () => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false, rows: [] }
   const { data, error } = await supabase
     .from(TABLE)
@@ -42,6 +44,7 @@ export const fetchNewsletterSubscribers = async () => {
 }
 
 export const deleteNewsletterSubscriber = async (id) => {
+  const supabase = await getSupabase().catch(() => null)
   if (!supabase) return { ok: false }
   const { error } = await supabase.from(TABLE).delete().eq('id', id)
   if (error) {
