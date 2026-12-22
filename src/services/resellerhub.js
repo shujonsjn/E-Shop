@@ -171,18 +171,35 @@ export const RESELLERHUB_AUTO_INTERVAL_MS = 20 * 60 * 1000
 
 // One run at a time inside this tab. The localStorage timestamp below is the
 // cross-tab guard: whichever tab starts first records the attempt, the others
-// skip until the next 20-minute window.
+// skip until the next 20-minute window. A memory fallback keeps the guard
+// working when localStorage is full or blocked (otherwise every 60-second
+// tick would run a full supplier sync).
 let backgroundSyncRunning = false
+let lastAttemptMemory = 0
+
+const parseAttemptTime = (raw) => {
+  if (raw === null || raw === undefined || raw === '') return 0
+  const numeric = Number(raw)
+  if (Number.isFinite(numeric) && numeric > 0) return numeric
+  const parsed = Date.parse(String(raw))
+  return Number.isFinite(parsed) ? parsed : 0
+}
 
 /** True when the auto-sync switch is on and the last attempt is 20+ min old. */
 export const resellerHubAutoSyncDue = (now = Date.now()) => {
   try {
     if (localStorage.getItem(resellerHubAutoSyncKey) === 'off') return false
-    const lastAttempt = Number(localStorage.getItem(resellerHubLastAttemptKey) || 0)
-    return !lastAttempt || now - lastAttempt >= RESELLERHUB_AUTO_INTERVAL_MS
   } catch {
-    return false
+    /* localStorage unavailable; fall back to the in-memory guard */
   }
+  let stored = 0
+  try {
+    stored = parseAttemptTime(localStorage.getItem(resellerHubLastAttemptKey))
+  } catch {
+    stored = 0
+  }
+  const lastAttempt = Math.max(stored, lastAttemptMemory)
+  return !lastAttempt || now - lastAttempt >= RESELLERHUB_AUTO_INTERVAL_MS
 }
 
 /**
@@ -199,10 +216,11 @@ export const runResellerHubAutoSync = async ({ force = false } = {}) => {
   if (!force && !resellerHubAutoSyncDue()) return { ok: false, skipped: 'not_due' }
   backgroundSyncRunning = true
   const attemptStamp = () => {
+    lastAttemptMemory = Date.now()
     try {
-      localStorage.setItem(resellerHubLastAttemptKey, new Date().toISOString())
+      localStorage.setItem(resellerHubLastAttemptKey, new Date(lastAttemptMemory).toISOString())
     } catch {
-      /* private mode */
+      /* private mode or storage full */
     }
   }
   attemptStamp()
@@ -252,11 +270,12 @@ export const runResellerHubAutoSync = async ({ force = false } = {}) => {
     saveStore('products', merged.products)
 
     const now = new Date().toISOString()
+    lastAttemptMemory = Date.parse(now) || Date.now()
     try {
       localStorage.setItem(resellerHubLastSyncKey, now)
       localStorage.setItem(resellerHubLastAttemptKey, now)
     } catch {
-      /* private mode */
+      /* private mode or storage full */
     }
     window.dispatchEvent(new CustomEvent('gb:remote', { detail: ['categories', 'products'] }))
     window.dispatchEvent(

@@ -212,7 +212,7 @@ export const readStoreRow = async (name, service = false) => {
   if (!url || !key) return { ok: false, value: null }
   try {
     const response = await fetchWithTimeout(
-      `${url}/rest/v1/store?key=eq.${encodeURIComponent(name)}&select=value`,
+      `${url}/rest/v1/store?key=eq.${encodeURIComponent(name)}&select=value,updated_at`,
       {
         headers: {
           apikey: key,
@@ -220,11 +220,79 @@ export const readStoreRow = async (name, service = false) => {
         },
       }
     )
-    if (!response.ok) return { ok: false, value: null }
+    if (!response.ok) {
+      const text = await response.text().catch(() => '')
+      return {
+        ok: false,
+        code: 'supabase_error',
+        status: response.status,
+        message: redact(text) || `HTTP ${response.status}`,
+        value: null,
+        updatedAt: null,
+      }
+    }
     const rows = await response.json()
-    return { ok: true, value: rows?.[0]?.value ?? null }
-  } catch {
-    return { ok: false, value: null }
+    return {
+      ok: true,
+      value: rows?.[0]?.value ?? null,
+      updatedAt: rows?.[0]?.updated_at ?? null,
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: redact(error?.message || error),
+      value: null,
+      updatedAt: null,
+    }
+  }
+}
+
+// Update a row only if nobody else has written it since it was read. The
+// image migration uses this so two overlapping invocations, or an admin save
+// landing mid-run, cannot overwrite each other's changes.
+export const writeStoreRowIfUnchanged = async (name, value, expectedUpdatedAt) => {
+  const { url, serviceKey } = getSupabaseConfig()
+  if (!url || !serviceKey) {
+    return { ok: false, code: 'service_role_missing', message: 'Service role is not set.' }
+  }
+  if (!expectedUpdatedAt) {
+    return { ok: false, code: 'missing_version', message: 'Row version is unknown.' }
+  }
+  try {
+    const response = await fetchWithTimeout(
+      `${url}/rest/v1/store?key=eq.${encodeURIComponent(name)}&updated_at=eq.${encodeURIComponent(expectedUpdatedAt)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          apikey: serviceKey,
+          Authorization: `Bearer ${serviceKey}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation',
+        },
+        body: JSON.stringify({ value }),
+      }
+    )
+    if (!response.ok) {
+      const text = await response.text().catch(() => '')
+      return {
+        ok: false,
+        code: 'supabase_error',
+        status: response.status,
+        message: redact(text) || `HTTP ${response.status}`,
+      }
+    }
+    const rows = await response.json().catch(() => null)
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return { ok: false, code: 'conflict', message: 'Row changed while saving.' }
+    }
+    return { ok: true, updatedAt: rows[0]?.updated_at ?? null }
+  } catch (error) {
+    return {
+      ok: false,
+      code: 'network_error',
+      message: redact(error?.message || error),
+    }
   }
 }
 

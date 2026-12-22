@@ -294,25 +294,25 @@ export function mergeFeedProducts(currentProducts, rawProducts, options = {}) {
 
     if (existing) {
       const previousImages = Array.isArray(existing.images) ? existing.images : []
-      const previousHosted =
-        previousImages.length > 0 &&
-        previousImages.every(
-          (src) =>
-            typeof src === 'string' &&
-            (src.startsWith('data:') ||
-              src.startsWith('/') ||
-              src.includes('/storage/v1/object/public/'))
-        )
-      // Once the catalogue artwork has been copied to our own Storage bucket,
-      // a later supplier feed must not swap it back to hotlinked URLs. New
-      // supplier photos are still appended and the image job copies them.
+      const isHosted = (src) =>
+        typeof src === 'string' &&
+        (src.startsWith('data:') ||
+          src.startsWith('/') ||
+          src.includes('/storage/v1/object/public/'))
+      const previousHosted = previousImages.some(isHosted)
+      // Once any catalogue artwork lives in our own Storage bucket, a later
+      // supplier feed must not swap it back to hotlinked URLs. New supplier
+      // photos are still appended and the image job copies them.
       let images =
         raw.images.length > previousImages.length ? raw.images : existing.images || []
-      if (previousHosted && raw.images.length > previousImages.length) {
-        images = [
-          ...previousImages,
-          ...raw.images.slice(previousImages.length).filter((src) => !previousImages.includes(src)),
-        ]
+      if (previousHosted) {
+        images =
+          raw.images.length > previousImages.length
+            ? [
+                ...previousImages,
+                ...raw.images.filter((src) => !previousImages.includes(src)),
+              ]
+            : previousImages
       }
       // Products first imported from the bare API feed have no section, so
       // they were parked under a "General" child. A later import that does

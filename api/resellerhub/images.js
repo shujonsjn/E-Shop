@@ -5,6 +5,7 @@ import {
   readStoreRow,
   sendJson,
   writeStoreRow,
+  writeStoreRowIfUnchanged,
 } from '../_lib/resellerhub.js'
 
 // Copies remote product artwork into the shop's own Supabase Storage bucket.
@@ -223,11 +224,14 @@ export default async function handler(req, res) {
   for (const key of STORE_KEYS) {
     const row = await readStoreRow(key, true)
     if (!row.ok) {
-      return sendJson(res, 502, {
+      console.error('[resellerhub-images] read failed', key, row.status || '', row.code || '', row.message || '')
+      const failure = {
         ok: false,
         code: 'supabase_error',
         message: `Could not read the ${key} row.`,
-      })
+      }
+      console.log('[resellerhub-images]', JSON.stringify(failure))
+      return sendJson(res, 502, failure)
     }
     if (row.value !== null && row.value !== undefined) {
       rows.push({ key, value: row.value })
@@ -268,30 +272,78 @@ export default async function handler(req, res) {
   let updatedRows = 0
   let replaced = 0
   if (urlMap.size > 0) {
-    // Re-read right before saving so an admin save happening during this run
-    // is not overwritten by the earlier snapshot.
+    // Re-read right before saving and write only if the row has not changed
+    // since that read. A concurrent invocation or admin save therefore cannot
+    // lose the other side's updates; on a conflict we retry with fresh data.
     for (const key of STORE_KEYS) {
-      const current = await readStoreRow(key, true)
-      if (!current.ok || current.value === null || current.value === undefined) continue
-      const mapped = applyImageMap(current.value, urlMap, projectUrl)
-      if (mapped.changed === 0) continue
-      const saved = await writeStoreRow(key, mapped.value)
-      if (!saved.ok) {
-        return sendJson(res, 502, {
+      let savedRow = false
+      let lastError = null
+      for (let attempt = 0; attempt < 12 && !savedRow; attempt += 1) {
+        const current = await readStoreRow(key, true)
+        if (!current.ok) {
+          lastError = current
+          break
+        }
+        if (current.value === null || current.value === undefined) {
+          savedRow = true
+          break
+        }
+        const mapped = applyImageMap(current.value, urlMap, projectUrl)
+        if (mapped.changed === 0) {
+          savedRow = true
+          break
+        }
+        const saved = current.updatedAt
+          ? await writeStoreRowIfUnchanged(key, mapped.value, current.updatedAt)
+          : await writeStoreRow(key, mapped.value)
+        if (saved.ok) {
+          updatedRows += 1
+          replaced += mapped.changed
+          savedRow = true
+          break
+        }
+        lastError = saved
+        if (saved.code !== 'conflict') break
+        await new Promise((resolve) => setTimeout(resolve, 250))
+      }
+      if (!savedRow) {
+        console.error(
+          '[resellerhub-images] write failed',
+          key,
+          lastError?.status || '',
+          lastError?.code || '',
+          lastError?.message || ''
+        )
+        const failure = {
           ok: false,
           code: 'supabase_write_failed',
-          message: saved.message || `Could not save the ${key} row.`,
+          message: lastError?.message || `Could not save the ${key} row.`,
           migrated: urlMap.size,
           failed: failures.length,
-        })
+          updatedRows,
+          replaced,
+        }
+        console.log('[resellerhub-images]', JSON.stringify(failure))
+        return sendJson(res, 502, failure)
       }
-      updatedRows += 1
-      replaced += mapped.changed
     }
   }
 
-  const remaining = Math.max(0, candidates.length - urlMap.size)
-  return sendJson(res, 200, {
+  // Count what is still external after the save so callers can tell whether
+  // the migration has finished without another slow public read.
+  let remaining = null
+  let freshRows = []
+  for (const key of STORE_KEYS) {
+    const row = await readStoreRow(key, true)
+    if (row.ok && row.value !== null && row.value !== undefined) {
+      freshRows.push({ key, value: row.value })
+    }
+  }
+  if (freshRows.length > 0) {
+    remaining = collectExternalImages(freshRows, projectUrl).length
+  }
+
+  const summary = {
     ok: true,
     total: candidates.length,
     processed: batch.length,
@@ -303,5 +355,7 @@ export default async function handler(req, res) {
     failures: failures.slice(0, 5),
     remaining,
     at: new Date().toISOString(),
-  })
+  }
+  console.log('[resellerhub-images]', JSON.stringify(summary))
+  return sendJson(res, 200, summary)
 }
