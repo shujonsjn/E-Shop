@@ -8,12 +8,13 @@ import {
   writeStoreRowIfUnchanged,
 } from '../_lib/resellerhub.js'
 
-// Copies remote product artwork into the shop's own Supabase Storage bucket.
+// Copies product artwork into the shop's own Supabase Storage bucket.
 //
 // ResellerHub's image host started timing out, which left the catalogue with
-// broken thumbnails. This job mirrors each external image once, rewrites the
-// `store` rows to the Storage URL and skips images that are already there, so
-// daily syncs never need to download the same file twice.
+// broken thumbnails, and older products still pointed at bundled files under
+// /images/products. This job mirrors each external or local image once,
+// rewrites the `store` rows to the Storage URL and skips images that are
+// already there, so daily syncs never need to copy the same file twice.
 //
 // Runs from the daily Vercel Cron (see vercel.json) and can be triggered on
 // demand with `vercel crons run /api/resellerhub/images`.
@@ -21,6 +22,8 @@ import {
 const BUCKET = 'media'
 const STORE_KEYS = ['products', 'categories', 'brands', 'settings']
 const IMAGE_KEY_RE = /^(image|images|gallery|logo|siteLogo|icon|thumbnail|photo)$/i
+const LOCAL_PRODUCT_IMAGE_RE = /^\/images\/products\//
+const SITE_ORIGIN = 'https://kinile.com'
 const DEFAULT_BATCH = 80
 const MAX_BATCH = 120
 const CONCURRENCY = 8
@@ -36,11 +39,15 @@ const fetchWithTimeout = async (url, options = {}, timeoutMs = 20000) => {
   }
 }
 
+const isLocalProductImage = (value) =>
+  typeof value === 'string' && LOCAL_PRODUCT_IMAGE_RE.test(value.trim())
+
 const isHostedAsset = (value, projectUrl) => {
   if (typeof value !== 'string') return false
   const src = value.trim()
   if (!src) return true
-  if (src.startsWith('data:') || src.startsWith('/')) return true
+  if (src.startsWith('data:')) return true
+  if (src.startsWith('/')) return !isLocalProductImage(src)
   if (src.startsWith(`${projectUrl}/storage/v1/object/public/${BUCKET}/`)) return true
   return false
 }
@@ -51,6 +58,9 @@ const isExternalImage = (value, projectUrl) => {
   if (!/^https?:\/\//i.test(src)) return false
   return !isHostedAsset(src, projectUrl)
 }
+
+const needsMigration = (value, projectUrl) =>
+  isExternalImage(value, projectUrl) || isLocalProductImage(value)
 
 const walkImages = (value, visit, key = '') => {
   if (typeof value === 'string') {
@@ -68,21 +78,26 @@ const walkImages = (value, visit, key = '') => {
   }
 }
 
-const collectExternalImages = (rows, projectUrl) => {
-  const urls = new Set()
+const collectPendingImages = (rows, projectUrl) => {
+  const urls = []
+  const seen = new Set()
   rows.forEach((row) => {
     walkImages(row.value, (src) => {
-      if (isExternalImage(src, projectUrl)) urls.add(src.trim())
+      const trimmed = src.trim()
+      if (!needsMigration(trimmed, projectUrl) || seen.has(trimmed)) return
+      seen.add(trimmed)
+      urls.push(trimmed)
     })
   })
-  return [...urls]
+  const external = urls.filter((src) => isExternalImage(src, projectUrl)).length
+  return { urls, external, local: urls.length - external }
 }
 
 const applyImageMap = (value, urlMap, projectUrl) => {
   let changed = 0
   const walk = (node, key = '') => {
     if (typeof node === 'string') {
-      if (!IMAGE_KEY_RE.test(key) || !isExternalImage(node, projectUrl)) return node
+      if (!IMAGE_KEY_RE.test(key) || !needsMigration(node, projectUrl)) return node
       const replacement = urlMap.get(node.trim())
       if (!replacement) return node
       changed += 1
@@ -116,10 +131,11 @@ const objectExists = async (publicUrl) => {
 }
 
 const downloadImage = async (src) => {
+  const sourceUrl = isLocalProductImage(src) ? `${SITE_ORIGIN}${src}` : src
   const proxyUrl =
-    `${IMAGE_PROXY}?url=${encodeURIComponent(src)}` +
+    `${IMAGE_PROXY}?url=${encodeURIComponent(sourceUrl)}` +
     '&w=800&h=800&fit=inside&we&output=webp&q=78'
-  const attempts = [proxyUrl, src]
+  const attempts = [proxyUrl, sourceUrl]
   let lastError = ''
 
   for (const url of attempts) {
@@ -238,7 +254,8 @@ export default async function handler(req, res) {
     }
   }
 
-  const candidates = collectExternalImages(rows, projectUrl)
+  const pending = collectPendingImages(rows, projectUrl)
+  const candidates = pending.urls
   const batch = candidates.slice(0, batchSize)
   const urlMap = new Map()
   const failures = []
@@ -329,9 +346,11 @@ export default async function handler(req, res) {
     }
   }
 
-  // Count what is still external after the save so callers can tell whether
+  // Count what is still unhosted after the save so callers can tell whether
   // the migration has finished without another slow public read.
   let remaining = null
+  let externalRemaining = null
+  let localRemaining = null
   let freshRows = []
   for (const key of STORE_KEYS) {
     const row = await readStoreRow(key, true)
@@ -340,7 +359,10 @@ export default async function handler(req, res) {
     }
   }
   if (freshRows.length > 0) {
-    remaining = collectExternalImages(freshRows, projectUrl).length
+    const fresh = collectPendingImages(freshRows, projectUrl)
+    remaining = fresh.urls.length
+    externalRemaining = fresh.external
+    localRemaining = fresh.local
   }
 
   const summary = {
@@ -354,6 +376,8 @@ export default async function handler(req, res) {
     failed: failures.length,
     failures: failures.slice(0, 5),
     remaining,
+    externalRemaining,
+    localRemaining,
     at: new Date().toISOString(),
   }
   console.log('[resellerhub-images]', JSON.stringify(summary))
