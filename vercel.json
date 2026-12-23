@@ -39,8 +39,13 @@
     { "source": "/offer-zone", "destination": "/api/page-meta?type=offer" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
+  "functions": {
+    "api/social/posts.js": { "maxDuration": 60 },
+    "api/social/cron.js": { "maxDuration": 60 }
+  },
   "crons": [
     { "path": "/api/resellerhub/sync", "schedule": "0 2 * * *" },
-    { "path": "/api/resellerhub/images", "schedule": "30 2 * * *" }
+    { "path": "/api/resellerhub/images", "schedule": "30 2 * * *" },
+    { "path": "/api/social/cron", "schedule": "0 0 * * *" }
   ]
 }

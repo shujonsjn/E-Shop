@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -52,6 +52,7 @@ const menuGroups = [
     items: [
       { path: '/admin/marketing', icon: Megaphone, label: 'মার্কেটিং', en: 'Marketing', keywords: 'coupon discount promo offer subscriber marketing' },
       { path: '/admin/flash-sale', icon: Zap, label: 'ফ্ল্যাশ সেল', en: 'Flash Sale', keywords: 'flash sale timer countdown campaign marketing' },
+      { path: '/admin/social', icon: CalendarClock, label: 'ফেসবুক পেজ', en: 'Facebook Page', keywords: 'facebook social page post schedule auto posting marketing' },
     ],
   },
   {
