@@ -3,7 +3,7 @@
 // automatically without a redeploy. Falls back to the static pages whenever
 // the database is not configured or unreachable.
 
-import { getSupabaseConfig } from './_lib/resellerhub.js'
+import { getPublicRows } from './_lib/public-store.js'
 
 const ORIGIN = 'https://kinile.com'
 
@@ -60,42 +60,49 @@ const parseValue = (value) => {
   }
 }
 
-const fetchWithTimeout = async (url, options, timeoutMs = 8000) => {
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), timeoutMs)
-  try {
-    return await fetch(url, { ...options, signal: controller.signal })
-  } finally {
-    clearTimeout(timer)
-  }
+const absoluteUrl = (value) => {
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  if (/^https?:\/\//i.test(raw)) return raw
+  if (raw.startsWith('//')) return `https:${raw}`
+  if (/^(data|blob|javascript):/i.test(raw)) return ''
+  return `${ORIGIN}/${raw.replace(/^\/+/, '')}`
 }
 
-const fetchStoreRow = async (url, apiKey, key) => {
-  try {
-    const endpoint = `${url}/rest/v1/store_public?select=key,value&key=eq.${encodeURIComponent(key)}`
-    const response = await fetchWithTimeout(endpoint, {
-      headers: {
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        Accept: 'application/json',
-      },
-    })
-    if (!response.ok) return null
-    const rows = await response.json()
-    if (!Array.isArray(rows) || !rows[0]) return null
-    return parseValue(rows[0].value)
-  } catch {
-    return null
+const collectProductImages = (product) => {
+  const candidates = [product.image, ...(Array.isArray(product.gallery) ? product.gallery : [])]
+  const title = String(product.name || product.name_bn || '').trim().slice(0, 200)
+  const out = []
+  const seen = new Set()
+  for (const candidate of candidates) {
+    const loc = absoluteUrl(candidate)
+    if (!loc || seen.has(loc)) continue
+    seen.add(loc)
+    out.push({ loc, title })
+    if (out.length >= 10) break
   }
+  return out
 }
 
 const buildSitemap = ({ products, categories, brands, pages }) => {
   const entries = new Map()
-  const add = (path, { lastmod = '', changefreq = 'weekly', priority = '0.5' } = {}) => {
+  const add = (
+    path,
+    { lastmod = '', changefreq = 'weekly', priority = '0.5', images = [] } = {}
+  ) => {
     if (!path) return
     const loc = `${ORIGIN}${path.startsWith('/') ? path : `/${path}`}`
     if (entries.has(loc)) return
-    entries.set(loc, { loc, lastmod, changefreq, priority })
+    const cleanImages = []
+    const seen = new Set()
+    for (const image of Array.isArray(images) ? images : []) {
+      const raw = typeof image === 'string' ? { loc: image } : image || {}
+      const imageLoc = absoluteUrl(raw.loc)
+      if (!imageLoc || seen.has(imageLoc)) continue
+      seen.add(imageLoc)
+      cleanImages.push({ loc: imageLoc, title: raw.title ? String(raw.title).slice(0, 200) : '' })
+    }
+    entries.set(loc, { loc, lastmod, changefreq, priority, images: cleanImages })
   }
 
   add('/', { changefreq: 'daily', priority: '1.0' })
@@ -118,6 +125,7 @@ const buildSitemap = ({ products, categories, brands, pages }) => {
       lastmod: isoDate(product.updatedAt || product.modifiedAt || product.createdAt),
       changefreq: 'weekly',
       priority: '0.7',
+      images: collectProductImages(product),
     })
   }
 
@@ -212,15 +220,24 @@ const buildSitemap = ({ products, categories, brands, pages }) => {
   }
 
   const body = [...entries.values()]
-    .map(
-      (entry) =>
-        `  <url><loc>${xmlEscape(entry.loc)}</loc>${
-          entry.lastmod ? `<lastmod>${xmlEscape(entry.lastmod)}</lastmod>` : ''
-        }<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority></url>`
-    )
+    .map((entry) => {
+      const images = entry.images.length
+        ? entry.images
+            .map(
+              (image) =>
+                `<image:image><image:loc>${xmlEscape(image.loc)}</image:loc>${
+                  image.title ? `<image:title>${xmlEscape(image.title)}</image:title>` : ''
+                }</image:image>`
+            )
+            .join('')
+        : ''
+      return `  <url><loc>${xmlEscape(entry.loc)}</loc>${
+        entry.lastmod ? `<lastmod>${xmlEscape(entry.lastmod)}</lastmod>` : ''
+      }<changefreq>${entry.changefreq}</changefreq><priority>${entry.priority}</priority>${images}</url>`
+    })
     .join('\n')
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${body}\n</urlset>\n`
 }
 
 export default async function handler(req, res) {
@@ -233,17 +250,7 @@ export default async function handler(req, res) {
 
   let rows = { products: null, categories: null, brands: null, pages: null }
   try {
-    const { url, anonKey, serviceKey } = getSupabaseConfig()
-    const apiKey = anonKey || serviceKey
-    if (url && apiKey) {
-      const [products, categories, brands, pages] = await Promise.all([
-        fetchStoreRow(url, apiKey, 'products'),
-        fetchStoreRow(url, apiKey, 'categories'),
-        fetchStoreRow(url, apiKey, 'brands'),
-        fetchStoreRow(url, apiKey, 'pages'),
-      ])
-      rows = { products, categories, brands, pages }
-    }
+    rows = await getPublicRows(['products', 'categories', 'brands', 'pages'])
   } catch {
     // Keep serving the static fallback sitemap if Supabase is unreachable.
   }

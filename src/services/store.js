@@ -67,6 +67,30 @@ const fetchStoreRow = async (name) => {
   return { row: null, error: lastError }
 }
 
+// Guests can load the whole public catalog with one CDN-cached request instead
+// of five direct Supabase queries. Any failure (local dev without the API,
+// slow cold start, transient error) returns null and the caller falls back to
+// reading the rows straight from Supabase.
+const fetchPublicCatalog = async () => {
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return null
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), 10000)
+  try {
+    const response = await fetch('/api/catalog', {
+      headers: { Accept: 'application/json' },
+      signal: controller.signal,
+    })
+    if (!response.ok) return null
+    const body = await response.json()
+    if (!body || body.ok !== true || !body.rows || typeof body.rows !== 'object') return null
+    return body.rows
+  } catch {
+    return null
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
 /** Called by AuthContext whenever the Supabase admin session changes. */
 export const setAdminSignedIn = (value) => {
   adminSignedIn = Boolean(value)
@@ -332,9 +356,16 @@ const pullStoreInternal = async () => {
   // Snapshot the edit counters before waiting for the network, so an edit made
   // during the request can be detected and kept instead of being overwritten.
   const countersBeforePull = new Map(editCounters)
-  const results = await Promise.all(
-    STORE_KEYS.map(async (key) => ({ key, ...(await fetchStoreRow(key)) }))
-  )
+  const publicRows = isAdmin ? null : await fetchPublicCatalog()
+  const results = publicRows
+    ? STORE_KEYS.map((key) => ({
+        key,
+        row: publicRows[key] == null ? null : { key, value: publicRows[key] },
+        error: null,
+      }))
+    : await Promise.all(
+        STORE_KEYS.map(async (key) => ({ key, ...(await fetchStoreRow(key)) }))
+      )
   const failed = results.filter((result) => result.error).map((result) => result.key)
   results.forEach((result) => {
     if (!result.error) return

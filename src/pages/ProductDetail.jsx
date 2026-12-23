@@ -138,6 +138,7 @@ const ProductDetail = () => {
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
     : 0
   const displayName = tx(product.name, product.name_bn)
+  const imageAlt = product.brand ? `${displayName} — ${product.brand}` : displayName
   const rawDescription = tx(product.description, product.description_bn)
   const rawFeatures = tx(product.features, product.features_bn)
   const features = Array.isArray(rawFeatures) ? rawFeatures : rawFeatures ? [rawFeatures] : []
@@ -288,7 +289,7 @@ const ProductDetail = () => {
                 <div className="aspect-square w-full overflow-hidden rounded">
                   <SafeImage
                     src={gallery[selectedImage]}
-                    alt={displayName}
+                    alt={imageAlt}
                     priority
                     decoding="async"
                     className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
@@ -885,7 +886,7 @@ const ProductDetail = () => {
         >
           <SafeImage
             src={gallery[selectedImage]}
-            alt={displayName}
+            alt={imageAlt}
             priority
             className="max-h-full max-w-full object-contain"
           />
