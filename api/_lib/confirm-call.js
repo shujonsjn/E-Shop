@@ -1,11 +1,17 @@
 // Order confirmation IVR (Twilio Voice) — server-side orchestration.
 //
 // Flow:
-//   1. A new order triggers POST /api/call/order (or the /api/call/cron sweep).
-//   2. Twilio dials the customer and requests /api/call/twiml, which asks:
+//   1. A new order triggers POST /api/notify/order?call=order (or the
+//      ?call=cron sweep).
+//   2. Twilio dials the customer and requests ?call=twiml, which asks:
 //        1 = confirm, 2 = cancel, 3 = transfer to the helpline number.
-//   3. /api/call/gather updates the order; /api/call/status handles no-answer
-//      retries; /api/call/dial-result records the helpline outcome.
+//   3. ?call=gather updates the order; ?call=status handles the no-answer
+//      retries; ?call=dial-result records the helpline outcome.
+//
+// All call endpoints live behind the existing /api/notify/order function
+// (chosen with the `call` query param) so the project stays within Vercel
+// Hobby's 12-serverless-function limit. They are dispatched in
+// handleCallEndpoint(), which api/notify/order.js calls before its own logic.
 //
 // Call state lives in `orders.data.confirmCall` so no extra table is needed.
 // Every write is a compare-and-swap on `orders.updated_at` to stop a double
@@ -15,16 +21,24 @@ import crypto from 'node:crypto'
 import {
   getOrderByPhone,
   getSupabaseConfig,
+  isCronRequest,
+  readJsonBody,
   readStoreRow,
+  sendJson,
+  verifyAdmin,
 } from './resellerhub.js'
 import {
   audioSignature,
   createTwilioCall,
   escapeXml,
+  getPublicBaseUrl,
   getTtsConfig,
   getTwilioConfig,
   maskPhone,
+  readTwilioParams,
+  sendXml,
   synthesizeSpeech,
+  validateTwilioSignature,
   verifyAudioSignature,
   xmlError,
 } from './twilio.js'
@@ -50,6 +64,20 @@ const CRON_BATCH_LIMIT = 4
 const PERMANENT_TWILIO_CODES = new Set([
   20003, 21210, 21211, 21212, 21214, 21408, 21608, 21612,
 ])
+
+// Every call endpoint shares the existing /api/notify/order serverless function
+// so we stay inside Vercel Hobby's 12-function limit. `?call=<action>` selects
+// the handler in handleCallEndpoint().
+const CALL_API_PATH = '/api/notify/order'
+const callUrl = (baseUrl, action, params = {}) => {
+  const query = new URLSearchParams({ call: action })
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value))
+    }
+  }
+  return `${baseUrl}${CALL_API_PATH}?${query.toString()}`
+}
 
 const fetchWithTimeout = async (url, options = {}, timeoutMs = 15000) => {
   const controller = new AbortController()
@@ -296,8 +324,8 @@ export const attemptOrderCall = async ({
   if (claim.unchanged) return { ok: false, code: 'in_progress' }
 
   const attempt = Number(claim.order.data?.confirmCall?.attempts || 1)
-  const twimlUrl = `${baseUrl}/api/call/twiml?scope=order&id=${encodeURIComponent(orderId)}&a=${attempt}`
-  const statusUrl = `${baseUrl}/api/call/status?id=${encodeURIComponent(orderId)}&a=${attempt}`
+  const twimlUrl = callUrl(baseUrl, 'twiml', { scope: 'order', id: orderId, a: attempt })
+  const statusUrl = callUrl(baseUrl, 'status', { id: orderId, a: attempt })
   const dialed = await createTwilioCall({ to, url: twimlUrl, statusCallback: statusUrl })
 
   if (!dialed.ok) {
@@ -474,10 +502,13 @@ const voiceElement = (baseUrl, scope, id, kind, textBn, textEn) => {
     const v = crypto.createHash('sha1').update(textBn).digest('hex').slice(0, 10)
     const sig = audioSignature(scope, id, `${kind}:${v}`)
     if (sig) {
-      const url =
-        `${baseUrl}/api/call/audio?scope=${encodeURIComponent(scope)}` +
-        `&id=${encodeURIComponent(id)}&k=${encodeURIComponent(kind)}` +
-        `&v=${v}&sig=${sig}`
+      const url = callUrl(baseUrl, 'audio', {
+        scope,
+        id,
+        k: kind,
+        v,
+        sig,
+      })
       return `<Play>${escapeXml(url)}</Play>`
     }
   }
@@ -495,12 +526,12 @@ const menuTwiml = ({
 }) => {
   const action =
     scope === 'test'
-      ? `${baseUrl}/api/call/gather?scope=test&a=${attempt}`
-      : `${baseUrl}/api/call/gather?scope=order&id=${id}&a=${attempt}`
+      ? callUrl(baseUrl, 'gather', { scope: 'test', a: attempt })
+      : callUrl(baseUrl, 'gather', { scope: 'order', id, a: attempt })
   const redirect =
     scope === 'test'
-      ? `${baseUrl}/api/call/twiml?scope=test&a=${attempt}&repeat=1`
-      : `${baseUrl}/api/call/twiml?scope=order&id=${id}&a=${attempt}&repeat=1`
+      ? callUrl(baseUrl, 'twiml', { scope: 'test', a: attempt, repeat: '1' })
+      : callUrl(baseUrl, 'twiml', { scope: 'order', id, a: attempt, repeat: '1' })
   const tail = repeat
     ? `${voiceElement(baseUrl, scope, id, 'noinput', CALL_PHRASES_BN.noInput, CALL_PHRASES_EN.noInput)}<Hangup/>`
     : `<Redirect method="POST">${escapeXml(redirect)}</Redirect>`
@@ -593,9 +624,14 @@ export const handleGather = async ({ query, params, baseUrl }) => {
     return { status: 503, xml: xmlError('Service temporarily unavailable.') }
   }
   const s = loaded.settings
-  const redirectTo = (repeat) =>
+  const redirectTo = (repeat = '1') =>
     `<Redirect method="POST">${escapeXml(
-      `${baseUrl}/api/call/twiml?scope=order&id=${orderId}&a=${a}&repeat=1`
+      callUrl(baseUrl, 'twiml', {
+        scope: 'order',
+        id: orderId,
+        a,
+        repeat,
+      })
     )}</Redirect>`
 
   if (digits === '1') {
@@ -745,7 +781,11 @@ export const handleGather = async ({ query, params, baseUrl }) => {
         ),
       }
     })
-    const dialAction = `${baseUrl}/api/call/dial-result?scope=order&id=${orderId}&a=${a}`
+    const dialAction = callUrl(baseUrl, 'dial-result', {
+      scope: 'order',
+      id: orderId,
+      a,
+    })
     return {
       status: 200,
       xml: twimlDoc(
@@ -973,11 +1013,198 @@ export const testConfirmCall = async ({ to, baseUrl }) => {
   }
   const dialed = await createTwilioCall({
     to: target,
-    url: `${baseUrl}/api/call/twiml?scope=test&a=1`,
-    statusCallback: `${baseUrl}/api/call/status?scope=test`,
+    url: callUrl(baseUrl, 'twiml', { scope: 'test', a: 1 }),
+    statusCallback: callUrl(baseUrl, 'status', { scope: 'test' }),
   })
   if (!dialed.ok) {
     return { ok: false, code: dialed.code || 'twilio_error', message: dialed.message }
   }
   return { ok: true, callSid: dialed.callSid }
+}
+
+/* ------------------------------------------------------------- API routing */
+
+const BENIGN_CALL_CODES = new Set([
+  'disabled',
+  'outside_window',
+  'not_due',
+  'exhausted',
+  'in_progress',
+  'already_resolved',
+])
+
+const callHttpStatus = (out) => {
+  if (out.ok) return 200
+  if (BENIGN_CALL_CODES.has(out.code)) return 200
+  if (out.code === 'not_found') return 404
+  if (['bad_request', 'bad_phone', 'not_pending'].includes(out.code)) return 400
+  if (out.code === 'forbidden') return 403
+  if (
+    [
+      'not_configured',
+      'twilio_not_configured',
+      'settings_unavailable',
+      'service_role_missing',
+      'lookup_failed',
+      'public_url_missing',
+    ].includes(out.code)
+  ) {
+    return 503
+  }
+  return 502
+}
+
+const queryFromUrl = (req) => {
+  try {
+    return Object.fromEntries(new URL(req.url || '/', 'http://localhost').searchParams)
+  } catch {
+    return {}
+  }
+}
+
+// Single entry point for every /api/notify/order?call=<action> request.
+// api/notify/order.js calls this before its own POST-only alert logic.
+export const handleCallEndpoint = async (req, res, action) => {
+  const baseUrl = getPublicBaseUrl(req)
+  const query = queryFromUrl(req)
+
+  try {
+    if (action === 'order') {
+      if (req.method !== 'POST') {
+        return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
+      }
+      const body = await readJsonBody(req)
+      const orderId = Number(String(body.orderId || '').replace(/\D/g, ''))
+      if (!Number.isFinite(orderId) || orderId <= 0) {
+        return sendJson(res, 400, { ok: false, code: 'bad_request' })
+      }
+      if (body.manual === true) {
+        const admin = await verifyAdmin(req)
+        if (!admin) return sendJson(res, 403, { ok: false, code: 'forbidden' })
+        const out = await manualOrderCall({ orderId, baseUrl })
+        return sendJson(res, callHttpStatus(out), out)
+      }
+      const phone = String(body.phone || '').trim()
+      if (!phone) return sendJson(res, 400, { ok: false, code: 'bad_request' })
+      const out = await kickoffOrderCall({ orderId, phone, baseUrl })
+      return sendJson(res, callHttpStatus(out), out)
+    }
+
+    if (action === 'cron') {
+      if (req.method !== 'GET' && req.method !== 'POST') {
+        return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
+      }
+      const allowed = isCronRequest(req) || Boolean(await verifyAdmin(req))
+      if (!allowed) {
+        return sendJson(res, 401, {
+          ok: false,
+          code: 'unauthorized',
+          message: 'Cron secret or admin login is required.',
+        })
+      }
+      const out = await runConfirmCallCron({ baseUrl })
+      if (!out.ok) {
+        return sendJson(res, out.status || 503, {
+          ok: false,
+          code: out.code || 'cron_failed',
+        })
+      }
+      return sendJson(res, 200, { ok: true, ...out.summary })
+    }
+
+    if (action === 'test') {
+      if (req.method !== 'GET' && req.method !== 'POST') {
+        return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
+      }
+      const admin = await verifyAdmin(req)
+      if (!admin) return sendJson(res, 401, { ok: false, code: 'unauthorized' })
+      if (req.method === 'GET') {
+        return sendJson(res, 200, await getCallCapabilities())
+      }
+      const body = await readJsonBody(req)
+      const to = String(body.to || '').trim()
+      if (!to) return sendJson(res, 400, { ok: false, code: 'bad_request' })
+      const out = await testConfirmCall({ to, baseUrl })
+      const status = out.ok
+        ? 200
+        : out.code === 'bad_phone'
+          ? 400
+          : ['not_configured', 'public_url_missing'].includes(out.code)
+            ? 503
+            : 502
+      return sendJson(res, status, out)
+    }
+
+    if (action === 'audio') {
+      if (req.method !== 'GET' && req.method !== 'HEAD') {
+        return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
+      }
+      const out = await synthesizeAudioResponse({
+        scope: String(query.scope || ''),
+        id: String(query.id || ''),
+        kind: String(query.k || ''),
+        v: String(query.v || ''),
+        sig: String(query.sig || ''),
+      })
+      if (!out.ok) {
+        return sendJson(res, out.status || 500, {
+          ok: false,
+          code: out.code || 'audio_error',
+        })
+      }
+      res.statusCode = 200
+      res.setHeader('Content-Type', 'audio/mpeg')
+      res.setHeader('Content-Length', String(out.audio.length))
+      res.setHeader('Cache-Control', 'private, max-age=3600')
+      res.end(req.method === 'HEAD' ? undefined : out.audio)
+      return
+    }
+
+    const twilioActions = ['twiml', 'gather', 'dial-result', 'status']
+    if (!twilioActions.includes(action)) {
+      return sendJson(res, 404, { ok: false, code: 'not_found' })
+    }
+
+    if (req.method !== 'POST') {
+      if (action === 'status') return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
+      return sendXml(res, 405, xmlError('Method not allowed.'))
+    }
+    const params = await readTwilioParams(req)
+    if (!validateTwilioSignature(req, params)) {
+      if (action === 'status') {
+        return sendJson(res, 403, { ok: false, code: 'forbidden' })
+      }
+      return sendXml(res, 403, xmlError('Forbidden.'))
+    }
+
+    if (action === 'twiml') {
+      const out = await buildOrderTwiML({
+        scope: String(query.scope || 'order'),
+        orderId: query.id,
+        attempt: query.a,
+        repeat: query.repeat === '1',
+        baseUrl,
+      })
+      return sendXml(res, out.status || 200, out.xml)
+    }
+    if (action === 'gather') {
+      const out = await handleGather({ query, params, baseUrl })
+      return sendXml(res, out.status || 200, out.xml)
+    }
+    if (action === 'dial-result') {
+      const out = await handleDialResult({ query, params, baseUrl })
+      return sendXml(res, out.status || 200, out.xml)
+    }
+    const out = await handleCallStatus({ query, params })
+    return sendJson(res, 200, out)
+  } catch (error) {
+    console.error(`[call-${action}]`, error?.message || error)
+    if (action === 'audio' || action === 'test' || action === 'cron') {
+      return sendJson(res, 500, { ok: false, code: 'server_error' })
+    }
+    if (action === 'order' || action === 'status') {
+      return sendJson(res, 500, { ok: false, code: 'server_error' })
+    }
+    return sendXml(res, 500, xmlError('Service error.'))
+  }
 }

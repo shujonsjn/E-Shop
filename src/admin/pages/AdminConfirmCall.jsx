@@ -293,7 +293,7 @@ const ConfirmCallPanel = () => {
         <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-[11px] leading-relaxed text-amber-900">
           <Headphones size={15} className="mt-0.5 shrink-0" />
           <p>
-            রিট্রাই ও বাদ পড়া অর্ডারের কলের জন্য প্রতি ১–২ মিনিটে <code className="font-mono">/api/call/cron</code>{' '}
+            রিট্রাই ও বাদ পড়া অর্ডারের কলের জন্য প্রতি ১–২ মিনিটে <code className="font-mono">/api/notify/order?call=cron</code>{' '}
             হিট করা দরকার (Vercel Hobby প্ল্যানে cron দিনে একবারই চলে)। cron-job.org দিয়ে{' '}
             <code className="font-mono">Authorization: Bearer &lt;CRON_SECRET&gt;</code> হেডারসহ
             হিট করান, নাহলে প্রথম কলটুকু অর্ডারের সাথেই যাবে কিন্তু না ধরলে রিট্রাই হবে না।

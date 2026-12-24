@@ -42,13 +42,11 @@
   "functions": {
     "api/social/posts.js": { "maxDuration": 60 },
     "api/social/cron.js": { "maxDuration": 60 },
-    "api/call/cron.js": { "maxDuration": 60 },
-    "api/call/audio.js": { "maxDuration": 30 }
+    "api/notify/order.js": { "maxDuration": 60 }
   },
   "crons": [
     { "path": "/api/resellerhub/sync", "schedule": "0 2 * * *" },
     { "path": "/api/resellerhub/images", "schedule": "30 2 * * *" },
-    { "path": "/api/social/cron", "schedule": "0 0 * * *" },
-    { "path": "/api/call/cron", "schedule": "0 4 * * *" }
+    { "path": "/api/social/cron", "schedule": "0 0 * * *" }
   ]
 }

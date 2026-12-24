@@ -90,7 +90,7 @@ export const notifyOrderConfirmCall = (order) => {
   const phone = order.phone || order.shippingAddress?.phone || ''
   if (!phone) return
   try {
-    fetch('/api/call/order', {
+    fetch('/api/notify/order?call=order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ orderId: order.id, phone }),

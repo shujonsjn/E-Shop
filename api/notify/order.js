@@ -32,6 +32,7 @@ import {
   DEMO_ORDER,
   normalizeWhatsApp,
 } from '../../shared/whatsapp-message.js'
+import { handleCallEndpoint } from '../_lib/confirm-call.js'
 
 const env = (name) => String(process.env[name] || '').trim()
 
@@ -299,6 +300,16 @@ const resultBody = (attempts, extra = {}) => {
 }
 
 export default async function handler(req, res) {
+  // Order confirmation calls (Twilio IVR) share this function to stay inside
+  // Vercel Hobby's 12-serverless-function limit. Selected with ?call=<action>.
+  let callAction = ''
+  try {
+    callAction = new URL(req.url || '/', 'http://localhost').searchParams.get('call') || ''
+  } catch {
+    callAction = ''
+  }
+  if (callAction) return handleCallEndpoint(req, res, callAction)
+
   if (req.method !== 'POST') {
     return sendJson(res, 405, { ok: false, code: 'method_not_allowed' })
   }

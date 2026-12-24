@@ -27,7 +27,7 @@ export const fetchConfirmCallCapabilities = async () => {
   const token = await getAdminToken()
   if (!token) return { ok: false, code: 'no_session' }
   try {
-    const response = await fetch('/api/call/test', {
+    const response = await fetch('/api/notify/order?call=test', {
       headers: { Authorization: `Bearer ${token}` },
     })
     const body = await parse(response)
@@ -41,7 +41,7 @@ export const sendConfirmTestCall = async (to) => {
   const token = await getAdminToken()
   if (!token) return { ok: false, code: 'no_session', message: 'আবার লগইন করুন।' }
   try {
-    const response = await fetch('/api/call/test', {
+    const response = await fetch('/api/notify/order?call=test', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -61,7 +61,7 @@ export const callOrderNow = async (orderId) => {
   const token = await getAdminToken()
   if (!token) return { ok: false, code: 'no_session', message: 'আবার লগইন করুন।' }
   try {
-    const response = await fetch('/api/call/order', {
+    const response = await fetch('/api/notify/order?call=order', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
