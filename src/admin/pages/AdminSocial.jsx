@@ -68,14 +68,14 @@ const COPY = {
     setupStep1Title: 'Meta App তৈরি করুন',
     setupStep1:
       'developers.facebook.com/apps-এ গিয়ে Business টাইপের একটি App খুলুন এবং আপনার Business Portfolio-র সাথে যুক্ত করুন।',
-    setupStep2Title: 'Page Access Token নিন',
+    setupStep2Title: 'System User টোকেন নিন',
     setupStep2:
-      'Business Settings → Users → System Users থেকে একটি System User তৈরি করে আপনার Page-এ Full control দিন। Generate Token-এ App ও pages_show_list, pages_read_engagement, pages_manage_posts permission দিন। এই টোকেন কপি করুন।',
+      'Business Settings → Users → System Users থেকে একটি System User তৈরি করে আপনার Page-এ Full control দিন। Generate Token-এ App ও pages_show_list, pages_read_engagement, pages_manage_posts permission দিন। এই টোকেন কপি করুন — সার্ভার নিজেই এটি থেকে Page Access Token নিয়ে পোস্ট করবে।',
     setupStep3Title: 'Vercel-এ যোগ করুন',
     setupStep3:
       'Vercel → Project → Settings → Environment Variables-এ META_PAGE_ID ও META_PAGE_ACCESS_TOKEN যোগ করুন, তারপর Redeploy করুন। Page ID পাবেন Page → About → Page transparency থেকে, অথবা Page token দিয়ে GET /me?fields=id,name চালিয়ে।',
     setupEnvNote:
-      'META_PAGE_ID = আপনার পেজের নিউমেরিক আইডি • META_PAGE_ACCESS_TOKEN = Page Access Token (গোপন রাখুন)',
+      'META_PAGE_ID = আপনার পেজের নিউমেরিক আইডি • META_PAGE_ACCESS_TOKEN = System User টোকেন বা সরাসরি Page Access Token (গোপন রাখুন)',
     setupSecretNote:
       'টোকেন কখনো চ্যাট, স্ক্রিনশট বা কোডে শেয়ার করবেন না — শুধু Vercel Environment Variables-এ রাখুন। System User Token সাধারণত দীর্ঘদিন থাকে; Graph API Explorer-এর টোকেন ১–২ ঘণ্টায় শেষ হয়ে যায়।',
     openMetaApps: 'Meta Apps খুলুন',
@@ -205,14 +205,14 @@ const COPY = {
     setupStep1Title: 'Create a Meta App',
     setupStep1:
       'Open developers.facebook.com/apps, create a Business type App and connect it to your Business Portfolio.',
-    setupStep2Title: 'Get a Page Access Token',
+    setupStep2Title: 'Get a System User Token',
     setupStep2:
-      'In Business Settings → Users → System Users, create a System User and give it Full control of your Page. In Generate Token select the App and permissions pages_show_list, pages_read_engagement, pages_manage_posts. Copy that token.',
+      'In Business Settings → Users → System Users, create a System User and give it Full control of your Page. In Generate Token select the App and permissions pages_show_list, pages_read_engagement, pages_manage_posts. Copy that token — the server automatically exchanges it for a Page access token before posting.',
     setupStep3Title: 'Add them in Vercel',
     setupStep3:
       'In Vercel → Project → Settings → Environment Variables add META_PAGE_ID and META_PAGE_ACCESS_TOKEN, then Redeploy. Find the Page ID under Page → About → Page transparency, or call GET /me?fields=id,name with the Page token.',
     setupEnvNote:
-      'META_PAGE_ID = numeric Page ID • META_PAGE_ACCESS_TOKEN = Page Access Token (keep secret)',
+      'META_PAGE_ID = numeric Page ID • META_PAGE_ACCESS_TOKEN = System User token or a Page access token directly (keep secret)',
     setupSecretNote:
       'Never share the token in chat, screenshots or code — keep it only in Vercel Environment Variables. System User tokens are long-lived; tokens from Graph API Explorer expire in 1–2 hours.',
     openMetaApps: 'Open Meta Apps',

@@ -55,16 +55,19 @@ export const getMetaConfig = () => {
   }
 }
 
-const redactToken = (value) => {
+const redactToken = (value, extraTokens = []) => {
   const { token } = getMetaConfig()
+  const secrets = [token, ...extraTokens].filter(Boolean)
   let text = String(value || '')
-  if (token) text = text.split(token).join('[redacted]')
+  secrets.forEach((secret) => {
+    text = text.split(secret).join('[redacted]')
+  })
   return text.slice(0, 700)
 }
 
 const graphRequest = async (
   path,
-  { method = 'GET', params = {}, timeoutMs = 15000 } = {}
+  { method = 'GET', params = {}, timeoutMs = 15000, token: tokenOverride } = {}
 ) => {
   const config = getMetaConfig()
   if (!config.configured) {
@@ -75,12 +78,13 @@ const graphRequest = async (
     )
   }
 
+  const authToken = String(tokenOverride || config.token).trim()
   const cleanPath = String(path || '').replace(/^\/+/, '')
   let url = `${GRAPH_BASE}/${config.version}/${cleanPath}`
   const init = {
     method,
     headers: {
-      Authorization: `Bearer ${config.token}`,
+      Authorization: `Bearer ${authToken}`,
       Accept: 'application/json',
     },
   }
@@ -127,7 +131,8 @@ const graphRequest = async (
       const message = redactToken(
         error.message ||
           data?.message ||
-          `Facebook Graph API returned HTTP ${httpStatus}.`
+          `Facebook Graph API returned HTTP ${httpStatus}.`,
+        [authToken]
       )
       return {
         ok: false,
@@ -151,12 +156,146 @@ const graphRequest = async (
       message: redactToken(
         error?.name === 'AbortError'
           ? 'Facebook Graph API request timed out.'
-          : error?.message || 'Could not reach Facebook Graph API.'
+          : error?.message || 'Could not reach Facebook Graph API.',
+        [authToken]
       ),
     }
   } finally {
     clearTimeout(timer)
   }
+}
+
+// Meta only lets a Page itself create/schedule Page posts, so calls to
+// /{page-id}/feed and /{page-id}/photos must use a Page access token.
+// META_PAGE_ACCESS_TOKEN is usually a System User token (or Graph Explorer
+// user token) that can manage the Page but is not a Page token itself; using
+// it directly returns "(#200) publish_actions ... deprecated" or
+// "(#200) Unpublished posts must be posted to a page as the page itself."
+// Resolve the Page token once per server instance and reuse it.
+let resolvedPageToken = null
+let pageTokenInFlight = null
+
+const tokenCacheKey = (config) =>
+  `${config.version}|${config.pageId}|${config.token}`
+
+const resolveMetaPageToken = async () => {
+  const config = getMetaConfig()
+  if (!config.configured) {
+    return fail(
+      'Facebook Page connection is not configured. Add META_PAGE_ID and META_PAGE_ACCESS_TOKEN in Vercel.',
+      'not_configured',
+      503
+    )
+  }
+
+  const key = tokenCacheKey(config)
+  if (resolvedPageToken?.key === key) {
+    return {
+      ok: true,
+      token: resolvedPageToken.token,
+      config,
+      exchanged: resolvedPageToken.exchanged,
+    }
+  }
+  if (pageTokenInFlight?.key === key) return pageTokenInFlight.promise
+
+  const promise = (async () => {
+    // A Page token identifies itself as the Page on /me. A User or System User
+    // token returns a different id (or no usable profile), so exchange it.
+    const me = await graphRequest('me', {
+      token: config.token,
+      params: { fields: 'id,name' },
+    })
+    if (me.ok && String(me.data?.id || '') === config.pageId) {
+      resolvedPageToken = { key, token: config.token, exchanged: false }
+      return { ok: true, token: config.token, config, exchanged: false }
+    }
+    if (!me.ok && me.graphCode === 190) {
+      return {
+        ...fail(
+          'META_PAGE_ACCESS_TOKEN মেয়াদোত্তীর্ণ বা ভুল। Vercel-এ নতুন System User/Page টোকেন বসিয়ে Redeploy করুন।',
+          'meta_token_invalid',
+          502
+        ),
+        permanent: true,
+      }
+    }
+
+    let exchangeError = ''
+
+    // Standard exchange for both User/System User tokens (needs a Page role
+    // and pages_show_list): GET /{page-id}?fields=access_token.
+    const page = await graphRequest(encodeURIComponent(config.pageId), {
+      token: config.token,
+      params: { fields: 'id,name,access_token' },
+    })
+    const directToken = String(page.ok ? page.data?.access_token || '' : '').trim()
+    if (directToken) {
+      resolvedPageToken = { key, token: directToken, exchanged: true }
+      return { ok: true, token: directToken, config, exchanged: true }
+    }
+    if (!page.ok) exchangeError = page.message || ''
+
+    // Fallback: /me/accounts lists every Page the token can manage along with
+    // its Page access token. Follow cursors for a few pages.
+    let after = ''
+    const seenCursors = new Set()
+    for (let pageIndex = 0; pageIndex < 5; pageIndex += 1) {
+      const accounts = await graphRequest('me/accounts', {
+        token: config.token,
+        params: {
+          fields: 'id,name,access_token',
+          limit: 100,
+          ...(after ? { after } : {}),
+        },
+      })
+      if (!accounts.ok) {
+        if (!exchangeError) exchangeError = accounts.message || ''
+        break
+      }
+      const rows = Array.isArray(accounts.data?.data) ? accounts.data.data : []
+      const match = rows.find((item) => String(item?.id || '') === config.pageId)
+      const pageToken = String(match?.access_token || '').trim()
+      if (pageToken) {
+        resolvedPageToken = { key, token: pageToken, exchanged: true }
+        return { ok: true, token: pageToken, config, exchanged: true }
+      }
+      const nextAfter = String(accounts.data?.paging?.cursors?.after || '')
+      if (
+        !accounts.data?.paging?.next ||
+        !nextAfter ||
+        seenCursors.has(nextAfter)
+      ) {
+        break
+      }
+      seenCursors.add(nextAfter)
+      after = nextAfter
+    }
+
+    return {
+      ...fail(
+        `Facebook Page-এর জন্য Page Access Token পাওয়া যায়নি। META_PAGE_ACCESS_TOKEN-এ দেওয়া টোকেনটি User/System User টোকেন; Business Settings → System Users-এ System User-কে পেজে Full control দিন এবং টোকেনে pages_show_list, pages_read_engagement, pages_manage_posts অনুমতি দিন।${
+          exchangeError ? ` (Meta: ${exchangeError})` : ''
+        }`,
+        'meta_page_token_error',
+        502
+      ),
+      permanent: true,
+    }
+  })()
+
+  pageTokenInFlight = { key, promise }
+  try {
+    return await promise
+  } finally {
+    if (pageTokenInFlight?.key === key) pageTokenInFlight = null
+  }
+}
+
+const graphPageRequest = async (path, options = {}) => {
+  const resolved = await resolveMetaPageToken()
+  if (!resolved.ok) return resolved
+  return graphRequest(path, { ...options, token: resolved.token })
 }
 
 const isHttpUrl = (value) => /^https?:\/\/\S+$/i.test(String(value || '').trim())
@@ -562,7 +701,7 @@ const schedulePostOnFacebook = async (post) => {
   }
   let result
   if (isHttpUrl(post.imageUrl)) {
-    result = await graphRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
       method: 'POST',
       params: {
         url: post.imageUrl.trim(),
@@ -571,7 +710,7 @@ const schedulePostOnFacebook = async (post) => {
       },
     })
   } else {
-    result = await graphRequest(`${encodeURIComponent(config.pageId)}/feed`, {
+    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
       method: 'POST',
       params: { message: post.caption, ...params },
     })
@@ -598,7 +737,7 @@ const publishPostOnFacebook = async (post) => {
   if (!config.configured) return fail('Facebook connection missing.', 'not_configured', 503)
   let result
   if (isHttpUrl(post.imageUrl)) {
-    result = await graphRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
       method: 'POST',
       params: {
         url: post.imageUrl.trim(),
@@ -607,7 +746,7 @@ const publishPostOnFacebook = async (post) => {
       },
     })
   } else {
-    result = await graphRequest(`${encodeURIComponent(config.pageId)}/feed`, {
+    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
       method: 'POST',
       params: { message: post.caption, published: 'true' },
     })
@@ -630,7 +769,7 @@ const publishPostOnFacebook = async (post) => {
 }
 
 const deleteFacebookPost = async (fbPostId) => {
-  const result = await graphRequest(encodeURIComponent(String(fbPostId)), {
+  const result = await graphPageRequest(encodeURIComponent(String(fbPostId)), {
     method: 'DELETE',
   })
   if (result.ok) return result
@@ -1051,7 +1190,7 @@ export const testSocialConnection = async () => {
       503
     )
   }
-  const result = await graphRequest(encodeURIComponent(config.pageId), {
+  const result = await graphPageRequest(encodeURIComponent(config.pageId), {
     params: { fields: 'id,name,link,fan_count' },
   })
   if (!result.ok) return result
