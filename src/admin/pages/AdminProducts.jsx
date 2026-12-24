@@ -17,6 +17,8 @@ import {
   Search,
   X,
   Package,
+  ImageDown,
+  CheckCircle2,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
@@ -25,6 +27,10 @@ import { getMergedCategories } from '../../utils/mergeCategories'
 import { pullStore, readLocal, readRemote, saveStore } from '../../services/store'
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { getProductSource, isProductUrl } from '../../utils/source'
+import {
+  downloadProductImagesZip,
+  getProductImageUrls,
+} from '../../services/productImageExport'
 import { AdminPageHeader, AdminStatCard } from '../../components/admin/AdminUI'
 import {
   blendCatalogIntoFeed,
@@ -192,6 +198,19 @@ const formatMoney = (value) => {
   return `৳${number.toLocaleString('en-US')}`
 }
 
+const formatBytes = (value) => {
+  let size = Number(value) || 0
+  if (size < 1024) return `${size} B`
+  const units = ['KB', 'MB', 'GB']
+  let unit = 0
+  size /= 1024
+  while (size >= 1024 && unit < units.length - 1) {
+    size /= 1024
+    unit += 1
+  }
+  return `${size.toFixed(size >= 10 ? 1 : 2)} ${units[unit]}`
+}
+
 // "VISION Kettle EK 013" and "Kettle EK 013" must dedupe to the same key, so an
 // import never duplicates a product the admin already added by hand.
 const normalizeName = (value) =>
@@ -311,6 +330,12 @@ const AdminProducts = () => {
   const importMenuRef = useRef(null)
   const [noteOpen, setNoteOpen] = useState(false)
   const noteRef = useRef(null)
+
+  // Image ZIP download (single row or checked rows).
+  const [selectedIds, setSelectedIds] = useState(() => new Set())
+  const selectAllRef = useRef(null)
+  const exportAbortRef = useRef(null)
+  const [imageExport, setImageExport] = useState(null)
 
   // Search / filter / sort state for the product table.
   const [query, setQuery] = useState('')
@@ -456,6 +481,79 @@ const AdminProducts = () => {
     setSort('default')
   }
 
+  const selectedProducts = useMemo(
+    () => products.filter((product) => selectedIds.has(String(product.id))),
+    [products, selectedIds]
+  )
+  const selectedCount = selectedProducts.length
+  const filteredSelectedCount = useMemo(
+    () => filtered.reduce((count, product) => count + (selectedIds.has(String(product.id)) ? 1 : 0), 0),
+    [filtered, selectedIds]
+  )
+  const allFilteredSelected = filtered.length > 0 && filteredSelectedCount === filtered.length
+  const someFilteredSelected = filteredSelectedCount > 0 && !allFilteredSelected
+  const exportRunning = imageExport?.status === 'running'
+  const bulkExportRunning = exportRunning && imageExport?.singleProductId == null
+  const imageExportStatus = imageExport?.status || ''
+  const exportPercent =
+    imageExport?.totalImages > 0
+      ? Math.min(100, Math.round((imageExport.processed / imageExport.totalImages) * 100))
+      : 0
+  const failedProductNames = []
+  if (imageExport?.failures?.length) {
+    const seenNames = new Set()
+    imageExport.failures.forEach((failure) => {
+      const name = String(failure?.productName || '').trim()
+      if (!name || seenNames.has(name)) return
+      seenNames.add(name)
+      failedProductNames.push(name)
+    })
+  }
+
+  useEffect(() => {
+    if (selectAllRef.current) selectAllRef.current.indeterminate = someFilteredSelected
+  }, [someFilteredSelected, allFilteredSelected, filtered.length])
+
+  // Drop selections of products that were deleted elsewhere.
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev
+      const validIds = new Set(products.map((product) => String(product.id)))
+      let changed = false
+      const next = new Set()
+      prev.forEach((id) => {
+        if (validIds.has(id)) next.add(id)
+        else changed = true
+      })
+      return changed ? next : prev
+    })
+  }, [products])
+
+  // Leaving the page must not leave image downloads running in the background.
+  useEffect(
+    () => () => {
+      exportAbortRef.current?.abort()
+    },
+    []
+  )
+
+  // Clean downloads close themselves; partial failures stay visible.
+  useEffect(() => {
+    if (imageExport?.status !== 'done') return undefined
+    if (imageExport.failed > 0 || imageExport.emptyProducts.length > 0) return undefined
+    const timer = setTimeout(() => setImageExport(null), 1400)
+    return () => clearTimeout(timer)
+  }, [imageExport])
+
+  useEffect(() => {
+    if (!imageExportStatus || imageExportStatus === 'running') return undefined
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setImageExport(null)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [imageExportStatus])
+
   useEffect(() => {
     setVisibleCount(PAGE_SIZE)
   }, [query, categoryFilter, visibility, sort])
@@ -536,6 +634,184 @@ const AdminProducts = () => {
   const handleDelete = (id) => {
     if (confirm('আপনি কি নিশ্চিত এই পণ্যটি মুছে ফেলতে চান?')) {
       deleteProduct(id)
+    }
+  }
+
+  const toggleSelectProduct = (id) => {
+    if (exportAbortRef.current) return
+    const key = String(id)
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  // The header checkbox affects only the current search/filter result. Picks
+  // made under another filter stay selected and remain in the bulk count.
+  const toggleSelectAllFiltered = () => {
+    if (exportAbortRef.current || filtered.length === 0) return
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      if (allFilteredSelected) filtered.forEach((product) => next.delete(String(product.id)))
+      else filtered.forEach((product) => next.add(String(product.id)))
+      return next
+    })
+  }
+
+  const clearSelection = () => {
+    if (exportAbortRef.current) return
+    setSelectedIds(new Set())
+  }
+
+  const cancelImageExport = () => {
+    exportAbortRef.current?.abort()
+  }
+
+  const closeImageExport = () => {
+    if (imageExport?.status === 'running') return
+    setImageExport(null)
+  }
+
+  const runImageExport = async (targets, singleProductId = null) => {
+    if (exportAbortRef.current) return
+    const list = (Array.isArray(targets) ? targets : []).filter(Boolean)
+    if (list.length === 0) return
+    const single = singleProductId != null
+
+    const hasAnyImage = list.some((product) => getProductImageUrls(product).length > 0)
+    if (!hasAnyImage) {
+      toast.error(
+        singleProductId != null
+          ? 'এই পণ্যে কোনো ছবি নেই'
+          : 'সিলেক্ট করা কোনো পণ্যে ছবি নেই'
+      )
+      return
+    }
+
+    const controller = new AbortController()
+    exportAbortRef.current = controller
+    const singleProduct =
+      singleProductId != null
+        ? list.find((product) => String(product.id) === String(singleProductId)) || list[0]
+        : null
+    const singleProductName = singleProduct
+      ? String(
+          singleProduct.name ||
+            singleProduct.name_bn ||
+            singleProduct.slug ||
+            `product-${singleProduct.id ?? ''}`
+        ).trim()
+      : ''
+
+    setImageExport({
+      status: 'running',
+      phase: 'preparing',
+      singleProductId: singleProductId != null ? String(singleProductId) : null,
+      singleProductName,
+      totalProducts: list.length,
+      totalImages: 0,
+      processed: 0,
+      bytes: 0,
+      downloaded: 0,
+      failed: 0,
+      failures: [],
+      emptyProducts: [],
+      failureKind: '',
+    })
+
+    try {
+      const result = await downloadProductImagesZip(list, {
+        signal: controller.signal,
+        single,
+        onProgress: (progress) => {
+          if (exportAbortRef.current !== controller) return
+          setImageExport((prev) => {
+            if (!prev || prev.status !== 'running') return prev
+            if (progress.phase === 'prepared') {
+              return {
+                ...prev,
+                phase: 'downloading',
+                totalImages: progress.total,
+                totalProducts: progress.totalProducts,
+                emptyProducts: progress.emptyProducts,
+              }
+            }
+            if (progress.phase === 'downloading' || progress.phase === 'packing') {
+              return {
+                ...prev,
+                phase: progress.phase,
+                totalImages: progress.total,
+                processed: progress.processed,
+                bytes: progress.bytes,
+                failed: progress.failed,
+              }
+            }
+            return prev
+          })
+        },
+      })
+
+      if (exportAbortRef.current !== controller) return
+      setImageExport((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'done',
+              phase: 'done',
+              totalImages: result.total,
+              processed: result.total,
+              bytes: result.bytes,
+              downloaded: result.downloaded,
+              failed: result.failed,
+              failures: result.failures,
+              emptyProducts: result.emptyProducts,
+            }
+          : prev
+      )
+    } catch (error) {
+      if (exportAbortRef.current !== controller) return
+      if (error?.name === 'AbortError' || error?.code === 'aborted') {
+        setImageExport(null)
+        toast('ছবির ডাউনলোড বাতিল হয়েছে')
+        return
+      }
+      if (error?.code === 'no_images' || error?.code === 'no_images_downloaded') {
+        const failedResult = error.result || {}
+        setImageExport((prev) =>
+          prev
+            ? {
+                ...prev,
+                status: 'error',
+                phase: 'error',
+                failureKind: 'no_images',
+                totalImages: failedResult.total ?? prev.totalImages,
+                processed: failedResult.total ?? prev.processed,
+                bytes: failedResult.bytes ?? prev.bytes,
+                downloaded: 0,
+                failed: failedResult.failed ?? prev.failed,
+                failures: failedResult.failures || prev.failures || [],
+                emptyProducts: failedResult.emptyProducts || prev.emptyProducts || [],
+              }
+            : prev
+        )
+        return
+      }
+      console.error(error)
+      setImageExport((prev) =>
+        prev
+          ? {
+              ...prev,
+              status: 'error',
+              phase: 'error',
+              failureKind: 'generic',
+            }
+          : prev
+      )
+      toast.error('ছবির ZIP তৈরি করা যায়নি, আবার চেষ্টা করুন')
+    } finally {
+      if (exportAbortRef.current === controller) exportAbortRef.current = null
     }
   }
 
@@ -1190,11 +1466,65 @@ const AdminProducts = () => {
         </div>
       </div>
 
+      {selectedCount > 0 && (
+        <div className="mb-4 flex flex-col gap-3 rounded-xl border border-orange-200 bg-orange-50/70 px-4 py-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#EF4A23] text-white shadow-sm">
+              {bulkExportRunning ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <Check size={17} strokeWidth={2.5} />
+              )}
+            </span>
+            <p className="text-sm text-orange-950">
+              <span className="font-semibold">{selectedCount.toLocaleString('en-US')}</span>{' '}
+              <span>টি পণ্য সিলেক্ট করা হয়েছে</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={clearSelection}
+              disabled={exportRunning}
+              className="rounded-lg border border-orange-200 bg-white px-3 py-2 text-xs font-semibold text-orange-900 transition hover:border-orange-300 hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              সব বাদ দিন
+            </button>
+            <button
+              type="button"
+              onClick={() => runImageExport(selectedProducts)}
+              disabled={exportRunning}
+              title="নির্বাচিত পণ্যের সব ছবি ZIP করে ডাউনলোড করুন"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#EF4A23] px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#d63a16] disabled:cursor-wait disabled:opacity-60"
+            >
+              {bulkExportRunning ? (
+                <Loader2 size={15} className="animate-spin" />
+              ) : (
+                <ImageDown size={15} />
+              )}
+              <span>{bulkExportRunning ? 'ZIP তৈরি হচ্ছে…' : 'নির্বাচিত ছবি ZIP ডাউনলোড'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[980px]">
+          <table className="w-full min-w-[1020px]">
             <thead>
               <tr className="bg-gray-50/80 text-left text-[11px] uppercase tracking-wide text-gray-500">
+                <th className="w-12 pl-5 pr-2 py-3">
+                  <input
+                    ref={selectAllRef}
+                    type="checkbox"
+                    checked={allFilteredSelected}
+                    onChange={toggleSelectAllFiltered}
+                    disabled={filtered.length === 0 || exportRunning}
+                    title="ফিল্টারে থাকা সব পণ্য সিলেক্ট করুন"
+                    aria-label="ফিল্টারে থাকা সব পণ্য সিলেক্ট করুন"
+                    className="h-4 w-4 cursor-pointer rounded border-gray-300 align-middle accent-[#EF4A23] disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                </th>
                 <th className="px-5 py-3 font-semibold">ছবি</th>
                 <th className="px-5 py-3 font-semibold">পণ্য</th>
                 <th className="px-5 py-3 font-semibold">সোর্স</th>
@@ -1206,13 +1536,33 @@ const AdminProducts = () => {
             </thead>
             <tbody className="divide-y divide-gray-100">
               {visibleProducts.map((product) => {
+                const productKey = String(product.id)
+                const isSelected = selectedIds.has(productKey)
+                const isRowExporting =
+                  imageExport?.status === 'running' && imageExport.singleProductId === productKey
                 const image = product.images?.[0] || product.image
                 const hasStock = product.stock != null && Number.isFinite(Number(product.stock))
                 const inStock = hasStock ? Number(product.stock) > 0 : true
                 const categoryLabel =
                   categoryNames.get(product.category) || categoryName(product.category) || '—'
                 return (
-                  <tr key={product.id} className="transition hover:bg-orange-50/40">
+                  <tr
+                    key={product.id}
+                    className={`transition hover:bg-orange-50/40 ${
+                      isSelected ? 'bg-orange-50/50' : ''
+                    }`}
+                  >
+                    <td className="w-12 pl-5 pr-2 py-3.5">
+                      <input
+                        type="checkbox"
+                        checked={isSelected}
+                        onChange={() => toggleSelectProduct(product.id)}
+                        disabled={exportRunning}
+                        title="পণ্য সিলেক্ট করুন"
+                        aria-label="পণ্য সিলেক্ট করুন"
+                        className="h-4 w-4 cursor-pointer rounded border-gray-300 align-middle accent-[#EF4A23] disabled:cursor-not-allowed disabled:opacity-40"
+                      />
+                    </td>
                     <td className="px-5 py-3.5">
                       {image ? (
                         <img
@@ -1309,6 +1659,20 @@ const AdminProducts = () => {
                     <td className="px-5 py-3.5">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
+                          type="button"
+                          onClick={() => runImageExport([product], product.id)}
+                          disabled={exportRunning}
+                          className="rounded-lg p-2 text-emerald-600 ring-1 ring-transparent transition hover:bg-emerald-50 hover:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-40"
+                          title="ছবি ডাউনলোড (ZIP)"
+                          aria-label="ছবি ডাউনলোড (ZIP)"
+                        >
+                          {isRowExporting ? (
+                            <Loader2 size={17} className="animate-spin" />
+                          ) : (
+                            <ImageDown size={17} />
+                          )}
+                        </button>
+                        <button
                           onClick={() => handleEdit(product)}
                           className="rounded-lg p-2 text-blue-600 ring-1 ring-transparent transition hover:bg-blue-50 hover:ring-blue-100"
                           title="এডিট"
@@ -1371,6 +1735,203 @@ const AdminProducts = () => {
           </div>
         )}
       </div>
+
+      {imageExport && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-gray-900/50 p-4 backdrop-blur-[1px]"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="image-export-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeImageExport()
+          }}
+        >
+          <div className="w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
+            <div className="flex items-start justify-between gap-3 border-b border-gray-100 px-5 py-4">
+              <div className="flex min-w-0 items-center gap-3">
+                <span
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ${
+                    imageExport.status === 'done'
+                      ? 'bg-emerald-50 text-emerald-600 ring-emerald-100'
+                      : imageExport.status === 'error'
+                        ? 'bg-red-50 text-red-600 ring-red-100'
+                        : 'bg-orange-50 text-[#EF4A23] ring-orange-100'
+                  }`}
+                >
+                  {imageExport.status === 'done' ? (
+                    <CheckCircle2 size={20} />
+                  ) : imageExport.status === 'error' ? (
+                    <AlertTriangle size={20} />
+                  ) : (
+                    <ImageDown size={20} />
+                  )}
+                </span>
+                <div className="min-w-0">
+                  <h2 id="image-export-title" className="text-base font-semibold text-gray-900">
+                    ছবির ZIP ডাউনলোড
+                  </h2>
+                  <p
+                    className="mt-0.5 truncate text-xs text-gray-500"
+                    title={
+                      imageExport.singleProductName ||
+                      `${imageExport.totalProducts.toLocaleString('en-US')}টি সিলেক্ট করা পণ্য`
+                    }
+                  >
+                    {imageExport.singleProductName ? (
+                      imageExport.singleProductName
+                    ) : (
+                      <>
+                        <span>{imageExport.totalProducts.toLocaleString('en-US')}</span>{' '}
+                        <span>টি সিলেক্ট করা পণ্য</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+              </div>
+              {!exportRunning && (
+                <button
+                  type="button"
+                  onClick={closeImageExport}
+                  aria-label="বন্ধ করুন"
+                  title="বন্ধ করুন"
+                  className="rounded-lg p-1.5 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                >
+                  <X size={17} />
+                </button>
+              )}
+            </div>
+
+            <div className="space-y-4 px-5 py-5">
+              {exportRunning && (
+                <>
+                  <p className="text-xs leading-relaxed text-gray-500">
+                    শুধু ছবি ZIP হবে — কোনো CSV/JSON ফাইল নয়।
+                  </p>
+                  <div>
+                    <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-gray-700">
+                        {imageExport.phase === 'preparing'
+                          ? 'প্রস্তুতি নেওয়া হচ্ছে…'
+                          : imageExport.phase === 'packing'
+                            ? 'ZIP তৈরি হচ্ছে…'
+                            : 'ছবি আনা হচ্ছে…'}
+                      </span>
+                      {imageExport.totalImages > 0 && (
+                        <span className="font-semibold text-gray-900">{exportPercent}%</span>
+                      )}
+                    </div>
+                    <div className="h-2.5 overflow-hidden rounded-full bg-gray-100">
+                      {imageExport.phase === 'preparing' || imageExport.totalImages === 0 ? (
+                        <div className="h-full w-1/3 animate-pulse rounded-full bg-[#EF4A23]" />
+                      ) : (
+                        <div
+                          className="h-full rounded-full bg-[#EF4A23] transition-[width] duration-200"
+                          style={{ width: `${Math.max(2, exportPercent)}%` }}
+                        />
+                      )}
+                    </div>
+                    {imageExport.totalImages > 0 && (
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-gray-500">
+                        <span>
+                          <span className="font-semibold text-gray-800">
+                            {imageExport.processed.toLocaleString('en-US')}
+                          </span>{' '}
+                          / {imageExport.totalImages.toLocaleString('en-US')}{' '}
+                          <span>ছবি আনা হয়েছে</span>
+                        </span>
+                        <span>{formatBytes(imageExport.bytes)}</span>
+                      </div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={cancelImageExport}
+                    className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-sm font-semibold text-gray-700 transition hover:border-gray-900 hover:text-gray-900"
+                  >
+                    বাতিল করুন
+                  </button>
+                </>
+              )}
+
+              {imageExport.status === 'done' && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/80 p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
+                    <CheckCircle2 size={17} className="shrink-0" />
+                    <span>ZIP ডাউনলোড শুরু হয়েছে</span>
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">
+                    <span className="font-semibold">
+                      {imageExport.downloaded.toLocaleString('en-US')}
+                    </span>{' '}
+                    <span>টি ছবি ZIP হয়েছে</span>
+                    {imageExport.failed > 0 && (
+                      <>
+                        <span> · </span>
+                        <span>{imageExport.failed.toLocaleString('en-US')}</span>{' '}
+                        <span>টি ছবি বাদ পড়েছে</span>
+                      </>
+                    )}
+                  </p>
+                </div>
+              )}
+
+              {imageExport.status === 'error' && (
+                <div className="rounded-xl border border-red-200 bg-red-50/80 p-4">
+                  <p className="flex items-center gap-2 text-sm font-semibold text-red-900">
+                    <AlertTriangle size={17} className="shrink-0" />
+                    <span>
+                      {imageExport.failureKind === 'no_images'
+                        ? 'কোনো ছবি ডাউনলোড করা যায়নি'
+                        : 'ZIP তৈরি করা যায়নি'}
+                    </span>
+                  </p>
+                  {imageExport.failureKind === 'no_images' && imageExport.totalImages > 0 && (
+                    <p className="mt-1.5 text-xs leading-relaxed text-red-800">
+                      <span>{imageExport.totalImages.toLocaleString('en-US')}</span>{' '}
+                      <span>টি ছবির কোনোটি আনা যায়নি।</span>
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {imageExport.status === 'done' && imageExport.failed > 0 && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-900">
+                  <p className="flex items-center gap-1.5 font-semibold">
+                    <AlertTriangle size={15} className="shrink-0" />
+                    <span>কিছু ছবি আনা যায়নি</span>
+                  </p>
+                  <p className="mt-1 break-words">
+                    <span className="font-medium">ব্যর্থ ছবি:</span>{' '}
+                    <span>{failedProductNames.join(', ')}</span>
+                  </p>
+                </div>
+              )}
+
+              {imageExport.status !== 'running' && imageExport.emptyProducts.length > 0 && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-4 text-xs leading-relaxed text-amber-900">
+                  <p className="flex items-center gap-1.5 font-semibold">
+                    <AlertTriangle size={15} className="shrink-0" />
+                    <span>কিছু পণ্যে ছবি পাওয়া যায়নি</span>
+                  </p>
+                  <p className="mt-1 break-words">
+                    <span>{imageExport.emptyProducts.map((item) => item.name).join(', ')}</span>
+                  </p>
+                </div>
+              )}
+
+              {imageExport.status !== 'running' && (
+                <button
+                  type="button"
+                  onClick={closeImageExport}
+                  className="w-full rounded-lg bg-[#EF4A23] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
+                >
+                  {imageExport.status === 'done' ? 'ঠিক আছে' : 'বন্ধ করুন'}
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
