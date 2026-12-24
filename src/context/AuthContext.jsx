@@ -9,6 +9,7 @@ import {
   deleteOrderRemote,
   fetchOrders,
   insertOrder,
+  notifyOrderConfirmCall,
   notifyOrderOnWhatsApp,
   pushOrderUpdate,
   trackOrderRemote,
@@ -748,7 +749,10 @@ export const AuthProvider = ({ children }) => {
       throw new Error(result.error?.message || 'Order could not be saved')
     }
     setOrders((prev) => [newOrder, ...prev])
-    if (result.ok) notifyOrderOnWhatsApp(newOrder)
+    if (result.ok) {
+      notifyOrderOnWhatsApp(newOrder)
+      notifyOrderConfirmCall(newOrder)
+    }
     // Stock is deducted by the database trigger on order insert (see
     // supabase/stock-on-order.sql), so the browser must not call an RPC here.
     // COD orders that contain only ResellerHub products are forwarded to the

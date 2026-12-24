@@ -1,0 +1,307 @@
+import { useEffect, useState } from 'react'
+import {
+  AlertTriangle,
+  Headphones,
+  Info,
+  Loader2,
+  PhoneCall,
+  PhoneOutgoing,
+  ShieldCheck,
+} from 'lucide-react'
+import toast from 'react-hot-toast'
+import { useSettings } from '../../context/SettingsContext'
+import {
+  ADMIN_BTN_SECONDARY,
+  ADMIN_INPUT_CLASS,
+  ADMIN_LABEL_CLASS,
+  AdminPanel,
+  AdminSectionHeader,
+} from '../../components/admin/AdminUI'
+import {
+  CONFIRM_CALL_MENU_BN,
+  normalizeConfirmCallSettings,
+  normalizePhoneE164,
+} from '../../../shared/confirm-call.js'
+import {
+  fetchConfirmCallCapabilities,
+  sendConfirmTestCall,
+} from '../../services/confirmCall'
+
+const hourToTime = (hour) => `${String(Math.min(23, Math.max(0, Number(hour) || 0))).padStart(2, '0')}:00`
+
+const ConfirmCallPanel = () => {
+  const { settings, updateSettings } = useSettings()
+  const cc = normalizeConfirmCallSettings(settings.confirmCall)
+  const [cap, setCap] = useState(null)
+  const [testing, setTesting] = useState(false)
+
+  useEffect(() => {
+    let alive = true
+    fetchConfirmCallCapabilities().then((result) => {
+      if (alive) setCap(result)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
+
+  const patch = (updates) => {
+    updateSettings({ confirmCall: { ...cc, ...updates } })
+  }
+
+  const onTimeChange = (key, value) => {
+    const hour = Number(String(value || '').split(':')[0])
+    if (Number.isFinite(hour) && String(value || '').includes(':')) patch({ [key]: hour })
+  }
+
+  const helplineE164 = normalizePhoneE164(cc.helplineNumber)
+
+  const handleTest = async () => {
+    const to = String(cc.testNumber || '').trim()
+    if (!to) {
+      toast.error('টেস্ট কলের জন্য একটি নম্বর দিন')
+      return
+    }
+    setTesting(true)
+    try {
+      const result = await sendConfirmTestCall(to)
+      if (result.ok) {
+        toast.success('টেস্ট কল পাঠানো হয়েছে — ফোন ধরুন')
+        return
+      }
+      if (result.code === 'not_configured' || result.code === 'public_url_missing') {
+        toast.error(result.message || 'আগে Twilio সেট করুন')
+      } else if (result.code === 'bad_phone') {
+        toast.error(result.message || 'সঠিক ফোন নম্বর দিন')
+      } else {
+        toast.error(result.message || 'টেস্ট কল পাঠানো যায়নি')
+      }
+    } finally {
+      setTesting(false)
+    }
+  }
+
+  const twilioReady = cap?.ok === true && cap?.twilio?.configured === true
+
+  return (
+    <AdminPanel className="mb-6 overflow-hidden">
+      <div className="border-b border-gray-100 p-4 sm:p-5">
+        <AdminSectionHeader
+          title="অর্ডার কনফার্ম কল (Twilio IVR)"
+          description="নতুন অর্ডার এলে কাস্টমারকে অটোমেটিক ফোন করে অর্ডার কনফার্ম করবে: ১ = কনফার্ম, ২ = বাতিল, ৩ = হেল্পলাইনে কানেক্ট।"
+          actions={
+            <label className="inline-flex cursor-pointer items-center gap-2.5 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-medium text-gray-700">
+              <input
+                type="checkbox"
+                checked={cc.enabled}
+                onChange={(event) => patch({ enabled: event.target.checked })}
+                className="h-4 w-4 accent-[#EF4A23]"
+              />
+              {cc.enabled ? 'অটো-কল চালু' : 'অটো-কল বন্ধ'}
+            </label>
+          }
+        />
+      </div>
+
+      <div className="space-y-5 p-4 sm:p-5">
+        {/* Server capability status */}
+        {cap && !cap.ok && cap.code !== 'no_session' ? (
+          <div className="flex items-start gap-2 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600">
+            <Info size={15} className="mt-0.5 shrink-0" />
+            <p>
+              সার্ভার স্ট্যাটাস এখন পাওয়া যাচ্ছে না (লোকাল ডেভ সার্ভারে API চলে না)। Vercel-এ
+              ডিপ্লয় করার পর এখানে Twilio ও ভয়েসের অবস্থা দেখা যাবে।
+            </p>
+          </div>
+        ) : null}
+
+        {cap?.ok ? (
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ring-1 ${
+                twilioReady
+                  ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                  : 'bg-red-50 text-red-700 ring-red-200'
+              }`}
+            >
+              {twilioReady ? <ShieldCheck size={13} /> : <AlertTriangle size={13} />}
+              {twilioReady
+                ? `Twilio কানেক্টেড (${cap.twilio.fromNumber})`
+                : 'Twilio কানেক্টেড নয়'}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-medium ring-1 ${
+                cap.tts?.provider
+                  ? 'bg-blue-50 text-blue-700 ring-blue-200'
+                  : 'bg-amber-50 text-amber-800 ring-amber-200'
+              }`}
+            >
+              <PhoneOutgoing size={13} />
+              {cap.tts?.provider
+                ? `বাংলা ভয়েস: ${cap.tts.provider === 'google' ? 'Google TTS' : 'ElevenLabs'}`
+                : 'বাংলা ভয়েস নেই — ইংরেজি ভয়েসে কল যাবে'}
+            </span>
+            {cap.serviceRoleConfigured === false ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-50 px-2.5 py-1 font-medium text-red-700 ring-1 ring-red-200">
+                <AlertTriangle size={13} /> SUPABASE_SERVICE_ROLE_KEY নেই
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        {cap?.ok && cap.twilio?.missing?.length > 0 ? (
+          <div className="rounded-lg border border-blue-200 bg-blue-50/60 p-3 text-xs leading-relaxed text-blue-900">
+            <p className="font-semibold">Vercel → Settings → Environment Variables-এ যোগ করুন:</p>
+            <p className="mt-1 font-mono text-[11px]">{cap.twilio.missing.join('  ·  ')}</p>
+            <p className="mt-1.5 text-blue-800">
+              সাথে PUBLIC_BASE_URL (যেমন https://kinile.com) দিন। Twilio-র পেইড অ্যাকাউন্ট ও একটি
+              Twilio নম্বর (TWILIO_FROM_NUMBER) লাগবে; বাংলা ভয়েসের জন্য GOOGLE_TTS_API_KEY বা
+              ELEVENLABS_API_KEY যোগ করলে ভয়েস বাংলায় শোনাবে, নাহলে ইংরেজি ভয়েসে যাবে।
+            </p>
+          </div>
+        ) : null}
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <label className="block sm:col-span-2 lg:col-span-1">
+            <span className={ADMIN_LABEL_CLASS}>হেল্পলাইন নম্বর (৩ চাপলে এখানে যাবে)</span>
+            <input
+              type="tel"
+              value={cc.helplineNumber}
+              onChange={(event) => patch({ helplineNumber: event.target.value })}
+              placeholder="01XXXXXXXXX"
+              className={ADMIN_INPUT_CLASS}
+              data-no-i18n
+            />
+            <span className="mt-1 block text-[11px] text-gray-500">
+              {cc.helplineNumber.trim()
+                ? helplineE164
+                  ? `কল যাবে: ${helplineE164}`
+                  : 'নম্বরটি সঠিক নয় — 01XXXXXXXXX বা +8801XXXXXXXXX লিখুন'
+                : 'খালি থাকলে মেনুতে ৩ নম্বরের অপশন শোনানো হবে না।'}
+            </span>
+          </label>
+
+          <label className="block">
+            <span className={ADMIN_LABEL_CLASS}>কল শুরুর সময় (ঢাকা)</span>
+            <input
+              type="time"
+              step="3600"
+              value={hourToTime(cc.startHour)}
+              onChange={(event) => onTimeChange('startHour', event.target.value)}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </label>
+
+          <label className="block">
+            <span className={ADMIN_LABEL_CLASS}>কল শেষের সময় (ঢাকা)</span>
+            <input
+              type="time"
+              step="3600"
+              value={hourToTime(cc.endHour)}
+              onChange={(event) => onTimeChange('endHour', event.target.value)}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </label>
+
+          <label className="block">
+            <span className={ADMIN_LABEL_CLASS}>সর্বোচ্চ কতবার কল (১–৫)</span>
+            <input
+              type="number"
+              min="1"
+              max="5"
+              step="1"
+              value={cc.maxAttempts}
+              onChange={(event) => patch({ maxAttempts: Number(event.target.value) || 1 })}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </label>
+
+          <label className="block">
+            <span className={ADMIN_LABEL_CLASS}>না ধরলে কত মিনিট পর আবার কল</span>
+            <input
+              type="number"
+              min="1"
+              max="720"
+              step="1"
+              value={cc.retryGapMinutes}
+              onChange={(event) => patch({ retryGapMinutes: Number(event.target.value) || 15 })}
+              className={ADMIN_INPUT_CLASS}
+            />
+          </label>
+        </div>
+
+        <div>
+          <label className={ADMIN_LABEL_CLASS}>শুরুর কথা (গ্রিটিং — বাংলায় বলা হবে)</label>
+          <textarea
+            rows={3}
+            value={cc.greeting}
+            onChange={(event) => patch({ greeting: event.target.value })}
+            placeholder="কিনিল থেকে বলছি। আপনার অর্ডার নম্বর {id}, মোট {total} টাকা।"
+            className={ADMIN_INPUT_CLASS}
+          />
+          <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-gray-500">
+            <span>
+              প্লেসহোল্ডার: <code className="font-mono">{'{id}'}</code> অর্ডার নম্বর,{' '}
+              <code className="font-mono">{'{total}'}</code> মোট টাকা,{' '}
+              <code className="font-mono">{'{name}'}</code> কাস্টমারের নাম
+            </span>
+          </div>
+          <div className="mt-2 rounded-lg bg-gray-50 p-3 text-xs leading-relaxed text-gray-600">
+            <p className="font-medium text-gray-700">এর পরে ফিক্সড মেনু শোনানো হবে:</p>
+            <p className="mt-1">{CONFIRM_CALL_MENU_BN.confirm}</p>
+            <p>{CONFIRM_CALL_MENU_BN.cancel}</p>
+            <p className={helplineE164 ? '' : 'text-gray-400 line-through'}>
+              {CONFIRM_CALL_MENU_BN.helpline}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2 rounded-lg border border-gray-200 bg-gray-50/60 p-3 sm:flex-row sm:items-end sm:justify-between">
+          <label className="block w-full sm:max-w-xs">
+            <span className={ADMIN_LABEL_CLASS}>টেস্ট কল নম্বর</span>
+            <input
+              type="tel"
+              value={cc.testNumber}
+              onChange={(event) => patch({ testNumber: event.target.value })}
+              placeholder="01XXXXXXXXX"
+              className={ADMIN_INPUT_CLASS}
+              data-no-i18n
+            />
+          </label>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleTest}
+              disabled={testing}
+              className={ADMIN_BTN_SECONDARY}
+            >
+              {testing ? (
+                <Loader2 size={16} className="animate-spin" />
+              ) : (
+                <PhoneCall size={16} />
+              )}
+              টেস্ট কল করুন
+            </button>
+          </div>
+        </div>
+        <p className="text-[11px] leading-relaxed text-gray-500">
+          সেটিংস বদলালে উপরের “সেভ করুন” বার দিয়ে সেভ করতে হবে — তারপরই নতুন নিয়মে কল যাবে ও
+          টেস্ট কলে নতুন গ্রিটিং শোনাবে। টেস্ট কল কোনো অর্ডার বদলায় না। কল না ধরলে বা ব্যস্ত থাকলে
+          উপরের সময়-অনুযায়ী আবার কল হবে; রাতের সময়সীমার বাইরে হলে পরদিন শুরুর সময়ে কল যাবে।
+        </p>
+
+        <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50/70 p-3 text-[11px] leading-relaxed text-amber-900">
+          <Headphones size={15} className="mt-0.5 shrink-0" />
+          <p>
+            রিট্রাই ও বাদ পড়া অর্ডারের কলের জন্য প্রতি ১–২ মিনিটে <code className="font-mono">/api/call/cron</code>{' '}
+            হিট করা দরকার (Vercel Hobby প্ল্যানে cron দিনে একবারই চলে)। cron-job.org দিয়ে{' '}
+            <code className="font-mono">Authorization: Bearer &lt;CRON_SECRET&gt;</code> হেডারসহ
+            হিট করান, নাহলে প্রথম কলটুকু অর্ডারের সাথেই যাবে কিন্তু না ধরলে রিট্রাই হবে না।
+          </p>
+        </div>
+      </div>
+    </AdminPanel>
+  )
+}
+
+export default ConfirmCallPanel

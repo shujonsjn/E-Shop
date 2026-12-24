@@ -82,6 +82,25 @@ export const notifyOrderOnWhatsApp = (order) => {
   }
 }
 
+// Fire-and-forget auto confirmation call (Twilio IVR). The server decides from
+// Admin → Confirm Call settings whether this order should be dialled, so this
+// hook is always safe to call after an order is saved.
+export const notifyOrderConfirmCall = (order) => {
+  if (typeof window === 'undefined' || !order?.id) return
+  const phone = order.phone || order.shippingAddress?.phone || ''
+  if (!phone) return
+  try {
+    fetch('/api/call/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: order.id, phone }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* calls must never break checkout */
+  }
+}
+
 /** Admin only (RLS). Returns null when the table is missing or not readable. */
 export const fetchOrders = async () => {
   const supabase = await getSupabase().catch(() => null)

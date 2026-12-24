@@ -2,6 +2,10 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { stageStore, commitStaged, clearStaged } from '../services/store'
 import { isDemoAsset, isRealSocialUrl } from '../utils/media'
 import { defaultFlashSale } from '../utils/flashSale'
+import {
+  DEFAULT_CONFIRM_CALL,
+  normalizeConfirmCallSettings,
+} from '../../shared/confirm-call.js'
 
 const SettingsContext = createContext()
 
@@ -154,6 +158,9 @@ const defaultSettings = {
   // Marketing
   notifications: [],
 
+  // Order confirmation auto-call (Twilio IVR). See Admin → Marketing.
+  confirmCall: { ...DEFAULT_CONFIRM_CALL },
+
   // Timed flash sale shown on the home page.
   flashSale: { ...defaultFlashSale },
   
@@ -196,6 +203,10 @@ const mergeSavedSettings = (parsed) => {
   if (!Array.isArray(merged.investments)) merged.investments = []
   merged.flashSale = { ...defaultSettings.flashSale, ...(parsed.flashSale || {}) }
   if (!Array.isArray(merged.flashSale.productIds)) merged.flashSale.productIds = []
+  merged.confirmCall = normalizeConfirmCallSettings({
+    ...defaultSettings.confirmCall,
+    ...(parsed.confirmCall || {}),
+  })
   // Leftover demo contact data from the bundled template must never surface on
   // a store that has its own identity.
   if (typeof merged.siteEmail === 'string' && /@ghorerbazar\.(com|demo)$/i.test(merged.siteEmail.trim())) {

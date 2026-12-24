@@ -1,14 +1,18 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
+  CheckCircle2,
   ClipboardList,
   Eye,
   Loader2,
+  PhoneCall,
+  PhoneOutgoing,
   Printer,
   RefreshCw,
   Search,
   ShoppingBag,
   Trash2,
   X,
+  XCircle,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../context/AuthContext'
@@ -30,6 +34,28 @@ import {
   paymentMethodLabel,
 } from '../constants/orderStatus'
 import { forwardOrderToResellerHub } from '../../services/resellerhub'
+import { callOrderNow } from '../../services/confirmCall'
+
+const CALL_STATUS_META = {
+  calling: { label: 'কল হচ্ছে…', className: 'bg-blue-50 text-blue-700 ring-blue-200' },
+  confirmed: { label: 'কলে কনফার্ম', className: 'bg-emerald-50 text-emerald-700 ring-emerald-200' },
+  declined: { label: 'কলে বাতিল', className: 'bg-red-50 text-red-700 ring-red-200' },
+  transferred: { label: 'হেল্পলাইনে', className: 'bg-indigo-50 text-indigo-700 ring-indigo-200' },
+  no_answer: { label: 'ধরেনি', className: 'bg-amber-50 text-amber-800 ring-amber-200' },
+  failed: { label: 'কল ব্যর্থ', className: 'bg-red-50 text-red-700 ring-red-200' },
+}
+
+const formatCallTime = (value) => {
+  if (!value) return '—'
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return '—'
+  return date.toLocaleString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+}
 
 // Neutral inline placeholder — never a bundled demo photo.
 const IMAGE_PLACEHOLDER =
@@ -39,10 +65,18 @@ const IMAGE_PLACEHOLDER =
   )
 
 const AdminOrders = () => {
-  const { orders, updateOrderStatus, updateOrderDetails, deleteOrder, markSupplierOrder } = useAuth()
+  const {
+    orders,
+    updateOrderStatus,
+    updateOrderDetails,
+    deleteOrder,
+    markSupplierOrder,
+    refreshOrders,
+  } = useAuth()
   const { settings } = useSettings()
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [forwarding, setForwarding] = useState('')
+  const [callingId, setCallingId] = useState('')
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
   // Manual discount + note drafts for the order that is open in the modal.
@@ -124,6 +158,71 @@ const AdminOrders = () => {
     }
   }
 
+  const handleCallNow = async (order) => {
+    if (!order || callingId) return
+    setCallingId(String(order.id))
+    try {
+      const result = await callOrderNow(order.id)
+      if (result.ok) {
+        toast.success('কল শুরু হয়েছে — কাস্টমার ফোন ধরার অপেক্ষা করুন')
+        refreshOrders?.().catch(() => {})
+        return
+      }
+      if (result.code === 'in_progress') {
+        toast.error('এই অর্ডারে এখনই একটি কল চলছে')
+      } else if (result.code === 'not_pending') {
+        toast.error('শুধু Pending অর্ডারে কল করা যায়')
+      } else if (result.code === 'already_resolved') {
+        toast.error('এই অর্ডারের কল ইতিমধ্যে সম্পন্ন হয়েছে')
+      } else if (
+        result.code === 'not_configured' ||
+        result.code === 'twilio_not_configured'
+      ) {
+        toast.error(result.message || 'Twilio সেট করা হয়নি')
+      } else if (result.code === 'bad_phone') {
+        toast.error('এই অর্ডারের ফোন নম্বর সঠিক নয়')
+      } else {
+        toast.error(result.message || 'কল করা যায়নি')
+      }
+    } finally {
+      setCallingId('')
+    }
+  }
+
+  const callStatusBadge = (order) => {
+    const call = order?.confirmCall
+    if (!call || typeof call !== 'object' || !call.status) {
+      return <span className="text-[11px] text-gray-400">—</span>
+    }
+    const helplineFailed =
+      call.status === 'transferred' &&
+      call.helplineStatus &&
+      !['dialing', 'connected'].includes(call.helplineStatus)
+    const meta = helplineFailed
+      ? { label: 'হেল্পলাইন ধরেনি', className: 'bg-amber-50 text-amber-800 ring-amber-200' }
+      : CALL_STATUS_META[call.status] ||
+        { label: call.status, className: 'bg-gray-50 text-gray-600 ring-gray-200' }
+    const attempts = Number(call.attempts) || 0
+    return (
+      <span
+        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ${meta.className}`}
+        title={
+          call.lastAttemptAt
+            ? `শেষ চেষ্টা: ${formatCallTime(call.lastAttemptAt)}${attempts ? ` · চেষ্টা ${attempts}` : ''}`
+            : undefined
+        }
+      >
+        {call.status === 'calling' ? (
+          <Loader2 size={11} className="animate-spin" />
+        ) : (
+          <PhoneCall size={11} />
+        )}
+        {meta.label}
+        {attempts > 0 ? <span className="opacity-70">· {attempts}</span> : null}
+      </span>
+    )
+  }
+
   const supplierStatus = (order) => {
     const status = order?.supplierOrder?.status
     if (status === 'placed') {
@@ -180,6 +279,21 @@ const AdminOrders = () => {
   }, [orders, query, statusFilter])
 
   const filtersActive = statusFilter !== 'all' || Boolean(query.trim())
+
+  // Keep the open order modal in sync with realtime order updates (IVR result,
+  // manual call state, admin status change).
+  useEffect(() => {
+    if (!selectedOrder) return
+    const fresh = orders.find((order) => String(order.id) === String(selectedOrder.id))
+    if (fresh && fresh !== selectedOrder) setSelectedOrder(fresh)
+  }, [orders, selectedOrder])
+
+  const callInfo =
+    selectedOrder?.confirmCall && typeof selectedOrder.confirmCall === 'object'
+      ? selectedOrder.confirmCall
+      : {}
+  const callMaxAttempts = Number(settings.confirmCall?.maxAttempts) || 3
+  const callLog = Array.isArray(callInfo.log) ? callInfo.log.slice(-8).reverse() : []
 
   return (
     <div>
@@ -257,13 +371,14 @@ const AdminOrders = () => {
 
         {filteredOrders.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[980px]">
+            <table className="w-full min-w-[1080px]">
               <thead className="bg-gray-50/80">
                 <tr className="text-left text-[11px] font-semibold uppercase tracking-wide text-gray-500">
                   <th className="px-5 py-3">অর্ডার আইডি</th>
                   <th className="px-5 py-3">কাস্টমার</th>
                   <th className="px-5 py-3">মোট</th>
                   <th className="px-5 py-3">সাপ্লায়ার</th>
+                  <th className="px-5 py-3">কনফার্ম কল</th>
                   <th className="px-5 py-3">পেমেন্ট</th>
                   <th className="px-5 py-3">স্ট্যাটাস</th>
                   <th className="px-5 py-3">তারিখ</th>
@@ -301,6 +416,7 @@ const AdminOrders = () => {
                       )}
                     </td>
                     <td className="px-5 py-4">{supplierStatus(order)}</td>
+                    <td className="px-5 py-4">{callStatusBadge(order)}</td>
                     <td className="whitespace-nowrap px-5 py-4 text-sm text-gray-600">
                       {paymentLabel(order)}
                     </td>
@@ -607,6 +723,89 @@ const AdminOrders = () => {
                       {selectedOrder.supplierOrder?.status === 'placed'
                         ? 'আবার পাঠান'
                         : 'ResellerHub-এ পাঠান'}
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-900 mb-2">কনফার্ম কল (Twilio IVR)</h3>
+                  <div className="space-y-2 rounded bg-gray-50 p-3 text-sm">
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span className="font-medium">স্ট্যাটাস:</span>
+                      {callStatusBadge(selectedOrder)}
+                      {callInfo.attempts ? (
+                        <span className="text-xs text-gray-500">
+                          চেষ্টা {callInfo.attempts}/{callMaxAttempts}
+                        </span>
+                      ) : null}
+                    </p>
+                    {callInfo.lastAttemptAt ? (
+                      <p className="text-xs text-gray-500">
+                        শেষ চেষ্টা:{' '}
+                        <span data-no-i18n>{formatCallTime(callInfo.lastAttemptAt)}</span>
+                        {callInfo.nextAttemptAt ? (
+                          <>
+                            {' '}
+                            · পরের চেষ্টা:{' '}
+                            <span data-no-i18n>{formatCallTime(callInfo.nextAttemptAt)}</span>
+                          </>
+                        ) : null}
+                        {callInfo.exhausted ? ' · আর অটো-কল হবে না' : ''}
+                      </p>
+                    ) : null}
+                    {callInfo.status === 'transferred' ? (
+                      <p className="text-xs text-gray-500">
+                        হেল্পলাইন:{' '}
+                        <span data-no-i18n>
+                          {callInfo.helplineStatus === 'connected'
+                            ? 'কথা হয়েছে'
+                            : callInfo.helplineStatus === 'dialing'
+                              ? 'কল হচ্ছে…'
+                              : callInfo.helplineStatus || '—'}
+                        </span>
+                      </p>
+                    ) : null}
+                    {callLog.length > 0 ? (
+                      <ul className="space-y-0.5 rounded-lg bg-white p-2 text-[11px] text-gray-500 ring-1 ring-gray-200">
+                        {callLog.map((entry, index) => (
+                          <li
+                            key={`${entry.at || ''}-${index}`}
+                            className="flex flex-wrap gap-x-2"
+                          >
+                            <span className="font-mono text-gray-400" data-no-i18n>
+                              {formatCallTime(entry.at)}
+                            </span>
+                            <span className="font-medium text-gray-700" data-no-i18n>
+                              {entry.event}
+                            </span>
+                            {entry.detail ? (
+                              <span className="text-gray-500" data-no-i18n>
+                                {entry.detail}
+                              </span>
+                            ) : null}
+                          </li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    <p className="text-[11px] leading-5 text-gray-500">
+                      ১ = কনফার্ম (অর্ডার Confirmed), ২ = বাতিল (Cancelled), ৩ = হেল্পলাইনে
+                      কানেক্ট। “এখন কল করুন” চাপলে সময়সীমা ও চেষ্টার সীমা না মেনেই কল যাবে।
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleCallNow(selectedOrder)}
+                      disabled={
+                        callingId === String(selectedOrder.id) ||
+                        selectedOrder.status !== 'Pending' ||
+                        ['confirmed', 'declined', 'transferred'].includes(callInfo.status)
+                      }
+                      className="inline-flex items-center rounded-lg bg-[#EF4A23] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#d63f1b] disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      {callingId === String(selectedOrder.id) ? (
+                        <Loader2 size={14} className="mr-1.5 animate-spin" />
+                      ) : (
+                        <PhoneOutgoing size={14} className="mr-1.5" />
+                      )}
+                      এখন কল করুন
                     </button>
                   </div>
                 </div>

@@ -32,6 +32,7 @@ import {
 } from '../../services/newsletter'
 import { useAdminLang } from '../i18n/AdminLanguage'
 import { formatTaka } from '../constants/orderStatus'
+import ConfirmCallPanel from './AdminConfirmCall'
 
 const emptyCoupon = {
   code: '',
@@ -294,6 +295,9 @@ const AdminMarketing = () => {
           />
         )}
       </AdminPanel>
+
+      {/* Order confirmation auto-call (Twilio IVR) */}
+      <ConfirmCallPanel />
 
       {/* Newsletter subscribers */}
       <AdminPanel className="overflow-hidden">
