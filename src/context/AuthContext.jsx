@@ -15,6 +15,7 @@ import {
   trackOrderRemote,
 } from '../services/commerce'
 import { forwardOrderToResellerHub } from '../services/resellerhub'
+import { markAdminDevice } from '../services/traffic'
 import {
   registerCustomer,
   loginCustomer,
@@ -135,6 +136,7 @@ export const AuthProvider = ({ children }) => {
       if (su) {
         const role = su.app_metadata?.role === 'admin' ? 'admin' : 'user'
         setAdminSignedIn(role === 'admin')
+        if (role === 'admin') markAdminDevice()
         setUser((prev) => {
           if (prev && prev.email === su.email && prev.role === role) return prev
           return {
@@ -545,6 +547,7 @@ export const AuthProvider = ({ children }) => {
                 '',
             }
             setAdminSignedIn(role === 'admin')
+            if (role === 'admin') markAdminDevice()
             if (role === 'admin') await refreshAdminStore()
             setUser(secureUser)
             toast.success(tr(`Welcome back, ${secureUser.name.split(' ')[0]}`, `স্বাগতম, ${secureUser.name.split(' ')[0]}`))
@@ -591,6 +594,7 @@ export const AuthProvider = ({ children }) => {
     )
     if (localAdmin) {
       setAdminSignedIn(true)
+      markAdminDevice()
       setUser(localAdmin)
       toast.success(tr(`Welcome back, ${localAdmin.name.split(' ')[0]}`, `স্বাগতম, ${localAdmin.name.split(' ')[0]}`))
       return localAdmin

@@ -38,6 +38,7 @@ import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 export const TRAFFIC_MARKER = '__view__'
 const SITE_KEY = '__site__'
 const DEVICE_KEY = 'gb_traffic_device'
+const ADMIN_DEVICES_KEY = 'gb_traffic_admin_devices'
 const LOCAL_KEY = 'gb_traffic_local'
 const ONCE_PREFIX = 'gb_traffic_once:'
 const MAX_LOCAL_DAYS = 60
@@ -79,6 +80,79 @@ const getDeviceId = () => {
 const nextRowId = () => {
   idCounter = (idCounter + 1) % 1000
   return Date.now() * 1000 + idCounter
+}
+
+/* ---------------------------------------------------------- admin exclusion */
+
+// Admin/staff visits must never be counted as customer traffic. The device ids
+// of admin browsers are remembered permanently (even after logout), and rows
+// tagged with those ids are also hidden from the Traffic screen, so an admin
+// who browsed before signing in does not pollute the real visit numbers.
+const readAdminDevices = () => {
+  try {
+    const raw = localStorage.getItem(ADMIN_DEVICES_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed.map(String).filter(Boolean) : []
+  } catch {
+    return []
+  }
+}
+
+export const markAdminDevice = () => {
+  if (typeof window === 'undefined') return
+  try {
+    const device = String(getDeviceId() || '')
+    if (!device) return
+    const list = readAdminDevices()
+    if (!list.includes(device)) {
+      list.push(device)
+      localStorage.setItem(ADMIN_DEVICES_KEY, JSON.stringify(list))
+      cache.clear()
+    }
+  } catch {
+    /* ignore */
+  }
+}
+
+export const isAdminDevice = () => {
+  if (typeof window === 'undefined') return false
+  try {
+    const saved = JSON.parse(localStorage.getItem('shoeshop_user') || 'null')
+    if (saved && (saved.role === 'admin' || saved.role === 'staff')) {
+      markAdminDevice()
+      return true
+    }
+  } catch {
+    /* ignore */
+  }
+  let device = ''
+  try {
+    device = String(deviceCache || localStorage.getItem(DEVICE_KEY) || '')
+  } catch {
+    device = ''
+  }
+  return Boolean(device && readAdminDevices().includes(device))
+}
+
+// AuthContext marks admin devices on login, but on a fresh browser tab the
+// async Supabase session restore can finish after the first route effect. A
+// direct session check closes that race so an admin's first page view is not
+// written either.
+const confirmNotAdmin = async () => {
+  if (isAdminDevice()) return false
+  if (!canUseCloud()) return true
+  try {
+    const supabase = await getSupabase().catch(() => null)
+    if (!supabase) return true
+    const { data } = await supabase.auth.getSession()
+    if (data?.session?.user?.app_metadata?.role === 'admin') {
+      markAdminDevice()
+      return false
+    }
+  } catch {
+    /* ignore — an ordinary visitor is tracked normally */
+  }
+  return !isAdminDevice()
 }
 
 /* ------------------------------------------------------- source + location */
@@ -284,6 +358,7 @@ const shouldTrackCloud = () => {
   if (!canUseCloud()) return false
   if (isLocalHost()) return false
   if (String(window.location.pathname || '').startsWith('/admin')) return false
+  if (isAdminDevice()) return false
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return false
   return true
 }
@@ -291,6 +366,7 @@ const shouldTrackCloud = () => {
 const shouldTrackLocal = () => {
   if (typeof window === 'undefined') return false
   if (String(window.location.pathname || '').startsWith('/admin')) return false
+  if (isAdminDevice()) return false
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return false
   return true
 }
@@ -422,78 +498,89 @@ export const trackSiteVisit = (path) => {
   if (typeof window === 'undefined') return
   const page = String(path || window.location.pathname || '/')
   if (page.startsWith('/admin')) return
+  if (isAdminDevice()) return
 
-  const key = dayKey()
-  const device = getDeviceId()
-  const source = detectSource()
-  const cachedGeo = readGeoCache() || { country: '', city: '' }
-  recordLocalSiteView(key, device, source, cachedGeo)
+  confirmNotAdmin().then((allowed) => {
+    if (!allowed) return
 
-  if (!shouldTrackCloud()) return
-  const now = new Date()
-  const random = `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
-  const sendPageView = (geo) => {
-    insertViewRow({
-      id: nextRowId(),
-      product_id: SITE_KEY,
-      user_id: `sv:${device}:${random}:${source}:${geo.country || ''}:${encodeURIComponent(
-        geo.city || ''
-      )}`,
-      user_name: TRAFFIC_MARKER,
-      rating: 5,
-      comment: '',
-      created_at: now.toISOString(),
-    })
-  }
-  if (cachedGeo.country) {
-    sendPageView(cachedGeo)
-  } else {
-    // The first visit of a session waits for the CDN geo lookup (usually a few
-    // milliseconds) so the event is not saved without a location.
-    resolveGeo().then(sendPageView)
-  }
-  if (firstOnce('site', key)) {
-    insertViewRow({
-      id: nextRowId(),
-      product_id: SITE_KEY,
-      user_id: `su:${key}:${device}`,
-      user_name: TRAFFIC_MARKER,
-      rating: 5,
-      comment: '',
-      created_at: now.toISOString(),
-    })
-  }
+    const key = dayKey()
+    const device = getDeviceId()
+    const source = detectSource()
+    const cachedGeo = readGeoCache() || { country: '', city: '' }
+    recordLocalSiteView(key, device, source, cachedGeo)
+
+    if (!shouldTrackCloud()) return
+    const now = new Date()
+    const random = `${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+    const sendPageView = (geo) => {
+      insertViewRow({
+        id: nextRowId(),
+        product_id: SITE_KEY,
+        user_id: `sv:${device}:${random}:${source}:${geo.country || ''}:${encodeURIComponent(
+          geo.city || ''
+        )}`,
+        user_name: TRAFFIC_MARKER,
+        rating: 5,
+        comment: '',
+        created_at: now.toISOString(),
+      })
+    }
+    if (cachedGeo.country) {
+      sendPageView(cachedGeo)
+    } else {
+      // The first visit of a session waits for the CDN geo lookup (usually a few
+      // milliseconds) so the event is not saved without a location.
+      resolveGeo().then(sendPageView)
+    }
+    if (firstOnce('site', key)) {
+      insertViewRow({
+        id: nextRowId(),
+        product_id: SITE_KEY,
+        user_id: `su:${key}:${device}`,
+        user_name: TRAFFIC_MARKER,
+        rating: 5,
+        comment: '',
+        created_at: now.toISOString(),
+      })
+    }
+  })
 }
 
 export const trackProductView = (product) => {
   if (typeof window === 'undefined' || product == null || product.id == null) return
-  const productId = String(product.id)
-  const key = dayKey()
-  const device = getDeviceId()
-  recordLocalProductView(productId, key, device)
+  if (isAdminDevice()) return
 
-  if (!shouldTrackCloud()) return
-  const now = new Date()
-  insertViewRow({
-    id: nextRowId(),
-    product_id: productId,
-    user_id: `pv:${device}:${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
-    user_name: TRAFFIC_MARKER,
-    rating: 5,
-    comment: '',
-    created_at: now.toISOString(),
-  })
-  if (firstOnce('product', `${productId}:${key}`)) {
+  confirmNotAdmin().then((allowed) => {
+    if (!allowed) return
+
+    const productId = String(product.id)
+    const key = dayKey()
+    const device = getDeviceId()
+    recordLocalProductView(productId, key, device)
+
+    if (!shouldTrackCloud()) return
+    const now = new Date()
     insertViewRow({
       id: nextRowId(),
       product_id: productId,
-      user_id: `pu:${key}:${device}`,
+      user_id: `pv:${device}:${now.getTime().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
       user_name: TRAFFIC_MARKER,
       rating: 5,
       comment: '',
       created_at: now.toISOString(),
     })
-  }
+    if (firstOnce('product', `${productId}:${key}`)) {
+      insertViewRow({
+        id: nextRowId(),
+        product_id: productId,
+        user_id: `pu:${key}:${device}`,
+        user_name: TRAFFIC_MARKER,
+        rating: 5,
+        comment: '',
+        created_at: now.toISOString(),
+      })
+    }
+  })
 }
 
 /* --------------------------------------------------------------- reporting */
@@ -616,6 +703,8 @@ const fetchViewRows = async (start, end) => {
 }
 
 const aggregateCloud = (rows, range, capped, error) => {
+  isAdminDevice()
+  const ignoredDevices = new Set(readAdminDevices())
   const dailyMap = new Map()
   const productsMap = new Map()
   const sourcesMap = new Map()
@@ -628,6 +717,13 @@ const aggregateCloud = (rows, range, capped, error) => {
     const parts = userId.split(':')
     const [kind, first, second] = parts
     if (!kind) return
+    const rowDevice =
+      kind === 'sv' || kind === 'pv'
+        ? String(first || '')
+        : kind === 'su' || kind === 'pu'
+          ? String(second || '')
+          : ''
+    if (rowDevice && ignoredDevices.has(rowDevice)) return
     const key = dayKey(row.created_at)
     if (!key) return
 

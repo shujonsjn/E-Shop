@@ -16,17 +16,27 @@ const AnalyticsTracker = () => {
   const isStaff = user?.role === 'admin' || user?.role === 'staff'
 
   useEffect(() => {
-    const path = `${location.pathname}${location.search}`
+    const pathname = location.pathname
+    const path = `${pathname}${location.search}`
     if (path === lastPath.current) return
     lastPath.current = path
+
+    // Admin/staff browsing (and the admin login screen itself) must never be
+    // counted as customer traffic in GA/Meta or in Admin → ট্রাফিক.
+    const isAdminLogin =
+      pathname === '/login' &&
+      (new URLSearchParams(location.search).get('admin') === '1' ||
+        location.state?.from === '/admin')
+
     const skipGa = firstRun.current
     firstRun.current = false
+    if (isStaff || isAdminLogin) return
+
     trackPageView(path, { skipGa })
     // Anonymous, first-party traffic counter for the admin → ট্রাফিক screen.
-    // /admin routes are skipped inside the tracker, and the shop owner's own
-    // browsing must not inflate the real visit numbers.
-    if (!isStaff) trackSiteVisit(path)
-  }, [location.pathname, location.search, isStaff])
+    // /admin routes are skipped inside the tracker too.
+    trackSiteVisit(path)
+  }, [location.pathname, location.search, location.state, isStaff])
 
   return null
 }
