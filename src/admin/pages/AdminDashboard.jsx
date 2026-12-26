@@ -1,8 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, LayoutDashboard, Package, ShoppingBag, Users, Wallet } from 'lucide-react'
+import {
+  ArrowRight,
+  CalendarDays,
+  LayoutDashboard,
+  Package,
+  Receipt,
+  ShoppingBag,
+  TrendingUp,
+  Users,
+  Wallet,
+} from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
+import { useSettings } from '../../context/SettingsContext'
+import { useAdminLang } from '../i18n/AdminLanguage'
 import {
   ORDER_STATUSES,
   ORDER_STATUS_LABELS,
@@ -52,9 +64,66 @@ const formatDate = (value) => {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
+const localDateKey = (date) => {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+// Orders arrive as ISO timestamps while expenses are stored as YYYY-MM-DD
+// calendar dates. Both resolve to a local calendar day for the Today summary.
+const dateKeyOf = (value) => {
+  if (!value) return ''
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? '' : localDateKey(date)
+}
+
 const AdminDashboard = () => {
   const { orders } = useAuth()
   const { products } = useProducts()
+  const { settings } = useSettings()
+  const { lang } = useAdminLang()
+  const isEn = lang === 'en'
+  const tx = (bn, en) => (isEn ? en : bn)
+
+  const now = new Date()
+  const todayKey = localDateKey(now)
+  const yesterday = new Date(now)
+  yesterday.setDate(yesterday.getDate() - 1)
+  const yesterdayKey = localDateKey(yesterday)
+  const todayLabel = now.toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', {
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+
+  const todayOrders = orders.filter(
+    (order) => dateKeyOf(order?.createdAt || order?.created_at) === todayKey
+  )
+  const todaySales = todayOrders
+    .filter((order) => order?.status !== 'Cancelled')
+    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const yesterdaySales = orders
+    .filter(
+      (order) =>
+        order?.status !== 'Cancelled' &&
+        dateKeyOf(order?.createdAt || order?.created_at) === yesterdayKey
+    )
+    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const expenses = Array.isArray(settings?.expenses) ? settings.expenses : []
+  const todayExpenseRows = expenses.filter(
+    (expense) => dateKeyOf(expense?.date || expense?.createdAt) === todayKey
+  )
+  const todayExpenses = todayExpenseRows.reduce(
+    (sum, expense) => sum + (Number(expense.amount) || 0),
+    0
+  )
+  const todayProfit = todaySales - todayExpenses
+  const todayDelivered = todayOrders.filter((order) => order?.status === 'Delivered').length
+  const todayPending = todayOrders.filter((order) => order?.status === 'Pending').length
 
   // Cancelled orders are not sales. Only count the rest for revenue, and derive
   // customer count from those orders (the local `users` list is device-only and
@@ -112,6 +181,62 @@ const AdminDashboard = () => {
         title="ড্যাশবোর্ড"
         description="আপনার স্টোরের সারসংক্ষেপ"
       />
+
+      {/* Today summary */}
+      <section className="mb-6 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100/70 px-4 py-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EF4A23] shadow-sm ring-1 ring-orange-100">
+              <CalendarDays size={19} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-base font-bold text-gray-900 sm:text-lg">
+                {tx('আজকের সারসংক্ষেপ', "Today's Summary")}
+              </h2>
+              <p className="mt-0.5 text-xs text-gray-500">
+                {tx(
+                  'আজকের অর্ডার, বিক্রয়, খরচ ও মুনাফা এক নজরে',
+                  'Today’s orders, sales, expenses and profit at a glance'
+                )}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-orange-800 shadow-sm">
+            <CalendarDays size={13} />
+            <span data-no-i18n>{todayLabel}</span>
+          </span>
+        </div>
+        <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
+          <AdminStatCard
+            icon={ShoppingBag}
+            tone="brand"
+            label={tx('আজকের অর্ডার', "Today's Orders")}
+            value={<AnimatedNumber value={todayOrders.length} />}
+            hint={`${todayDelivered} ${tx('ডেলিভারি সম্পন্ন', 'Delivered')} · ${todayPending} ${tx('অপেক্ষমাণ', 'Pending')}`}
+          />
+          <AdminStatCard
+            icon={Wallet}
+            tone="green"
+            label={tx('আজকের বিক্রয়', "Today's Sales")}
+            value={formatTaka(todaySales)}
+            hint={`${tx('গতকাল', 'Yesterday')}: ${formatTaka(yesterdaySales)}`}
+          />
+          <AdminStatCard
+            icon={Receipt}
+            tone="amber"
+            label={tx('আজকের খরচ', "Today's Expenses")}
+            value={formatTaka(todayExpenses)}
+            hint={`${todayExpenseRows.length} ${tx('টি রেকর্ড', 'records')}`}
+          />
+          <AdminStatCard
+            icon={TrendingUp}
+            tone={todayProfit >= 0 ? 'green' : 'brand'}
+            label={tx('আজকের মুনাফা', "Today's Profit")}
+            value={formatTaka(todayProfit)}
+            hint={tx('আয় − খরচ', 'Revenue − expenses')}
+          />
+        </div>
+      </section>
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {stats.map((stat) => (
