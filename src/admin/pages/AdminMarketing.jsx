@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import {
   Plus,
@@ -10,6 +10,11 @@ import {
   Mail,
   Pencil,
   RefreshCw,
+  CalendarDays,
+  Copy,
+  BadgePercent,
+  PhoneCall,
+  Loader2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
@@ -24,7 +29,7 @@ import {
   AdminModal,
   AdminPageHeader,
   AdminPanel,
-  AdminSectionHeader,
+  AdminStatCard,
 } from '../../components/admin/AdminUI'
 import {
   deleteNewsletterSubscriber,
@@ -47,13 +52,32 @@ const csvCell = (value) => {
   return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text
 }
 
+const isCouponExpired = (coupon) => {
+  if (!coupon?.expiryDate) return false
+  const expiry = new Date(coupon.expiryDate)
+  if (Number.isNaN(expiry.getTime())) return false
+  return expiry < new Date(new Date().toDateString())
+}
+
+const formatExpiry = (value, locale) => {
+  if (!value) return ''
+  const date = new Date(`${value}T00:00:00`)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString(locale, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 const AdminMarketing = () => {
   const { settings, saveSettingsNow, addCoupon, updateCoupon, deleteCoupon } = useSettings()
-  const { lang } = useAdminLang()
+  const { lang, t } = useAdminLang()
   const locale = lang === 'en' ? 'en-GB' : 'bn-BD'
   const [showCouponModal, setShowCouponModal] = useState(false)
   const [editingCoupon, setEditingCoupon] = useState(null)
   const [couponForm, setCouponForm] = useState(emptyCoupon)
+  const [couponFilter, setCouponFilter] = useState('all')
   const [subscribers, setSubscribers] = useState([])
   const [subscribersLoaded, setSubscribersLoaded] = useState(false)
   const [subscribersLoading, setSubscribersLoading] = useState(true)
@@ -108,14 +132,33 @@ const AdminMarketing = () => {
     URL.revokeObjectURL(url)
   }
 
-  const coupons = Array.isArray(settings.coupons) ? settings.coupons : []
+  const coupons = useMemo(
+    () => (Array.isArray(settings.coupons) ? settings.coupons : []),
+    [settings.coupons]
+  )
 
-  const isExpired = (coupon) => {
-    if (!coupon?.expiryDate) return false
-    const expiry = new Date(coupon.expiryDate)
-    if (Number.isNaN(expiry.getTime())) return false
-    return expiry < new Date(new Date().toDateString())
-  }
+  const couponStats = useMemo(() => {
+    let expired = 0
+    coupons.forEach((coupon) => {
+      if (isCouponExpired(coupon)) expired += 1
+    })
+    return { all: coupons.length, expired, active: coupons.length - expired }
+  }, [coupons])
+
+  const visibleCoupons = useMemo(() => {
+    if (couponFilter === 'expired') return coupons.filter(isCouponExpired)
+    if (couponFilter === 'active') return coupons.filter((coupon) => !isCouponExpired(coupon))
+    return coupons
+  }, [coupons, couponFilter])
+
+  const confirmCallEnabled = settings?.confirmCall?.enabled === true
+
+  const couponPreview = useMemo(() => {
+    const value = Number(couponForm.discountValue)
+    if (!Number.isFinite(value) || value <= 0) return '—'
+    if (couponForm.discountType === 'percent') return `${Math.min(100, value)}% ${t('ছাড়')}`
+    return `${formatTaka(value)} ${t('ছাড়')}`
+  }, [couponForm.discountValue, couponForm.discountType, t])
 
   const closeCouponModal = () => {
     setShowCouponModal(false)
@@ -139,6 +182,15 @@ const AdminMarketing = () => {
       expiryDate: coupon.expiryDate || '',
     })
     setShowCouponModal(true)
+  }
+
+  const handleCopyCode = async (code) => {
+    try {
+      await navigator.clipboard.writeText(code)
+      toast.success('কুপন কোড কপি হয়েছে')
+    } catch {
+      toast.error('কপি করা যায়নি')
+    }
   }
 
   const handleCouponSubmit = (e) => {
@@ -184,6 +236,12 @@ const AdminMarketing = () => {
     closeCouponModal()
   }
 
+  const couponTabs = [
+    { key: 'all', label: t('সব'), count: couponStats.all },
+    { key: 'active', label: t('সক্রিয়'), count: couponStats.active },
+    { key: 'expired', label: t('মেয়াদোত্তীর্ণ'), count: couponStats.expired },
+  ]
+
   return (
     <div>
       <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
@@ -191,96 +249,226 @@ const AdminMarketing = () => {
         icon={Megaphone}
         title="মার্কেটিং"
         description="ডিসকাউন্ট কুপন ও নিউজলেটার সাবস্ক্রাইবার এক জায়গা থেকে পরিচালনা করুন"
+        actions={
+          <button type="button" onClick={openAddCoupon} className={ADMIN_BTN_PRIMARY}>
+            <Plus size={17} />
+            কুপন তৈরি করুন
+          </button>
+        }
       />
+
+      {/* At-a-glance overview */}
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <AdminStatCard
+          icon={TicketPercent}
+          tone="brand"
+          label="মোট কুপন"
+          value={couponStats.all.toLocaleString('en-US')}
+          hint={`${couponStats.active} ${t('সক্রিয়')} · ${couponStats.expired} ${t('মেয়াদোত্তীর্ণ')}`}
+        />
+        <AdminStatCard
+          icon={BadgePercent}
+          tone="green"
+          label="সক্রিয় কুপন"
+          value={couponStats.active.toLocaleString('en-US')}
+          hint="চেকআউটে ছাড় দিচ্ছে"
+        />
+        <AdminStatCard
+          icon={Mail}
+          tone="blue"
+          label="নিউজলেটার সাবস্ক্রাইবার"
+          value={subscribersLoading ? '…' : subscribers.length.toLocaleString('en-US')}
+          hint={subscribersError ? 'তালিকা লোড করা যায়নি' : 'ফুটার ফর্ম থেকে সংগৃহীত'}
+        />
+        <AdminStatCard
+          icon={PhoneCall}
+          tone={confirmCallEnabled ? 'green' : 'gray'}
+          label="অর্ডার কনফার্ম কল"
+          value={confirmCallEnabled ? t('চালু') : t('বন্ধ')}
+          hint="Twilio IVR"
+        />
+      </div>
 
       {/* Coupons */}
       <AdminPanel className="mb-6 overflow-hidden">
-        <div className="border-b border-gray-100 p-4 sm:p-5">
-          <AdminSectionHeader
-            title="কুপন"
-            description="কুপন তৈরি করলে কাস্টমার কার্ট বা চেকআউটে কোড বসিয়ে ছাড় পাবে। এখানে না থাকা কোনো ডেমো কুপন কাজ করবে না।"
-            actions={
-              <button type="button" onClick={openAddCoupon} className={ADMIN_BTN_PRIMARY}>
-                <Plus size={17} />
-                কুপন তৈরি করুন
-              </button>
-            }
-          />
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/80 via-white to-white p-4 sm:p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EF4A23] shadow-sm ring-1 ring-orange-100">
+              <TicketPercent size={19} />
+            </span>
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold text-gray-900">কুপন</h2>
+              <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-gray-500">
+                কুপন তৈরি করলে কাস্টমার কার্ট বা চেকআউটে কোড বসিয়ে ছাড় পাবে। এখানে না থাকা কোনো
+                ডেমো কুপন কাজ করবে না।
+              </p>
+            </div>
+          </div>
         </div>
-        {coupons.length > 0 ? (
+
+        {coupons.length > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 sm:px-5">
+            <div
+              className="inline-flex rounded-lg bg-gray-100 p-1"
+              role="tablist"
+              aria-label={t('কুপন ফিল্টার')}
+            >
+              {couponTabs.map((tab) => {
+                const selected = couponFilter === tab.key
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setCouponFilter(tab.key)}
+                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition ${
+                      selected
+                        ? 'bg-white text-gray-900 shadow-sm ring-1 ring-gray-200'
+                        : 'text-gray-500 hover:text-gray-800'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                        selected
+                          ? 'bg-orange-50 text-[#EF4A23]'
+                          : 'bg-gray-200/70 text-gray-600'
+                      }`}
+                    >
+                      {tab.count.toLocaleString('en-US')}
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+            <p className="text-xs text-gray-500">
+              {visibleCoupons.length.toLocaleString('en-US')} {t('টি কুপন দেখানো হচ্ছে')}
+            </p>
+          </div>
+        )}
+
+        {visibleCoupons.length > 0 ? (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[640px]">
+            <table className="w-full min-w-[760px]">
               <thead>
                 <tr className={ADMIN_TABLE_HEAD_ROW}>
                   <th className="px-5 py-3">কোড</th>
                   <th className="px-5 py-3">ছাড়</th>
                   <th className="px-5 py-3">সর্বনিম্ন অর্ডার</th>
                   <th className="px-5 py-3">মেয়াদ</th>
+                  <th className="px-5 py-3">স্ট্যাটাস</th>
                   <th className="px-5 py-3 text-right">কাজ</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {coupons.map((coupon) => (
-                  <tr key={coupon.id} className="transition hover:bg-orange-50/30">
-                    <td className="px-5 py-3.5">
-                      <span className="inline-flex flex-wrap items-center gap-2">
-                        <span className="font-mono font-bold text-gray-900" data-no-i18n>
-                          {coupon.code}
-                        </span>
-                        {isExpired(coupon) && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 ring-1 ring-red-200">
-                            <AlertTriangle size={11} /> মেয়াদ শেষ
+                {visibleCoupons.map((coupon) => {
+                  const expired = isCouponExpired(coupon)
+                  const isPercent = coupon.discountType === 'percent'
+                  return (
+                    <tr key={coupon.id} className="transition hover:bg-orange-50/30">
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-flex items-center rounded-lg border border-dashed border-orange-300 bg-orange-50/70 px-2.5 py-1 font-mono text-sm font-bold tracking-wide text-orange-950"
+                            data-no-i18n
+                          >
+                            {coupon.code}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(coupon.code)}
+                            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                            title="কুপন কোড কপি করুন"
+                            aria-label={`${coupon.code} কুপন কোড কপি করুন`}
+                          >
+                            <Copy size={14} />
+                          </button>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5">
+                        <p className="text-sm font-bold text-gray-900">
+                          {isPercent
+                            ? `${coupon.discountValue}%`
+                            : formatTaka(coupon.discountValue)}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-gray-500">
+                          {isPercent ? t('শতকরা ছাড়') : t('নির্দিষ্ট ছাড়')}
+                        </p>
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-sm text-gray-600">
+                        {Number(coupon.minOrder) > 0 ? (
+                          formatTaka(coupon.minOrder)
+                        ) : (
+                          <span className="text-gray-400">{t('কোনো সীমা নেই')}</span>
+                        )}
+                      </td>
+                      <td className="whitespace-nowrap px-5 py-3.5 text-sm text-gray-600">
+                        {coupon.expiryDate ? (
+                          <span className="inline-flex items-center gap-1.5">
+                            <CalendarDays size={14} className="text-gray-400" />
+                            {formatExpiry(coupon.expiryDate, locale)}
+                          </span>
+                        ) : (
+                          <span className="text-gray-400">{t('মেয়াদ নেই')}</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {expired ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-[11px] font-semibold text-red-700 ring-1 ring-red-200">
+                            <AlertTriangle size={12} />
+                            {t('মেয়াদোত্তীর্ণ')}
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                            {t('সক্রিয়')}
                           </span>
                         )}
-                      </span>
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-sm font-medium text-gray-800">
-                      {coupon.discountType === 'percent'
-                        ? `${coupon.discountValue}%`
-                        : formatTaka(coupon.discountValue)}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-sm text-gray-600">
-                      {formatTaka(coupon.minOrder || 0)}
-                    </td>
-                    <td className="whitespace-nowrap px-5 py-3.5 text-sm text-gray-600">
-                      {coupon.expiryDate || '—'}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => openEditCoupon(coupon)}
-                          className={`${ADMIN_ICON_BTN} hover:bg-blue-50 hover:text-blue-700`}
-                          title="কুপন এডিট"
-                          aria-label={`${coupon.code} কুপন এডিট করুন`}
-                        >
-                          <Pencil size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (
-                              confirm(
-                                'এই কুপনটি মুছে ফেলবেন? যারা আগে কোডটি বসিয়েছে তারা চেকআউটে ছাড় পাবে না।'
-                              )
-                            ) {
-                              deleteCoupon(coupon.id)
-                              toast.success('কুপন মুছে ফেলা হয়েছে — সেভ করতে ভুলবেন না')
-                            }
-                          }}
-                          className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
-                          title="কুপন মুছুন"
-                          aria-label={`${coupon.code} কুপন মুছুন`}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => openEditCoupon(coupon)}
+                            className={`${ADMIN_ICON_BTN} hover:bg-blue-50 hover:text-blue-700`}
+                            title="কুপন এডিট"
+                            aria-label={`${coupon.code} কুপন এডিট করুন`}
+                          >
+                            <Pencil size={15} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (
+                                confirm(
+                                  'এই কুপনটি মুছে ফেলবেন? যারা আগে কোডটি বসিয়েছে তারা চেকআউটে ছাড় পাবে না।'
+                                )
+                              ) {
+                                deleteCoupon(coupon.id)
+                                toast.success('কুপন মুছে ফেলা হয়েছে — সেভ করতে ভুলবেন না')
+                              }
+                            }}
+                            className={`${ADMIN_ICON_BTN} hover:bg-red-50 hover:text-red-600`}
+                            title="কুপন মুছুন"
+                            aria-label={`${coupon.code} কুপন মুছুন`}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  )
+                })}
               </tbody>
             </table>
           </div>
+        ) : coupons.length > 0 ? (
+          <AdminEmptyState
+            icon={TicketPercent}
+            title="এই ফিল্টারে কোনো কুপন নেই"
+            description="অন্য ফিল্টার বেছে দেখুন অথবা নতুন কুপন তৈরি করুন।"
+          />
         ) : (
           <AdminEmptyState
             icon={TicketPercent}
@@ -301,22 +489,46 @@ const AdminMarketing = () => {
 
       {/* Newsletter subscribers */}
       <AdminPanel className="overflow-hidden">
-        <div className="border-b border-gray-100 p-4 sm:p-5">
-          <AdminSectionHeader
-            title="নিউজলেটার সাবস্ক্রাইবার"
-            description="যারা ফুটারের সাবস্ক্রাইব ফর্মে ইমেইল দিয়েছেন তাঁদের তালিকা।"
-            actions={
-              <button
-                type="button"
-                onClick={downloadSubscribers}
-                disabled={subscribers.length === 0}
-                className={ADMIN_BTN_SECONDARY}
-              >
-                <Download size={17} />
-                CSV ডাউনলোড
-              </button>
-            }
-          />
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/80 via-white to-white p-4 sm:p-5">
+          <div className="flex min-w-0 items-start gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EF4A23] shadow-sm ring-1 ring-orange-100">
+              <Mail size={19} />
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-bold text-gray-900">নিউজলেটার সাবস্ক্রাইবার</h2>
+                {subscribersLoaded && !subscribersLoading && (
+                  <span className="rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-semibold text-gray-600">
+                    {subscribers.length.toLocaleString('en-US')}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 max-w-2xl text-sm leading-relaxed text-gray-500">
+                যারা ফুটারের সাবস্ক্রাইব ফর্মে ইমেইল দিয়েছেন তাঁদের তালিকা।
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={loadSubscribers}
+              disabled={subscribersLoading}
+              className={ADMIN_BTN_SECONDARY}
+              title="রিফ্রেশ"
+              aria-label="রিফ্রেশ"
+            >
+              <RefreshCw size={16} className={subscribersLoading ? 'animate-spin' : ''} />
+            </button>
+            <button
+              type="button"
+              onClick={downloadSubscribers}
+              disabled={subscribers.length === 0}
+              className={ADMIN_BTN_SECONDARY}
+            >
+              <Download size={17} />
+              CSV ডাউনলোড
+            </button>
+          </div>
         </div>
 
         {subscribersError && (
@@ -334,7 +546,19 @@ const AdminMarketing = () => {
           </div>
         )}
 
-        {subscribers.length > 0 ? (
+        {subscribersLoading && subscribers.length === 0 ? (
+          <div className="divide-y divide-gray-100">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className="flex items-center gap-3 px-5 py-4">
+                <div className="h-9 w-9 animate-pulse rounded-full bg-gray-100" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3 w-1/2 animate-pulse rounded bg-gray-100" />
+                  <div className="h-2.5 w-1/4 animate-pulse rounded bg-gray-100" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : subscribers.length > 0 ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[560px]">
               <thead>
@@ -347,10 +571,20 @@ const AdminMarketing = () => {
               <tbody className="divide-y divide-gray-100">
                 {subscribers.map((row) => (
                   <tr key={row.id} className="transition hover:bg-orange-50/30">
-                    <td className="px-5 py-3 text-sm font-medium text-gray-800" data-no-i18n>
-                      {row.email}
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <span
+                          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-50 text-sm font-bold uppercase text-[#EF4A23] ring-1 ring-orange-100"
+                          data-no-i18n
+                        >
+                          {String(row.email || '?').slice(0, 1)}
+                        </span>
+                        <span className="text-sm font-medium text-gray-800" data-no-i18n>
+                          {row.email}
+                        </span>
+                      </div>
                     </td>
-                    <td className="whitespace-nowrap px-5 py-3 text-sm text-gray-500">
+                    <td className="whitespace-nowrap px-5 py-3.5 text-sm text-gray-500">
                       {row.created_at
                         ? new Date(row.created_at).toLocaleString(locale, {
                             day: '2-digit',
@@ -359,7 +593,7 @@ const AdminMarketing = () => {
                           })
                         : '—'}
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-3.5">
                       <div className="flex justify-end">
                         <button
                           type="button"
@@ -369,7 +603,11 @@ const AdminMarketing = () => {
                           title="সাবস্ক্রাইবার মুছুন"
                           aria-label={`${row.email} মুছুন`}
                         >
-                          <Trash2 size={16} />
+                          {deletingId === row.id ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={16} />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -378,8 +616,6 @@ const AdminMarketing = () => {
               </tbody>
             </table>
           </div>
-        ) : subscribersLoading ? (
-          <div className="py-12 text-center text-sm text-gray-500">লোড হচ্ছে…</div>
         ) : !subscribersLoaded || subscribersError ? null : (
           <AdminEmptyState
             icon={Mail}
@@ -408,6 +644,20 @@ const AdminMarketing = () => {
         }
       >
         <form id="coupon-form" onSubmit={handleCouponSubmit} className="space-y-4">
+          <div className="rounded-xl border border-orange-100 bg-orange-50/60 p-3.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-orange-700">
+              প্রিভিউ
+            </p>
+            <div className="mt-1.5 flex items-center justify-between gap-2">
+              <span
+                className="rounded-md border border-dashed border-orange-300 bg-white px-2 py-1 font-mono text-sm font-bold tracking-wide text-orange-950"
+                data-no-i18n
+              >
+                {couponForm.code.trim().toUpperCase() || 'COUPON'}
+              </span>
+              <span className="text-sm font-bold text-[#EF4A23]">{couponPreview}</span>
+            </div>
+          </div>
           <div>
             <label className={ADMIN_LABEL_CLASS}>কুপন কোড</label>
             <input
