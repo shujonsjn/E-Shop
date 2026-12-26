@@ -144,6 +144,11 @@ export const AuthProvider = ({ children }) => {
             role,
             phone: '',
             address: '',
+            photo:
+              su.user_metadata?.avatar_url ||
+              su.user_metadata?.picture ||
+              su.user_metadata?.photo ||
+              '',
           }
         })
       } else {
@@ -533,6 +538,11 @@ export const AuthProvider = ({ children }) => {
               role,
               phone: '',
               address: '',
+              photo:
+                data.user.user_metadata?.avatar_url ||
+                data.user.user_metadata?.picture ||
+                data.user.user_metadata?.photo ||
+                '',
             }
             setAdminSignedIn(role === 'admin')
             if (role === 'admin') await refreshAdminStore()

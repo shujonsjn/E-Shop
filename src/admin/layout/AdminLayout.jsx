@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Home, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -9,6 +9,7 @@ import { adminStoreStatus, commitAllStaged, pullStoreWithStatus } from '../../se
 import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
 import { useStagedChanges } from '../../components/admin/AdminSaveBar'
+import SafeImage from '../../components/SafeImage'
 import toast from 'react-hot-toast'
 
 // The sidebar follows the order an online shop is actually run:
@@ -109,7 +110,7 @@ const AdminShell = () => {
   const [storeRetry, setStoreRetry] = useState(0)
   const autoForwardTried = useRef(new Set())
   const autoForwardRunning = useRef(false)
-  const { saveSettingsNow } = useSettings()
+  const { settings, saveSettingsNow } = useSettings()
   const staged = useStagedChanges()
 
   useEffect(() => {
@@ -443,16 +444,49 @@ const AdminShell = () => {
             navOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="p-4 border-b border-gray-200">
+          <div className="border-b border-gray-200 p-4">
             <Link to="/admin" className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-[#EF4A23] rounded-lg flex items-center justify-center transition-transform duration-200 hover:scale-105">
-                <Home size={18} className="text-white" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-gray-900">{isEn ? 'Admin' : 'অ্যাডমিন'}</h2>
-                <p className="text-xs text-gray-500">{isEn ? 'Control Panel' : 'কন্ট্রোল প্যানেল'}</p>
-              </div>
+              {settings.siteLogo ? (
+                <SafeImage
+                  src={settings.siteLogo}
+                  alt={settings.siteName || 'Kinile.com'}
+                  loading="eager"
+                  className="h-9 w-auto max-w-[150px] object-contain"
+                />
+              ) : (
+                <span className="text-xl font-extrabold leading-none tracking-tight text-[#EF4A23]">
+                  {settings.siteName || 'Kinile.com'}
+                </span>
+              )}
             </Link>
+            <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-gray-200/80 bg-gray-50/80 p-2">
+              {user?.avatar || user?.photo || user?.photoURL || user?.picture || user?.avatar_url ? (
+                <SafeImage
+                  src={user.avatar || user.photo || user.photoURL || user.picture || user.avatar_url}
+                  alt={user?.name || 'Admin'}
+                  loading="eager"
+                  className="h-9 w-9 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EF4A23] text-sm font-bold text-white"
+                >
+                  {(user?.name || 'A').trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p
+                  className="truncate text-sm font-semibold text-gray-900"
+                  data-no-i18n
+                >
+                  {user?.name || 'Admin'}
+                </p>
+                <p className="truncate text-[11px] text-gray-500">
+                  {isEn ? 'Admin Panel' : 'অ্যাডমিন প্যানেল'}
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="border-b border-gray-200 p-3">
