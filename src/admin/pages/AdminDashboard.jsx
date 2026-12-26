@@ -21,7 +21,9 @@ import {
   ORDER_STATUS_STYLES,
   formatTaka,
 } from '../constants/orderStatus'
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import { AdminEmptyState, AdminPageHeader, AdminPanel, AdminStatCard } from '../../components/admin/AdminUI'
+import { createDateRange, inDateRange } from '../../utils/dateRange'
 
 // Counts a dashboard figure up from zero once, so the panel feels alive without
 // a heavy animation library. Visitors who prefer reduced motion see the final
@@ -64,22 +66,6 @@ const formatDate = (value) => {
   return date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
 }
 
-const localDateKey = (date) => {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
-
-// Orders arrive as ISO timestamps while expenses are stored as YYYY-MM-DD
-// calendar dates. Both resolve to a local calendar day for the Today summary.
-const dateKeyOf = (value) => {
-  if (!value) return ''
-  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) return value
-  const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '' : localDateKey(date)
-}
-
 const AdminDashboard = () => {
   const { orders } = useAuth()
   const { products } = useProducts()
@@ -87,54 +73,39 @@ const AdminDashboard = () => {
   const { lang } = useAdminLang()
   const isEn = lang === 'en'
   const tx = (bn, en) => (isEn ? en : bn)
+  const [dateRange, setDateRange] = useState(() => createDateRange('today'))
+  const isToday = dateRange.preset === 'today'
 
-  const now = new Date()
-  const todayKey = localDateKey(now)
-  const yesterday = new Date(now)
-  yesterday.setDate(yesterday.getDate() - 1)
-  const yesterdayKey = localDateKey(yesterday)
-  const todayLabel = now.toLocaleDateString(isEn ? 'en-GB' : 'bn-BD', {
-    weekday: 'short',
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  })
-
-  const todayOrders = orders.filter(
-    (order) => dateKeyOf(order?.createdAt || order?.created_at) === todayKey
+  const rangeOrders = orders.filter((order) =>
+    inDateRange(order?.createdAt || order?.created_at, dateRange)
   )
-  const todaySales = todayOrders
-    .filter((order) => order?.status !== 'Cancelled')
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
-  const yesterdaySales = orders
-    .filter(
-      (order) =>
-        order?.status !== 'Cancelled' &&
-        dateKeyOf(order?.createdAt || order?.created_at) === yesterdayKey
-    )
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const reportPaidOrders = rangeOrders.filter((order) => order?.status !== 'Cancelled')
+  const reportSales = reportPaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
   const expenses = Array.isArray(settings?.expenses) ? settings.expenses : []
-  const todayExpenseRows = expenses.filter(
-    (expense) => dateKeyOf(expense?.date || expense?.createdAt) === todayKey
+  const reportExpenseRows = expenses.filter((expense) =>
+    inDateRange(expense?.date || expense?.createdAt, dateRange)
   )
-  const todayExpenses = todayExpenseRows.reduce(
+  const reportExpenses = reportExpenseRows.reduce(
     (sum, expense) => sum + (Number(expense.amount) || 0),
     0
   )
-  const todayProfit = todaySales - todayExpenses
-  const todayDelivered = todayOrders.filter((order) => order?.status === 'Delivered').length
-  const todayPending = todayOrders.filter((order) => order?.status === 'Pending').length
-
-  // Cancelled orders are not sales. Only count the rest for revenue, and derive
-  // customer count from those orders (the local `users` list is device-only and
-  // would always show 0 on a fresh admin browser).
-  const paidOrders = orders.filter((o) => o.status !== 'Cancelled')
-  const totalRevenue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
-  const customers = new Set(
-    paidOrders
-      .map((o) => String(o.shippingAddress?.phone || o.phone || o.userEmail || o.userId || ''))
+  const reportProfit = reportSales - reportExpenses
+  const reportDelivered = rangeOrders.filter((order) => order?.status === 'Delivered').length
+  const reportPending = rangeOrders.filter((order) => order?.status === 'Pending').length
+  const reportCustomers = new Set(
+    reportPaidOrders
+      .map((order) =>
+        String(
+          order?.shippingAddress?.phone ||
+            order?.phone ||
+            order?.userEmail ||
+            order?.userId ||
+            ''
+        )
+      )
       .filter(Boolean)
   ).size
+
   const recentOrders = [...orders]
     .sort(
       (a, b) =>
@@ -149,26 +120,30 @@ const AdminDashboard = () => {
 
   const stats = [
     {
-      title: 'মোট অর্ডার',
-      value: <AnimatedNumber value={orders.length} />,
+      title: tx('মোট অর্ডার', 'Total Orders'),
+      value: <AnimatedNumber value={rangeOrders.length} />,
+      hint: tx('নির্বাচিত সময়ে', 'In selected period'),
       icon: ShoppingBag,
       tone: 'brand',
     },
     {
-      title: 'মোট বিক্রয়',
-      value: <AnimatedNumber value={totalRevenue} prefix="৳" />,
+      title: tx('মোট বিক্রয়', 'Total Sales'),
+      value: <AnimatedNumber value={reportSales} prefix="৳" />,
+      hint: tx('বাতিল ছাড়া', 'Excluding cancelled'),
       icon: Wallet,
       tone: 'green',
     },
     {
-      title: 'কাস্টমার',
-      value: <AnimatedNumber value={customers} />,
+      title: tx('কাস্টমার', 'Customers'),
+      value: <AnimatedNumber value={reportCustomers} />,
+      hint: tx('বাতিল ছাড়া অর্ডার থেকে', 'From non-cancelled orders'),
       icon: Users,
       tone: 'blue',
     },
     {
-      title: 'মোট পণ্য',
+      title: tx('মোট পণ্য', 'Total Products'),
       value: <AnimatedNumber value={products.length} />,
+      hint: tx('ক্যাটালগে মোট', 'In catalog'),
       icon: Package,
       tone: 'purple',
     },
@@ -180,9 +155,10 @@ const AdminDashboard = () => {
         icon={LayoutDashboard}
         title="ড্যাশবোর্ড"
         description="আপনার স্টোরের সারসংক্ষেপ"
+        actions={<AdminDateFilter value={dateRange} onChange={setDateRange} />}
       />
 
-      {/* Today summary */}
+      {/* Selected-period report summary — defaults to Today */}
       <section className="mb-6 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-br from-orange-50/70 via-white to-white shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-orange-100/70 px-4 py-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
@@ -191,48 +167,51 @@ const AdminDashboard = () => {
             </span>
             <div className="min-w-0">
               <h2 className="text-base font-bold text-gray-900 sm:text-lg">
-                {tx('আজকের সারসংক্ষেপ', "Today's Summary")}
+                {isToday
+                  ? tx('আজকের সারসংক্ষেপ', "Today's Summary")
+                  : tx('রিপোর্ট সারসংক্ষেপ', 'Report Summary')}
               </h2>
               <p className="mt-0.5 text-xs text-gray-500">
-                {tx(
-                  'আজকের অর্ডার, বিক্রয়, খরচ ও মুনাফা এক নজরে',
-                  'Today’s orders, sales, expenses and profit at a glance'
-                )}
+                {isToday
+                  ? tx(
+                      'আজকের অর্ডার, বিক্রয়, খরচ ও মুনাফা এক নজরে',
+                      'Today’s orders, sales, expenses and profit at a glance'
+                    )
+                  : tx(
+                      'নির্বাচিত সময়ের অর্ডার, বিক্রয়, খরচ ও মুনাফা এক নজরে',
+                      'Orders, sales, expenses and profit for the selected period'
+                    )}
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200/70 bg-white px-3 py-1.5 text-xs font-semibold text-orange-800 shadow-sm">
-            <CalendarDays size={13} />
-            <span data-no-i18n>{todayLabel}</span>
-          </span>
         </div>
         <div className="grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-4">
           <AdminStatCard
             icon={ShoppingBag}
             tone="brand"
-            label={tx('আজকের অর্ডার', "Today's Orders")}
-            value={<AnimatedNumber value={todayOrders.length} />}
-            hint={`${todayDelivered} ${tx('ডেলিভারি সম্পন্ন', 'Delivered')} · ${todayPending} ${tx('অপেক্ষমাণ', 'Pending')}`}
+            label={isToday ? tx('আজকের অর্ডার', "Today's Orders") : tx('অর্ডার', 'Orders')}
+            value={<AnimatedNumber value={rangeOrders.length} />}
+            hint={`${reportDelivered} ${tx('ডেলিভারি সম্পন্ন', 'Delivered')} · ${reportPending} ${tx('অপেক্ষমাণ', 'Pending')}`}
           />
           <AdminStatCard
             icon={Wallet}
             tone="green"
-            label={tx('আজকের বিক্রয়', "Today's Sales")}
-            value={formatTaka(todaySales)}
-            hint={`${tx('গতকাল', 'Yesterday')}: ${formatTaka(yesterdaySales)}`}
+            label={isToday ? tx('আজকের বিক্রয়', "Today's Sales") : tx('বিক্রয়', 'Sales')}
+            value={formatTaka(reportSales)}
+            hint={`${reportPaidOrders.length} ${tx('টি বৈধ অর্ডার', 'valid orders')}`}
           />
           <AdminStatCard
             icon={Receipt}
             tone="amber"
-            label={tx('আজকের খরচ', "Today's Expenses")}
-            value={formatTaka(todayExpenses)}
-            hint={`${todayExpenseRows.length} ${tx('টি রেকর্ড', 'records')}`}
+            label={isToday ? tx('আজকের খরচ', "Today's Expenses") : tx('খরচ', 'Expenses')}
+            value={formatTaka(reportExpenses)}
+            hint={`${reportExpenseRows.length} ${tx('টি রেকর্ড', 'records')}`}
           />
           <AdminStatCard
             icon={TrendingUp}
-            tone={todayProfit >= 0 ? 'green' : 'brand'}
-            label={tx('আজকের মুনাফা', "Today's Profit")}
-            value={formatTaka(todayProfit)}
+            tone={reportProfit >= 0 ? 'green' : 'brand'}
+            label={isToday ? tx('আজকের মুনাফা', "Today's Profit") : tx('মুনাফা', 'Profit')}
+            value={formatTaka(reportProfit)}
             hint={tx('আয় − খরচ', 'Revenue − expenses')}
           />
         </div>
@@ -245,6 +224,7 @@ const AdminDashboard = () => {
             icon={stat.icon}
             label={stat.title}
             value={stat.value}
+            hint={stat.hint}
             tone={stat.tone}
           />
         ))}

@@ -7,11 +7,13 @@ import {
   AdminPanel,
   AdminStatCard,
 } from '../../components/admin/AdminUI'
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_STYLES,
   formatTaka,
 } from '../constants/orderStatus'
+import { createDateRange, inDateRange } from '../../utils/dateRange'
 
 const formatDate = (value, withTime = false) => {
   if (!value) return '—'
@@ -162,13 +164,22 @@ const AdminUsers = () => {
   const { orders } = useAuth()
   const [query, setQuery] = useState('')
   const [openKey, setOpenKey] = useState(null)
+  const [dateRange, setDateRange] = useState(() => createDateRange('today'))
+
+  // Report summary and customer list follow the selected date range (Today
+  // by default), so the totals match the orders visible in the table.
+  const rangeOrders = useMemo(
+    () =>
+      orders.filter((order) => inDateRange(order?.createdAt || order?.created_at, dateRange)),
+    [orders, dateRange]
+  )
 
   // Customers are built from orders (guests included), grouped by phone
   // number, and every order of the customer is kept so the row can show the
   // full delivery address and the order history behind the totals.
   const customers = useMemo(() => {
     const byKey = new Map()
-    orders.forEach((order) => {
+    rangeOrders.forEach((order) => {
       const phone = String(
         order.shippingAddress?.phone || order.phone || order.userPhone || ''
       ).trim()
@@ -212,16 +223,16 @@ const AdminUsers = () => {
       .sort(
         (a, b) => (new Date(b.lastOrder || 0).getTime() || 0) - (new Date(a.lastOrder || 0).getTime() || 0)
       )
-  }, [orders])
+  }, [rangeOrders])
 
   const totals = useMemo(() => {
-    const paidOrders = orders.filter((order) => order.status !== 'Cancelled')
+    const paidOrders = rangeOrders.filter((order) => order.status !== 'Cancelled')
     return {
       customers: customers.length,
-      orders: orders.length,
+      orders: rangeOrders.length,
       sales: paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0),
     }
-  }, [customers, orders])
+  }, [customers, rangeOrders])
 
   const needle = query.trim().toLowerCase()
   const filtered = useMemo(() => {
@@ -262,29 +273,32 @@ const AdminUsers = () => {
         title="কাস্টমার"
         description="অর্ডার থেকে তৈরি কাস্টমার তালিকা — ফোন নম্বর অনুযায়ী একসাথে দেখানো হচ্ছে।"
         actions={
-          <div className="relative w-full sm:w-72">
-            <Search
-              size={16}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="নাম, মোবাইল বা ঠিকানা খুঁজুন"
-              aria-label="নাম, মোবাইল বা ঠিকানা খুঁজুন"
-              className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="সার্চ মুছুন"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
-              >
-                <X size={14} />
-              </button>
-            )}
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminDateFilter value={dateRange} onChange={setDateRange} />
+            <div className="relative w-full sm:w-72">
+              <Search
+                size={16}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="নাম, মোবাইল বা ঠিকানা খুঁজুন"
+                aria-label="নাম, মোবাইল বা ঠিকানা খুঁজুন"
+                className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-9 pr-9 text-sm text-gray-900 placeholder:text-gray-400 transition focus:border-[#EF4A23] focus:outline-none focus:ring-2 focus:ring-[#EF4A23]/20"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery('')}
+                  aria-label="সার্চ মুছুন"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
           </div>
         }
       />

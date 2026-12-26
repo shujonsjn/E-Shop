@@ -15,6 +15,8 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
+import { createDateRange, inDateRange } from '../../utils/dateRange'
 import {
   ADMIN_BTN_PRIMARY,
   ADMIN_BTN_SECONDARY,
@@ -75,14 +77,6 @@ const methodFallback = {
   card: { bn: 'কার্ড', en: 'Card' },
 }
 
-const periods = [
-  { value: 'all', bn: 'সব সময়', en: 'All time' },
-  { value: 'thisMonth', bn: 'এই মাস', en: 'This month' },
-  { value: '30d', bn: 'শেষ ৩০ দিন', en: 'Last 30 days' },
-  { value: '7d', bn: 'শেষ ৭ দিন', en: 'Last 7 days' },
-  { value: 'today', bn: 'আজ', en: 'Today' },
-]
-
 const todayStr = () => {
   const now = new Date()
   const offset = now.getTimezoneOffset()
@@ -97,30 +91,6 @@ const toDate = (value) => {
   }
   const date = new Date(value)
   return Number.isNaN(date.getTime()) ? null : date
-}
-
-const inPeriod = (value, period) => {
-  if (period === 'all') return true
-  const date = toDate(value)
-  if (!date) return false
-  const now = new Date()
-  if (period === 'today') return date.toDateString() === now.toDateString()
-  if (period === '7d') {
-    const start = new Date(now)
-    start.setHours(0, 0, 0, 0)
-    start.setDate(start.getDate() - 6)
-    return date >= start && date <= now
-  }
-  if (period === '30d') {
-    const start = new Date(now)
-    start.setHours(0, 0, 0, 0)
-    start.setDate(start.getDate() - 29)
-    return date >= start && date <= now
-  }
-  if (period === 'thisMonth') {
-    return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth()
-  }
-  return true
 }
 
 const formatMoney = (value) => {
@@ -196,7 +166,7 @@ const AdminAccounts = () => {
 
   const [activeTab, setActiveTab] = useState('income')
   const [search, setSearch] = useState('')
-  const [period, setPeriod] = useState('all')
+  const [dateRange, setDateRange] = useState(() => createDateRange('today'))
   const [statusFilter, setStatusFilter] = useState('all')
 
   const [expenseModal, setExpenseModal] = useState(false)
@@ -209,16 +179,23 @@ const AdminAccounts = () => {
 
   const allOrders = Array.isArray(orders) ? orders : []
   // Cancelled orders never earned money, so they are excluded from revenue and profit.
-  const paidOrders = useMemo(
-    () => allOrders.filter((order) => order?.status !== 'Cancelled'),
-    [allOrders]
-  )
   const expenses = Array.isArray(settings.expenses) ? settings.expenses : []
   const investments = Array.isArray(settings.investments) ? settings.investments : []
 
-  const totalRevenue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
-  const totalExpenses = expenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0)
-  const totalInvestments = investments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
+  // Summary cards follow the date filter (Today by default).
+  const periodOrders = allOrders.filter((order) =>
+    inDateRange(order?.createdAt || order?.created_at, dateRange)
+  )
+  const periodPaidOrders = periodOrders.filter((order) => order?.status !== 'Cancelled')
+  const periodExpenses = expenses.filter((expense) =>
+    inDateRange(expense?.date || expense?.createdAt, dateRange)
+  )
+  const periodInvestments = investments.filter((item) =>
+    inDateRange(item?.date || item?.createdAt, dateRange)
+  )
+  const totalRevenue = periodPaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const totalExpenses = periodExpenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0)
+  const totalInvestments = periodInvestments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
   const netProfit = totalRevenue - totalExpenses
 
   const expenseCategoryLabel = (value) => {
@@ -278,7 +255,7 @@ const AdminAccounts = () => {
 
   const filteredOrders = useMemo(() => {
     return allOrders
-      .filter((order) => inPeriod(order?.createdAt || order?.created_at, period))
+      .filter((order) => inDateRange(order?.createdAt || order?.created_at, dateRange))
       .filter((order) => statusFilter === 'all' || order?.status === statusFilter)
       .filter((order) => {
         if (!query) return true
@@ -304,7 +281,7 @@ const AdminAccounts = () => {
         ])
       })
       .sort((a, b) => (toDate(b?.createdAt || b?.created_at)?.getTime() || 0) - (toDate(a?.createdAt || a?.created_at)?.getTime() || 0))
-  }, [allOrders, period, statusFilter, query, isEn, settings.paymentMethods])
+  }, [allOrders, dateRange, statusFilter, query, isEn, settings.paymentMethods])
 
   const filteredOrdersTotal = filteredOrders
     .filter((order) => order?.status !== 'Cancelled')
@@ -312,7 +289,7 @@ const AdminAccounts = () => {
 
   const filteredExpenses = useMemo(() => {
     return expenses
-      .filter((expense) => inPeriod(expense?.date || expense?.createdAt, period))
+      .filter((expense) => inDateRange(expense?.date || expense?.createdAt, dateRange))
       .filter((expense) => {
         if (!query) return true
         return matchesQuery([
@@ -329,7 +306,7 @@ const AdminAccounts = () => {
         const byDate = (toDate(b?.date || b?.createdAt)?.getTime() || 0) - (toDate(a?.date || a?.createdAt)?.getTime() || 0)
         return byDate || (Number(b?.id) || 0) - (Number(a?.id) || 0)
       })
-  }, [expenses, period, query, isEn])
+  }, [expenses, dateRange, query, isEn])
 
   const filteredExpensesTotal = filteredExpenses.reduce(
     (sum, expense) => sum + (Number(expense.amount) || 0),
@@ -338,7 +315,7 @@ const AdminAccounts = () => {
 
   const filteredInvestments = useMemo(() => {
     return investments
-      .filter((item) => inPeriod(item?.date || item?.createdAt, period))
+      .filter((item) => inDateRange(item?.date || item?.createdAt, dateRange))
       .filter((item) => {
         if (!query) return true
         return matchesQuery([
@@ -356,7 +333,7 @@ const AdminAccounts = () => {
         const byDate = (toDate(b?.date || b?.createdAt)?.getTime() || 0) - (toDate(a?.date || a?.createdAt)?.getTime() || 0)
         return byDate || (Number(b?.id) || 0) - (Number(a?.id) || 0)
       })
-  }, [investments, period, query, isEn])
+  }, [investments, dateRange, query, isEn])
 
   const filteredInvestmentsTotal = filteredInvestments.reduce(
     (sum, item) => sum + (Number(item.amount) || 0),
@@ -517,19 +494,25 @@ const AdminAccounts = () => {
   }
 
   const tabs = [
-    { key: 'income', label: tx('আয় ও অর্ডার', 'Income & Orders'), count: paidOrders.length },
-    { key: 'expenses', label: tx('খরচ', 'Expenses'), count: expenses.length },
-    { key: 'investments', label: tx('বিনিয়োগ', 'Investments'), count: investments.length },
+    {
+      key: 'income',
+      label: tx('আয় ও অর্ডার', 'Income & Orders'),
+      count: periodPaidOrders.length,
+    },
+    { key: 'expenses', label: tx('খরচ', 'Expenses'), count: periodExpenses.length },
+    { key: 'investments', label: tx('বিনিয়োগ', 'Investments'), count: periodInvestments.length },
   ]
 
   const inputClass = ADMIN_INPUT_CLASS
   const labelClass = ADMIN_LABEL_CLASS
   const hasActiveFilters = Boolean(
-    search.trim() || period !== 'all' || (activeTab === 'income' && statusFilter !== 'all')
+    search.trim() ||
+      dateRange.preset !== 'today' ||
+      (activeTab === 'income' && statusFilter !== 'all')
   )
   const clearFilters = () => {
     setSearch('')
-    setPeriod('all')
+    setDateRange(createDateRange('today'))
     setStatusFilter('all')
   }
 
@@ -543,30 +526,31 @@ const AdminAccounts = () => {
           'অর্ডারের আয়, খরচ ও বিনিয়োগ এক জায়গায় দেখুন। প্রতিটি খরচের নোট ও প্রতিটি পেমেন্টের বিবরণ এখানে স্পষ্ট দেখা যাবে।',
           'See order income, expenses and investments in one place. Every expense note and payment detail is shown clearly here.'
         )}
+        actions={<AdminDateFilter value={dateRange} onChange={setDateRange} />}
       />
 
-      {/* Summary cards */}
+      {/* Summary cards — follow the selected date range */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <AdminStatCard
           icon={TrendingUp}
           tone="green"
           label={tx('মোট আয়', 'Total Revenue')}
           value={formatMoney(totalRevenue)}
-          hint={`${tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · ${paidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+          hint={`${tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · ${periodPaidOrders.length}${tx('টি অর্ডার', ' orders')}`}
         />
         <AdminStatCard
           icon={Receipt}
           tone="brand"
           label={tx('মোট খরচ', 'Total Expenses')}
           value={formatMoney(totalExpenses)}
-          hint={`${expenses.length}${tx('টি খরচের রেকর্ড', ' expense records')}`}
+          hint={`${periodExpenses.length}${tx('টি খরচের রেকর্ড', ' expense records')}`}
         />
         <AdminStatCard
           icon={PiggyBank}
           tone="blue"
           label={tx('মোট বিনিয়োগ', 'Total Investment')}
           value={formatMoney(totalInvestments)}
-          hint={`${investments.length}${tx('টি রেকর্ড', ' records')} · ${tx('মুনাফার হিসাবে যোগ হয় না', 'Not added to profit')}`}
+          hint={`${periodInvestments.length}${tx('টি রেকর্ড', ' records')} · ${tx('মুনাফার হিসাবে যোগ হয় না', 'Not added to profit')}`}
         />
         <AdminStatCard
           icon={Wallet}
@@ -649,18 +633,6 @@ const AdminAccounts = () => {
             </button>
           )}
         </div>
-        <select
-          value={period}
-          onChange={(event) => setPeriod(event.target.value)}
-          className={ADMIN_INPUT_CLASS + ' sm:w-40'}
-          aria-label={tx('সময়কাল', 'Period')}
-        >
-          {periods.map((item) => (
-            <option key={item.value} value={item.value}>
-              {isEn ? item.en : item.bn}
-            </option>
-          ))}
-        </select>
         {activeTab === 'income' && (
           <select
             value={statusFilter}

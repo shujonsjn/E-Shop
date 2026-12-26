@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { BarChart3, TrendingUp, Users, Package, Trophy } from 'lucide-react'
@@ -9,15 +9,25 @@ import {
   AdminSectionHeader,
   AdminStatCard,
 } from '../../components/admin/AdminUI'
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import { formatTaka } from '../constants/orderStatus'
+import { useAdminLang } from '../i18n/AdminLanguage'
+import { createDateRange, inDateRange } from '../../utils/dateRange'
 
 const AdminReports = () => {
   const { orders } = useAuth()
   const { products } = useProducts()
+  const { lang } = useAdminLang()
+  const isEn = lang === 'en'
+  const tx = (bn, en) => (isEn ? en : bn)
+  const [dateRange, setDateRange] = useState(() => createDateRange('today'))
 
-  const { totalRevenue, bestSelling, topCustomers, customerCount } = useMemo(() => {
-    const paidOrders = orders.filter((o) => o.status !== 'Cancelled')
-    const deliveredOrders = orders.filter((o) => o.status === 'Delivered')
+  const { totalRevenue, bestSelling, topCustomers, customerCount, orderCount } = useMemo(() => {
+    const rangeOrders = orders.filter((order) =>
+      inDateRange(order?.createdAt || order?.created_at, dateRange)
+    )
+    const paidOrders = rangeOrders.filter((o) => o.status !== 'Cancelled')
+    const deliveredOrders = rangeOrders.filter((o) => o.status === 'Delivered')
     const revenue = deliveredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
 
     // Best selling products
@@ -66,8 +76,9 @@ const AdminReports = () => {
         .sort((a, b) => b.count - a.count)
         .slice(0, 10),
       customerCount: Object.keys(ordersByCustomer).length,
+      orderCount: rangeOrders.length,
     }
-  }, [orders])
+  }, [orders, dateRange])
 
   const stats = [
     {
@@ -76,7 +87,12 @@ const AdminReports = () => {
       icon: TrendingUp,
       tone: 'green',
     },
-    { label: 'মোট অর্ডার', value: orders.length.toLocaleString('en-US'), icon: BarChart3, tone: 'blue' },
+    {
+      label: 'মোট অর্ডার',
+      value: orderCount.toLocaleString('en-US'),
+      icon: BarChart3,
+      tone: 'blue',
+    },
     {
       label: 'কাস্টমার',
       value: customerCount.toLocaleString('en-US'),
@@ -91,7 +107,11 @@ const AdminReports = () => {
       <AdminPageHeader
         icon={BarChart3}
         title="রিপোর্ট ও বিশ্লেষণ"
-        description="আয়, সর্বাধিক বিক্রিত পণ্য ও শীর্ষ কাস্টমারদের এক নজরে দেখুন"
+        description={tx(
+          'আয়, সর্বাধিক বিক্রিত পণ্য ও শীর্ষ কাস্টমারদের এক নজরে দেখুন',
+          'See revenue, best-selling products and top customers at a glance'
+        )}
+        actions={<AdminDateFilter value={dateRange} onChange={setDateRange} />}
       />
 
       <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -111,7 +131,10 @@ const AdminReports = () => {
           <div className="border-b border-gray-100 px-5 py-4">
             <AdminSectionHeader
               title="সর্বাধিক বিক্রিত পণ্য"
-              description="বাতিল ছাড়া সব অর্ডার থেকে হিসাব করা হয়েছে"
+              description={tx(
+                'নির্বাচিত সময়ের বাতিল ছাড়া অর্ডার থেকে হিসাব করা হয়েছে',
+                'Calculated from non-cancelled orders in the selected period'
+              )}
             />
           </div>
           {bestSelling.length > 0 ? (
@@ -146,7 +169,10 @@ const AdminReports = () => {
           <div className="border-b border-gray-100 px-5 py-4">
             <AdminSectionHeader
               title="শীর্ষ কাস্টমার"
-              description="অর্ডারের সংখ্যা অনুযায়ী সাজানো"
+              description={tx(
+                'নির্বাচিত সময়ের অর্ডারের সংখ্যা অনুযায়ী সাজানো',
+                'Sorted by the number of orders in the selected period'
+              )}
             />
           </div>
           {topCustomers.length > 0 ? (

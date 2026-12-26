@@ -5,6 +5,8 @@ import { useAdminLang } from '../i18n/AdminLanguage'
 import { Search, Wallet, Truck, Smartphone, Receipt, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
+import { createDateRange, inDateRange } from '../../utils/dateRange'
 import {
   ADMIN_INPUT_CLASS,
   ADMIN_LABEL_CLASS,
@@ -84,6 +86,7 @@ const AdminPayments = () => {
   const [search, setSearch] = useState('')
   const [methodFilter, setMethodFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [dateRange, setDateRange] = useState(() => createDateRange('today'))
 
   const paymentMethods =
     settings.paymentMethods && typeof settings.paymentMethods === 'object'
@@ -120,7 +123,11 @@ const AdminPayments = () => {
     order?.phone || order?.shippingAddress?.phone || order?.userPhone || '—'
 
   const allOrders = Array.isArray(orders) ? orders : []
-  const paidOrders = allOrders.filter((order) => order?.status !== 'Cancelled')
+  // Summary cards and the payment table both follow the date filter (Today by default).
+  const rangeOrders = allOrders.filter((order) =>
+    inDateRange(order?.createdAt || order?.created_at, dateRange)
+  )
+  const paidOrders = rangeOrders.filter((order) => order?.status !== 'Cancelled')
 
   const totalValue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
   const deliveredOrders = paidOrders.filter((order) => order?.status === 'Delivered')
@@ -157,6 +164,7 @@ const AdminPayments = () => {
 
   const filteredOrders = useMemo(() => {
     return allOrders
+      .filter((order) => inDateRange(order?.createdAt || order?.created_at, dateRange))
       .filter((order) => {
         const key = String(order?.paymentMethod || '').toLowerCase()
         if (methodFilter !== 'all' && key !== methodFilter) return false
@@ -186,17 +194,23 @@ const AdminPayments = () => {
           (toDate(b?.createdAt || b?.created_at)?.getTime() || 0) -
           (toDate(a?.createdAt || a?.created_at)?.getTime() || 0)
       )
-  }, [allOrders, methodFilter, statusFilter, query, isEn, settings.paymentMethods])
+  }, [allOrders, dateRange, methodFilter, statusFilter, query, isEn, settings.paymentMethods])
 
   const filteredTotal = filteredOrders
     .filter((order) => order?.status !== 'Cancelled')
     .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
 
-  const hasActiveFilters = Boolean(search.trim() || methodFilter !== 'all' || statusFilter !== 'all')
+  const hasActiveFilters = Boolean(
+    search.trim() ||
+      methodFilter !== 'all' ||
+      statusFilter !== 'all' ||
+      dateRange.preset !== 'today'
+  )
   const clearFilters = () => {
     setSearch('')
     setMethodFilter('all')
     setStatusFilter('all')
+    setDateRange(createDateRange('today'))
   }
 
   // SettingsContext keeps payment method changes as a draft until Save is pressed.
@@ -213,7 +227,7 @@ const AdminPayments = () => {
     {
       key: 'collections',
       label: tx('পেমেন্ট কালেকশন', 'Payment Collections'),
-      count: allOrders.length,
+      count: rangeOrders.length,
     },
     {
       key: 'methods',
@@ -233,6 +247,7 @@ const AdminPayments = () => {
           'প্রতিটি অর্ডারের পেমেন্টের ধরন, প্রেরকের নম্বর, ট্রানজেকশন আইডি ও আদায়ের অবস্থা দেখুন এবং চেকআউটের পেমেন্ট মেথড চালু বা বন্ধ করুন।',
           'See every order’s payment method, sender number, transaction ID and collection status, and turn checkout payment methods on or off.'
         )}
+        actions={<AdminDateFilter value={dateRange} onChange={setDateRange} />}
       />
 
       <div className="mb-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">

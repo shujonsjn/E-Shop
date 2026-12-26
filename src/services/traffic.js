@@ -34,6 +34,7 @@
 // A dedicated table/RPC can replace this later without changing the screen.
 
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
+import { resolveDateRange } from '../utils/dateRange'
 
 export const TRAFFIC_MARKER = '__view__'
 const SITE_KEY = '__site__'
@@ -585,44 +586,61 @@ export const trackProductView = (product) => {
 
 /* --------------------------------------------------------------- reporting */
 
-const rangeStart = (range) => {
-  if (range === 'all') return null
-  const start = new Date()
-  start.setHours(0, 0, 0, 0)
-  if (range === '7d') start.setDate(start.getDate() - 6)
-  if (range === '30d') start.setDate(start.getDate() - 29)
-  return start
+const rangeBounds = (range, from, to) => {
+  const resolved = resolveDateRange({ preset: range, from, to })
+  if (!resolved.from && !resolved.to) return { from: '', to: '', start: null, end: null }
+  const [fy, fm, fd] = resolved.from.split('-').map(Number)
+  const [ty, tm, td] = resolved.to.split('-').map(Number)
+  return {
+    from: resolved.from,
+    to: resolved.to,
+    start: new Date(fy, fm - 1, fd, 0, 0, 0, 0),
+    end: new Date(ty, tm - 1, td, 23, 59, 59, 999),
+  }
 }
 
-const rangeDays = (range) => {
-  if (range === 'today') return 1
-  if (range === '7d') return 7
-  if (range === '30d') return 30
-  return 14
+const dayKeysBetween = (from, to) => {
+  if (!from || !to) return []
+  const [fy, fm, fd] = from.split('-').map(Number)
+  const [ty, tm, td] = to.split('-').map(Number)
+  const cursor = new Date(fy, fm - 1, fd)
+  const last = new Date(ty, tm - 1, td)
+  const keys = []
+  while (cursor <= last && keys.length < 366) {
+    keys.push(dayKey(cursor))
+    cursor.setDate(cursor.getDate() + 1)
+  }
+  return keys
 }
 
-const fillDaily = (dailyMap, range) => {
-  const days = rangeDays(range)
-  const end = new Date()
-  end.setHours(0, 0, 0, 0)
-  const list = []
-  for (let offset = days - 1; offset >= 0; offset -= 1) {
-    const date = new Date(end)
-    date.setDate(end.getDate() - offset)
-    const key = dayKey(date)
+const fillDaily = (dailyMap, range, bounds) => {
+  let keys = []
+  if (range === 'all' || !bounds?.from || !bounds?.to) {
+    const end = new Date()
+    end.setHours(0, 0, 0, 0)
+    for (let offset = 13; offset >= 0; offset -= 1) {
+      const date = new Date(end)
+      date.setDate(end.getDate() - offset)
+      keys.push(dayKey(date))
+    }
+  } else {
+    keys = dayKeysBetween(bounds.from, bounds.to)
+    if (keys.length > 60) keys = keys.slice(-60)
+    if (keys.length === 0) keys = [dayKey(new Date())]
+  }
+  return keys.map((key) => {
     const entry = dailyMap.get(key)
-    list.push({
+    return {
       date: key,
       views: entry?.views || 0,
       visitors: entry?.visitorSet ? entry.visitorSet.size : entry?.visitors || 0,
-    })
-  }
-  return list
+    }
+  })
 }
 
 const emptyProduct = (id) => ({ id: String(id), views: 0, visitorSet: new Set() })
 
-const buildResult = ({ dailyMap, productsMap, sourcesMap, locationsMap, siteViews, siteVisitors, range, source, capped, error }) => {
+const buildResult = ({ dailyMap, productsMap, sourcesMap, locationsMap, siteViews, siteVisitors, range, bounds, source, capped, error }) => {
   const topProducts = [...productsMap.values()]
     .map((entry) => ({
       id: entry.id,
@@ -652,7 +670,7 @@ const buildResult = ({ dailyMap, productsMap, sourcesMap, locationsMap, siteView
 
   const productViews = topProducts.reduce((sum, entry) => sum + entry.views, 0)
   const productVisitors = topProducts.reduce((sum, entry) => sum + entry.visitors, 0)
-  const daily = fillDaily(dailyMap, range)
+  const daily = fillDaily(dailyMap, range, bounds)
 
   return {
     range,
@@ -702,7 +720,7 @@ const fetchViewRows = async (start, end) => {
   return { rows, capped, error: null }
 }
 
-const aggregateCloud = (rows, range, capped, error) => {
+const aggregateCloud = (rows, range, capped, error, bounds) => {
   isAdminDevice()
   const ignoredDevices = new Set(readAdminDevices())
   const dailyMap = new Map()
@@ -799,16 +817,17 @@ const aggregateCloud = (rows, range, capped, error) => {
     siteViews,
     siteVisitors: siteVisitorSet.size,
     range,
+    bounds,
     source: 'cloud',
     capped,
     error,
   })
 }
 
-const aggregateLocal = (range, error) => {
+const aggregateLocal = (range, error, bounds) => {
   const data = readLocal()
-  const start = rangeStart(range)
-  const startKey = start ? dayKey(start) : ''
+  const startKey = bounds?.from || ''
+  const endKey = bounds?.to || ''
   const dailyMap = new Map()
   const productsMap = new Map()
   const sourcesMap = new Map()
@@ -820,6 +839,7 @@ const aggregateLocal = (range, error) => {
     .sort()
     .forEach((key) => {
       if (startKey && key < startKey) return
+      if (endKey && key > endKey) return
       const day = data.days[key]
       if (!day) return
       const views = Number(day.siteViews) || 0
@@ -882,6 +902,7 @@ const aggregateLocal = (range, error) => {
     siteViews,
     siteVisitors: siteVisitorSet.size,
     range,
+    bounds,
     source: 'local',
     capped: false,
     error,
@@ -895,28 +916,32 @@ const cache = new Map()
  * Cloud data is used in production; a preview/localhost build uses the local
  * copy so test visits never pollute the live numbers.
  */
-export const fetchTrafficAnalytics = async ({ range = '7d', force = false } = {}) => {
+export const fetchTrafficAnalytics = async ({
+  range = 'today',
+  from = '',
+  to = '',
+  force = false,
+} = {}) => {
   const useLocalOnly = isLocalHost() || !canUseCloud()
-  const key = `${useLocalOnly ? 'local' : 'cloud'}:${range}`
+  const bounds = rangeBounds(range, from, to)
+  const key = `${useLocalOnly ? 'local' : 'cloud'}:${range}:${bounds.from}:${bounds.to}`
   const cached = cache.get(key)
   if (!force && cached && Date.now() - cached.at < CACHE_MS) return cached.value
 
   if (useLocalOnly) {
-    const value = aggregateLocal(range, null)
+    const value = aggregateLocal(range, null, bounds)
     cache.set(key, { at: Date.now(), value })
     return value
   }
 
-  const start = rangeStart(range)
-  const end = new Date()
-  const { rows, capped, error } = await fetchViewRows(start, end)
+  const { rows, capped, error } = await fetchViewRows(bounds.start, bounds.end)
   if (error) {
-    const value = aggregateLocal(range, error)
+    const value = aggregateLocal(range, error, bounds)
     cache.set(key, { at: Date.now(), value })
     return value
   }
 
-  const value = aggregateCloud(rows, range, capped, null)
+  const value = aggregateCloud(rows, range, capped, null, bounds)
   cache.set(key, { at: Date.now(), value })
   return value
 }

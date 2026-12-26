@@ -25,13 +25,8 @@ import {
   AdminPanel,
   AdminStatCard,
 } from '../../components/admin/AdminUI'
-
-const RANGES = [
-  { key: 'today', label: 'আজ', en: 'Today' },
-  { key: '7d', label: 'গত ৭ দিন', en: 'Last 7 days' },
-  { key: '30d', label: 'গত ৩০ দিন', en: 'Last 30 days' },
-  { key: 'all', label: 'সর্বকালীন', en: 'All time' },
-]
+import AdminDateFilter from '../../components/admin/AdminDateFilter'
+import { createDateRange } from '../../utils/dateRange'
 
 // Every key the traffic service can store, with a Bengali label and the
 // platform's own brand colour for the bar.
@@ -154,7 +149,7 @@ const AdminAnalytics = () => {
   const isEn = lang === 'en'
   const tx = (bn, en) => (isEn ? en : bn)
   const { products } = useProducts()
-  const [range, setRange] = useState('7d')
+  const [range, setRange] = useState(() => createDateRange('today'))
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -163,7 +158,12 @@ const AdminAnalytics = () => {
     async (force = false) => {
       setLoading(true)
       try {
-        const next = await fetchTrafficAnalytics({ range, force })
+        const next = await fetchTrafficAnalytics({
+          range: range.preset,
+          from: range.from,
+          to: range.to,
+          force,
+        })
         setData(next)
         setError(next?.error?.message || '')
       } catch (loadError) {
@@ -172,7 +172,7 @@ const AdminAnalytics = () => {
         setLoading(false)
       }
     },
-    [range]
+    [range.preset, range.from, range.to]
   )
 
   useEffect(() => {
@@ -214,27 +214,7 @@ const AdminAnalytics = () => {
         )}
         actions={
           <>
-            <div
-              role="group"
-              aria-label={tx('সময়কাল', 'Date range')}
-              className="inline-flex rounded-lg border border-gray-200 bg-white p-1"
-            >
-              {RANGES.map((item) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setRange(item.key)}
-                  aria-pressed={range === item.key}
-                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
-                    range === item.key
-                      ? 'bg-[#EF4A23] text-white shadow-sm'
-                      : 'text-gray-600 hover:bg-gray-100'
-                  }`}
-                >
-                  {isEn ? item.en : item.label}
-                </button>
-              ))}
-            </div>
+            <AdminDateFilter value={range} onChange={setRange} />
             <button
               type="button"
               onClick={() => load(true)}
