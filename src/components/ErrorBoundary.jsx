@@ -19,7 +19,12 @@ class ErrorBoundary extends Component {
   render() {
     if (!this.state.hasError) return this.props.children
 
-    const isBn = (localStorage.getItem('gb_lang') || '').includes('bn')
+    let isBn = false
+    try {
+      isBn = (localStorage.getItem('gb_lang') || '').includes('bn')
+    } catch {
+      /* storage blocked */
+    }
     return (
       <div className="flex min-h-screen items-center justify-center bg-cream px-4">
         <div className="card w-full max-w-md p-6 text-center">

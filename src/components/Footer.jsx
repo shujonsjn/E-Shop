@@ -147,7 +147,7 @@ const Footer = () => {
                   />
                 </span>
               ) : (
-                <span className="text-brand">{settings.siteName}</span>
+                <span className="text-brand-onDark">{settings.siteName}</span>
               )}
             </span>
             <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60">
@@ -168,22 +168,22 @@ const Footer = () => {
           <ul className="mt-4 space-y-2 text-[13px] text-white/60">
             {settings.siteAddress && (
               <li className="flex items-start gap-2">
-                <MapPin size={14} className="mt-0.5 shrink-0 text-brand" />
+                <MapPin size={14} className="mt-0.5 shrink-0 text-brand-onDark" />
                 {settings.siteAddress}
               </li>
             )}
             {settings.sitePhone && (
               <li>
-                <a href={`tel:${settings.sitePhone}`} className="flex items-center gap-2 hover:text-brand">
-                  <Phone size={14} className="shrink-0 text-brand" />
+                <a href={`tel:${settings.sitePhone}`} className="flex items-center gap-2 hover:text-brand-onDark">
+                  <Phone size={14} className="shrink-0 text-brand-onDark" />
                   {settings.sitePhone}
                 </a>
               </li>
             )}
             {settings.siteEmail && (
               <li>
-                <a href={`mailto:${settings.siteEmail}`} className="flex items-center gap-2 hover:text-brand">
-                  <Mail size={14} className="shrink-0 text-brand" />
+                <a href={`mailto:${settings.siteEmail}`} className="flex items-center gap-2 hover:text-brand-onDark">
+                  <Mail size={14} className="shrink-0 text-brand-onDark" />
                   {settings.siteEmail}
                 </a>
               </li>
@@ -213,7 +213,7 @@ const Footer = () => {
           <ul className="space-y-2">
             {information.map(([to, label]) => (
               <li key={to}>
-                <Link to={to} className="text-[13px] text-white/55 transition hover:text-brand">
+                <Link to={to} className="text-[13px] text-white/55 transition hover:text-brand-onDark">
                   {label}
                 </Link>
               </li>
@@ -228,7 +228,7 @@ const Footer = () => {
               <li key={category.slug}>
                 <Link
                   to={`/collections/${category.slug}`}
-                  className="text-[13px] text-white/55 transition hover:text-brand"
+                  className="text-[13px] text-white/55 transition hover:text-brand-onDark"
                 >
                   {tx(category.name, category.name_bn)}
                 </Link>
@@ -247,7 +247,7 @@ const Footer = () => {
           <ul className="space-y-2">
             {support.map(([to, label]) => (
               <li key={to}>
-                <Link to={to} className="text-[13px] text-white/55 transition hover:text-brand">
+                <Link to={to} className="text-[13px] text-white/55 transition hover:text-brand-onDark">
                   {label}
                 </Link>
               </li>

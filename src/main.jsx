@@ -1,3 +1,4 @@
+import './polyfills'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -18,18 +19,39 @@ import { pullStore } from './services/store'
 import { initAnalytics } from './utils/analytics'
 import { Toaster } from 'react-hot-toast'
 
+// iOS Safari throws on localStorage when cookies/site data are blocked (or in
+// some private / in-app browsers). An unguarded read or write at boot used to
+// abort module evaluation and leave the loading spinner on screen forever, so
+// every boot-time access goes through these helpers.
+const readStorage = (key) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+const hasStorage = () => {
+  try {
+    localStorage.setItem('gb_storage_probe', '1')
+    localStorage.removeItem('gb_storage_probe')
+    return true
+  } catch {
+    return false
+  }
+}
+
 // One-time hard reset of everything this storefront keeps in the browser.
 // Bump BOOT_VERSION whenever the bundled catalog/settings must replace cached data.
 const BOOT_VERSION = 'gb-v2'
-if (localStorage.getItem('gb_boot_version') !== BOOT_VERSION) {
+if (hasStorage() && readStorage('gb_boot_version') !== BOOT_VERSION) {
   try {
     Object.keys(localStorage)
       .filter((key) => key.startsWith('gb_') || key.startsWith('shoeshop_'))
       .forEach((key) => localStorage.removeItem(key))
+    localStorage.setItem('gb_boot_version', BOOT_VERSION)
   } catch {
-    /* ignore */
+    /* storage is full or blocked — the app still runs from memory */
   }
-  localStorage.setItem('gb_boot_version', BOOT_VERSION)
 }
 
 // No-op until VITE_GA4_ID / VITE_META_PIXEL_ID exist.
@@ -86,7 +108,7 @@ const start = () => {
   renderApp()
 }
 
-const hasCache = Boolean(localStorage.getItem('gb_settings'))
+const hasCache = Boolean(readStorage('gb_settings'))
 const bootPull = pullStore().catch(() => [])
 bootPull.then((keys) => {
   if (Array.isArray(keys) && keys.length > 0) {

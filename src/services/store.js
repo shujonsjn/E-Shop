@@ -73,12 +73,12 @@ const fetchStoreRow = async (name) => {
 // reading the rows straight from Supabase.
 const fetchPublicCatalog = async () => {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return null
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 10000)
+  const controller = typeof AbortController === 'function' ? new AbortController() : null
+  const timer = controller ? setTimeout(() => controller.abort(), 10000) : null
   try {
     const response = await fetch('/api/catalog', {
       headers: { Accept: 'application/json' },
-      signal: controller.signal,
+      ...(controller ? { signal: controller.signal } : {}),
     })
     if (!response.ok) return null
     const body = await response.json()
@@ -87,7 +87,7 @@ const fetchPublicCatalog = async () => {
   } catch {
     return null
   } finally {
-    clearTimeout(timer)
+    if (timer) clearTimeout(timer)
   }
 }
 

@@ -217,7 +217,7 @@ const Navbar = () => {
       <div className="bg-ink text-white">
         <div className="container-gb flex h-9 items-center justify-between gap-3 text-[11px] sm:text-xs">
           <div className="flex items-center gap-3">
-            <a href={`tel:${settings.callOrderNumber || settings.sitePhone}`} className="inline-flex items-center gap-1.5 hover:text-brand">
+            <a href={`tel:${settings.callOrderNumber || settings.sitePhone}`} className="inline-flex items-center gap-1.5 hover:text-brand-onDark">
               <Phone size={12} />
               <span className="font-semibold">{settings.callOrderNumber || settings.sitePhone}</span>
             </a>
@@ -228,22 +228,22 @@ const Navbar = () => {
             </span>
           </div>
           <div className="flex items-center gap-2.5 sm:gap-3.5">
-            <Link to="/track" className="hover:text-brand">
+            <Link to="/track" className="hover:text-brand-onDark">
               {t('nav.trackOrder')}
             </Link>
             <span className="text-white/25">|</span>
-            <Link to="/my/wishlists" className="hidden items-center gap-1 hover:text-brand sm:inline-flex">
+            <Link to="/my/wishlists" className="hidden items-center gap-1 hover:text-brand-onDark sm:inline-flex">
               <Heart size={12} />
               {t('nav.wishlist')}
             </Link>
             <span className="hidden text-white/25 sm:inline">|</span>
             {user ? (
-              <Link to="/account" className="inline-flex items-center gap-1 font-semibold text-brand hover:text-white">
+              <Link to="/account" className="inline-flex items-center gap-1 font-semibold text-brand-onDark hover:text-white">
                 <User size={12} />
                 {user.name.split(' ')[0]}
               </Link>
             ) : (
-              <Link to="/login" className="inline-flex items-center gap-1 hover:text-brand">
+              <Link to="/login" className="inline-flex items-center gap-1 hover:text-brand-onDark">
                 <User size={12} />
                 {t('nav.signIn')}
               </Link>
@@ -464,7 +464,7 @@ const Navbar = () => {
                   <ChevronDown size={12} className="text-gray-400" />
                 </Link>
                 {category.children.length > 0 && (
-                  <div className="invisible absolute left-0 top-full z-50 w-56 rounded-b-md border border-t-0 border-gray-100 bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100">
+                  <div className="invisible absolute left-0 top-full z-50 w-56 rounded-b-md border border-t-0 border-gray-100 bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                     {category.children.map((child) => (
                       <Link
                         key={child.slug}
@@ -517,7 +517,7 @@ const Navbar = () => {
                 onFocus={keepMegaOpen}
                 onBlur={scheduleMegaClose}
               >
-                <div className="w-[250px] shrink-0 border-r border-gray-200">
+                <div className="max-h-[70vh] w-[250px] shrink-0 overflow-y-auto border-r border-gray-200">
                   {categories.map((category) => (
                     <button
                       key={category.slug}
@@ -541,7 +541,7 @@ const Navbar = () => {
                     </button>
                   ))}
                 </div>
-                <div className="shrink-0 px-6 py-4">
+                <div className="max-h-[70vh] shrink-0 overflow-y-auto px-6 py-4">
                   {(() => {
                     const activeCat = categories.find((c) => c.slug === activeMegaCat) || categories[0]
                     if (!activeCat) return null

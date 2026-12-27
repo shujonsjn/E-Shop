@@ -102,7 +102,13 @@ const ProductDetail = () => {
     if (!reviewRequested) return undefined
     setTab('reviews')
     const timer = window.setTimeout(() => {
-      tabsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      const target = tabsRef.current
+      if (!target) return
+      try {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } catch {
+        target.scrollIntoView()
+      }
     }, 80)
     return () => window.clearTimeout(timer)
   }, [product?.id, reviewRequested, location.key])

@@ -24,7 +24,11 @@ const prefersReducedMotion = () =>
   Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
 
 const scrollPageTop = () => {
-  window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  try {
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' })
+  } catch {
+    window.scrollTo(0, 0)
+  }
 }
 
 // A new random order is chosen on every full page load, but stays the same
