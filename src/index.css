@@ -299,7 +299,7 @@ img {
   bottom: 22%;
   width: 3px;
   border-radius: 9999px;
-  background: #EF4A23;
+  background: linear-gradient(180deg, #F48721 0%, #C0560A 100%);
   transform-origin: center;
   animation: admin-bar-grow 0.25s ease-out backwards;
 }
@@ -361,5 +361,161 @@ img {
   .admin-nav-link:active,
   .admin-press:active {
     transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Admin brand shell + dashboard (Kinile)
+   ---------------------------------------------------------------------------
+   Same storefront palette as the shop: cream canvas (#FBF9F5), white cards,
+   ink text (#222831) and Kinile orange (#F48721 / #EF4A23 / #C0560A) as the
+   single accent. The dashboard gets a soft warm overview canvas; every other
+   admin screen keeps its light workspace for long forms and tables.
+--------------------------------------------------------------------------- */
+
+.admin-sidebar-light {
+  background:
+    radial-gradient(115% 50% at 0% 0%, rgba(244, 135, 33, 0.09), transparent 56%),
+    linear-gradient(180deg, #ffffff 0%, #fffcf8 55%, #fbf6ef 100%);
+  border-right: 1px solid #efe4d7;
+  box-shadow: 18px 0 45px -38px rgba(34, 40, 49, 0.28);
+}
+
+.admin-topbar-light {
+  background: rgba(255, 252, 248, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #efe4d7;
+  box-shadow: 0 10px 30px -26px rgba(34, 40, 49, 0.28);
+}
+
+.admin-scroll-warm {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(192, 86, 10, 0.35) transparent;
+}
+.admin-scroll-warm::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+.admin-scroll-warm::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-scroll-warm::-webkit-scrollbar-thumb {
+  border-radius: 9999px;
+  background: rgba(192, 86, 10, 0.28);
+}
+.admin-scroll-warm::-webkit-scrollbar-thumb:hover {
+  background: rgba(192, 86, 10, 0.5);
+}
+
+.admin-dashboard-surface {
+  position: relative;
+  color: #222831;
+  background-color: #fbf9f5;
+  background-image:
+    radial-gradient(58% 42% at 8% -6%, rgba(244, 135, 33, 0.12), transparent 64%),
+    radial-gradient(44% 38% at 98% 0%, rgba(192, 86, 10, 0.08), transparent 66%),
+    radial-gradient(52% 42% at 55% 112%, rgba(24, 134, 75, 0.045), transparent 72%);
+}
+
+.glass-card {
+  position: relative;
+  border-radius: 1.25rem;
+  border: 1px solid #f0e7dc;
+  background: linear-gradient(160deg, #ffffff 0%, #fffdfb 55%, #fff9f3 100%);
+  box-shadow:
+    0 1px 2px rgba(34, 40, 49, 0.04),
+    0 18px 40px -30px rgba(120, 72, 30, 0.22);
+}
+
+.dash-lift {
+  transition:
+    transform 0.25s cubic-bezier(0.22, 0.61, 0.36, 1),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.dash-lift:hover {
+  transform: translateY(-3px);
+  border-color: rgba(244, 135, 33, 0.42);
+  box-shadow:
+    0 2px 4px rgba(34, 40, 49, 0.04),
+    0 24px 45px -28px rgba(160, 90, 30, 0.3),
+    0 0 0 1px rgba(244, 135, 33, 0.06);
+}
+.dash-kpi-icon {
+  transition:
+    transform 0.25s ease,
+    filter 0.25s ease;
+}
+.dash-kpi:hover .dash-kpi-icon {
+  transform: translateY(-2px) rotate(-4deg) scale(1.05);
+}
+
+@keyframes dash-bar-grow {
+  from {
+    transform: scaleY(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.dash-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: dash-bar-grow 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes dash-line-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.dash-line {
+  stroke-dasharray: 1;
+  animation: dash-line-draw 1.05s 0.2s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+@keyframes dash-gauge-tick-in {
+  from {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.dash-gauge-tick {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dash-gauge-tick-in 0.42s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+}
+
+.dash-select {
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.dash-focus:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #fbf9f5, 0 0 0 4px rgba(192, 86, 10, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-lift:hover,
+  .dash-kpi:hover .dash-kpi-icon {
+    transform: none;
+  }
+  .dash-bar,
+  .dash-line,
+  .dash-gauge-tick {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock, Bell } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -88,18 +88,52 @@ const menuGroups = [
   },
 ]
 
+const dhakaTime = (date) =>
+  new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Dhaka',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date)
+
+const dhakaDate = (date, isEn) =>
+  new Intl.DateTimeFormat(isEn ? 'en-GB' : 'bn-BD', {
+    timeZone: 'Asia/Dhaka',
+    weekday: 'short',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  }).format(date)
+
+const useMediaDesktop = () => {
+  const [isDesktop, setIsDesktop] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
+  )
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
+    const query = window.matchMedia('(min-width: 1024px)')
+    const onChange = (event) => setIsDesktop(event.matches)
+    setIsDesktop(query.matches)
+    query.addEventListener?.('change', onChange)
+    return () => query.removeEventListener?.('change', onChange)
+  }, [])
+  return isDesktop
+}
+
 const AdminShell = () => {
   const { user, logout, orders, markSupplierOrder } = useAuth()
   const { products } = useProducts()
   const { lang, setLang } = useAdminLang()
   const isEn = lang === 'en'
+  const tx = (bn, en) => (isEn ? en : bn)
   const navigate = useNavigate()
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
-  const [isDesktop, setIsDesktop] = useState(
-    () => typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-  )
+  const [searchFocused, setSearchFocused] = useState(false)
+  const [now, setNow] = useState(() => new Date())
+  const searchInputRef = useRef(null)
+  const isDesktop = useMediaDesktop()
   const menuBtnRef = useRef(null)
   const wasNavOpen = useRef(false)
   const [forwardPass, setForwardPass] = useState(0)
@@ -165,15 +199,28 @@ const AdminShell = () => {
   // navigation or with Escape so it never covers the page it opened.
   useEffect(() => {
     setNavOpen(false)
+    setMenuQuery('')
+    setSearchFocused(false)
   }, [location.pathname])
 
+  // Live Dhaka clock shown in the sidebar footer.
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
-    const query = window.matchMedia('(min-width: 1024px)')
-    const onChange = (event) => setIsDesktop(event.matches)
-    setIsDesktop(query.matches)
-    query.addEventListener?.('change', onChange)
-    return () => query.removeEventListener?.('change', onChange)
+    const timer = setInterval(() => setNow(new Date()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+
+  // Pressing "/" anywhere outside a form field jumps straight to menu search.
+  useEffect(() => {
+    const onKeyDown = (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+      const target = event.target
+      const tag = target?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
+      event.preventDefault()
+      searchInputRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   useEffect(() => {
@@ -334,10 +381,10 @@ const AdminShell = () => {
 
   if (!storeReady) {
     return (
-      <div className="flex h-screen items-center justify-center bg-gray-50 px-4" data-no-i18n>
-        <div className="card w-full max-w-sm p-6 text-center">
-          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-gray-200 border-t-[#EF4A23]" />
-          <p className="text-sm text-gray-600">
+      <div className="flex h-screen items-center justify-center bg-[#FBF9F5] px-4" data-no-i18n>
+        <div className="glass-card w-full max-w-sm p-6 text-center">
+          <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-[#F1E4D6] border-t-[#C0560A]" />
+          <p className="text-sm text-[#666666]">
             {storeError
               ? isEn
                 ? 'Could not load admin data.'
@@ -353,7 +400,7 @@ const AdminShell = () => {
                 setStoreError(false)
                 setStoreRetry((count) => count + 1)
               }}
-              className="btn-primary mt-4 px-4 py-2 text-sm"
+              className="mt-4 inline-flex items-center justify-center rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white shadow-[0_12px_24px_-14px_rgba(192,86,10,0.65)] transition hover:bg-brand-dark"
             >
               {isEn ? 'Retry' : 'আবার চেষ্টা করুন'}
             </button>
@@ -423,107 +470,140 @@ const AdminShell = () => {
       ? 'Admin Dashboard'
       : 'অ্যাডমিন ড্যাশবোর্ড'
 
+  const isDashboard = location.pathname === '/admin'
+  const displayName = String(user?.name || 'Admin').trim() || 'Admin'
+  const firstName = displayName.split(/\s+/)[0]
+  const avatarSrc =
+    user?.avatar || user?.photo || user?.photoURL || user?.picture || user?.avatar_url || ''
+  const avatarInitial = displayName.charAt(0).toUpperCase()
+  const headerTitle = isDashboard
+    ? tx(`স্বাগতম, ${firstName}!`, `Hi, ${firstName}!`)
+    : pageTitle
+  const headerSubtitle = isDashboard
+    ? tx(
+        'আপনার স্টোরের পারফরম্যান্স এক নজরে দেখুন',
+        'Welcome back! Here’s what’s happening with your store today.'
+      )
+    : tx('আপনার অনলাইন স্টোর পরিচালনা করুন', 'Manage your online store')
+  const searchResults = query
+    ? filteredGroups
+        .flatMap((group) =>
+          group.items.map((item) => ({
+            ...item,
+            groupLabel: group.hideLabel ? '' : isEn ? group.en : group.label,
+          }))
+        )
+        .slice(0, 8)
+    : []
+  const syncInfo = isSupabaseConfigured
+    ? tx(
+        'অ্যাডমিনের পরিবর্তন Supabase দিয়ে সব ডিভাইসে সিঙ্ক হয়।',
+        'Admin changes sync to all devices through Supabase.'
+      )
+    : tx(
+        'শুধু এই ডিভাইসে — সব ডিভাইসে সিঙ্ক করতে Vercel-এ VITE_SUPABASE_URL ও VITE_SUPABASE_ANON_KEY যোগ করুন।',
+        'This device only — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on Vercel to sync across devices.'
+      )
+  const syncLabel = isSupabaseConfigured
+    ? tx('ক্লাউড সিঙ্ক চালু', 'Cloud sync on')
+    : tx('শুধু এই ডিভাইসে', 'This device only')
+  const syncAria = isSupabaseConfigured
+    ? tx('ক্লাউড সিঙ্ক চালু। সিঙ্কের বিস্তারিত দেখুন', 'Cloud sync on. Show sync details')
+    : tx('শুধু এই ডিভাইসে। সিঙ্কের বিস্তারিত দেখুন', 'This device only. Show sync details')
+
+  const submitSearch = (event) => {
+    event.preventDefault()
+    const first = searchResults[0]
+    if (!first) return
+    navigate(first.path)
+    setMenuQuery('')
+    setSearchFocused(false)
+    searchInputRef.current?.blur()
+  }
+
   return (
-    <div className="flex h-dvh min-h-0 overflow-hidden bg-gray-50">
+    <div className="admin-shell flex h-dvh min-h-0 overflow-hidden bg-[#FBF9F5]">
       <div className="flex h-full w-full min-h-0">
         {/* Sidebar — static on desktop, slide-over drawer on small screens */}
         {navOpen && (
           <button
             type="button"
-            aria-label={isEn ? 'Close menu' : 'মেনু বন্ধ করুন'}
+            aria-label={tx('মেনু বন্ধ করুন', 'Close menu')}
             onClick={() => setNavOpen(false)}
-            className="fixed inset-0 z-30 bg-gray-900/40 lg:hidden"
+            className="fixed inset-0 z-30 bg-ink/35 backdrop-blur-sm lg:hidden"
           />
         )}
         <aside
           id="admin-sidebar"
-          aria-label={isEn ? 'Admin navigation' : 'অ্যাডমিন নেভিগেশন'}
+          aria-label={tx('অ্যাডমিন নেভিগেশন', 'Admin navigation')}
           aria-hidden={!navOpen && !isDesktop ? 'true' : undefined}
           inert={!navOpen && !isDesktop ? '' : undefined}
-          className={`admin-sidebar fixed inset-y-0 left-0 z-40 flex h-full w-64 shrink-0 flex-col overflow-hidden border-r border-gray-200 bg-white shadow-sm transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
+          className={`admin-sidebar admin-sidebar-light admin-scroll-warm fixed inset-y-0 left-0 z-40 flex h-full w-[270px] max-w-[86vw] shrink-0 flex-col overflow-hidden transition-transform duration-200 lg:static lg:z-auto lg:translate-x-0 ${
             navOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
-          <div className="border-b border-gray-200 p-4">
-            <Link to="/admin" className="flex items-center gap-2">
+          <div className="shrink-0 px-4 pb-3 pt-5">
+            <Link
+              to="/admin"
+              onClick={() => setMenuQuery('')}
+              aria-label={settings.siteName || 'Kinile.com'}
+              className="block rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_10px_26px_-20px_rgba(120,72,30,0.35)] ring-1 ring-[#F0E5D9] transition hover:ring-[#F48721]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]"
+            >
               {settings.siteLogo ? (
                 <SafeImage
                   src={settings.siteLogo}
                   alt={settings.siteName || 'Kinile.com'}
                   loading="eager"
-                  className="h-9 w-auto max-w-[150px] object-contain"
+                  className="h-9 w-auto max-w-[168px] object-contain object-left"
                 />
               ) : (
-                <span className="text-xl font-extrabold leading-none tracking-tight text-[#EF4A23]">
-                  {settings.siteName || 'Kinile.com'}
+                <span className="flex items-center gap-2 text-[#0E2A66]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFB25B] to-[#EF4A23] text-white">
+                    <ShoppingBag size={17} />
+                  </span>
+                  <span className="truncate text-[17px] font-extrabold leading-none tracking-tight">
+                    {settings.siteName || 'Kinile.com'}
+                  </span>
                 </span>
               )}
             </Link>
-            <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-gray-200/80 bg-gray-50/80 p-2">
-              {user?.avatar || user?.photo || user?.photoURL || user?.picture || user?.avatar_url ? (
+            <p className="mt-2.5 px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A0907F]">
+              Admin Dashboard
+            </p>
+
+            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#F3E6D8] bg-gradient-to-br from-[#FFF8F1] to-white p-2.5 shadow-[0_10px_24px_-22px_rgba(192,86,10,0.35)]">
+              {avatarSrc ? (
                 <SafeImage
-                  src={user.avatar || user.photo || user.photoURL || user.picture || user.avatar_url}
-                  alt={user?.name || 'Admin'}
+                  src={avatarSrc}
+                  alt={displayName}
                   loading="eager"
-                  className="h-9 w-9 shrink-0 rounded-full object-cover"
+                  className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#F48721]/35"
                 />
               ) : (
                 <span
                   aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EF4A23] text-sm font-bold text-white"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFB25B] to-[#EF4A23] text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(239,74,35,0.75)]"
                 >
-                  {(user?.name || 'A').trim().charAt(0).toUpperCase()}
+                  {avatarInitial}
                 </span>
               )}
-              <div className="min-w-0">
-                <p
-                  className="truncate text-sm font-semibold text-gray-900"
-                  data-no-i18n
-                >
-                  {user?.name || 'Admin'}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[13px] font-semibold text-[#222831]" data-no-i18n>
+                  {displayName}
                 </p>
-                <p className="truncate text-[11px] text-gray-500">
-                  {isEn ? 'Admin Panel' : 'অ্যাডমিন প্যানেল'}
+                <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[#7A7067]">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#18864B] shadow-[0_0_0_3px_rgba(24,134,75,0.12)]" />
+                  {tx('অ্যাডমিন প্যানেল', 'Admin Panel')}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="border-b border-gray-200 p-3">
-            <div className="relative">
-              <Search
-                size={15}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-              />
-              <input
-                type="search"
-                value={menuQuery}
-                onChange={(e) => setMenuQuery(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setMenuQuery('')
-                }}
-                placeholder={isEn ? 'Search menu…' : 'মেনু খুঁজুন…'}
-                aria-label={isEn ? 'Search admin menu' : 'অ্যাডমিন মেনু খুঁজুন'}
-                className="w-full rounded-lg border border-gray-200 bg-gray-50 py-2 pl-9 pr-8 text-sm text-gray-800 placeholder:text-gray-400 focus:border-[#EF4A23] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#EF4A23]/30"
-              />
-              {menuQuery && (
-                <button
-                  type="button"
-                  onClick={() => setMenuQuery('')}
-                  aria-label={isEn ? 'Clear search' : 'সার্চ মুছুন'}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700"
-                >
-                  <X size={13} />
-                </button>
-              )}
-            </div>
-          </div>
-
-          <nav className="p-3 space-y-3 flex-1 overflow-y-auto">
-            {filteredGroups.map((group) => (
+          <nav className="admin-scroll-warm flex-1 space-y-4 overflow-y-auto px-3 pb-3">
+            {menuGroups.map((group) => (
               <div key={group.key}>
                 {!group.hideLabel && (
-                  <p className="px-3 mb-1 text-[11px] font-semibold text-gray-400 tracking-wider">
+                  <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A0907F]">
                     {isEn ? group.en : group.label}
                   </p>
                 )}
@@ -537,18 +617,22 @@ const AdminShell = () => {
                         key={item.path}
                         to={item.path}
                         onClick={() => setMenuQuery('')}
-                        className={`admin-nav-link flex items-center gap-3 px-3 py-2 rounded-lg transition text-sm ${
+                        className={`admin-nav-link flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
                           isActive
-                            ? 'admin-nav-active bg-[#EF4A23]/10 text-[#EF4A23] font-semibold'
-                            : 'text-gray-700 hover:bg-gray-100 hover:text-gray-900'
+                            ? 'admin-nav-active bg-gradient-to-r from-[#FFF1E4] via-[#FFF7F0] to-transparent font-semibold text-[#B5500A] ring-1 ring-inset ring-[#F48721]/25'
+                            : 'text-[#4B5563] hover:bg-[#FFF5EB] hover:text-[#222831]'
                         }`}
                       >
-                        <Icon size={18} className="shrink-0" />
+                        <Icon
+                          size={17}
+                          strokeWidth={isActive ? 2.2 : 1.8}
+                          className="shrink-0"
+                        />
                         <span className="min-w-0 flex-1 truncate">{isEn ? item.en : item.label}</span>
                         {badge > 0 && (
                           <span
                             title={isEn ? `${badge} pending orders` : `${badge}টি অর্ডার অপেক্ষমাণ`}
-                            className="ml-auto shrink-0 rounded-full bg-[#EF4A23] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+                            className="ml-auto shrink-0 rounded-full bg-gradient-to-r from-[#F48721] to-[#E8531F] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white shadow-[0_4px_10px_-4px_rgba(192,86,10,0.8)]"
                           >
                             {badge > 99 ? '99+' : badge}
                           </span>
@@ -559,75 +643,206 @@ const AdminShell = () => {
                 </div>
               </div>
             ))}
-            {filteredGroups.length === 0 && (
-              <p className="px-3 py-2 text-sm text-gray-500">
-                {isEn
-                  ? `No page named “${menuQuery.trim()}”.`
-                  : `“${menuQuery.trim()}” নামে কোনো পেজ নেই।`}
-              </p>
-            )}
           </nav>
 
-          <div className="p-3 border-t border-gray-200">
-            <button
-              onClick={handleLogout}
-              className="admin-nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-gray-700 hover:bg-red-50 hover:text-red-600 w-full transition text-sm"
+          <div className="mt-auto shrink-0 space-y-3 border-t border-[#EFE4D7] p-3">
+            <div
+              className="rounded-2xl border border-[#F0E4D6] bg-white p-3.5 shadow-[0_12px_28px_-24px_rgba(120,72,30,0.35)]"
+              data-no-i18n
             >
-              <LogOut size={18} />
-              <span>{isEn ? 'Log out' : 'লগআউট'}</span>
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-[22px] font-bold leading-none tracking-tight text-[#222831] tabular-nums">
+                    {dhakaTime(now)}
+                  </p>
+                  <p className="mt-1.5 text-[11px] text-[#7A7067]">{dhakaDate(now, isEn)}</p>
+                </div>
+                <span
+                  className={`mt-0.5 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] ring-1 ${
+                    isSupabaseConfigured
+                      ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                      : 'bg-amber-50 text-amber-700 ring-amber-200'
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      isSupabaseConfigured ? 'bg-[#18864B]' : 'bg-amber-500'
+                    }`}
+                  />
+                  {isSupabaseConfigured ? 'Live' : 'Local'}
+                </span>
+              </div>
+              <p className="mt-2.5 text-[10px] text-[#9A8C80]">
+                {isEn ? 'Dhaka, Bangladesh · GMT+6' : 'ঢাকা, বাংলাদেশ · GMT+6'}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="admin-press flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F48721] via-[#DC6517] to-[#C0560A] px-4 py-2.5 text-[13px] font-semibold text-white shadow-[0_14px_28px_-14px_rgba(192,86,10,0.65)] ring-1 ring-inset ring-white/20 transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F48721]"
+            >
+              <LogOut size={16} />
+              {tx('লগআউট', 'Log out')}
             </button>
           </div>
         </aside>
 
         {/* Main Content */}
         <main className="flex h-full min-w-0 flex-1 flex-col">
-          <header className="admin-topbar z-20 shrink-0 border-b border-gray-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6 sm:py-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex min-w-0 items-center gap-2">
+          <header className="admin-topbar admin-topbar-light z-20 shrink-0 px-4 py-3 sm:px-6 sm:py-3.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <button
                   type="button"
                   ref={menuBtnRef}
                   onClick={() => setNavOpen(true)}
-                  aria-label={isEn ? 'Open menu' : 'মেনু খুলুন'}
+                  aria-label={tx('মেনু খুলুন', 'Open menu')}
                   aria-expanded={navOpen}
                   aria-controls="admin-sidebar"
-                  className="-ml-1 shrink-0 rounded-lg p-2 text-gray-600 transition hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40 lg:hidden"
+                  className="-ml-1 shrink-0 rounded-xl p-2 text-[#52525B] transition hover:bg-[#FFF3E7] hover:text-[#222831] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]/50 lg:hidden"
                 >
                   <Menu size={20} />
                 </button>
-                <div className="min-w-0">
-                  <p className="truncate text-base font-semibold text-gray-900 sm:text-lg">
-                    {pageTitle}
-                  </p>
-                  <p className="hidden truncate text-sm text-gray-500 sm:block">
-                    {isEn ? 'Manage your online store' : 'আপনার অনলাইন স্টোর পরিচালনা করুন'}
+                <div className="min-w-0" data-no-i18n>
+                  <h1 className="truncate text-[15px] font-bold tracking-tight text-[#222831] sm:text-[17px]">
+                    {headerTitle}
+                  </h1>
+                  <p className="hidden truncate text-[11.5px] text-[#7A7067] sm:block">
+                    {headerSubtitle}
                   </p>
                 </div>
               </div>
-              <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+
+              <form
+                onSubmit={submitSearch}
+                role="search"
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false)
+                }}
+                className="relative order-3 w-full lg:order-2 lg:w-52 xl:w-64 2xl:w-72"
+              >
+                <div className="relative">
+                  <Search
+                    size={15}
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A8C80]"
+                  />
+                  <input
+                    ref={searchInputRef}
+                    type="search"
+                    value={menuQuery}
+                    onChange={(event) => {
+                      setMenuQuery(event.target.value)
+                      setSearchFocused(true)
+                    }}
+                    onFocus={() => setSearchFocused(true)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Escape') {
+                        setMenuQuery('')
+                        setSearchFocused(false)
+                        event.currentTarget.blur()
+                      }
+                    }}
+                    placeholder={tx('মেনু খুঁজুন…', 'Search menu…')}
+                    aria-label={tx('অ্যাডমিন মেনু খুঁজুন', 'Search admin menu')}
+                    aria-expanded={searchFocused && Boolean(query)}
+                    aria-controls="admin-search-results"
+                    autoComplete="off"
+                    className="w-full rounded-xl border border-[#EADFD2] bg-white py-2 pl-9 pr-9 text-[13px] text-[#222831] placeholder:text-[#A99B8E] shadow-[0_1px_2px_rgba(34,40,49,0.04)] transition focus:border-[#F48721] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C0560A]/15"
+                  />
+                  {menuQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuQuery('')
+                        searchInputRef.current?.focus()
+                      }}
+                      aria-label={tx('সার্চ মুছুন', 'Clear search')}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8A7C6F] transition hover:bg-[#FFF3E7] hover:text-[#222831]"
+                    >
+                      <X size={13} />
+                    </button>
+                  ) : (
+                    <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#EADFD2] bg-[#FFF8F1] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#9A8C80] sm:block">
+                      /
+                    </kbd>
+                  )}
+                </div>
+
+                {searchFocused && query && (
+                  <div
+                    id="admin-search-results"
+                    onMouseDown={(event) => event.preventDefault()}
+                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#EFE3D6] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(34,40,49,0.28)] lg:left-auto lg:right-0 lg:w-80"
+                  >
+                    {searchResults.length > 0 ? (
+                      <ul className="admin-scroll-warm max-h-80 overflow-y-auto">
+                        {searchResults.map((item) => {
+                          const Icon = item.icon
+                          return (
+                            <li key={item.path}>
+                              <Link
+                                to={item.path}
+                                onClick={() => {
+                                  setMenuQuery('')
+                                  setSearchFocused(false)
+                                  searchInputRef.current?.blur()
+                                }}
+                                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] text-[#3F4650] transition hover:bg-[#FFF4E9] hover:text-[#222831]"
+                              >
+                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF4E8] text-[#C0560A] ring-1 ring-inset ring-[#F6E4D0]">
+                                  <Icon size={14} />
+                                </span>
+                                <span className="min-w-0 flex-1 truncate">
+                                  {isEn ? item.en : item.label}
+                                </span>
+                                {item.groupLabel ? (
+                                  <span className="shrink-0 text-[10px] text-[#9A8C80]">
+                                    {item.groupLabel}
+                                  </span>
+                                ) : null}
+                              </Link>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    ) : (
+                      <p className="px-3 py-3 text-[12.5px] text-[#7A7067]">
+                        {isEn
+                          ? `No page named “${menuQuery.trim()}”.`
+                          : `“${menuQuery.trim()}” নামে কোনো পেজ নেই।`}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </form>
+
+              <div className="order-2 flex shrink-0 items-center justify-end gap-1.5 sm:gap-2 lg:order-3">
                 {staged.length > 0 && (
                   <button
                     type="button"
                     onClick={handleSaveAll}
-                    className="admin-press inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-1.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#d63a16]"
+                    className="admin-press inline-flex h-9 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F48721] to-[#C0560A] px-3 text-[12px] font-semibold text-white shadow-[0_12px_24px_-14px_rgba(192,86,10,0.65)] ring-1 ring-inset ring-white/20 transition hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]"
                   >
-                    <Save size={15} />
+                    <Save size={14} />
                     {isEn ? `Save (${staged.length})` : `সেভ (${staged.length})`}
                   </button>
                 )}
+
                 <div
-                  className="flex items-center gap-0.5 rounded-lg border border-gray-200 bg-gray-50 p-0.5"
+                  className="flex items-center gap-0.5 rounded-xl border border-[#EDE2D5] bg-white p-0.5 shadow-[0_1px_2px_rgba(34,40,49,0.04)]"
                   data-no-i18n
                   role="group"
                   aria-label="Admin language"
                 >
-                  <Languages size={14} className="mx-1 text-gray-500" />
+                  <Languages size={13} className="mx-1 hidden text-[#9A8C80] sm:block" />
                   <button
                     type="button"
                     onClick={() => setLang('bn')}
                     aria-pressed={!isEn}
-                    className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
-                      !isEn ? 'bg-white text-[#EF4A23] shadow-sm' : 'text-gray-500 hover:text-gray-800'
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                      !isEn
+                        ? 'bg-[#FFF1E3] text-[#B5500A] shadow-[inset_0_0_0_1px_rgba(244,135,33,0.35)]'
+                        : 'text-[#766A5E] hover:text-[#222831]'
                     }`}
                   >
                     বাংলা
@@ -636,74 +851,109 @@ const AdminShell = () => {
                     type="button"
                     onClick={() => setLang('en')}
                     aria-pressed={isEn}
-                    className={`rounded-md px-2 py-1 text-xs font-semibold transition ${
-                      isEn ? 'bg-white text-[#EF4A23] shadow-sm' : 'text-gray-500 hover:text-gray-800'
+                    className={`rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
+                      isEn
+                        ? 'bg-[#FFF1E3] text-[#B5500A] shadow-[inset_0_0_0_1px_rgba(244,135,33,0.35)]'
+                        : 'text-[#766A5E] hover:text-[#222831]'
                     }`}
                   >
                     English
                   </button>
                 </div>
+
+                <Link
+                  to="/admin/orders"
+                  title={isEn ? 'Pending orders' : 'অপেক্ষমাণ অর্ডার'}
+                  aria-label={
+                    pendingOrders > 0
+                      ? isEn
+                        ? `${pendingOrders} pending orders`
+                        : `${pendingOrders}টি অর্ডার অপেক্ষমাণ`
+                      : isEn
+                        ? 'Orders'
+                        : 'অর্ডার'
+                  }
+                  className="relative hidden h-9 w-9 items-center justify-center rounded-xl text-[#5F5750] transition hover:bg-[#FFF3E7] hover:text-[#222831] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]/50 xl:inline-flex"
+                >
+                  <Bell size={16} />
+                  {pendingOrders > 0 && (
+                    <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[#EF4A23] shadow-[0_0_0_3px_rgba(239,74,35,0.18)] ring-2 ring-[#FFFCF8]" />
+                  )}
+                </Link>
+
                 <button
                   type="button"
-                  onClick={() => {
-                    const info = isSupabaseConfigured
-                      ? isEn
-                        ? 'Admin changes sync to all devices through Supabase.'
-                        : 'অ্যাডমিনের পরিবর্তন Supabase দিয়ে সব ডিভাইসে সিঙ্ক হয়।'
-                      : isEn
-                        ? 'This device only — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on Vercel to sync across devices.'
-                        : 'শুধু এই ডিভাইসে — সব ডিভাইসে সিঙ্ক করতে Vercel-এ VITE_SUPABASE_URL ও VITE_SUPABASE_ANON_KEY যোগ করুন।'
-                    toast(info, { icon: isSupabaseConfigured ? '☁️' : '⚠️', duration: 6000 })
-                  }}
-                  title={
+                  onClick={() => toast(syncInfo, { icon: isSupabaseConfigured ? '☁️' : '⚠️', duration: 6000 })}
+                  title={syncInfo}
+                  aria-label={syncAria}
+                  className={`admin-press inline-flex h-9 items-center justify-center gap-1.5 rounded-xl px-2.5 text-[11px] font-semibold ring-1 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]/50 ${
                     isSupabaseConfigured
-                      ? isEn
-                        ? 'Admin changes sync to all devices through Supabase.'
-                        : 'অ্যাডমিনের পরিবর্তন Supabase দিয়ে সব ডিভাইসে সিঙ্ক হয়।'
-                      : isEn
-                        ? 'This device only — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY on Vercel to sync across devices.'
-                        : 'শুধু এই ডিভাইসে — সব ডিভাইসে সিঙ্ক করতে Vercel-এ VITE_SUPABASE_URL ও VITE_SUPABASE_ANON_KEY যোগ করুন।'
-                  }
-                  aria-label={
-                    isSupabaseConfigured
-                      ? isEn
-                        ? 'Cloud sync on. Show sync details'
-                        : 'ক্লাউড সিঙ্ক চালু। সিঙ্কের বিস্তারিত দেখুন'
-                      : isEn
-                        ? 'This device only. Show sync details'
-                        : 'শুধু এই ডিভাইসে। সিঙ্কের বিস্তারিত দেখুন'
-                  }
-                  className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40 ${
-                    isSupabaseConfigured ? 'bg-green-50 text-green-700' : 'bg-amber-50 text-amber-700'
+                      ? 'bg-emerald-50 text-emerald-700 ring-emerald-200 hover:bg-emerald-100'
+                      : 'bg-amber-50 text-amber-700 ring-amber-200 hover:bg-amber-100'
                   }`}
                 >
-                  {isSupabaseConfigured ? <Cloud size={14} /> : <CloudOff size={14} />}
-                  <span className="hidden sm:inline">
-                    {isSupabaseConfigured
-                      ? isEn
-                        ? 'Cloud sync on'
-                        : 'ক্লাউড সিঙ্ক চালু'
-                      : isEn
-                        ? 'This device only'
-                        : 'শুধু এই ডিভাইসে'}
-                  </span>
+                  {isSupabaseConfigured ? <Cloud size={15} /> : <CloudOff size={15} />}
+                  <span className="hidden 2xl:inline">{syncLabel}</span>
                 </button>
+
                 <a
                   href="/"
                   target="_blank"
                   rel="noreferrer"
-                  title={isEn ? 'View site' : 'সাইট দেখুন'}
-                  aria-label={isEn ? 'View site in a new tab' : 'নতুন ট্যাবে সাইট দেখুন'}
-                  className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-sm text-gray-700 transition hover:bg-gray-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/40"
+                  title={tx('সাইট দেখুন', 'View site')}
+                  aria-label={tx('নতুন ট্যাবে সাইট দেখুন', 'View site in a new tab')}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-xl px-2.5 text-[12px] font-medium text-[#52525B] transition hover:bg-[#FFF3E7] hover:text-[#222831] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]/50"
                 >
                   <Globe size={16} />
-                  <span className="hidden sm:inline">{isEn ? 'View site' : 'সাইট দেখুন'}</span>
+                  <span className="hidden xl:inline">{tx('সাইট দেখুন', 'View site')}</span>
                 </a>
+
+                <div
+                  className="flex items-center gap-2 pl-0.5"
+                  title={displayName}
+                  data-no-i18n
+                >
+                  {avatarSrc ? (
+                    <SafeImage
+                      src={avatarSrc}
+                      alt={displayName}
+                      loading="eager"
+                      className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#F48721]/40"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFB25B] to-[#EF4A23] text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(239,74,35,0.75)]"
+                    >
+                      {avatarInitial}
+                    </span>
+                  )}
+                  <span className="hidden leading-tight xl:block">
+                    <span className="block max-w-[110px] truncate text-[12px] font-semibold text-[#222831]">
+                      {displayName}
+                    </span>
+                    <span className="block text-[10px] text-[#8A7C6F]">
+                      {tx('অ্যাডমিন', 'Admin')}
+                    </span>
+                  </span>
+                </div>
               </div>
             </div>
           </header>
-          <div key={location.pathname} className="admin-page min-h-0 flex-1 overflow-y-auto overscroll-contain p-6 lg:p-8">
-            <Outlet />
+
+          <div
+            key={location.pathname}
+            className={`admin-page min-h-0 flex-1 overflow-y-auto overscroll-contain ${
+              isDashboard ? 'admin-scroll-warm bg-[#FBF9F5]' : 'bg-[#F6F1EA]'
+            }`}
+          >
+            <div
+              className={`min-h-full p-4 sm:p-6 lg:p-8 ${
+                isDashboard ? 'admin-dashboard-surface' : ''
+              }`}
+            >
+              <Outlet />
+            </div>
           </div>
         </main>
       </div>
