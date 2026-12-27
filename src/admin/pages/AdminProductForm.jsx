@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Package, X } from 'lucide-react'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
+import { bilingualCategoryLabel } from '../../../shared/category-translations.js'
 import toast from 'react-hot-toast'
 import { AdminPageHeader, ADMIN_INPUT_CLASS } from '../../components/admin/AdminUI'
 import ImageUpload from '../../components/admin/ImageUpload'
@@ -580,7 +581,7 @@ const AdminProductForm = () => {
                     <option value="">উপ-ক্যাটাগরি বেছে নিন</option>
                     {(selectedCategory?.children || []).map((child) => (
                       <option key={child.slug} value={child.slug}>
-                        {child.name}
+                        {bilingualCategoryLabel(child.name, child.name_bn)}
                       </option>
                     ))}
                   </select>

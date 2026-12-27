@@ -22,6 +22,7 @@ import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
+import { bilingualCategoryLabel } from '../../shared/category-translations.js'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
 import SafeImage from './SafeImage'
@@ -106,6 +107,7 @@ const Navbar = () => {
   const [searchOpen, setSearchOpen] = useState(false)
   const [megaOpen, setMegaOpen] = useState(false)
   const [activeMegaCat, setActiveMegaCat] = useState(null)
+  const [openDesktopCat, setOpenDesktopCat] = useState(null)
   const [openMobileCat, setOpenMobileCat] = useState('')
   const [query, setQuery] = useState('')
   const [showSuggest, setShowSuggest] = useState(false)
@@ -116,6 +118,7 @@ const Navbar = () => {
     setMenuOpen(false)
     setSearchOpen(false)
     setMegaOpen(false)
+    setOpenDesktopCat(null)
     setShowSuggest(false)
   }, [location.pathname, location.search])
 
@@ -152,6 +155,27 @@ const Navbar = () => {
       window.removeEventListener('scroll', closeMega)
     }
   }, [megaOpen])
+
+  // Desktop category dropdowns must never stay pinned open by keyboard focus
+  // after a click/navigation. Close on Escape, page scroll, or outside click.
+  useEffect(() => {
+    if (!openDesktopCat) return undefined
+    const close = () => setOpenDesktopCat(null)
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') close()
+    }
+    const onPointerDown = (event) => {
+      if (!event.target.closest('[data-category-dropdown]')) close()
+    }
+    document.addEventListener('keydown', onKeyDown)
+    document.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('scroll', close, { passive: true })
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      document.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('scroll', close)
+    }
+  }, [openDesktopCat])
 
   // Hover open/close for "All Categories".
   //
@@ -452,26 +476,49 @@ const Navbar = () => {
             {categories.slice(0, 7).map((category, index) => (
               <div
                 key={category.slug}
-                className={`group relative shrink-0 ${
+                data-category-dropdown
+                className={`relative shrink-0 ${
                   index === 5 ? 'hidden min-[1160px]:block' : index === 6 ? 'hidden min-[1390px]:block' : ''
                 }`}
+                onMouseEnter={() => {
+                  if (category.children.length > 0) setOpenDesktopCat(category.slug)
+                }}
+                onMouseLeave={() =>
+                  setOpenDesktopCat((current) => (current === category.slug ? null : current))
+                }
+                onFocus={() => {
+                  if (category.children.length > 0) setOpenDesktopCat(category.slug)
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setOpenDesktopCat((current) => (current === category.slug ? null : current))
+                  }
+                }}
               >
                 <Link
                   to={`/collections/${category.slug}`}
+                  onClick={() => setOpenDesktopCat(null)}
                   className="inline-flex items-center gap-1 whitespace-nowrap px-1 py-2 text-[12px] min-[1390px]:px-1.5 font-semibold text-ink transition hover:text-brand"
                 >
                   {tx(category.name, category.name_bn)}
                   <ChevronDown size={12} className="text-gray-400" />
                 </Link>
                 {category.children.length > 0 && (
-                  <div className="invisible absolute left-0 top-full z-50 w-56 rounded-b-md border border-t-0 border-gray-100 bg-white py-2 opacity-0 shadow-xl transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                  <div
+                    className={`absolute left-0 top-full z-50 w-72 rounded-b-md border border-t-0 border-gray-100 bg-white py-2 shadow-xl transition ${
+                      openDesktopCat === category.slug
+                        ? 'visible opacity-100'
+                        : 'invisible opacity-0'
+                    }`}
+                  >
                     {category.children.map((child) => (
                       <Link
                         key={child.slug}
                         to={`/collections/${category.slug}/${child.slug}`}
+                        onClick={() => setOpenDesktopCat(null)}
                         className="block px-4 py-2 text-[13px] text-ink-muted transition hover:bg-cream hover:text-brand"
                       >
-                        {tx(child.name, child.name_bn)}
+                        {bilingualCategoryLabel(child.name, child.name_bn)}
                       </Link>
                     ))}
                   </div>
@@ -561,9 +608,9 @@ const Navbar = () => {
                                 key={child.slug}
                                 to={`/collections/${activeCat.slug}/${child.slug}`}
                                 onClick={() => setMegaOpen(false)}
-                                className="whitespace-nowrap py-1 text-[13px] text-ink hover:text-brand"
+                                className="max-w-[22rem] py-1 text-[13px] leading-snug text-ink hover:text-brand"
                               >
-                                {tx(child.name, child.name_bn)}
+                                {bilingualCategoryLabel(child.name, child.name_bn)}
                               </Link>
                             ))}
                           </div>
@@ -694,7 +741,7 @@ const Navbar = () => {
                                 onClick={() => setMenuOpen(false)}
                                 className="block py-1 text-[13px] text-ink-muted hover:text-brand"
                               >
-                                {tx(child.name, child.name_bn)}
+                                {bilingualCategoryLabel(child.name, child.name_bn)}
                               </Link>
                             </li>
                           ))}

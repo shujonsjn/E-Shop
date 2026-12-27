@@ -5,6 +5,7 @@ import ProductCard from '../components/ProductCard'
 import { Breadcrumbs, EmptyState, PageBanner, SectionHeading } from '../components/ui'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { getMergedCategories } from '../utils/mergeCategories'
+import { bilingualCategoryLabel } from '../../shared/category-translations.js'
 import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
@@ -435,7 +436,7 @@ const Products = () => {
       : isOffer
         ? t('nav.offerZone')
         : subcategory
-          ? tx(subcategory.name, subcategory.name_bn)
+          ? bilingualCategoryLabel(subcategory.name, subcategory.name_bn)
           : category
             ? tx(category.name, category.name_bn)
             : t('shop.title')
@@ -458,7 +459,9 @@ const Products = () => {
     { label: t('common.home'), to: '/' },
     { label: t('nav.shop'), to: '/shop' },
     ...(category ? [{ label: tx(category.name, category.name_bn), to: `/collections/${category.slug}` }] : []),
-    ...(subcategory ? [{ label: tx(subcategory.name, subcategory.name_bn) }] : []),
+    ...(subcategory
+      ? [{ label: bilingualCategoryLabel(subcategory.name, subcategory.name_bn) }]
+      : []),
     ...(isSearch ? [{ label: t('nav.search') }] : []),
     ...(isOffer ? [{ label: t('nav.offerZone') }] : []),
   ]
@@ -676,7 +679,7 @@ const Products = () => {
                     : 'border-gray-200 bg-white text-ink-muted hover:border-brand hover:text-brand'
                 }`}
               >
-                {tx(child.name, child.name_bn)}
+                {bilingualCategoryLabel(child.name, child.name_bn)}
               </Link>
             ))}
           </div>

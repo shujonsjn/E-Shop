@@ -3,6 +3,7 @@
 // all merge supplier data in exactly the same way.
 
 import { deriveSizes, normalizeColors } from './variants-core.js'
+import { categoryNameBn } from './category-translations.js'
 
 export const RESELLERHUB_SOURCE = Object.freeze({
   key: 'resellerhub',
@@ -452,7 +453,7 @@ export function buildCategoryCatalog(rawProducts) {
       entry.children.set(childSlug, {
         slug: childSlug,
         name: sectionName,
-        name_bn: sectionName,
+        name_bn: categoryNameBn(sectionName, ''),
       })
     }
   }
@@ -479,12 +480,12 @@ const childrenOf = (category) => {
     .filter(Boolean)
     .map((child) =>
       typeof child === 'string'
-        ? { slug: slugify(child), name: child, name_bn: child }
+        ? { slug: slugify(child), name: child, name_bn: categoryNameBn(child, '') }
         : {
             ...child,
             slug: child.slug || slugify(child.name),
             name: child.name || child.slug || '',
-            name_bn: child.name_bn || child.name || child.slug || '',
+            name_bn: categoryNameBn(child.name || child.slug || '', child.name_bn),
           }
     )
     .filter((child) => child.slug)
@@ -493,11 +494,34 @@ const childrenOf = (category) => {
 /** Add missing supplier categories/children without touching admin edits. */
 export function mergeCategoryCatalog(currentCategories, catalogCategories) {
   const current = Array.isArray(currentCategories) ? currentCategories : []
-  const merged = current.map((category) => ({
-    ...category,
-    children: childrenOf(category),
-  }))
-  let changed = false
+  const merged = current.map((category) => {
+    const next = {
+      ...category,
+      name_bn: categoryNameBn(category.name || category.slug || '', category.name_bn),
+      children: childrenOf(category),
+    }
+    return next
+  })
+  let changed = merged.some((category, index) => {
+    const original = current[index]
+    if (!original) return true
+    if (category.name_bn !== (original.name_bn || '')) return true
+    const source =
+      Array.isArray(original.children) && original.children.length > 0
+        ? original.children
+        : Array.isArray(original.subcategoryList) && original.subcategoryList.length > 0
+          ? original.subcategoryList
+          : Array.isArray(original.subcategories)
+            ? original.subcategories
+            : []
+    return source.filter(Boolean).some((child) => {
+      if (typeof child === 'string') return categoryNameBn(child, '') !== child
+      return (
+        categoryNameBn(child.name || child.slug || '', child.name_bn) !==
+        (child.name_bn || '')
+      )
+    })
+  })
 
   for (const root of Array.isArray(catalogCategories) ? catalogCategories : []) {
     if (!root || !root.slug) continue
@@ -508,7 +532,7 @@ export function mergeCategoryCatalog(currentCategories, catalogCategories) {
         id: Date.now() + merged.length,
         slug: root.slug,
         name: root.name || root.slug,
-        name_bn: root.name_bn || root.name || root.slug,
+        name_bn: categoryNameBn(root.name || root.slug, root.name_bn),
         image: root.image || '',
         enabled: true,
         children,
