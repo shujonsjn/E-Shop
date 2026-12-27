@@ -122,11 +122,4 @@ export const categoryNameBn = (name, current) => {
   return bangla || english
 }
 
-/** Sub-category labels show both languages, e.g. "Mobile Accessories / মোবাইল এক্সেসরিজ". */
-export const bilingualCategoryLabel = (name, current) => {
-  const english = String(name || '').trim()
-  const bangla = categoryNameBn(english, current)
-  if (!english) return bangla
-  if (!bangla || bangla === english) return english
-  return `${english} / ${bangla}`
-}
+/** Sub-category labels use one language per site language: English or Bangla only. */

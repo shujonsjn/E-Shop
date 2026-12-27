@@ -29,7 +29,6 @@ import { useAuth } from '../context/AuthContext'
 import { useReview } from '../context/ReviewContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { getMergedCategories } from '../utils/mergeCategories'
-import { bilingualCategoryLabel } from '../../shared/category-translations.js'
 import { trackViewItem } from '../utils/analytics'
 import { getProductColors, getProductSizes } from '../utils/variants'
 import { getProductSource } from '../utils/source'
@@ -237,7 +236,7 @@ const ProductDetail = () => {
     ...(subcategory
       ? [
           {
-            label: bilingualCategoryLabel(subcategory.name, subcategory.name_bn),
+            label: tx(subcategory.name, subcategory.name_bn),
             to: `/collections/${category.slug}/${subcategory.slug}`,
           },
         ]

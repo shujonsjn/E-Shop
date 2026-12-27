@@ -22,7 +22,6 @@ import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
-import { bilingualCategoryLabel } from '../../shared/category-translations.js'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
 import SafeImage from './SafeImage'
@@ -518,7 +517,7 @@ const Navbar = () => {
                         onClick={() => setOpenDesktopCat(null)}
                         className="block px-4 py-2 text-[13px] text-ink-muted transition hover:bg-cream hover:text-brand"
                       >
-                        {bilingualCategoryLabel(child.name, child.name_bn)}
+                        {tx(child.name, child.name_bn)}
                       </Link>
                     ))}
                   </div>
@@ -610,7 +609,7 @@ const Navbar = () => {
                                 onClick={() => setMegaOpen(false)}
                                 className="max-w-[22rem] py-1 text-[13px] leading-snug text-ink hover:text-brand"
                               >
-                                {bilingualCategoryLabel(child.name, child.name_bn)}
+                                {tx(child.name, child.name_bn)}
                               </Link>
                             ))}
                           </div>
@@ -741,7 +740,7 @@ const Navbar = () => {
                                 onClick={() => setMenuOpen(false)}
                                 className="block py-1 text-[13px] text-ink-muted hover:text-brand"
                               >
-                                {bilingualCategoryLabel(child.name, child.name_bn)}
+                                {tx(child.name, child.name_bn)}
                               </Link>
                             </li>
                           ))}

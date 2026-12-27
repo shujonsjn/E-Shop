@@ -3,7 +3,8 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, ExternalLink, Package, X } from 'lucide-react'
 import { useProducts } from '../../context/ProductsContext'
 import { getMergedCategories } from '../../utils/mergeCategories'
-import { bilingualCategoryLabel } from '../../../shared/category-translations.js'
+import { categoryNameBn } from '../../../shared/category-translations.js'
+import { useAdminLang } from '../i18n/AdminLanguage'
 import toast from 'react-hot-toast'
 import { AdminPageHeader, ADMIN_INPUT_CLASS } from '../../components/admin/AdminUI'
 import ImageUpload from '../../components/admin/ImageUpload'
@@ -50,6 +51,7 @@ const emptyForm = {
 }
 
 const AdminProductForm = () => {
+  const { lang: adminLang } = useAdminLang()
   const navigate = useNavigate()
   const { id } = useParams()
   const isEditMode = !!id
@@ -581,7 +583,7 @@ const AdminProductForm = () => {
                     <option value="">উপ-ক্যাটাগরি বেছে নিন</option>
                     {(selectedCategory?.children || []).map((child) => (
                       <option key={child.slug} value={child.slug}>
-                        {bilingualCategoryLabel(child.name, child.name_bn)}
+                        {adminLang === 'en' ? child.name : categoryNameBn(child.name, child.name_bn)}
                       </option>
                     ))}
                   </select>
