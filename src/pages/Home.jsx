@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
+  ChevronDown,
   Headphones,
   Quote,
   RotateCcw,
@@ -45,6 +46,7 @@ const Home = () => {
   const { settings } = useSettings()
   const [categories, setCategories] = useState([])
   const [brandsList, setBrandsList] = useState([])
+  const [visibleCounts, setVisibleCounts] = useState({})
   const sideBanners = (settings.siteContent?.sideBanners || []).filter(
     (banner) => banner?.image && !isDemoAsset(banner.image)
   )
@@ -98,6 +100,17 @@ const Home = () => {
   // views, searches and cart activity. A first-time visitor still gets real
   // best-sellers, so the row is never empty or made up.
   const recommendations = useMemo(() => getRecommendations(products, 10), [products])
+  // Full ranked catalog behind "Just For You" so Load More can reveal more
+  // picks while the first rows stay identical to `recommendations.items`.
+  const recommendationPool = useMemo(() => {
+    if (!recommendations.items.length) return recommendations.items
+    const ranked = getRecommendations(products, products.length)
+    const shown = new Set(recommendations.items.map((product) => String(product.id)))
+    return [
+      ...recommendations.items,
+      ...ranked.items.filter((product) => !shown.has(String(product.id))),
+    ]
+  }, [products, recommendations])
 
   // Only the first product row is close enough to the top of the page to
   // benefit from eager images; later rows keep native lazy loading.
@@ -135,24 +148,30 @@ const Home = () => {
     { icon: Headphones, title: t('home.trustSupport'), text: t('home.trustSupportSub') },
   ]
 
-  const getProductRowItems = (section) => {
+  const getInitialRowLimit = (section) => {
     // "Just For You" is meant to be a fuller two-row block (10 items); the
     // saved limit of 5 predates that. A larger saved limit still wins.
     const savedLimit = Number(section.limit) || 0
-    const limit = Math.max(savedLimit || 5, section.id === 'row_featured' ? 10 : 0)
-    // Personalised row first; the generic filters below are only a fallback.
-    if (section.id === 'row_featured' && recommendations.items.length > 0) {
-      return recommendations.items.slice(0, limit)
+    if (section.id === 'row_featured') return Math.max(savedLimit || 5, 10)
+    if (section.filter === 'topSelling') return savedLimit || 4
+    if (section.filter === 'flash') return savedLimit || 4
+    return savedLimit || 5
+  }
+
+  // Full list each row can page through. Personalised picks come first for
+  // "Just For You"; the generic filters below are only a fallback.
+  const getProductRowPool = (section) => {
+    if (section.id === 'row_featured' && recommendationPool.length > 0) {
+      return recommendationPool
     }
-    if (section.filter === 'topSelling') return topProducts.slice(0, savedLimit || 4)
-    if (section.filter === 'featured') return featured.slice(0, limit)
+    if (section.filter === 'topSelling') return topProducts
+    if (section.filter === 'featured') return featured
     if (section.filter === 'category' && section.category) {
-      const items = products.filter((p) => p.category === section.category)
-      return items.slice(0, limit)
+      return products.filter((p) => p.category === section.category)
     }
-    if (section.filter === 'organic') return organicItems.slice(0, limit)
-    if (section.filter === 'flash') return flashProducts.slice(0, savedLimit || 4)
-    return products.slice(0, limit)
+    if (section.filter === 'organic') return organicItems
+    if (section.filter === 'flash') return flashProducts
+    return products
   }
 
   const renderSection = (section) => {
@@ -247,8 +266,26 @@ const Home = () => {
           />
         )
       case 'productRow': {
-        const items = getProductRowItems(section)
+        const pool = getProductRowPool(section)
+        const initialLimit = getInitialRowLimit(section)
+        const canLoadMore =
+          section.id === 'row_featured' || section.filter === 'topSelling'
+        const shownCount = Number(visibleCounts[section.id]) || 0
+        const limit = canLoadMore
+          ? Math.min(pool.length, Math.max(initialLimit, shownCount))
+          : initialLimit
+        const items = pool.slice(0, limit)
         if (!items.length) return null
+        const hasMore = canLoadMore && items.length < pool.length
+        const loadMore = () => {
+          setVisibleCounts((prev) => ({
+            ...prev,
+            [section.id]: Math.min(
+              pool.length,
+              Math.max(initialLimit, Number(prev[section.id]) || 0) + initialLimit
+            ),
+          }))
+        }
         const savedSubtitle = section.subtitleBn
           ? tx(section.subtitle, section.subtitleBn)
           : section.subtitle || ''
@@ -276,6 +313,18 @@ const Home = () => {
                 />
               ))}
             </div>
+            {hasMore && (
+              <div className="mt-6 flex justify-center">
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  className="btn-outline min-w-[150px]"
+                >
+                  {t('shop.loadMore')}
+                  <ChevronDown size={16} />
+                </button>
+              </div>
+            )}
           </section>
         )
       }
