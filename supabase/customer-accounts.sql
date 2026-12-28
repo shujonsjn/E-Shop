@@ -37,6 +37,16 @@ create table if not exists public.customers (
   updated_at timestamptz not null default now()
 );
 
+-- If the table already existed from an older partial run, make sure every
+-- column the RPCs below rely on is present before those functions are created.
+alter table public.customers add column if not exists name text not null default '';
+alter table public.customers add column if not exists email text;
+alter table public.customers add column if not exists address text not null default '';
+alter table public.customers add column if not exists legacy_id text;
+alter table public.customers add column if not exists last_login_at timestamptz;
+alter table public.customers add column if not exists created_at timestamptz not null default now();
+alter table public.customers add column if not exists updated_at timestamptz not null default now();
+
 -- Emails are stored lowercase. Empty means "no email on file".
 create unique index if not exists customers_email_unique
   on public.customers (lower(email))
@@ -501,3 +511,7 @@ grant execute on function public.customer_otp_verify(text, text) to service_role
 
 revoke all on function public.customer_reset_password(text, text) from public, anon, authenticated;
 grant execute on function public.customer_reset_password(text, text) to service_role;
+
+-- Ask PostgREST to pick up new/changed functions immediately so the browser
+-- never gets "function not found" from a stale schema cache.
+notify pgrst, 'reload schema';

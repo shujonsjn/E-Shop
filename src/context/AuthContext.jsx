@@ -277,8 +277,21 @@ export const AuthProvider = ({ children }) => {
     email: customer.email || '',
     address: customer.address || '',
     role: 'user',
+    // Marks rows that live in Supabase so profile edits are never written only
+    // to the local browser mirror.
+    authSource: 'server',
     createdAt: customer.createdAt || new Date().toISOString(),
   })
+
+  const isServerCustomer = (account) =>
+    Boolean(
+      account &&
+        account.role === 'user' &&
+        (account.authSource === 'server' ||
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+            String(account.id || '')
+          ))
+    )
 
   const mirrorCustomer = (nextUser, previousPhone = null) => {
     if (!nextUser || nextUser.role !== 'user') return
@@ -649,7 +662,7 @@ export const AuthProvider = ({ children }) => {
       ? String(updates.address || '')
       : user.address || ''
 
-    if (serverAccountsAvailable() && user.role === 'user' && user.id) {
+    if (serverAccountsAvailable() && isServerCustomer(user)) {
       if (!currentPassword) {
         toast.error(
           tr(
@@ -703,13 +716,24 @@ export const AuthProvider = ({ children }) => {
         )
         return false
       }
-      if (result.code !== 'rpc_missing' && result.code !== 'not_configured' && result.code !== 'network_error') {
+      if (result.code === 'rpc_missing' || result.code === 'not_configured') {
         toast.error(
-          tr('Could not update profile. Please try again.', 'প্রোফাইল আপডেট করা যায়নি। আবার চেষ্টা করুন।')
+          tr(
+            'Profile saving is not available on the server yet. Please try again later.',
+            'প্রোফাইল সেভ করার সার্ভিস এখনো চালু হয়নি — একটু পরে আবার চেষ্টা করুন।'
+          )
         )
         return false
       }
-      // Offline / rollout pending: fall back to the local account mirror.
+      // Never report success for a server account unless the database really
+      // saved the change; otherwise the old details come back on next login.
+      toast.error(
+        tr(
+          'Could not save your profile to the server. Check your connection and try again.',
+          'প্রোফাইল সার্ভারে সেভ করা যায়নি। ইন্টারনেট কানেকশন দেখে আবার চেষ্টা করুন।'
+        )
+      )
+      return false
     }
 
     const duplicate = users.find(
