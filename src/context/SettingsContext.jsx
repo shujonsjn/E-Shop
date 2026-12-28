@@ -767,18 +767,21 @@ export const SettingsProvider = ({ children }) => {
       }
     })
   }
-  // Appends a new section to the end of the home page layout. Only the
-  // `productRow` and `categories` types are offered from the admin UI, but any
-  // type Home.jsx can render is accepted.
-  const addHomeSection = (section) => {
+  // Appends a new section to the home page layout, or inserts it at
+  // `insertIndex` when given so a section can be added at any position.
+  // Any type Home.jsx can render is accepted.
+  const addHomeSection = (section, insertIndex) => {
     const id = section?.id || `${section?.type || 'section'}_${Date.now()}`
     setSettings((prev) => {
       const current = Array.isArray(prev.homeLayout) ? prev.homeLayout : defaultHomeLayout
-      const order =
-        current.reduce((max, item) => Math.max(max, Number(item.order) || 0), -1) + 1
+      const ordered = [...current].sort((a, b) => (a.order || 0) - (b.order || 0))
+      const at = Number.isInteger(insertIndex)
+        ? Math.max(0, Math.min(ordered.length, insertIndex))
+        : ordered.length
+      ordered.splice(at, 0, { ...section, id, enabled: true })
       return {
         ...prev,
-        homeLayout: [...current, { ...section, id, order, enabled: true }],
+        homeLayout: ordered.map((item, idx) => ({ ...item, order: idx })),
       }
     })
     return id

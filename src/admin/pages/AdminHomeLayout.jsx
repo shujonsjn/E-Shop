@@ -293,6 +293,7 @@ const AdminHomeLayout = () => {
   const [form, setForm] = useState({})
   const [showAdd, setShowAdd] = useState(false)
   const [showPromo, setShowPromo] = useState(false)
+  const [addPosition, setAddPosition] = useState('end')
   const [addForm, setAddForm] = useState(emptyAddForm)
 
   const categoryOptions = useMemo(() => {
@@ -385,8 +386,9 @@ const AdminHomeLayout = () => {
     toast.success('সেকশন মুছে ফেলা হয়েছে — সেভ করতে ভুলবেন না')
   }
 
-  const openAdd = () => {
-    setAddForm(emptyAddForm)
+  const openAdd = (position = 'end', type = 'productRow') => {
+    setAddForm({ ...emptyAddForm, type })
+    setAddPosition(position)
     setShowAdd(true)
   }
 
@@ -418,10 +420,20 @@ const AdminHomeLayout = () => {
       if (addForm.filter === 'category') payload.category = addForm.category
     }
 
-    addHomeSection(payload)
+    let insertIndex = layout.length
+    if (addPosition === 'start') {
+      insertIndex = 0
+    } else if (addPosition.startsWith('after:')) {
+      const anchorId = addPosition.slice('after:'.length)
+      const anchorIdx = layout.findIndex((item) => item.id === anchorId)
+      if (anchorIdx >= 0) insertIndex = anchorIdx + 1
+    }
+
+    addHomeSection(payload, insertIndex)
     toast.success('নতুন সেকশন হোম পেজে যোগ হয়েছে — সেভ করতে ভুলবেন না')
     setShowAdd(false)
     setAddForm(emptyAddForm)
+    setAddPosition('end')
   }
 
   const editingItem = editing ? layout.find((item) => item.id === editing) : null
@@ -434,7 +446,7 @@ const AdminHomeLayout = () => {
         description="টেনে বা ↑ ↓ চেপে সাজান, দেখান/লুকান, এডিট করুন বা নতুন সেকশন যোগ করুন"
         actions={
           <>
-            <button type="button" onClick={openAdd} className={ADMIN_BTN_PRIMARY}>
+            <button type="button" onClick={() => openAdd()} className={ADMIN_BTN_PRIMARY}>
               <PlusCircle size={17} /> সেকশন যোগ করুন
             </button>
             <button
@@ -595,6 +607,17 @@ const AdminHomeLayout = () => {
                       <Edit2 size={16} />
                     </button>
                   )}
+                  {item.type === 'promo' && (
+                    <button
+                      type="button"
+                      onClick={() => openAdd(`after:${item.id}`, 'promo')}
+                      className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
+                      title="এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন"
+                      aria-label="এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন"
+                    >
+                      <PlusCircle size={16} />
+                    </button>
+                  )}
                   {(item.type === 'productRow' || item.type === 'categories') && (
                     <button
                       type="button"
@@ -658,7 +681,25 @@ const AdminHomeLayout = () => {
           </div>
         }
       >
-        <form id="home-add-form" onSubmit={handleAddSubmit}>
+        <form id="home-add-form" onSubmit={handleAddSubmit} className="space-y-4">
+          <div>
+            <label className={ADMIN_LABEL_CLASS}>কোথায় যোগ হবে</label>
+            <select
+              value={addPosition}
+              onChange={(e) => setAddPosition(e.target.value)}
+              className={ADMIN_INPUT_CLASS}
+            >
+              <option value="end">সবার শেষে</option>
+              <option value="start">সবার আগে</option>
+              {layout.map((item) => (
+                <option key={item.id} value={`after:${item.id}`}>
+                  {`${sectionTypes[item.type] || item.type}${
+                    item.title ? ` (${item.title})` : ''
+                  } - এর পরে`}
+                </option>
+              ))}
+            </select>
+          </div>
           <SectionFields
             value={addForm}
             onChange={setAddForm}

@@ -1114,9 +1114,14 @@ export const ADMIN_EN = {
   "হোম পেজের প্রমো সেকশনে দেখানো ব্যানার যোগ, বদল বা মুছুন": "Add, change or delete the banners shown in the home promo section",
   "প্রমো ব্যানার সেভ হয়েছে": "Promo banners saved",
   "ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।": "Images are auto-resized to 1200 × 480 before saving.",
+  "কোথায় যোগ হবে": "Where to add",
+  "সবার শেষে": "At the end",
+  "সবার আগে": "At the top",
+  "এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন": "Add another promo banner section here",
 }
 
 export const ADMIN_EN_PATTERNS = [
+  [/^(.+) - এর পরে$/, "$t1 - after"],
   [/^(\d+)টি ব্যানার$/, "$1 banners"],
   [/^(\d+)টি ছবি Storage-এ সরানো হয়েছে · (\d+)টি ব্যর্থ$/, "$1 images moved to Storage · $2 failed"],
   [/^(\S+)টি পণ্য এখনো এই ক্যাটাগরি ব্যবহার করছে। আগে সেগুলো অন্য ক্যাটাগরিতে সরান।$/, "$1 products still use this category. Move them to another category first."],
@@ -2326,9 +2331,14 @@ export const ADMIN_BN = {
   "Promo banners saved": "প্রমো ব্যানার সেভ হয়েছে",
   "Images are auto-resized to 1200 × 480 before saving.": "ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।",
   "Add promo banner": "প্রমো ব্যানার যোগ করুন",
+  "Where to add": "কোথায় যোগ হবে",
+  "At the end": "সবার শেষে",
+  "At the top": "সবার আগে",
+  "Add another promo banner section here": "এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন",
 }
 
 export const ADMIN_BN_PATTERNS = [
+  [/^(.+) - after$/, "$t1 - এর পরে"],
   [/^(\d+) banners$/, "$1টি ব্যানার"],
   [/^(\d+) images moved to Storage · (\d+) failed$/, "$1টি ছবি Storage-এ সরানো হয়েছে · $2টি ব্যর্থ"],
   [/^(\S+) products still use this category\. Move them to another category first\.$/, "$1টি পণ্য এখনো এই ক্যাটাগরি ব্যবহার করছে। আগে সেগুলো অন্য ক্যাটাগরিতে সরান।"],
