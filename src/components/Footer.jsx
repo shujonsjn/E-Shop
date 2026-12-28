@@ -17,6 +17,16 @@ import { isRealSocialUrl } from '../utils/media'
 import { subscribeNewsletter } from '../services/newsletter'
 import SafeImage from './SafeImage'
 
+// Inline brand marks shown in the footer so enabled payment methods are
+// recognisable at a glance instead of plain text chips.
+const PAYMENT_LOGOS = {
+  cod: '/images/payment-logos/cod.svg',
+  bkash: '/images/payment-logos/bkash.svg',
+  nagad: '/images/payment-logos/nagad.svg',
+  rocket: '/images/payment-logos/rocket.svg',
+  card: '/images/payment-logos/card.svg',
+}
+
 const Footer = () => {
   const { t, tx } = useLanguage()
   const { settings } = useSettings()
@@ -257,17 +267,37 @@ const Footer = () => {
 
         <div>
           <h3 className="mb-2 text-sm font-bold">{t('footer.paymentMethods')}</h3>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
             {Object.entries(settings.paymentMethods || {})
               .filter(([, method]) => method?.enabled)
-              .map(([key, method]) => (
-                <span
-                  key={key}
-                  className="rounded border border-white/15 bg-white px-2 py-1 text-[10px] font-bold text-ink"
-                >
-                  {tx(method.name, method.name_bn) || key}
-                </span>
-              ))}
+              .map(([key, method]) => {
+                const label = tx(method.name, method.name_bn) || key
+                const logo = PAYMENT_LOGOS[String(key).toLowerCase()]
+                if (logo) {
+                  return (
+                    <span
+                      key={key}
+                      className="inline-flex h-9 items-center rounded-lg border border-white/15 bg-white px-2.5 shadow-sm"
+                      title={label}
+                    >
+                      <img
+                        src={logo}
+                        alt={label}
+                        loading="lazy"
+                        className="h-6 w-auto max-w-full"
+                      />
+                    </span>
+                  )
+                }
+                return (
+                  <span
+                    key={key}
+                    className="inline-flex h-9 items-center rounded-lg border border-white/15 bg-white px-2.5 text-[11px] font-bold text-ink"
+                  >
+                    {label}
+                  </span>
+                )
+              })}
           </div>
         </div>
       </div>

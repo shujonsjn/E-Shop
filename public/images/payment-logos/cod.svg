@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 162 32" width="162" height="32" role="img" aria-label="Cash on Delivery">
+  <rect x="1.5" y="7.5" width="26" height="18" rx="3" fill="none" stroke="#0E9F6E" stroke-width="2.2"/>
+  <circle cx="14.5" cy="16.5" r="4" fill="none" stroke="#0E9F6E" stroke-width="2.2"/>
+  <path d="M5 11.5h2.5M21.5 21.5H24" stroke="#0E9F6E" stroke-width="2" stroke-linecap="round"/>
+  <text x="34" y="21.5" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="14" fill="#0E9F6E" textLength="122" lengthAdjust="spacingAndGlyphs">Cash on Delivery</text>
+</svg>

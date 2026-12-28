@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 118 32" width="118" height="32" role="img" aria-label="Rocket">
+  <rect x="1" y="3" width="26" height="26" rx="7" fill="#8B2F8E"/>
+  <path d="M21.5 5.5c-3.6.4-6.3 2-8.1 4.6L9.6 14l2.4 2.4-1.2 3.6 3.6-1.2 2.4 2.4 3.9-3.8c2.6-1.8 4.2-4.5 4.6-8.1L21.5 5.5z" fill="#FFFFFF"/>
+  <circle cx="17.6" cy="11.4" r="1.8" fill="#8B2F8E"/>
+  <path d="M9.8 19.2 6.8 22.2" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+  <text x="33" y="23.5" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="20" fill="#8B2F8E">Rocket</text>
+</svg>

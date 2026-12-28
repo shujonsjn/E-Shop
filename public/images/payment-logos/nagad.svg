@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 32" width="116" height="32" role="img" aria-label="Nagad">
+  <defs>
+    <linearGradient id="nagad-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F58220"/>
+      <stop offset="1" stop-color="#ED1C24"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="3" width="26" height="26" rx="7" fill="url(#nagad-grad)"/>
+  <text x="14" y="22.5" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="18" fill="#FFFFFF">N</text>
+  <text x="33" y="23.5" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-size="21" fill="#E3242B">Nagad</text>
+</svg>
