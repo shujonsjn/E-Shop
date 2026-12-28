@@ -302,6 +302,23 @@ const mergeSavedSettings = (parsed) => {
       ? cleaned.map((item, idx) => ({ order: idx, enabled: true, ...item }))
       : JSON.parse(JSON.stringify(defaultHomeLayout))
   }
+  // Extra promo sections created before each section owned its own banners and
+  // height inherit a private copy, so editing one section never changes another.
+  merged.homeLayout = merged.homeLayout.map((item) => {
+    if (item?.type === 'promo' && item.id !== 'promo') {
+      const next = { ...item }
+      if (!Array.isArray(next.banners)) {
+        next.banners = JSON.parse(
+          JSON.stringify(
+            Array.isArray(merged.siteContent.promoBanners) ? merged.siteContent.promoBanners : []
+          )
+        )
+      }
+      if (!Number(next.height)) next.height = Number(merged.siteContent.promoHeight) || 240
+      return next
+    }
+    return item
+  })
   // Older saved layouts predate the Bengali heading fields. Fill the blanks
   // from the built-in copy when the English text still matches the default, so
   // Bengali mode never falls back to English headings.

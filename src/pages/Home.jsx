@@ -352,16 +352,29 @@ const Home = () => {
             </div>
           </section>
         )
-      case 'promo':
-        if (!promoBanners.length) return null
+      case 'promo': {
+        // The original `promo` section shares the banners/height from Site
+        // Content. Any extra promo section added from Home Layout owns its own
+        // banners and height, so changing one never changes the others.
+        const sectionBanners =
+          section.id === 'promo'
+            ? promoBanners
+            : (Array.isArray(section.banners) ? section.banners : []).filter(
+                (banner) => banner?.image && !isDemoAsset(banner.image)
+              )
+        if (!sectionBanners.length) return null
+        const sectionHeight =
+          section.id === 'promo'
+            ? promoHeight
+            : Math.min(480, Math.max(120, Math.round(Number(section.height) || promoHeight)))
         return (
           <section key={section.id} className="container-gb mt-10">
             <div className="grid gap-3 md:grid-cols-2">
-              {promoBanners.map((banner) => (
+              {sectionBanners.map((banner) => (
                 <Link
                   key={banner.id}
                   to={safeHref(banner.href)}
-                  style={{ height: `${promoHeight}px` }}
+                  style={{ height: `${sectionHeight}px` }}
                   className="group block overflow-hidden rounded-lg bg-cream"
                 >
                   <SafeImage
@@ -374,6 +387,7 @@ const Home = () => {
             </div>
           </section>
         )
+      }
       case 'testimonials':
         if (!testimonials.length) return null
         return (

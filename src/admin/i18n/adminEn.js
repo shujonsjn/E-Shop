@@ -1124,6 +1124,9 @@ export const ADMIN_EN = {
   "মাঝারি": "Medium",
   "বড়": "Large",
   "খুব বড়": "Extra large",
+  "নতুন প্রমো ব্যানার সেকশন যোগ হয়েছে — এটি আলাদাভাবে সেট করুন": "New promo banner section added — customize it separately",
+  "এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন": "Set this section's banners and height separately",
+  "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির পেন্সিল বাটন থেকে এই সেকশনের ছবি ও উচ্চতা আলাদাভাবে ঠিক করতে পারবেন।": "The promo banner section shows promo banners on the home page. After adding the section, use the pencil button on the “Promo banner” row in Home Layout to set this section’s images and height separately.",
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -2347,6 +2350,9 @@ export const ADMIN_BN = {
   "Medium": "মাঝারি",
   "Large": "বড়",
   "Extra large": "খুব বড়",
+  "New promo banner section added — customize it separately": "নতুন প্রমো ব্যানার সেকশন যোগ হয়েছে — এটি আলাদাভাবে সেট করুন",
+  "Set this section's banners and height separately": "এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন",
+  "The promo banner section shows promo banners on the home page. After adding the section, use the pencil button on the “Promo banner” row in Home Layout to set this section’s images and height separately.": "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির পেন্সিল বাটন থেকে এই সেকশনের ছবি ও উচ্চতা আলাদাভাবে ঠিক করতে পারবেন।",
 }
 
 export const ADMIN_BN_PATTERNS = [

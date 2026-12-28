@@ -115,7 +115,8 @@ const SectionFields = ({ value, onChange, categoryOptions, categoriesLoading, sh
       {value.type === 'promo' ? (
         <p className="rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
           প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের
-          “প্রমো ব্যানার” সারির এডিট বাটন থেকে ছবি যোগ বা বদলাতে পারবেন।
+          “প্রমো ব্যানার” সারির পেন্সিল বাটন থেকে এই সেকশনের ছবি ও উচ্চতা আলাদাভাবে ঠিক করতে
+          পারবেন।
         </p>
       ) : (
         <>
@@ -294,9 +295,90 @@ const AdminHomeLayout = () => {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({})
   const [showAdd, setShowAdd] = useState(false)
-  const [showPromo, setShowPromo] = useState(false)
+  const [promoItemId, setPromoItemId] = useState(null)
   const [addPosition, setAddPosition] = useState('end')
   const [addForm, setAddForm] = useState(emptyAddForm)
+
+  const promoItem = promoItemId ? layout.find((item) => item.id === promoItemId) : null
+  const promoItemIsLegacy = promoItemId === 'promo'
+  const promoItemBanners = promoItemIsLegacy
+    ? promoBanners
+    : Array.isArray(promoItem?.banners)
+      ? promoItem.banners
+      : []
+  const promoItemHeight = promoItemIsLegacy
+    ? Number(settings.siteContent?.promoHeight) || 240
+    : Number(promoItem?.height) || Number(settings.siteContent?.promoHeight) || 240
+
+  const promoCountFor = (item) =>
+    item.id === 'promo'
+      ? promoBanners.length
+      : Array.isArray(item.banners)
+        ? item.banners.length
+        : 0
+
+  const handlePromoAdd = () => {
+    if (promoItemIsLegacy) {
+      addPromoBanner({ image: '', href: '/shop', alt: '' })
+    } else {
+      updateHomeSection(promoItemId, {
+        banners: [...promoItemBanners, { id: Date.now() + Math.random(), image: '', href: '/shop', alt: '' }],
+      })
+    }
+    toast.success('প্রমো ব্যানার স্লট যোগ হয়েছে — ছবি আপলোড করুন, তারপর সেভ করুন')
+  }
+
+  const handlePromoUpdate = (id, updates) => {
+    if (promoItemIsLegacy) {
+      updatePromoBanner(id, updates)
+    } else {
+      updateHomeSection(promoItemId, {
+        banners: promoItemBanners.map((banner) =>
+          banner.id === id ? { ...banner, ...updates } : banner
+        ),
+      })
+    }
+  }
+
+  const handlePromoDelete = (id) => {
+    if (promoItemIsLegacy) {
+      deletePromoBanner(id)
+    } else {
+      updateHomeSection(promoItemId, {
+        banners: promoItemBanners.filter((banner) => banner.id !== id),
+      })
+    }
+  }
+
+  const setPromoItemHeight = (val) => {
+    if (promoItemIsLegacy) {
+      updateSiteContent({ promoHeight: val })
+    } else {
+      updateHomeSection(promoItemId, { height: val })
+    }
+  }
+
+  const addPromoSectionAfter = (item) => {
+    const isLegacy = item.id === 'promo'
+    const source = isLegacy
+      ? promoBanners
+      : Array.isArray(item.banners)
+        ? item.banners
+        : []
+    const height = isLegacy
+      ? Number(settings.siteContent?.promoHeight) || 240
+      : Number(item.height) || Number(settings.siteContent?.promoHeight) || 240
+    const idx = layout.findIndex((x) => x.id === item.id)
+    addHomeSection(
+      {
+        type: 'promo',
+        banners: source.map((banner) => ({ ...banner, id: Date.now() + Math.random() })),
+        height,
+      },
+      idx + 1
+    )
+    toast.success('নতুন প্রমো ব্যানার সেকশন যোগ হয়েছে — এটি আলাদাভাবে সেট করুন')
+  }
 
   const categoryOptions = useMemo(() => {
     try {
@@ -431,7 +513,18 @@ const AdminHomeLayout = () => {
       if (anchorIdx >= 0) insertIndex = anchorIdx + 1
     }
 
-    addHomeSection(payload, insertIndex)
+    if (addForm.type === 'promo') {
+      addHomeSection(
+        {
+          type: 'promo',
+          banners: [],
+          height: Number(settings.siteContent?.promoHeight) || 240,
+        },
+        insertIndex
+      )
+    } else {
+      addHomeSection(payload, insertIndex)
+    }
     toast.success('নতুন সেকশন হোম পেজে যোগ হয়েছে — সেভ করতে ভুলবেন না')
     setShowAdd(false)
     setAddForm(emptyAddForm)
@@ -537,7 +630,7 @@ const AdminHomeLayout = () => {
                     )}
                     {item.type === 'promo' && (
                       <span className="rounded bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-[#EF4A23]">
-                        {`${promoBanners.length}টি ব্যানার`}
+                        {`${promoCountFor(item)}টি ব্যানার`}
                       </span>
                     )}
                     {item.enabled === false && (
@@ -601,7 +694,7 @@ const AdminHomeLayout = () => {
                   {item.type === 'promo' && (
                     <button
                       type="button"
-                      onClick={() => setShowPromo(true)}
+                      onClick={() => setPromoItemId(item.id)}
                       className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
                       title="প্রমো ব্যানার ম্যানেজ করুন"
                       aria-label="প্রমো ব্যানার ম্যানেজ করুন"
@@ -612,7 +705,7 @@ const AdminHomeLayout = () => {
                   {item.type === 'promo' && (
                     <button
                       type="button"
-                      onClick={() => openAdd(`after:${item.id}`, 'promo')}
+                      onClick={() => addPromoSectionAfter(item)}
                       className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
                       title="এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন"
                       aria-label="এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন"
@@ -738,15 +831,15 @@ const AdminHomeLayout = () => {
       </AdminModal>
 
       <AdminModal
-        open={showPromo}
-        onClose={() => setShowPromo(false)}
+        open={Boolean(promoItem)}
+        onClose={() => setPromoItemId(null)}
         icon={Edit2}
         title="প্রমো ব্যানার"
-        subtitle="হোম পেজের প্রমো সেকশনে দেখানো ব্যানার যোগ, বদল বা মুছুন"
+        subtitle="এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন"
         maxWidth="max-w-2xl"
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-            <button type="button" onClick={() => setShowPromo(false)} className={ADMIN_BTN_SECONDARY}>
+            <button type="button" onClick={() => setPromoItemId(null)} className={ADMIN_BTN_SECONDARY}>
               বন্ধ করুন
             </button>
             <button
@@ -754,7 +847,7 @@ const AdminHomeLayout = () => {
               onClick={() => {
                 saveSettingsNow()
                 toast.success('প্রমো ব্যানার সেভ হয়েছে')
-                setShowPromo(false)
+                setPromoItemId(null)
               }}
               className={ADMIN_BTN_PRIMARY}
             >
@@ -765,8 +858,8 @@ const AdminHomeLayout = () => {
       >
         <div className="space-y-4">
           <PromoHeightControl
-            value={settings.siteContent?.promoHeight}
-            onChange={(val) => updateSiteContent({ promoHeight: val })}
+            value={promoItemHeight}
+            onChange={setPromoItemHeight}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-gray-500">
@@ -774,22 +867,19 @@ const AdminHomeLayout = () => {
             </p>
             <button
               type="button"
-              onClick={() => {
-                addPromoBanner({ image: '', href: '/shop', alt: '' })
-                toast.success('প্রমো ব্যানার স্লট যোগ হয়েছে — ছবি আপলোড করুন, তারপর সেভ করুন')
-              }}
+              onClick={handlePromoAdd}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#d63a16]"
             >
               <PlusCircle size={15} /> প্রমো ব্যানার যোগ করুন
             </button>
           </div>
-          {promoBanners.length === 0 ? (
+          {promoItemBanners.length === 0 ? (
             <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-sm text-gray-500">
               কোনো প্রমো ব্যানার নেই। উপরে “প্রমো ব্যানার যোগ করুন” চাপুন।
             </p>
           ) : (
             <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
-              {promoBanners.map((banner) => (
+              {promoItemBanners.map((banner) => (
                 <div
                   key={banner.id}
                   className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/40 p-3.5"
@@ -797,7 +887,7 @@ const AdminHomeLayout = () => {
                   <ImageUpload
                     label="প্রমো ব্যানারের ছবি"
                     value={banner.image}
-                    onChange={(val) => updatePromoBanner(banner.id, { image: val })}
+                    onChange={(val) => handlePromoUpdate(banner.id, { image: val })}
                     width={1200}
                     height={480}
                   />
@@ -805,7 +895,7 @@ const AdminHomeLayout = () => {
                     <input
                       type="text"
                       value={banner.href || ''}
-                      onChange={(e) => updatePromoBanner(banner.id, { href: e.target.value })}
+                      onChange={(e) => handlePromoUpdate(banner.id, { href: e.target.value })}
                       className={ADMIN_INPUT_CLASS}
                       placeholder="লিংক (যেমন /shop)"
                       aria-label="প্রমো ব্যানারের লিংক"
@@ -813,7 +903,7 @@ const AdminHomeLayout = () => {
                     <input
                       type="text"
                       value={banner.alt || ''}
-                      onChange={(e) => updatePromoBanner(banner.id, { alt: e.target.value })}
+                      onChange={(e) => handlePromoUpdate(banner.id, { alt: e.target.value })}
                       className={ADMIN_INPUT_CLASS}
                       placeholder="Alt টেক্সট"
                       aria-label="প্রমো ব্যানারের Alt টেক্সট"
@@ -823,7 +913,7 @@ const AdminHomeLayout = () => {
                     type="button"
                     onClick={() => {
                       if (confirm('এই প্রমো ব্যানারটি মুছে ফেলবেন?')) {
-                        deletePromoBanner(banner.id)
+                        handlePromoDelete(banner.id)
                         toast.success('প্রমো ব্যানার মুছে ফেলা হয়েছে — সেভ করতে ভুলবেন না')
                       }
                     }}
