@@ -7,7 +7,6 @@ import {
   CloudUpload,
   Edit2,
   Globe,
-  Home,
   Image as ImageIcon,
   LayoutGrid,
   Megaphone,
