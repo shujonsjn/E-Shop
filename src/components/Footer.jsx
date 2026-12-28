@@ -16,6 +16,7 @@ import { getMergedCategories } from '../utils/mergeCategories'
 import { isRealSocialUrl } from '../utils/media'
 import { subscribeNewsletter } from '../services/newsletter'
 import SafeImage from './SafeImage'
+import SiteBrand from './SiteBrand'
 import { paymentLogoFor } from '../utils/paymentLogos'
 
 const Footer = () => {
@@ -134,23 +135,13 @@ const Footer = () => {
       <div className="container-gb grid grid-cols-2 gap-x-6 gap-y-8 py-10 md:grid-cols-3 lg:grid-cols-5">
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Link to="/" className="inline-flex flex-col leading-none">
-            <span className="text-2xl font-extrabold tracking-tight">
-              {settings.siteLogo ? (
-                // The uploaded logo usually has a white background. On the dark
-                // footer a bare <img> looks like a stray white rectangle, so it
-                // sits in a small rounded white card instead.
-                <span className="inline-flex items-center rounded-xl bg-white px-3 py-2 shadow-sm ring-1 ring-white/20">
-                  <SafeImage
-                    src={settings.siteLogo}
-                    alt={settings.siteName}
-                    loading="eager"
-                    className="h-9 w-auto max-w-[190px] object-contain"
-                  />
-                </span>
-              ) : (
-                <span className="text-brand-onDark">{settings.siteName}</span>
-              )}
-            </span>
+            <SiteBrand
+              markClass="h-9"
+              badge
+              nameClass="text-2xl font-extrabold leading-none tracking-tight"
+              baseClass="text-white"
+              accentClass="text-brand-onDark"
+            />
             <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-white/60">
               {tx(
                 settings.siteTagline ?? 'Your Ultimate Choice for Life',

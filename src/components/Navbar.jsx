@@ -25,6 +25,7 @@ import { getMergedCategories } from '../utils/mergeCategories'
 import { getMergedBrands } from '../utils/mergeBrands'
 import { formatTaka } from './ui'
 import SafeImage from './SafeImage'
+import SiteBrand from './SiteBrand'
 import CartDrawer from './CartDrawer'
 import { trackSearch } from '../utils/analytics'
 
@@ -298,13 +299,7 @@ const Navbar = () => {
           </button>
 
           <Link to="/" className="flex shrink-0 flex-col leading-none">
-            <span className="text-xl font-extrabold tracking-tight sm:text-2xl">
-              {settings.siteLogo ? (
-                <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="h-10 w-auto object-contain" />
-              ) : (
-                <span className="text-brand">{settings.siteName}</span>
-              )}
-            </span>
+            <SiteBrand markClass="h-10" nameClass="text-xl font-extrabold leading-none tracking-tight sm:text-2xl" />
             <span className="mt-1 hidden text-[9px] font-semibold uppercase tracking-[0.18em] text-ink-muted sm:block">
               {tx(
                 settings.siteTagline ?? 'Your Ultimate Choice for Life',
@@ -638,13 +633,7 @@ const Navbar = () => {
           <aside className="absolute left-0 top-0 flex h-full w-[86%] max-w-sm animate-fade-in flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 px-4 py-3.5">
               <Link to="/" className="flex items-center" onClick={() => setMenuOpen(false)}>
-                {settings.siteLogo ? (
-                  <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="h-8 w-auto object-contain" />
-                ) : (
-                  <span className="text-lg font-extrabold tracking-tight text-brand">
-                    {settings.siteName}
-                  </span>
-                )}
+                <SiteBrand markClass="h-8" nameClass="text-lg font-extrabold leading-none tracking-tight" />
               </Link>
               <button
                 type="button"

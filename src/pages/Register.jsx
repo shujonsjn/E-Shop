@@ -6,7 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { isValidBdPhone } from '../utils/phone'
-import SafeImage from '../components/SafeImage'
+import SiteBrand from '../components/SiteBrand'
 
 const Register = () => {
   const { register } = useAuth()
@@ -77,11 +77,7 @@ const Register = () => {
           <div className="card overflow-hidden">
             <div className="border-b border-gray-100 bg-gradient-to-r from-brand-light to-white px-6 py-6 text-center">
               <Link to="/" className="inline-block">
-                {settings.siteLogo ? (
-                  <SafeImage src={settings.siteLogo} alt={settings.siteName} loading="eager" className="mx-auto h-10 w-auto object-contain" />
-                ) : (
-                  <span className="text-xl font-extrabold text-brand">{settings.siteName}</span>
-                )}
+                <SiteBrand markClass="h-9" nameClass="text-xl font-extrabold leading-none tracking-tight" />
               </Link>
               <h1 className="mt-3 text-lg font-bold text-ink sm:text-xl">{t('auth.register')}</h1>
               <p className="mt-1 text-xs text-ink-muted sm:text-sm">

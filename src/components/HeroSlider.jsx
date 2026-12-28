@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
 import SafeImage from './SafeImage'
+import SiteBrand from './SiteBrand'
 
 const SWIPE_THRESHOLD = 40
 
@@ -119,18 +120,9 @@ const HeroSlider = () => {
     return (
       <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-ink via-[#2b3442] to-brand/80">
         <div className="flex aspect-[2.1/1] w-full flex-col items-start justify-center gap-3 p-6 sm:aspect-[2.5/1] sm:p-10">
-          {settings.siteLogo ? (
-            <span className="inline-flex items-center rounded-lg bg-white px-3 py-2 shadow-sm">
-              <SafeImage
-                src={settings.siteLogo}
-                alt={settings.siteName}
-                loading="eager"
-                className="h-8 w-auto max-w-[180px] object-contain"
-              />
-            </span>
-          ) : (
-            <p className="text-2xl font-extrabold text-white sm:text-3xl">{settings.siteName}</p>
-          )}
+          <span className="inline-flex items-center rounded-lg bg-white px-3 py-2 shadow-sm">
+            <SiteBrand markClass="h-8" nameClass="text-xl font-extrabold leading-none tracking-tight sm:text-2xl" />
+          </span>
           <p className="max-w-md text-sm font-medium leading-6 text-white/75 sm:text-base">
             {tx(
               settings.siteTagline || 'Appliances, electronics and lifestyle products, delivered to your door',

@@ -10,6 +10,7 @@ import { isSupabaseConfigured } from '../../lib/supabase'
 import { AdminLanguageProvider, useAdminLang } from '../i18n/AdminLanguage'
 import { useStagedChanges } from '../../components/admin/AdminSaveBar'
 import SafeImage from '../../components/SafeImage'
+import SiteBrand from '../../components/SiteBrand'
 import toast from 'react-hot-toast'
 
 // The sidebar follows the order an online shop is actually run:
@@ -549,23 +550,12 @@ const AdminShell = () => {
               aria-label={settings.siteName || 'Kinile.com'}
               className="block rounded-2xl bg-white px-3.5 py-2.5 shadow-[0_10px_26px_-20px_rgba(120,72,30,0.35)] ring-1 ring-[#F0E5D9] transition hover:ring-[#F48721]/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C0560A]"
             >
-              {settings.siteLogo ? (
-                <SafeImage
-                  src={settings.siteLogo}
-                  alt={settings.siteName || 'Kinile.com'}
-                  loading="eager"
-                  className="h-9 w-auto max-w-[168px] object-contain object-left"
-                />
-              ) : (
-                <span className="flex items-center gap-2 text-[#0E2A66]">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFB25B] to-[#EF4A23] text-white">
-                    <ShoppingBag size={17} />
-                  </span>
-                  <span className="truncate text-[17px] font-extrabold leading-none tracking-tight">
-                    {settings.siteName || 'Kinile.com'}
-                  </span>
-                </span>
-              )}
+              <SiteBrand
+                markClass="h-8"
+                nameClass="text-[17px] font-extrabold leading-none tracking-tight"
+                baseClass="text-[#0E2A66]"
+                accentClass="text-[#EF4A23]"
+              />
             </Link>
             <p className="mt-2.5 px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A0907F]">
               Admin Dashboard
