@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import ImageUpload from '../../components/admin/ImageUpload'
 import {
   ADMIN_BTN_PRIMARY,
   ADMIN_BTN_SECONDARY,
@@ -70,6 +71,7 @@ const emptyAddForm = {
 }
 
 const validateSection = (value) => {
+  if (value.type === 'promo') return ''
   if (!String(value.title || '').trim() && !String(value.titleBn || '').trim()) {
     return 'শিরোনাম লিখুন'
   }
@@ -99,13 +101,23 @@ const SectionFields = ({ value, onChange, categoryOptions, categoriesLoading, sh
           >
             <option value="productRow">পণ্যের সারি (Product Row)</option>
             <option value="categories">ক্যাটাগরি গ্রিড (Categories)</option>
+            <option value="promo">প্রমো ব্যানার</option>
           </select>
           <p className="mt-1 text-xs text-gray-500">
-            পণ্যের সারিতে বেছে নেওয়া ফিল্টার অনুযায়ী পণ্য দেখাবে।
+            {value.type === 'promo'
+              ? 'হোম পেজের প্রমো স্ট্রিপ সেকশন যোগ করবে।'
+              : 'পণ্যের সারিতে বেছে নেওয়া ফিল্টার অনুযায়ী পণ্য দেখাবে।'}
           </p>
         </div>
       )}
 
+      {value.type === 'promo' ? (
+        <p className="rounded-lg border border-blue-100 bg-blue-50/70 px-3 py-2.5 text-xs leading-relaxed text-blue-800">
+          প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের
+          “প্রমো ব্যানার” সারির এডিট বাটন থেকে ছবি যোগ বা বদলাতে পারবেন।
+        </p>
+      ) : (
+        <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className={ADMIN_LABEL_CLASS}>শিরোনাম (ইংরেজি)</label>
@@ -242,6 +254,8 @@ const SectionFields = ({ value, onChange, categoryOptions, categoriesLoading, sh
           placeholder="খালি রাখলে বাংলা মোডে ইংরেজি লেবেল দেখাবে"
         />
       </div>
+        </>
+      )}
     </div>
   )
 }
@@ -256,9 +270,15 @@ const AdminHomeLayout = () => {
     removeHomeSection,
     updateHomeLayout,
     addHomeSection,
+    addPromoBanner,
+    updatePromoBanner,
+    deletePromoBanner,
   } = useSettings()
   const navigate = useNavigate()
   const flashStatus = getFlashSaleStatus(settings.flashSale)
+  const promoBanners = Array.isArray(settings.siteContent?.promoBanners)
+    ? settings.siteContent.promoBanners
+    : []
   const flashStatusLabels = {
     off: 'বন্ধ',
     upcoming: 'শুরু হবে',
@@ -272,6 +292,7 @@ const AdminHomeLayout = () => {
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState({})
   const [showAdd, setShowAdd] = useState(false)
+  const [showPromo, setShowPromo] = useState(false)
   const [addForm, setAddForm] = useState(emptyAddForm)
 
   const categoryOptions = useMemo(() => {
@@ -500,6 +521,11 @@ const AdminHomeLayout = () => {
                         - {item.title || 'ক্যাটাগরি'}
                       </span>
                     )}
+                    {item.type === 'promo' && (
+                      <span className="rounded bg-orange-50 px-2 py-0.5 text-[11px] font-medium text-[#EF4A23]">
+                        {`${promoBanners.length}টি ব্যানার`}
+                      </span>
+                    )}
                     {item.enabled === false && (
                       <span className="rounded bg-gray-200 px-2 py-0.5 text-[11px] font-medium text-gray-600">
                         লুকানো
@@ -554,6 +580,17 @@ const AdminHomeLayout = () => {
                       className={`${ADMIN_ICON_BTN} hover:bg-blue-50 hover:text-blue-700`}
                       title="ফ্ল্যাশ সেল সেটিংস"
                       aria-label="ফ্ল্যাশ সেল সেটিংস খুলুন"
+                    >
+                      <Edit2 size={16} />
+                    </button>
+                  )}
+                  {item.type === 'promo' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPromo(true)}
+                      className={`${ADMIN_ICON_BTN} hover:bg-orange-50 hover:text-[#EF4A23]`}
+                      title="প্রমো ব্যানার ম্যানেজ করুন"
+                      aria-label="প্রমো ব্যানার ম্যানেজ করুন"
                     >
                       <Edit2 size={16} />
                     </button>
@@ -655,6 +692,103 @@ const AdminHomeLayout = () => {
           categoryOptions={categoryOptions}
           showType={false}
         />
+      </AdminModal>
+
+      <AdminModal
+        open={showPromo}
+        onClose={() => setShowPromo(false)}
+        icon={Edit2}
+        title="প্রমো ব্যানার"
+        subtitle="হোম পেজের প্রমো সেকশনে দেখানো ব্যানার যোগ, বদল বা মুছুন"
+        maxWidth="max-w-2xl"
+        footer={
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <button type="button" onClick={() => setShowPromo(false)} className={ADMIN_BTN_SECONDARY}>
+              বন্ধ করুন
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                saveSettingsNow()
+                toast.success('প্রমো ব্যানার সেভ হয়েছে')
+                setShowPromo(false)
+              }}
+              className={ADMIN_BTN_PRIMARY}
+            >
+              <Save size={17} /> সেভ করুন
+            </button>
+          </div>
+        }
+      >
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-gray-500">
+              ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                addPromoBanner({ image: '', href: '/shop', alt: '' })
+                toast.success('প্রমো ব্যানার স্লট যোগ হয়েছে — ছবি আপলোড করুন, তারপর সেভ করুন')
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#EF4A23] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#d63a16]"
+            >
+              <PlusCircle size={15} /> প্রমো ব্যানার যোগ করুন
+            </button>
+          </div>
+          {promoBanners.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-sm text-gray-500">
+              কোনো প্রমো ব্যানার নেই। উপরে “প্রমো ব্যানার যোগ করুন” চাপুন।
+            </p>
+          ) : (
+            <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+              {promoBanners.map((banner) => (
+                <div
+                  key={banner.id}
+                  className="space-y-3 rounded-xl border border-gray-200 bg-gray-50/40 p-3.5"
+                >
+                  <ImageUpload
+                    label="প্রমো ব্যানারের ছবি"
+                    value={banner.image}
+                    onChange={(val) => updatePromoBanner(banner.id, { image: val })}
+                    width={1200}
+                    height={480}
+                  />
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input
+                      type="text"
+                      value={banner.href || ''}
+                      onChange={(e) => updatePromoBanner(banner.id, { href: e.target.value })}
+                      className={ADMIN_INPUT_CLASS}
+                      placeholder="লিংক (যেমন /shop)"
+                      aria-label="প্রমো ব্যানারের লিংক"
+                    />
+                    <input
+                      type="text"
+                      value={banner.alt || ''}
+                      onChange={(e) => updatePromoBanner(banner.id, { alt: e.target.value })}
+                      className={ADMIN_INPUT_CLASS}
+                      placeholder="Alt টেক্সট"
+                      aria-label="প্রমো ব্যানারের Alt টেক্সট"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (confirm('এই প্রমো ব্যানারটি মুছে ফেলবেন?')) {
+                        deletePromoBanner(banner.id)
+                        toast.success('প্রমো ব্যানার মুছে ফেলা হয়েছে — সেভ করতে ভুলবেন না')
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 transition hover:bg-red-50"
+                  >
+                    <Trash2 size={14} /> ব্যানার মুছুন
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </AdminModal>
     </div>
   )

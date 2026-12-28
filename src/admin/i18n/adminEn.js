@@ -1108,9 +1108,16 @@ export const ADMIN_EN = {
   "কীভাবে কাজ করে": "How it works",
   "অর্ডার কনফার্ম হলে সিস্টেম আপনার WhatsApp নম্বর (Admin → সাইট কনটেন্ট → সাধারণ → যোগাযোগ) অথবা Telegram চ্যাটে নতুন অর্ডারের সারসংক্ষেপ পাঠায়। নম্বর বা টোকেন বদলালে অবশ্যই উপরের সেভ বাটনে চাপুন।": "When an order is confirmed, the system sends a new-order summary to your WhatsApp number (Admin → Site content → General → Contact) or Telegram chat. If you change the number or token, be sure to press the Save button above.",
   "ব্র্যান্ডিং, সোশ্যাল, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন": "Manage branding, social links, home sections, banners, footer and notifications from the tabs above",
+  "হোম পেজের প্রমো স্ট্রিপ সেকশন যোগ করবে।": "Adds a promo banner strip section to the home page.",
+  "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির এডিট বাটন থেকে ছবি যোগ বা বদলাতে পারবেন।": "The promo banner section shows promo banners on the home page. After adding the section, use the edit button on the “Promo banner” row in Home Layout to add or change images.",
+  "প্রমো ব্যানার ম্যানেজ করুন": "Manage promo banners",
+  "হোম পেজের প্রমো সেকশনে দেখানো ব্যানার যোগ, বদল বা মুছুন": "Add, change or delete the banners shown in the home promo section",
+  "প্রমো ব্যানার সেভ হয়েছে": "Promo banners saved",
+  "ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।": "Images are auto-resized to 1200 × 480 before saving.",
 }
 
 export const ADMIN_EN_PATTERNS = [
+  [/^(\d+)টি ব্যানার$/, "$1 banners"],
   [/^(\d+)টি ছবি Storage-এ সরানো হয়েছে · (\d+)টি ব্যর্থ$/, "$1 images moved to Storage · $2 failed"],
   [/^(\S+)টি পণ্য এখনো এই ক্যাটাগরি ব্যবহার করছে। আগে সেগুলো অন্য ক্যাটাগরিতে সরান।$/, "$1 products still use this category. Move them to another category first."],
   [/^ক্যাটাগরি "(.+)" মুছে ফেলবেন\?$/, "Delete category \"$1\"?"],
@@ -2312,9 +2319,17 @@ export const ADMIN_BN = {
   "How it works": "কীভাবে কাজ করে",
   "When an order is confirmed, the system sends a new-order summary to your WhatsApp number (Admin → Site content → General → Contact) or Telegram chat. If you change the number or token, be sure to press the Save button above.": "অর্ডার কনফার্ম হলে সিস্টেম আপনার WhatsApp নম্বর (Admin → সাইট কনটেন্ট → সাধারণ → যোগাযোগ) অথবা Telegram চ্যাটে নতুন অর্ডারের সারসংক্ষেপ পাঠায়। নম্বর বা টোকেন বদলালে অবশ্যই উপরের সেভ বাটনে চাপুন।",
   "Manage branding, social links, home sections, banners, footer and notifications from the tabs above": "ব্র্যান্ডিং, সোশ্যাল, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন",
+  "Adds a promo banner strip section to the home page.": "হোম পেজের প্রমো স্ট্রিপ সেকশন যোগ করবে।",
+  "The promo banner section shows promo banners on the home page. After adding the section, use the edit button on the “Promo banner” row in Home Layout to add or change images.": "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির এডিট বাটন থেকে ছবি যোগ বা বদলাতে পারবেন।",
+  "Manage promo banners": "প্রমো ব্যানার ম্যানেজ করুন",
+  "Add, change or delete the banners shown in the home promo section": "হোম পেজের প্রমো সেকশনে দেখানো ব্যানার যোগ, বদল বা মুছুন",
+  "Promo banners saved": "প্রমো ব্যানার সেভ হয়েছে",
+  "Images are auto-resized to 1200 × 480 before saving.": "ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।",
+  "Add promo banner": "প্রমো ব্যানার যোগ করুন",
 }
 
 export const ADMIN_BN_PATTERNS = [
+  [/^(\d+) banners$/, "$1টি ব্যানার"],
   [/^(\d+) images moved to Storage · (\d+) failed$/, "$1টি ছবি Storage-এ সরানো হয়েছে · $2টি ব্যর্থ"],
   [/^(\S+) products still use this category\. Move them to another category first\.$/, "$1টি পণ্য এখনো এই ক্যাটাগরি ব্যবহার করছে। আগে সেগুলো অন্য ক্যাটাগরিতে সরান।"],
   [/^Delete category "(.+)"\?$/, "ক্যাটাগরি \"$1\" মুছে ফেলবেন?"],
