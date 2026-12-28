@@ -74,6 +74,7 @@ const AdminMarketing = () => {
   const { settings, saveSettingsNow, addCoupon, updateCoupon, deleteCoupon } = useSettings()
   const { lang, t } = useAdminLang()
   const locale = lang === 'en' ? 'en-GB' : 'bn-BD'
+  const [activeTab, setActiveTab] = useState('coupons')
   const [showCouponModal, setShowCouponModal] = useState(false)
   const [editingCoupon, setEditingCoupon] = useState(null)
   const [couponForm, setCouponForm] = useState(emptyCoupon)
@@ -242,55 +243,102 @@ const AdminMarketing = () => {
     { key: 'expired', label: t('মেয়াদোত্তীর্ণ'), count: couponStats.expired },
   ]
 
+  const marketingTabs = [
+    { key: 'coupons', label: 'কুপন', icon: TicketPercent },
+    { key: 'confirm-call', label: 'অর্ডার কনফার্ম কল (Twilio IVR)', icon: PhoneCall },
+    { key: 'subscribers', label: 'নিউজলেটার সাবস্ক্রাইবার', icon: Mail },
+  ]
+
+  const tabBadge = (key) => {
+    if (key === 'coupons') return couponStats.all.toLocaleString('en-US')
+    if (key === 'subscribers') {
+      return subscribersLoading ? '…' : subscribers.length.toLocaleString('en-US')
+    }
+    return t(confirmCallEnabled ? 'চালু' : 'বন্ধ')
+  }
+
   return (
     <div>
       <AdminSaveBar onSave={saveSettingsNow} keys={['settings']} />
       <AdminPageHeader
         icon={Megaphone}
         title="মার্কেটিং"
-        description="ডিসকাউন্ট কুপন ও নিউজলেটার সাবস্ক্রাইবার এক জায়গা থেকে পরিচালনা করুন"
+        description="কুপন, অর্ডার কনফার্ম কল ও নিউজলেটার সাবস্ক্রাইবার — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন"
         actions={
-          <button type="button" onClick={openAddCoupon} className={ADMIN_BTN_PRIMARY}>
-            <Plus size={17} />
-            কুপন তৈরি করুন
-          </button>
+          activeTab === 'coupons' ? (
+            <button type="button" onClick={openAddCoupon} className={ADMIN_BTN_PRIMARY}>
+              <Plus size={17} />
+              কুপন তৈরি করুন
+            </button>
+          ) : null
         }
       />
 
-      {/* At-a-glance overview */}
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminStatCard
-          icon={TicketPercent}
-          tone="brand"
-          label="মোট কুপন"
-          value={couponStats.all.toLocaleString('en-US')}
-          hint={`${couponStats.active} ${t('সক্রিয়')} · ${couponStats.expired} ${t('মেয়াদোত্তীর্ণ')}`}
-        />
-        <AdminStatCard
-          icon={BadgePercent}
-          tone="green"
-          label="সক্রিয় কুপন"
-          value={couponStats.active.toLocaleString('en-US')}
-          hint="চেকআউটে ছাড় দিচ্ছে"
-        />
-        <AdminStatCard
-          icon={Mail}
-          tone="blue"
-          label="নিউজলেটার সাবস্ক্রাইবার"
-          value={subscribersLoading ? '…' : subscribers.length.toLocaleString('en-US')}
-          hint={subscribersError ? 'তালিকা লোড করা যায়নি' : 'ফুটার ফর্ম থেকে সংগৃহীত'}
-        />
-        <AdminStatCard
-          icon={PhoneCall}
-          tone={confirmCallEnabled ? 'green' : 'gray'}
-          label="অর্ডার কনফার্ম কল"
-          value={confirmCallEnabled ? t('চালু') : t('বন্ধ')}
-          hint="Twilio IVR"
-        />
+      {/* Section tabs — one section is shown at a time */}
+      <div className="mb-6 rounded-xl border border-gray-200 bg-white p-1.5 shadow-sm">
+        <div
+          role="tablist"
+          aria-label={t('মার্কেটিং সেকশন')}
+          className="flex flex-col gap-1 sm:flex-row sm:items-stretch"
+        >
+          {marketingTabs.map((tab) => {
+            const Icon = tab.icon
+            const selected = activeTab === tab.key
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                id={`marketing-tab-${tab.key}`}
+                aria-selected={selected}
+                aria-controls={`marketing-panel-${tab.key}`}
+                onClick={() => setActiveTab(tab.key)}
+                className={`inline-flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-semibold transition ${
+                  selected
+                    ? 'bg-[#EF4A23] text-white shadow-sm'
+                    : 'text-gray-600 hover:bg-orange-50 hover:text-gray-900'
+                }`}
+              >
+                <Icon size={16} className="shrink-0" />
+                <span className="truncate">{t(tab.label)}</span>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
+                    selected ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-600'
+                  }`}
+                >
+                  {tabBadge(tab.key)}
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
-      {/* Coupons */}
-      <AdminPanel className="mb-6 overflow-hidden">
+      {activeTab === 'coupons' ? (
+        <div
+          role="tabpanel"
+          id="marketing-panel-coupons"
+          aria-labelledby="marketing-tab-coupons"
+        >
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <AdminStatCard
+              icon={TicketPercent}
+              tone="brand"
+              label="মোট কুপন"
+              value={couponStats.all.toLocaleString('en-US')}
+              hint={`${couponStats.active} ${t('সক্রিয়')} · ${couponStats.expired} ${t('মেয়াদোত্তীর্ণ')}`}
+            />
+            <AdminStatCard
+              icon={BadgePercent}
+              tone="green"
+              label="সক্রিয় কুপন"
+              value={couponStats.active.toLocaleString('en-US')}
+              hint="চেকআউটে ছাড় দিচ্ছে"
+            />
+          </div>
+
+          {/* Coupons */}
+          <AdminPanel className="overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/80 via-white to-white p-4 sm:p-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EF4A23] shadow-sm ring-1 ring-orange-100">
@@ -482,13 +530,29 @@ const AdminMarketing = () => {
             }
           />
         )}
-      </AdminPanel>
+          </AdminPanel>
+        </div>
+      ) : null}
 
-      {/* Order confirmation auto-call (Twilio IVR) */}
-      <ConfirmCallPanel />
+      {activeTab === 'confirm-call' ? (
+        <div
+          role="tabpanel"
+          id="marketing-panel-confirm-call"
+          aria-labelledby="marketing-tab-confirm-call"
+        >
+          {/* Order confirmation auto-call (Twilio IVR) */}
+          <ConfirmCallPanel />
+        </div>
+      ) : null}
 
-      {/* Newsletter subscribers */}
-      <AdminPanel className="overflow-hidden">
+      {activeTab === 'subscribers' ? (
+        <div
+          role="tabpanel"
+          id="marketing-panel-subscribers"
+          aria-labelledby="marketing-tab-subscribers"
+        >
+          {/* Newsletter subscribers */}
+          <AdminPanel className="overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 bg-gradient-to-r from-orange-50/80 via-white to-white p-4 sm:p-5">
           <div className="flex min-w-0 items-start gap-3">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#EF4A23] shadow-sm ring-1 ring-orange-100">
@@ -623,7 +687,9 @@ const AdminMarketing = () => {
             description="কেউ এখনো ফুটার ফর্মে ইমেইল দেয়নি।"
           />
         )}
-      </AdminPanel>
+          </AdminPanel>
+        </div>
+      ) : null}
 
       <AdminModal
         open={showCouponModal}

@@ -525,6 +525,8 @@ export const ADMIN_EN = {
   "পণ্যের সারিতে বেছে নেওয়া ফিল্টার অনুযায়ী পণ্য দেখাবে।": "The product row shows products based on the selected filter.",
   "এই ক্যাটাগরিটি আর নেই — সারিটি খালি দেখাবে।": "This category no longer exists — the row will appear empty.",
   "কুপন তৈরি করলে কাস্টমার কার্ট বা চেকআউটে কোড বসিয়ে ছাড় পাবে। এখানে না থাকা কোনো ডেমো কুপন কাজ করবে না।": "Customers get a discount by entering the code in the cart or checkout. Demo coupons not listed here do not work.",
+  "কুপন, অর্ডার কনফার্ম কল ও নিউজলেটার সাবস্ক্রাইবার — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন": "Manage coupons, order confirmation calls and newsletter subscribers — switch tabs above.",
+  "মার্কেটিং সেকশন": "Marketing sections",
   "মেয়াদ শেষ": "Expires",
   "কুপন তৈরি বা মুছে ফেলার সাথে সাথে সেভ হয়।": "Coupons save as soon as you create or delete them.",
   "তৈরি করুন": "Create",
