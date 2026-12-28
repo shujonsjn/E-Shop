@@ -13,6 +13,7 @@ const SettingsContext = createContext()
 const STORAGE_KEY = 'gb_settings'
 
 import { heroSlides as defaultHeroSlides, sideBanners as defaultSideBanners, promoBanners as defaultPromoBanners } from '../data/catalog'
+import { DEFAULT_PRODUCT_FLAGS, normalizeProductFlags } from '../utils/productFlags'
 
 export const defaultHomeLayout = [
   { id: 'hero', type: 'hero', enabled: true, order: 0 },
@@ -74,6 +75,9 @@ const defaultSettings = {
   topBarText: '',
   topBarText_bn: '',
   
+  // Shop page "Product Flag" filters (labels + on/off)
+  productFlags: DEFAULT_PRODUCT_FLAGS,
+
   // Home Layout
   homeLayout: defaultHomeLayout,
 
@@ -222,6 +226,7 @@ const mergeSavedSettings = (parsed) => {
   merged.siteContent = JSON.parse(JSON.stringify({ ...defaultSettings.siteContent, ...(parsed.siteContent || {}) }))
   merged.paymentMethods = { ...defaultSettings.paymentMethods, ...(parsed.paymentMethods || {}) }
   merged.pageBanners = { ...defaultSettings.pageBanners, ...(parsed.pageBanners || {}) }
+  merged.productFlags = normalizeProductFlags(parsed.productFlags)
   if (!Array.isArray(merged.expenses)) merged.expenses = []
   if (!Array.isArray(merged.investments)) merged.investments = []
   merged.flashSale = { ...defaultSettings.flashSale, ...(parsed.flashSale || {}) }

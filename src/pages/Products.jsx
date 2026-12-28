@@ -9,6 +9,7 @@ import { useProducts } from '../context/ProductsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { useSettings } from '../context/SettingsContext'
 import { getFlashSaleProducts } from '../utils/flashSale'
+import { normalizeProductFlags } from '../utils/productFlags'
 import { trackSearch } from '../utils/analytics'
 import {
   getRecommendations,
@@ -55,15 +56,6 @@ const seededShuffle = (items, seed) => {
   return next
 }
 
-const flagOptions = [
-  { id: 'offered', en: 'On sale', bn: 'ছাড়ে আছে' },
-  { id: 'best', en: 'Best selling', bn: 'বেস্ট সেলিং' },
-  { id: 'new', en: 'New arrivals', bn: 'নতুন এসেছে' },
-  { id: 'organic', en: 'Organic', bn: 'অর্গানিক' },
-  { id: 'premium', en: 'Premium', bn: 'প্রিমিয়াম' },
-  { id: 'inStock', en: 'In stock only', bn: 'শুধু স্টকে থাকা' },
-]
-
 const matchesFlag = (product, flag) => {
   if (flag === 'offered') return product.oldPrice > product.price
   if (flag === 'best') return product.topSelling || product.top || product.badges?.includes('Best Selling')
@@ -89,6 +81,7 @@ const checkClass =
 const FiltersPanel = ({
   selectedFlags,
   toggleFlag,
+  flagOptions,
   selectedBrands,
   toggleBrand,
   brands,
@@ -211,6 +204,16 @@ const Products = () => {
   const { products, searchProducts, refreshProducts } = useProducts()
   const { t, tx } = useLanguage()
   const { settings } = useSettings()
+
+  // Flag names and visibility are editable from Admin -> Site Content -> Flags.
+  const allFlags = useMemo(
+    () => normalizeProductFlags(settings.productFlags),
+    [settings.productFlags]
+  )
+  const flagOptions = useMemo(
+    () => allFlags.filter((flag) => flag.enabled !== false),
+    [allFlags]
+  )
 
   const isSearch = location.pathname.startsWith('/search')
   const isOffer = location.pathname.startsWith('/offer-zone')
@@ -502,7 +505,7 @@ const Products = () => {
         : t('shop.priceUpTo', { max: priceMax })
 
   const flagLabel = (id) => {
-    const flag = flagOptions.find((item) => item.id === id)
+    const flag = allFlags.find((item) => item.id === id)
     return flag ? tx(flag.en, flag.bn) : id
   }
 
@@ -537,6 +540,7 @@ const Products = () => {
   const panelProps = {
     selectedFlags,
     toggleFlag,
+    flagOptions,
     selectedBrands,
     toggleBrand,
     brands: brandsList,
@@ -552,6 +556,7 @@ const Products = () => {
   const draftPanelProps = {
     selectedFlags: draftFilters.flags,
     toggleFlag: toggleDraftFlag,
+    flagOptions,
     selectedBrands: draftFilters.brands,
     toggleBrand: toggleDraftBrand,
     brands: brandsList,

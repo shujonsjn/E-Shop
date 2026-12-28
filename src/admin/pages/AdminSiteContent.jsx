@@ -14,6 +14,7 @@ import {
   Plus,
   Settings,
   Share2,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react'
 import toast from 'react-hot-toast'
@@ -37,9 +38,19 @@ import SiteBrand from '../../components/SiteBrand'
 import { containsDataUrl, migrateDataUrls } from '../../services/media'
 import { getStaged, hasStaged, readLocal, saveStore, stageStore } from '../../services/store'
 import { getSupabase } from '../../lib/supabase'
+import { DEFAULT_PRODUCT_FLAGS } from '../../utils/productFlags'
 import { buildMessage, DEMO_ORDER } from '../../../shared/whatsapp-message.js'
 
 const WHATSAPP_DEMO_MESSAGE = buildMessage(DEMO_ORDER)
+
+const FLAG_HINTS = {
+  offered: 'আগের দাম বর্তমান দামের চেয়ে বেশি হলে এই ফ্ল্যাগে পণ্য দেখাবে',
+  best: '“শীর্ষ পণ্যে দেখান” টিক থাকলে বা Best Selling ব্যাজ থাকলে দেখাবে',
+  new: 'New Arrival ব্যাজ থাকলে দেখাবে',
+  organic: 'Organic ব্যাজ বা organic ক্যাটাগরি থাকলে দেখাবে',
+  premium: 'Premium ব্যাজ থাকলে দেখাবে',
+  inStock: 'স্টক ০-এর বেশি হলে দেখাবে',
+}
 
 const TABS = [
   { key: 'general', label: 'সাধারণ সেটিংস', icon: Settings },
@@ -48,6 +59,7 @@ const TABS = [
   { key: 'whybuy', label: 'কেন আমাদের কাছ থেকে কিনবেন', icon: BadgeCheck },
   { key: 'hero', label: 'হিরো স্লাইডার', icon: ImageIcon },
   { key: 'banners', label: 'ব্যানার', icon: LayoutGrid },
+  { key: 'flags', label: 'পণ্যের ফ্ল্যাগ', icon: SlidersHorizontal },
   { key: 'footer', label: 'ফুটার', icon: PanelBottom },
   { key: 'notifications', label: 'নতুন অর্ডার নোটিফিকেশন (ডেমো)', icon: Bell },
 ]
@@ -307,6 +319,34 @@ const AdminSiteContent = () => {
     ? settings.siteContent.promoBanners
     : []
 
+  // Keep empty inputs editable while typing; the storefront fills blanks from
+  // the default labels (see normalizeProductFlags).
+  const savedFlags = Array.isArray(settings.productFlags) ? settings.productFlags : []
+  const productFlags = DEFAULT_PRODUCT_FLAGS.map((def) => {
+    const found = savedFlags.find((item) => item && item.id === def.id)
+    if (!found) return { ...def }
+    return {
+      id: def.id,
+      en: typeof found.en === 'string' ? found.en : def.en,
+      bn: typeof found.bn === 'string' ? found.bn : def.bn,
+      enabled: found.enabled !== false,
+    }
+  })
+  const enabledFlagCount = productFlags.filter((flag) => flag.enabled !== false).length
+
+  const updateProductFlag = (id, patch) => {
+    updateSettings({
+      productFlags: productFlags.map((flag) =>
+        flag.id === id ? { ...flag, ...patch } : flag
+      ),
+    })
+  }
+
+  const resetProductFlags = () => {
+    updateSettings({ productFlags: DEFAULT_PRODUCT_FLAGS.map((flag) => ({ ...flag })) })
+    toast.success('ডিফল্ট ফ্ল্যাগ ফিরিয়ে আনা হয়েছে — সেভ করতে ভুলবেন না')
+  }
+
   const bannerCount =
     ['shop', 'offer', 'brands'].filter((key) => Boolean(settings.pageBanners?.[key])).length +
     sideBanners.length +
@@ -380,7 +420,9 @@ const AdminSiteContent = () => {
                 ? heroSlides.length
                 : tab.key === 'banners'
                   ? bannerCount
-                  : null
+                  : tab.key === 'flags'
+                    ? enabledFlagCount
+                    : null
             return (
               <button
                 key={tab.key}
@@ -1170,6 +1212,93 @@ const AdminSiteContent = () => {
                 ))}
               </div>
             )}
+          </AdminPanel>
+        </div>
+      )}
+
+      {activeTab === 'flags' && (
+        <div
+          role="tabpanel"
+          id="site-panel-flags"
+          aria-labelledby="site-tab-flags"
+          className="space-y-5"
+        >
+          <AdminPanel padded>
+            <AdminSectionHeader
+              title="শপ পেজের Product Flag ফিল্টার"
+              description="শপ পেজের Product Flag সেকশনে কোন ফিল্টারগুলো দেখাবে আর তাদের নাম কী হবে তা এখান থেকে ঠিক করুন। কোনো ফ্ল্যাগ বন্ধ করলে সেটি শপ পেজে আর দেখাবে না।"
+              actions={
+                <button
+                  type="button"
+                  onClick={resetProductFlags}
+                  className={ADMIN_BTN_SECONDARY}
+                >
+                  ডিফল্ট নাম ফিরিয়ে আনুন
+                </button>
+              }
+            />
+            <div className="mt-4 space-y-3">
+              {productFlags.map((flag) => {
+                const enabled = flag.enabled !== false
+                return (
+                  <div
+                    key={flag.id}
+                    className="rounded-xl border border-gray-200 bg-gray-50/40 p-3.5"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-gray-800">
+                        <input
+                          type="checkbox"
+                          checked={enabled}
+                          onChange={(e) =>
+                            updateProductFlag(flag.id, { enabled: e.target.checked })
+                          }
+                          className="h-4 w-4 rounded border-gray-300 accent-[#EF4A23]"
+                        />
+                        {flag.en || flag.bn || flag.id}
+                      </label>
+                      <span
+                        className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                          enabled
+                            ? 'bg-green-50 text-green-700'
+                            : 'bg-gray-200 text-gray-600'
+                        }`}
+                      >
+                        {enabled ? 'চালু' : 'বন্ধ'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs text-gray-500">
+                      {FLAG_HINTS[flag.id] || 'এই ফ্ল্যাগের শর্ত অনুযায়ী পণ্য দেখাবে'}
+                    </p>
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                      <div>
+                        <label className={ADMIN_LABEL_CLASS}>ইংরেজি নাম</label>
+                        <input
+                          type="text"
+                          value={flag.en}
+                          onChange={(e) => updateProductFlag(flag.id, { en: e.target.value })}
+                          className={ADMIN_INPUT_CLASS}
+                          placeholder={DEFAULT_PRODUCT_FLAGS.find((f) => f.id === flag.id)?.en || ''}
+                        />
+                      </div>
+                      <div>
+                        <label className={ADMIN_LABEL_CLASS}>বাংলা নাম</label>
+                        <input
+                          type="text"
+                          value={flag.bn}
+                          onChange={(e) => updateProductFlag(flag.id, { bn: e.target.value })}
+                          className={ADMIN_INPUT_CLASS}
+                          placeholder={DEFAULT_PRODUCT_FLAGS.find((f) => f.id === flag.id)?.bn || ''}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <p className="mt-3 text-xs text-gray-500">
+              নাম ফাঁকা রাখলে ডিফল্ট নাম ব্যবহার হবে। পরিবর্তন সেভ করতে নিচের “সেভ করুন” চাপুন।
+            </p>
           </AdminPanel>
         </div>
       )}

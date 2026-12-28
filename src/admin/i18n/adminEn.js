@@ -1127,6 +1127,20 @@ export const ADMIN_EN = {
   "নতুন প্রমো ব্যানার সেকশন যোগ হয়েছে — এটি আলাদাভাবে সেট করুন": "New promo banner section added — customize it separately",
   "এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন": "Set this section's banners and height separately",
   "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির পেন্সিল বাটন থেকে এই সেকশনের ছবি ও উচ্চতা আলাদাভাবে ঠিক করতে পারবেন।": "The promo banner section shows promo banners on the home page. After adding the section, use the pencil button on the “Promo banner” row in Home Layout to set this section’s images and height separately.",
+  "পণ্যের ফ্ল্যাগ": "Product Flags",
+  "আগের দাম বর্তমান দামের চেয়ে বেশি হলে এই ফ্ল্যাগে পণ্য দেখাবে": "Shows products when the previous price is higher than the current price",
+  "“শীর্ষ পণ্যে দেখান” টিক থাকলে বা Best Selling ব্যাজ থাকলে দেখাবে": "Shows products marked “Show as top product” or with a Best Selling badge",
+  "New Arrival ব্যাজ থাকলে দেখাবে": "Shows products with a New Arrival badge",
+  "Organic ব্যাজ বা organic ক্যাটাগরি থাকলে দেখাবে": "Shows products with an Organic badge or the organic category",
+  "Premium ব্যাজ থাকলে দেখাবে": "Shows products with a Premium badge",
+  "স্টক ০-এর বেশি হলে দেখাবে": "Shows products with stock greater than 0",
+  "শপ পেজের Product Flag ফিল্টার": "Shop page Product Flag filters",
+  "শপ পেজের Product Flag সেকশনে কোন ফিল্টারগুলো দেখাবে আর তাদের নাম কী হবে তা এখান থেকে ঠিক করুন। কোনো ফ্ল্যাগ বন্ধ করলে সেটি শপ পেজে আর দেখাবে না।": "Choose which filters appear in the Product Flag section on the shop page and edit their names. A disabled flag is hidden on the shop page.",
+  "ডিফল্ট নাম ফিরিয়ে আনুন": "Restore default names",
+  "এই ফ্ল্যাগের শর্ত অনুযায়ী পণ্য দেখাবে": "Shows products that match this flag",
+  "ইংরেজি নাম": "English name",
+  "নাম ফাঁকা রাখলে ডিফল্ট নাম ব্যবহার হবে। পরিবর্তন সেভ করতে নিচের “সেভ করুন” চাপুন।": "Blank names fall back to the default label. Press “Save” below to keep your changes.",
+  "ডিফল্ট ফ্ল্যাগ ফিরিয়ে আনা হয়েছে — সেভ করতে ভুলবেন না": "Default flags restored — remember to save",
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -2353,6 +2367,20 @@ export const ADMIN_BN = {
   "New promo banner section added — customize it separately": "নতুন প্রমো ব্যানার সেকশন যোগ হয়েছে — এটি আলাদাভাবে সেট করুন",
   "Set this section's banners and height separately": "এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন",
   "The promo banner section shows promo banners on the home page. After adding the section, use the pencil button on the “Promo banner” row in Home Layout to set this section’s images and height separately.": "প্রমো ব্যানার সেকশন হোম পেজে প্রমো ব্যানার দেখায়। সেকশন যোগ করার পর হোম লেআউটের “প্রমো ব্যানার” সারির পেন্সিল বাটন থেকে এই সেকশনের ছবি ও উচ্চতা আলাদাভাবে ঠিক করতে পারবেন।",
+  "Product Flags": "পণ্যের ফ্ল্যাগ",
+  "Shows products when the previous price is higher than the current price": "আগের দাম বর্তমান দামের চেয়ে বেশি হলে এই ফ্ল্যাগে পণ্য দেখাবে",
+  "Shows products marked “Show as top product” or with a Best Selling badge": "“শীর্ষ পণ্যে দেখান” টিক থাকলে বা Best Selling ব্যাজ থাকলে দেখাবে",
+  "Shows products with a New Arrival badge": "New Arrival ব্যাজ থাকলে দেখাবে",
+  "Shows products with an Organic badge or the organic category": "Organic ব্যাজ বা organic ক্যাটাগরি থাকলে দেখাবে",
+  "Shows products with a Premium badge": "Premium ব্যাজ থাকলে দেখাবে",
+  "Shows products with stock greater than 0": "স্টক ০-এর বেশি হলে দেখাবে",
+  "Shop page Product Flag filters": "শপ পেজের Product Flag ফিল্টার",
+  "Choose which filters appear in the Product Flag section on the shop page and edit their names. A disabled flag is hidden on the shop page.": "শপ পেজের Product Flag সেকশনে কোন ফিল্টারগুলো দেখাবে আর তাদের নাম কী হবে তা এখান থেকে ঠিক করুন। কোনো ফ্ল্যাগ বন্ধ করলে সেটি শপ পেজে আর দেখাবে না।",
+  "Restore default names": "ডিফল্ট নাম ফিরিয়ে আনুন",
+  "Shows products that match this flag": "এই ফ্ল্যাগের শর্ত অনুযায়ী পণ্য দেখাবে",
+  "English name": "ইংরেজি নাম",
+  "Blank names fall back to the default label. Press “Save” below to keep your changes.": "নাম ফাঁকা রাখলে ডিফল্ট নাম ব্যবহার হবে। পরিবর্তন সেভ করতে নিচের “সেভ করুন” চাপুন।",
+  "Default flags restored — remember to save": "ডিফল্ট ফ্ল্যাগ ফিরিয়ে আনা হয়েছে — সেভ করতে ভুলবেন না",
 }
 
 export const ADMIN_BN_PATTERNS = [
