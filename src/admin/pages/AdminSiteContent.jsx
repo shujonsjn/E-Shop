@@ -19,6 +19,7 @@ import {
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import PromoHeightControl from '../../components/admin/PromoHeightControl'
 import {
   ADMIN_BTN_PRIMARY,
   ADMIN_BTN_SECONDARY,
@@ -1111,6 +1112,12 @@ const AdminSiteContent = () => {
                 </button>
               }
             />
+            <div className="mt-4">
+              <PromoHeightControl
+                value={settings.siteContent?.promoHeight}
+                onChange={(val) => updateSiteContent({ promoHeight: val })}
+              />
+            </div>
             {promoBanners.length === 0 ? (
               <p className="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-4 text-sm text-gray-500">
                 কোনো প্রমো ব্যানার নেই। উপরে “প্রমো ব্যানার যোগ করুন” চাপুন।

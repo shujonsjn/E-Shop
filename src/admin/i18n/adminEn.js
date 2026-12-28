@@ -1118,6 +1118,12 @@ export const ADMIN_EN = {
   "সবার শেষে": "At the end",
   "সবার আগে": "At the top",
   "এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন": "Add another promo banner section here",
+  "প্রমো ব্যানারের উচ্চতা": "Promo banner height",
+  "ছোট বা বড় করে হোম পেজের প্রমো ব্যানারের উচ্চতা ঠিক করুন": "Adjust the promo banner height on the home page",
+  "ছোট": "Small",
+  "মাঝারি": "Medium",
+  "বড়": "Large",
+  "খুব বড়": "Extra large",
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -2335,6 +2341,12 @@ export const ADMIN_BN = {
   "At the end": "সবার শেষে",
   "At the top": "সবার আগে",
   "Add another promo banner section here": "এই জায়গায় আরেকটি প্রমো ব্যানার সেকশন যোগ করুন",
+  "Promo banner height": "প্রমো ব্যানারের উচ্চতা",
+  "Adjust the promo banner height on the home page": "ছোট বা বড় করে হোম পেজের প্রমো ব্যানারের উচ্চতা ঠিক করুন",
+  "Small": "ছোট",
+  "Medium": "মাঝারি",
+  "Large": "বড়",
+  "Extra large": "খুব বড়",
 }
 
 export const ADMIN_BN_PATTERNS = [

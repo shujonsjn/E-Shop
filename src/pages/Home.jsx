@@ -53,6 +53,8 @@ const Home = () => {
   const promoBanners = (settings.siteContent?.promoBanners || []).filter(
     (banner) => banner?.image && !isDemoAsset(banner.image)
   )
+  const rawPromoHeight = Math.round(Number(settings.siteContent?.promoHeight) || 240)
+  const promoHeight = Math.min(480, Math.max(120, rawPromoHeight))
   const homeLayout = [...(settings.homeLayout || [])]
     .map((item, idx) => ({ order: idx, enabled: true, ...item }))
     .sort((a, b) => (a.order || 0) - (b.order || 0))
@@ -359,7 +361,8 @@ const Home = () => {
                 <Link
                   key={banner.id}
                   to={safeHref(banner.href)}
-                  className="group overflow-hidden rounded-lg bg-cream"
+                  style={{ height: `${promoHeight}px` }}
+                  className="group block overflow-hidden rounded-lg bg-cream"
                 >
                   <SafeImage
                     src={banner.image}

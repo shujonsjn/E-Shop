@@ -18,6 +18,7 @@ import {
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import ImageUpload from '../../components/admin/ImageUpload'
+import PromoHeightControl from '../../components/admin/PromoHeightControl'
 import {
   ADMIN_BTN_PRIMARY,
   ADMIN_BTN_SECONDARY,
@@ -273,6 +274,7 @@ const AdminHomeLayout = () => {
     addPromoBanner,
     updatePromoBanner,
     deletePromoBanner,
+    updateSiteContent,
   } = useSettings()
   const navigate = useNavigate()
   const flashStatus = getFlashSaleStatus(settings.flashSale)
@@ -762,6 +764,10 @@ const AdminHomeLayout = () => {
         }
       >
         <div className="space-y-4">
+          <PromoHeightControl
+            value={settings.siteContent?.promoHeight}
+            onChange={(val) => updateSiteContent({ promoHeight: val })}
+          />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-gray-500">
               ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।

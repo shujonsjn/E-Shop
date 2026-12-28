@@ -89,6 +89,8 @@ const defaultSettings = {
     heroSlides: defaultHeroSlides,
     sideBanners: defaultSideBanners,
     promoBanners: defaultPromoBanners,
+    // Height (in px) of the promo banner images on the home page.
+    promoHeight: 240,
     footerAbout:
       'Your trusted online superstore in Bangladesh — kitchen and home appliances, televisions, air conditioners, refrigerators, lifestyle products and showpieces, delivered to your door.',
     footerAbout_bn:
