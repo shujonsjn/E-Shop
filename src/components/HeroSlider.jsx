@@ -120,9 +120,12 @@ const HeroSlider = () => {
     return (
       <div className="relative overflow-hidden rounded-lg bg-gradient-to-br from-ink via-[#2b3442] to-brand/80">
         <div className="flex aspect-[2.1/1] w-full flex-col items-start justify-center gap-3 p-6 sm:aspect-[2.5/1] sm:p-10">
-          <span className="inline-flex items-center rounded-lg bg-white px-3 py-2 shadow-sm">
-            <SiteBrand markClass="h-8" nameClass="text-xl font-extrabold leading-none tracking-tight sm:text-2xl" />
-          </span>
+          <SiteBrand
+            markClass="h-9"
+            nameClass="text-2xl font-extrabold leading-none tracking-tight sm:text-3xl"
+            baseClass="text-white"
+            accentClass="text-brand-onDark"
+          />
           <p className="max-w-md text-sm font-medium leading-6 text-white/75 sm:text-base">
             {tx(
               settings.siteTagline || 'Appliances, electronics and lifestyle products, delivered to your door',

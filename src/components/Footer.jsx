@@ -15,7 +15,6 @@ import { useSettings } from '../context/SettingsContext'
 import { getMergedCategories } from '../utils/mergeCategories'
 import { isRealSocialUrl } from '../utils/media'
 import { subscribeNewsletter } from '../services/newsletter'
-import SafeImage from './SafeImage'
 import SiteBrand from './SiteBrand'
 import { paymentLogoFor } from '../utils/paymentLogos'
 
@@ -136,8 +135,7 @@ const Footer = () => {
         <div className="col-span-2 md:col-span-3 lg:col-span-1">
           <Link to="/" className="inline-flex flex-col leading-none">
             <SiteBrand
-              markClass="h-9"
-              badge
+              markClass="h-10"
               nameClass="text-2xl font-extrabold leading-none tracking-tight"
               baseClass="text-white"
               accentClass="text-brand-onDark"
