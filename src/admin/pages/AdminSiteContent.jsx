@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSettings } from '../../context/SettingsContext'
 import { useProducts } from '../../context/ProductsContext'
 import {
+  BadgeCheck,
   Bell,
   CloudUpload,
   Edit2,
@@ -9,6 +10,7 @@ import {
   Home,
   Image as ImageIcon,
   LayoutGrid,
+  Megaphone,
   PanelBottom,
   Plus,
   Settings,
@@ -40,12 +42,14 @@ import { buildMessage, DEMO_ORDER } from '../../../shared/whatsapp-message.js'
 const WHATSAPP_DEMO_MESSAGE = buildMessage(DEMO_ORDER)
 
 const TABS = [
-  { key: 'general', label: 'সাধারণ', icon: Settings },
-  { key: 'home', label: 'হোম কনটেন্ট', icon: Home },
+  { key: 'general', label: 'সাধারণ সেটিংস', icon: Settings },
+  { key: 'social', label: 'সোশ্যাল লিংক', icon: Share2 },
+  { key: 'cta', label: 'হোম CTA ব্যানার', icon: Megaphone },
+  { key: 'whybuy', label: 'কেন আমাদের কাছ থেকে কিনবেন', icon: BadgeCheck },
   { key: 'hero', label: 'হিরো স্লাইডার', icon: ImageIcon },
   { key: 'banners', label: 'ব্যানার', icon: LayoutGrid },
   { key: 'footer', label: 'ফুটার', icon: PanelBottom },
-  { key: 'notifications', label: 'নোটিফিকেশন', icon: Bell },
+  { key: 'notifications', label: 'নতুন অর্ডার নোটিফিকেশন (ডেমো)', icon: Bell },
 ]
 
 const ImageSizeNote = () => (
@@ -318,7 +322,7 @@ const AdminSiteContent = () => {
       <AdminPageHeader
         icon={Globe}
         title="সাইট কনটেন্ট"
-        description="ব্র্যান্ডিং, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন"
+        description="ব্র্যান্ডিং, সোশ্যাল, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন"
       />
 
       {/* At-a-glance cards — click to jump to the matching tab */}
@@ -347,8 +351,8 @@ const AdminSiteContent = () => {
           label="সোশ্যাল লিংক"
           value={socialLinked.toLocaleString('en-US')}
           hint="যুক্ত আছে"
-          active={activeTab === 'general'}
-          onClick={() => setActiveTab('general')}
+          active={activeTab === 'social'}
+          onClick={() => setActiveTab('social')}
         />
         <AdminStatCard
           icon={Bell}
@@ -366,7 +370,7 @@ const AdminSiteContent = () => {
         <div
           role="tablist"
           aria-label="সাইট কনটেন্ট সেকশন"
-          className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6"
+          className="grid grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-4"
         >
           {TABS.map((tab) => {
             const Icon = tab.icon
@@ -386,14 +390,14 @@ const AdminSiteContent = () => {
                 aria-selected={active}
                 aria-controls={`site-panel-${tab.key}`}
                 onClick={() => setActiveTab(tab.key)}
-                className={`inline-flex min-w-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                className={`inline-flex min-w-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold leading-snug transition ${
                   active
                     ? 'bg-[#EF4A23] text-white shadow-sm'
                     : 'text-gray-600 hover:bg-orange-50 hover:text-gray-900'
                 }`}
               >
                 <Icon size={16} className="shrink-0" />
-                <span className="truncate">{tab.label}</span>
+                <span className="text-center">{tab.label}</span>
                 {badge !== null ? (
                   <span
                     className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
@@ -623,229 +627,248 @@ const AdminSiteContent = () => {
             </div>
           </AdminPanel>
 
-          <AdminPanel padded>
-            <AdminSectionHeader
-              title="সোশ্যাল লিংক"
-              description="ফুটারে আইকন হিসেবে দেখানো হবে; খালি রাখলে আইকন দেখাবে না"
-            />
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>ফেসবুক</label>
-                <input
-                  type="text"
-                  value={settings.facebook}
-                  onChange={(e) => updateSettings({ facebook: e.target.value })}
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>ইনস্টাগ্রাম</label>
-                <input
-                  type="text"
-                  value={settings.instagram}
-                  onChange={(e) => updateSettings({ instagram: e.target.value })}
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>ইউটিউব</label>
-                <input
-                  type="text"
-                  value={settings.youtube}
-                  onChange={(e) => updateSettings({ youtube: e.target.value })}
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-            </div>
-          </AdminPanel>
         </div>
       )}
 
-      {activeTab === 'home' && (
+      {activeTab === 'social' && (
         <div
           role="tabpanel"
-          id="site-panel-home"
-          aria-labelledby="site-tab-home"
+          id="site-panel-social"
+          aria-labelledby="site-tab-social"
           className="space-y-5"
         >
-          <AdminPanel padded>
-            <AdminSectionHeader
-              title="হোম CTA ব্যানার"
-              description='হোম পেজের নিচের কালো ব্যানার ("Everything for your home, in one place")। খালি রাখলে ডিফল্ট লেখা দেখাবে।'
-            />
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>CTA শিরোনাম (ইংরেজি)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaTitle ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaTitle: e.target.value })}
-                  placeholder="Everything for your home, in one place"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>CTA শিরোনাম (বাংলা)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaTitleBn ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaTitleBn: e.target.value })}
-                  placeholder="ঘরের প্রয়োজনীয় সবকিছু, এক জায়গায়"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>CTA উপ-শিরোনাম (ইংরেজি)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaSubtitle ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaSubtitle: e.target.value })}
-                  placeholder="Free delivery on orders above ৳2,000 · Cash on delivery available"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>CTA উপ-শিরোনাম (বাংলা)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaSubtitleBn ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaSubtitleBn: e.target.value })}
-                  placeholder="৳২,০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>বাটনের লেখা (ইংরেজি)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaButton ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaButton: e.target.value })}
-                  placeholder="Shop Now"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>বাটনের লেখা (বাংলা)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaButtonBn ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaButtonBn: e.target.value })}
-                  placeholder="এখনই কিনুন"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div className="md:col-span-2">
-                <label className={ADMIN_LABEL_CLASS}>বাটনের লিংক</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.ctaHref ?? ''}
-                  onChange={(e) => updateSiteContent({ ctaHref: e.target.value })}
-                  placeholder="/shop"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
+        <AdminPanel padded>
+          <AdminSectionHeader
+            title="সোশ্যাল লিংক"
+            description="ফুটারে আইকন হিসেবে দেখানো হবে; খালি রাখলে আইকন দেখাবে না"
+          />
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>ফেসবুক</label>
+              <input
+                type="text"
+                value={settings.facebook}
+                onChange={(e) => updateSettings({ facebook: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-gray-500">
-              CTA-তে ফ্রি ডেলিভারির অঙ্ক লেখা থাকলে সেটি Delivery পেজের সীমার সাথে মিলিয়ে
-              দেখানো হয়। সীমা 0 (বন্ধ) থাকলে ফ্রি ডেলিভারির দাবি বাদ দিয়ে শুধু &quot;ক্যাশ অন
-              ডেলিভারি&quot; দেখাবে।
-            </p>
-          </AdminPanel>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>ইনস্টাগ্রাম</label>
+              <input
+                type="text"
+                value={settings.instagram}
+                onChange={(e) => updateSettings({ instagram: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>ইউটিউব</label>
+              <input
+                type="text"
+                value={settings.youtube}
+                onChange={(e) => updateSettings({ youtube: e.target.value })}
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+        </AdminPanel>
+        </div>
+      )}
 
-          <AdminPanel padded>
-            <AdminSectionHeader
-              title="পণ্যের পেজ — “কেন আমাদের কাছ থেকে কিনবেন”"
-              description="পণ্যের বিবরণ ট্যাবে ডান পাশের ছোট কার্ডটি এখান থেকে বদলাতে পারবেন। কোনো লেখা খালি রাখলে সেখানে ডিফল্ট লেখা দেখাবে।"
-            />
-            <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>শিরোনাম (ইংরেজি)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.whyBuyTitle ?? ''}
-                  onChange={(e) => updateSiteContent({ whyBuyTitle: e.target.value })}
-                  placeholder="Why buy from us"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
-              <div>
-                <label className={ADMIN_LABEL_CLASS}>শিরোনাম (বাংলা)</label>
-                <input
-                  type="text"
-                  value={settings.siteContent?.whyBuyTitleBn ?? ''}
-                  onChange={(e) => updateSiteContent({ whyBuyTitleBn: e.target.value })}
-                  placeholder="কেন আমাদের কাছ থেকে কিনবেন"
-                  className={ADMIN_INPUT_CLASS}
-                />
-              </div>
+      {activeTab === 'cta' && (
+        <div
+          role="tabpanel"
+          id="site-panel-cta"
+          aria-labelledby="site-tab-cta"
+          className="space-y-5"
+        >
+        <AdminPanel padded>
+          <AdminSectionHeader
+            title="হোম CTA ব্যানার"
+            description='হোম পেজের নিচের কালো ব্যানার ("Everything for your home, in one place")। খালি রাখলে ডিফল্ট লেখা দেখাবে।'
+          />
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>CTA শিরোনাম (ইংরেজি)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaTitle ?? ''}
+                onChange={(e) => updateSiteContent({ ctaTitle: e.target.value })}
+                placeholder="Everything for your home, in one place"
+                className={ADMIN_INPUT_CLASS}
+              />
             </div>
-            <div className="mt-4 space-y-2">
-              {whyBuyPoints.map((point, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 md:grid-cols-[1fr_1fr_auto]"
-                >
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-500">
-                      {`পয়েন্ট ${index + 1} (ইংরেজি)`}
-                    </label>
-                    <input
-                      type="text"
-                      value={point?.en ?? ''}
-                      onChange={(e) => updateWhyBuyPoint(index, { en: e.target.value })}
-                      placeholder="Direct sourcing, no middlemen"
-                      className={ADMIN_INPUT_CLASS}
-                    />
-                  </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-medium text-gray-500">
-                      {`পয়েন্ট ${index + 1} (বাংলা)`}
-                    </label>
-                    <input
-                      type="text"
-                      value={point?.bn ?? ''}
-                      onChange={(e) => updateWhyBuyPoint(index, { bn: e.target.value })}
-                      placeholder="সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই"
-                      className={ADMIN_INPUT_CLASS}
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => removeWhyBuyPoint(index)}
-                    className="inline-flex h-9 w-9 items-center justify-center self-end rounded-lg text-red-600 transition hover:bg-red-50 md:justify-self-end"
-                    title="এই পয়েন্টটি মুছুন"
-                    aria-label={`পয়েন্ট ${index + 1} মুছুন`}
-                  >
-                    <Trash2 size={16} />
-                  </button>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>CTA শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaTitleBn ?? ''}
+                onChange={(e) => updateSiteContent({ ctaTitleBn: e.target.value })}
+                placeholder="ঘরের প্রয়োজনীয় সবকিছু, এক জায়গায়"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>CTA উপ-শিরোনাম (ইংরেজি)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaSubtitle ?? ''}
+                onChange={(e) => updateSiteContent({ ctaSubtitle: e.target.value })}
+                placeholder="Free delivery on orders above ৳2,000 · Cash on delivery available"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>CTA উপ-শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaSubtitleBn ?? ''}
+                onChange={(e) => updateSiteContent({ ctaSubtitleBn: e.target.value })}
+                placeholder="৳২,০০০ টাকার বেশি অর্ডারে ফ্রি ডেলিভারি"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>বাটনের লেখা (ইংরেজি)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaButton ?? ''}
+                onChange={(e) => updateSiteContent({ ctaButton: e.target.value })}
+                placeholder="Shop Now"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>বাটনের লেখা (বাংলা)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaButtonBn ?? ''}
+                onChange={(e) => updateSiteContent({ ctaButtonBn: e.target.value })}
+                placeholder="এখনই কিনুন"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className={ADMIN_LABEL_CLASS}>বাটনের লিংক</label>
+              <input
+                type="text"
+                value={settings.siteContent?.ctaHref ?? ''}
+                onChange={(e) => updateSiteContent({ ctaHref: e.target.value })}
+                placeholder="/shop"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-gray-500">
+            CTA-তে ফ্রি ডেলিভারির অঙ্ক লেখা থাকলে সেটি Delivery পেজের সীমার সাথে মিলিয়ে
+            দেখানো হয়। সীমা 0 (বন্ধ) থাকলে ফ্রি ডেলিভারির দাবি বাদ দিয়ে শুধু &quot;ক্যাশ অন
+            ডেলিভারি&quot; দেখাবে।
+          </p>
+        </AdminPanel>
+        </div>
+      )}
+
+      {activeTab === 'whybuy' && (
+        <div
+          role="tabpanel"
+          id="site-panel-whybuy"
+          aria-labelledby="site-tab-whybuy"
+          className="space-y-5"
+        >
+        <AdminPanel padded>
+          <AdminSectionHeader
+            title="পণ্যের পেজ — “কেন আমাদের কাছ থেকে কিনবেন”"
+            description="পণ্যের বিবরণ ট্যাবে ডান পাশের ছোট কার্ডটি এখান থেকে বদলাতে পারবেন। কোনো লেখা খালি রাখলে সেখানে ডিফল্ট লেখা দেখাবে।"
+          />
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>শিরোনাম (ইংরেজি)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.whyBuyTitle ?? ''}
+                onChange={(e) => updateSiteContent({ whyBuyTitle: e.target.value })}
+                placeholder="Why buy from us"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+            <div>
+              <label className={ADMIN_LABEL_CLASS}>শিরোনাম (বাংলা)</label>
+              <input
+                type="text"
+                value={settings.siteContent?.whyBuyTitleBn ?? ''}
+                onChange={(e) => updateSiteContent({ whyBuyTitleBn: e.target.value })}
+                placeholder="কেন আমাদের কাছ থেকে কিনবেন"
+                className={ADMIN_INPUT_CLASS}
+              />
+            </div>
+          </div>
+          <div className="mt-4 space-y-2">
+            {whyBuyPoints.map((point, index) => (
+              <div
+                key={index}
+                className="grid grid-cols-1 gap-2 rounded-xl border border-gray-200 bg-gray-50/70 p-3 md:grid-cols-[1fr_1fr_auto]"
+              >
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-500">
+                    {`পয়েন্ট ${index + 1} (ইংরেজি)`}
+                  </label>
+                  <input
+                    type="text"
+                    value={point?.en ?? ''}
+                    onChange={(e) => updateWhyBuyPoint(index, { en: e.target.value })}
+                    placeholder="Direct sourcing, no middlemen"
+                    className={ADMIN_INPUT_CLASS}
+                  />
                 </div>
-              ))}
-              {whyBuyPoints.length === 0 && (
-                <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500">
-                  কোনো পয়েন্ট নেই — সাইটে ডিফল্ট ৪টি পয়েন্ট দেখাবে। নিচের বাটনে চাপ দিয়ে যোগ করুন।
-                </p>
-              )}
-            </div>
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={addWhyBuyPoint}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
-              >
-                <Plus size={15} /> নতুন পয়েন্ট যোগ করুন
-              </button>
-              <button
-                type="button"
-                onClick={resetWhyBuyPoints}
-                className="text-xs font-medium text-[#EF4A23] hover:underline"
-              >
-                ডিফল্ট লেখা ফিরিয়ে আনুন
-              </button>
-              <span className="text-xs text-gray-500">
-                পরিবর্তন লাইভ হবে সেভ বাটনে চাপলে।
-              </span>
-            </div>
-          </AdminPanel>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-gray-500">
+                    {`পয়েন্ট ${index + 1} (বাংলা)`}
+                  </label>
+                  <input
+                    type="text"
+                    value={point?.bn ?? ''}
+                    onChange={(e) => updateWhyBuyPoint(index, { bn: e.target.value })}
+                    placeholder="সরাসরি সোর্সিং, কোনো মধ্যস্বত্বভোগী নেই"
+                    className={ADMIN_INPUT_CLASS}
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => removeWhyBuyPoint(index)}
+                  className="inline-flex h-9 w-9 items-center justify-center self-end rounded-lg text-red-600 transition hover:bg-red-50 md:justify-self-end"
+                  title="এই পয়েন্টটি মুছুন"
+                  aria-label={`পয়েন্ট ${index + 1} মুছুন`}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            ))}
+            {whyBuyPoints.length === 0 && (
+              <p className="rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-3 text-sm text-gray-500">
+                কোনো পয়েন্ট নেই — সাইটে ডিফল্ট ৪টি পয়েন্ট দেখাবে। নিচের বাটনে চাপ দিয়ে যোগ করুন।
+              </p>
+            )}
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={addWhyBuyPoint}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-50"
+            >
+              <Plus size={15} /> নতুন পয়েন্ট যোগ করুন
+            </button>
+            <button
+              type="button"
+              onClick={resetWhyBuyPoints}
+              className="text-xs font-medium text-[#EF4A23] hover:underline"
+            >
+              ডিফল্ট লেখা ফিরিয়ে আনুন
+            </button>
+            <span className="text-xs text-gray-500">
+              পরিবর্তন লাইভ হবে সেভ বাটনে চাপলে।
+            </span>
+          </div>
+        </AdminPanel>
         </div>
       )}
 

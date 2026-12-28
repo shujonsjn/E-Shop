@@ -1107,6 +1107,7 @@ export const ADMIN_EN = {
   "ফুটারের উপরে ইমেইল সাবস্ক্রিপশন ফর্মের পাশে দেখানো লেখা": "Text shown beside the email subscription form above the footer",
   "কীভাবে কাজ করে": "How it works",
   "অর্ডার কনফার্ম হলে সিস্টেম আপনার WhatsApp নম্বর (Admin → সাইট কনটেন্ট → সাধারণ → যোগাযোগ) অথবা Telegram চ্যাটে নতুন অর্ডারের সারসংক্ষেপ পাঠায়। নম্বর বা টোকেন বদলালে অবশ্যই উপরের সেভ বাটনে চাপুন।": "When an order is confirmed, the system sends a new-order summary to your WhatsApp number (Admin → Site content → General → Contact) or Telegram chat. If you change the number or token, be sure to press the Save button above.",
+  "ব্র্যান্ডিং, সোশ্যাল, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন": "Manage branding, social links, home sections, banners, footer and notifications from the tabs above",
 }
 
 export const ADMIN_EN_PATTERNS = [
@@ -2310,6 +2311,7 @@ export const ADMIN_BN = {
   "Text shown beside the email subscription form above the footer": "ফুটারের উপরে ইমেইল সাবস্ক্রিপশন ফর্মের পাশে দেখানো লেখা",
   "How it works": "কীভাবে কাজ করে",
   "When an order is confirmed, the system sends a new-order summary to your WhatsApp number (Admin → Site content → General → Contact) or Telegram chat. If you change the number or token, be sure to press the Save button above.": "অর্ডার কনফার্ম হলে সিস্টেম আপনার WhatsApp নম্বর (Admin → সাইট কনটেন্ট → সাধারণ → যোগাযোগ) অথবা Telegram চ্যাটে নতুন অর্ডারের সারসংক্ষেপ পাঠায়। নম্বর বা টোকেন বদলালে অবশ্যই উপরের সেভ বাটনে চাপুন।",
+  "Manage branding, social links, home sections, banners, footer and notifications from the tabs above": "ব্র্যান্ডিং, সোশ্যাল, হোম সেকশন, ব্যানার, ফুটার ও নোটিফিকেশন — উপরের ট্যাব থেকে আলাদা আলাদা পরিচালনা করুন",
 }
 
 export const ADMIN_BN_PATTERNS = [
