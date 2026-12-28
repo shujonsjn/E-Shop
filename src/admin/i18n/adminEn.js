@@ -318,6 +318,8 @@ export const ADMIN_EN = {
   "পেমেন্ট মেথড আপডেট হয়েছে": "Payment method updated",
   "কাস্টমারের জন্য পেমেন্ট নির্দেশনা": "Payment instructions for customers",
   "পেমেন্ট মেথড": "Payment method",
+  "পেমেন্ট লোগো (ঐচ্ছিক)": "Payment logo (optional)",
+  "ফুটারের Payment Methods সেকশনে এই লোগোটি দেখানো হবে। লোগো মুছলে ডিফল্ট লোগো ফিরে আসবে।": "This logo is shown in the footer Payment Methods section. Clearing it restores the default logo.",
   "অ্যাকাউন্ট নম্বর": "Account number",
   "নির্দেশনা": "Instructions",
   "কমপক্ষে একটি ছবি যোগ করুন": "Add at least one image",

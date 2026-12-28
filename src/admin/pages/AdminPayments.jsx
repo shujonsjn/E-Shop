@@ -6,7 +6,9 @@ import { Search, Wallet, Truck, Smartphone, Receipt, X } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import AdminDateFilter from '../../components/admin/AdminDateFilter'
+import ImageUpload from '../../components/admin/ImageUpload'
 import { createDateRange, inDateRange } from '../../utils/dateRange'
+import { defaultPaymentLogo } from '../../utils/paymentLogos'
 import {
   ADMIN_INPUT_CLASS,
   ADMIN_LABEL_CLASS,
@@ -538,6 +540,7 @@ const AdminPayments = () => {
               (order) => String(order?.paymentMethod || '').toLowerCase() === key
             ).length
             const enabled = Boolean(method.enabled)
+            const defaultLogo = defaultPaymentLogo(key)
             return (
               <AdminPanel key={key} padded>
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -566,6 +569,23 @@ const AdminPayments = () => {
                       {enabled ? tx('চালু', 'Enabled') : tx('বন্ধ', 'Disabled')}
                     </span>
                   </label>
+                </div>
+                <div className="mt-4 border-t border-gray-100 pt-4">
+                  <ImageUpload
+                    label={tx('পেমেন্ট লোগো (ঐচ্ছিক)', 'Payment logo (optional)')}
+                    value={method.logo || defaultLogo}
+                    onChange={(value) => {
+                      updatePaymentMethod(key, { logo: value || defaultLogo })
+                      notifyUpdated()
+                    }}
+                    className="max-w-lg"
+                  />
+                  <p className="mt-2 text-xs text-gray-500">
+                    {tx(
+                      'ফুটারের Payment Methods সেকশনে এই লোগোটি দেখানো হবে। লোগো মুছলে ডিফল্ট লোগো ফিরে আসবে।',
+                      'This logo is shown in the footer Payment Methods section. Clearing it restores the default logo.'
+                    )}
+                  </p>
                 </div>
                 {(key === 'bkash' || key === 'nagad' || key === 'rocket') && enabled && (
                   <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">

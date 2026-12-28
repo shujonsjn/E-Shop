@@ -16,16 +16,7 @@ import { getMergedCategories } from '../utils/mergeCategories'
 import { isRealSocialUrl } from '../utils/media'
 import { subscribeNewsletter } from '../services/newsletter'
 import SafeImage from './SafeImage'
-
-// Inline brand marks shown in the footer so enabled payment methods are
-// recognisable at a glance instead of plain text chips.
-const PAYMENT_LOGOS = {
-  cod: '/images/payment-logos/cod.svg',
-  bkash: '/images/payment-logos/bkash.svg',
-  nagad: '/images/payment-logos/nagad.svg',
-  rocket: '/images/payment-logos/rocket.svg',
-  card: '/images/payment-logos/card.svg',
-}
+import { paymentLogoFor } from '../utils/paymentLogos'
 
 const Footer = () => {
   const { t, tx } = useLanguage()
@@ -272,7 +263,8 @@ const Footer = () => {
               .filter(([, method]) => method?.enabled)
               .map(([key, method]) => {
                 const label = tx(method.name, method.name_bn) || key
-                const logo = PAYMENT_LOGOS[String(key).toLowerCase()]
+                // Admin-uploaded logo wins, otherwise the bundled brand mark.
+                const logo = paymentLogoFor(key, method)
                 if (logo) {
                   return (
                     <span

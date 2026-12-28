@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { stageStore, commitStaged, clearStaged } from '../services/store'
 import { isDemoAsset, isRealSocialUrl } from '../utils/media'
 import { defaultFlashSale } from '../utils/flashSale'
+import { PAYMENT_LOGO_DEFAULTS } from '../utils/paymentLogos'
 import {
   DEFAULT_CONFIRM_CALL,
   normalizeConfirmCallSettings,
@@ -131,11 +132,17 @@ const defaultSettings = {
   
   // Payment
   paymentMethods: {
-    cod: { enabled: true, name: 'Cash on Delivery', name_bn: 'ক্যাশ অন ডেলিভারি' },
+    cod: {
+      enabled: true,
+      name: 'Cash on Delivery',
+      name_bn: 'ক্যাশ অন ডেলিভারি',
+      logo: PAYMENT_LOGO_DEFAULTS.cod,
+    },
     bkash: {
       enabled: true,
       name: 'bKash',
       name_bn: 'বিকাশ',
+      logo: PAYMENT_LOGO_DEFAULTS.bkash,
       number: '01321208940',
       instructions: 'Send money to this bKash number, then enter your sender number and transaction ID below.',
       instructions_bn: 'এই বিকাশ নম্বরে টাকা পাঠিয়ে নিচে আপনার পাঠানো নম্বর ও ট্রানজেকশন আইডি দিন।',
@@ -144,12 +151,26 @@ const defaultSettings = {
       enabled: true,
       name: 'Nagad',
       name_bn: 'নগদ',
+      logo: PAYMENT_LOGO_DEFAULTS.nagad,
       number: '01321208940',
       instructions: 'Send money to this Nagad number, then enter your sender number and transaction ID below.',
       instructions_bn: 'এই নগদ নম্বরে টাকা পাঠিয়ে নিচে আপনার পাঠানো নম্বর ও ট্রানজেকশন আইডি দিন।',
     },
-    rocket: { enabled: true, name: 'Rocket', name_bn: 'রকেট', number: '', instructions: '', instructions_bn: '' },
-    card: { enabled: false, name: 'Debit/Credit Card', name_bn: 'ডেবিট/ক্রেডিট কার্ড' },
+    rocket: {
+      enabled: true,
+      name: 'Rocket',
+      name_bn: 'রকেট',
+      logo: PAYMENT_LOGO_DEFAULTS.rocket,
+      number: '',
+      instructions: '',
+      instructions_bn: '',
+    },
+    card: {
+      enabled: false,
+      name: 'Debit/Credit Card',
+      name_bn: 'ডেবিট/ক্রেডিট কার্ড',
+      logo: PAYMENT_LOGO_DEFAULTS.card,
+    },
   },
   
   // Coupons
