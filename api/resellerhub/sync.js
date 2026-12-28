@@ -3,6 +3,8 @@ import {
   mergeCategoryCatalog,
   mergeFeedProducts,
 } from '../../shared/resellerhub-core.js'
+import { submitIndexNow } from '../_lib/indexnow.js'
+import { FALLBACK_ORIGIN, productPath } from '../../shared/seo-core.js'
 import {
   fetchSupplierFeed,
   getSupabaseConfig,
@@ -71,6 +73,22 @@ export default async function handler(req, res) {
     }
   }
 
+  // Tell Bing (IndexNow) about every product URL added or updated in this
+  // sync, plus their category pages. Best-effort: a failed ping never fails
+  // the catalogue sync itself.
+  const changedUrls = new Set()
+  for (const product of [...merged.added, ...merged.updated]) {
+    if (!product || product.hidden) continue
+    if (product.slug || product.id != null) {
+      changedUrls.add(`${FALLBACK_ORIGIN}${productPath(product)}`)
+    }
+    const category = String(product.category || '').trim()
+    if (category) {
+      changedUrls.add(`${FALLBACK_ORIGIN}/collections/${encodeURIComponent(category)}`)
+    }
+  }
+  const indexNow = await submitIndexNow([...changedUrls])
+
   return sendJson(res, 200, {
     ok: true,
     source: 'resellerhubbd.com',
@@ -80,6 +98,12 @@ export default async function handler(req, res) {
     unchanged: merged.unchanged.length,
     total: merged.total,
     categoriesAdded: mergedCategories ? 'yes' : 'no',
+    indexNow: {
+      ok: indexNow.ok,
+      submitted: indexNow.submitted || 0,
+      ...(indexNow.skipped ? { skipped: true } : {}),
+      ...(indexNow.status ? { status: indexNow.status } : {}),
+    },
     at: new Date().toISOString(),
   })
 }

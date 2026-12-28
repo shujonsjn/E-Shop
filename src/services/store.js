@@ -251,6 +251,51 @@ export const discardStaged = (names) => {
   }
 }
 
+// Tell search engines (IndexNow: Bing, Yandex, Seznam, Naver) about URLs that
+// changed when the admin saves public catalogue content. Pings are debounced
+// so quick successive edits only send one request. Failures are silent — the
+// sitemap and normal crawling still pick the changes up.
+const INDEXNOW_KEYS = new Set(['products', 'categories', 'brands', 'pages'])
+const INDEXNOW_DEBOUNCE_MS = 15000
+let indexNowTimer = null
+const pendingIndexNowKeys = new Set()
+
+const flushIndexNow = async () => {
+  indexNowTimer = null
+  const keys = Array.from(pendingIndexNowKeys)
+  pendingIndexNowKeys.clear()
+  if (keys.length === 0) return
+  try {
+    const supabase = await getSupabase().catch(() => null)
+    const session = supabase
+      ? await supabase.auth.getSession().catch(() => null)
+      : null
+    const token = session?.data?.session?.access_token || ''
+    if (!token) return
+    const response = await fetch('/api/sitemap', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ keys }),
+    })
+    if (!response.ok) {
+      console.warn(`[indexnow] submit failed: HTTP ${response.status}`)
+    }
+  } catch (error) {
+    console.warn(`[indexnow] submit failed: ${error?.message || error}`)
+  }
+}
+
+const scheduleIndexNow = (name) => {
+  if (!INDEXNOW_KEYS.has(name)) return
+  if (typeof window === 'undefined' || typeof fetch !== 'function') return
+  pendingIndexNowKeys.add(name)
+  if (indexNowTimer) clearTimeout(indexNowTimer)
+  indexNowTimer = setTimeout(flushIndexNow, INDEXNOW_DEBOUNCE_MS)
+}
+
 const pushRow = (name, value) => {
   if (!isSupabaseConfigured) return
   pendingValues.set(name, value)
@@ -278,6 +323,8 @@ const pushRow = (name, value) => {
         if (error) {
           lastSynced.delete(name)
           console.warn(`[supabase] could not save "${name}": ${error.message}`)
+        } else {
+          scheduleIndexNow(name)
         }
       }
 

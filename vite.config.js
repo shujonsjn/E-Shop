@@ -48,25 +48,31 @@ const vendorChunk = (rawId) => {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const siteVerification = String(env.VITE_GOOGLE_SITE_VERIFICATION || '').trim()
-  const googleSiteVerification = siteVerification
-    ? {
-        name: 'google-site-verification',
-        transformIndexHtml: () => [
-          {
-            tag: 'meta',
-            attrs: {
-              name: 'google-site-verification',
-              content: siteVerification,
-            },
-            injectTo: 'head',
-          },
-        ],
-      }
-    : null
+  // Search-engine ownership meta tags. Google is usually verified by the
+  // static HTML file in public/, but the meta tag stays supported; Bing
+  // Webmaster Tools only offers an XML file or the msvalidate.01 meta tag.
+  const verificationTags = [
+    ['google-site-verification', env.VITE_GOOGLE_SITE_VERIFICATION],
+    ['msvalidate.01', env.VITE_BING_SITE_VERIFICATION],
+  ]
+    .map(([name, raw]) => ({ name, content: String(raw || '').trim() }))
+    .filter((entry) => entry.content)
+  const siteVerification = verificationTags.length
+    ? [
+        {
+          name: 'seo-site-verification',
+          transformIndexHtml: () =>
+            verificationTags.map(({ name, content }) => ({
+              tag: 'meta',
+              attrs: { name, content },
+              injectTo: 'head',
+            })),
+        },
+      ]
+    : []
 
   return {
-    plugins: [clientZipBigInts, react(), googleSiteVerification].filter(Boolean),
+    plugins: [clientZipBigInts, react(), ...siteVerification],
     build: {
       // Safari 12 = iOS 12.5, the oldest iOS that still gets a modern module
       // build. The runtime APIs Safari 12/13 lack are shimmed in
