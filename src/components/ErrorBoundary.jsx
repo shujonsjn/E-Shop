@@ -1,4 +1,5 @@
 import { Component } from 'react'
+import { isChunkLoadError, reloadOnceForChunkError } from '../utils/chunkRecovery'
 
 // A render error anywhere in the tree used to leave a blank white page.
 // This keeps the shop usable and shows a retry button instead.
@@ -14,6 +15,8 @@ class ErrorBoundary extends Component {
 
   componentDidCatch(error, info) {
     console.error('[app] render error', error, info)
+    // A stale chunk from an older deploy is fixed by one reload.
+    if (isChunkLoadError(error)) reloadOnceForChunkError()
   }
 
   render() {

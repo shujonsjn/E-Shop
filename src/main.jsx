@@ -17,6 +17,7 @@ import SeoManager from './components/SeoManager.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { pullStore } from './services/store'
 import { initAnalytics } from './utils/analytics'
+import { reloadOnceForChunkError } from './utils/chunkRecovery'
 import { Toaster } from 'react-hot-toast'
 
 // iOS Safari throws on localStorage when cookies/site data are blocked (or in
@@ -56,6 +57,14 @@ if (hasStorage() && readStorage('gb_boot_version') !== BOOT_VERSION) {
 
 // No-op until VITE_GA4_ID / VITE_META_PIXEL_ID exist.
 initAnalytics()
+
+// Vite fires this when a lazy route's chunk cannot be preloaded. That almost
+// always means the tab is on an older deployment whose chunk has been replaced,
+// so reload once to fetch the current build instead of showing an error page.
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  reloadOnceForChunkError()
+})
 
 const renderApp = () =>
   ReactDOM.createRoot(document.getElementById('root')).render(
