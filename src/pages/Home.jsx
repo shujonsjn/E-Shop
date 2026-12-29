@@ -369,7 +369,11 @@ const Home = () => {
             : Math.min(480, Math.max(120, Math.round(Number(section.height) || promoHeight)))
         return (
           <section key={section.id} className="container-gb mt-10">
-            <div className="grid gap-3 md:grid-cols-2">
+            <div
+              className={`grid gap-3 ${
+                sectionBanners.length === 1 ? 'grid-cols-1' : 'md:grid-cols-2'
+              }`}
+            >
               {sectionBanners.map((banner) => (
                 <Link
                   key={banner.id}
