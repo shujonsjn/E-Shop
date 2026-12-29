@@ -384,7 +384,7 @@ const Home = () => {
                   <SafeImage
                     src={banner.image}
                     alt={banner.alt || tx('Promotion banner', 'প্রমোশন ব্যানার')}
-                    className="h-full w-full object-contain"
+                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </Link>
               ))}
