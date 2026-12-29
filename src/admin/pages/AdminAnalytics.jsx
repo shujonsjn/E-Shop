@@ -149,7 +149,7 @@ const AdminAnalytics = () => {
   const isEn = lang === 'en'
   const tx = (bn, en) => (isEn ? en : bn)
   const { products } = useProducts()
-  const [range, setRange] = useState(() => createDateRange('today'))
+  const [range, setRange] = useState(() => createDateRange('7d'))
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -294,7 +294,9 @@ const AdminAnalytics = () => {
                 ? tx('আজকের পেজ ভিজিট (বারের উচ্চতা = ভিজিট সংখ্যা)', 'Today’s page views (bar height = visit count)')
                 : data?.range === 'all'
                   ? tx('সর্বশেষ ১৪ দিনের পেজ ভিজিট; উপরের মোট সংখ্যা সর্বকালের', 'Page views for the last 14 days; the total above is all-time')
-                  : tx('প্রতিদিনের পেজ ভিজিট; নিচে তারিখ', 'Page views per day; dates below')}
+                  : data?.range === '7d'
+                    ? tx('শেষ ৭ দিনের পেজ ভিজিট (বারের উচ্চতা = ভিজিট সংখ্যা)', 'Page views for the last 7 days (bar height = visit count)')
+                    : tx('প্রতিদিনের পেজ ভিজিট; নিচে তারিখ', 'Page views per day; dates below')}
             </p>
           </div>
           <p className="text-xs text-gray-400">

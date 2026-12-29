@@ -132,9 +132,9 @@ const AdminShell = () => {
   const location = useLocation()
   const [menuQuery, setMenuQuery] = useState('')
   const [navOpen, setNavOpen] = useState(false)
-  const [searchFocused, setSearchFocused] = useState(false)
   const [now, setNow] = useState(() => new Date())
   const searchInputRef = useRef(null)
+  const pendingSearchFocus = useRef(false)
   const isDesktop = useMediaDesktop()
   const menuBtnRef = useRef(null)
   const wasNavOpen = useRef(false)
@@ -202,8 +202,16 @@ const AdminShell = () => {
   useEffect(() => {
     setNavOpen(false)
     setMenuQuery('')
-    setSearchFocused(false)
   }, [location.pathname])
+
+  // On mobile the search box lives inside the drawer, so wait for the drawer
+  // to open before focusing it after the "/" shortcut.
+  useEffect(() => {
+    if (navOpen && pendingSearchFocus.current) {
+      pendingSearchFocus.current = false
+      searchInputRef.current?.focus()
+    }
+  }, [navOpen])
 
   // Live Dhaka clock shown in the sidebar footer.
   useEffect(() => {
@@ -214,16 +222,22 @@ const AdminShell = () => {
   // Pressing "/" anywhere outside a form field jumps straight to menu search.
   useEffect(() => {
     const onKeyDown = (event) => {
-      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) return
+      if (event.key !== '/') return
+      if (event.ctrlKey || event.metaKey || event.altKey) return
       const target = event.target
       const tag = target?.tagName
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return
       event.preventDefault()
-      searchInputRef.current?.focus()
+      if (isDesktop) {
+        searchInputRef.current?.focus()
+      } else {
+        pendingSearchFocus.current = true
+        setNavOpen(true)
+      }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
+  }, [isDesktop])
 
   useEffect(() => {
     if (!navOpen) return undefined
@@ -481,12 +495,6 @@ const AdminShell = () => {
   const headerTitle = isDashboard
     ? tx(`স্বাগতম, ${firstName}!`, `Hi, ${firstName}!`)
     : pageTitle
-  const headerSubtitle = isDashboard
-    ? tx(
-        'আপনার স্টোরের পারফরম্যান্স এক নজরে দেখুন',
-        'Welcome back! Here’s what’s happening with your store today.'
-      )
-    : tx('আপনার অনলাইন স্টোর পরিচালনা করুন', 'Manage your online store')
   const searchResults = query
     ? filteredGroups
         .flatMap((group) =>
@@ -519,7 +527,6 @@ const AdminShell = () => {
     if (!first) return
     navigate(first.path)
     setMenuQuery('')
-    setSearchFocused(false)
     searchInputRef.current?.blur()
   }
 
@@ -558,45 +565,59 @@ const AdminShell = () => {
                 accentClass="text-[#EF4A23]"
               />
             </Link>
+            <form onSubmit={submitSearch} role="search" className="relative mt-3">
+              <Search
+                size={14}
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#9A8C80]"
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={menuQuery}
+                onChange={(event) => setMenuQuery(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Escape') {
+                    setMenuQuery('')
+                    event.currentTarget.blur()
+                  }
+                }}
+                placeholder={tx('মেনু খুঁজুন…', 'Search menu…')}
+                aria-label={tx('অ্যাডমিন মেনু খুঁজুন', 'Search admin menu')}
+                autoComplete="off"
+                className="w-full rounded-xl border border-[#EADFD2] bg-white py-2 pl-9 pr-8 text-[12.5px] text-[#222831] placeholder:text-[#A99B8E] shadow-[0_1px_2px_rgba(34,40,49,0.04)] transition focus:border-[#F48721] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C0560A]/15"
+              />
+              {menuQuery ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuQuery('')
+                    searchInputRef.current?.focus()
+                  }}
+                  aria-label={tx('সার্চ মুছুন', 'Clear search')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#8A7C6F] transition hover:bg-[#FFF3E7] hover:text-[#222831]"
+                >
+                  <X size={12} />
+                </button>
+              ) : (
+                <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#EADFD2] bg-[#FFF8F1] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#9A8C80] lg:block">
+                  /
+                </kbd>
+              )}
+            </form>
             <p className="mt-2.5 px-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A0907F]">
               Admin Dashboard
             </p>
-
-            <Link
-              to="/admin/profile"
-              onClick={() => setNavOpen(false)}
-              title={tx('অ্যাডমিন প্রোফাইল', 'Admin Profile')}
-              className="mt-4 flex items-center gap-3 rounded-2xl border border-[#F3E6D8] bg-gradient-to-br from-[#FFF8F1] to-white p-2.5 shadow-[0_10px_24px_-22px_rgba(192,86,10,0.35)] transition hover:border-[#F48721]/45"
-            >
-              {avatarSrc ? (
-                <SafeImage
-                  src={avatarSrc}
-                  alt={displayName}
-                  loading="eager"
-                  className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-[#F48721]/35"
-                />
-              ) : (
-                <span
-                  aria-hidden="true"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFB25B] to-[#EF4A23] text-sm font-bold text-white shadow-[0_8px_18px_-8px_rgba(239,74,35,0.75)]"
-                >
-                  {avatarInitial}
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[13px] font-semibold text-[#222831]" data-no-i18n>
-                  {displayName}
-                </p>
-                <p className="mt-0.5 flex items-center gap-1.5 truncate text-[11px] text-[#7A7067]">
-                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#18864B] shadow-[0_0_0_3px_rgba(24,134,75,0.12)]" />
-                  {tx('অ্যাডমিন প্যানেল', 'Admin Panel')}
-                </p>
-              </div>
-            </Link>
           </div>
 
           <nav className="admin-scroll-warm flex-1 space-y-4 overflow-y-auto px-3 pb-3">
-            {menuGroups.map((group) => (
+            {query && filteredGroups.length === 0 ? (
+              <p className="px-3 py-4 text-center text-[12px] text-[#9A8C80]">
+                {isEn
+                  ? `No page named “${menuQuery.trim()}”.`
+                  : `“${menuQuery.trim()}” নামে কোনো পেজ নেই।`}
+              </p>
+            ) : null}
+            {filteredGroups.map((group) => (
               <div key={group.key}>
                 {!group.hideLabel && (
                   <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#A0907F]">
@@ -685,8 +706,8 @@ const AdminShell = () => {
 
         {/* Main Content */}
         <main className="flex h-full min-w-0 flex-1 flex-col">
-          <header className="admin-topbar admin-topbar-light z-20 shrink-0 px-4 py-3 sm:px-6 sm:py-3.5">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+          <header className="admin-topbar admin-topbar-light z-20 shrink-0 px-4 py-2.5 sm:px-6 sm:py-3">
+            <div className="flex items-center gap-x-3">
               <div className="flex min-w-0 flex-1 items-center gap-2.5">
                 <button
                   type="button"
@@ -699,120 +720,15 @@ const AdminShell = () => {
                 >
                   <Menu size={20} />
                 </button>
-                <div className="min-w-0" data-no-i18n>
-                  <h1 className="truncate text-[15px] font-bold tracking-tight text-[#222831] sm:text-[17px]">
-                    {headerTitle}
-                  </h1>
-                  <p className="hidden truncate text-[11.5px] text-[#7A7067] sm:block">
-                    {headerSubtitle}
-                  </p>
-                </div>
+                <h1
+                  className="min-w-0 truncate text-[15px] font-bold tracking-tight text-[#222831] sm:text-base"
+                  data-no-i18n
+                >
+                  {headerTitle}
+                </h1>
               </div>
 
-              <form
-                onSubmit={submitSearch}
-                role="search"
-                onBlur={(event) => {
-                  if (!event.currentTarget.contains(event.relatedTarget)) setSearchFocused(false)
-                }}
-                className="relative order-3 w-full lg:order-2 lg:w-52 xl:w-64 2xl:w-72"
-              >
-                <div className="relative">
-                  <Search
-                    size={15}
-                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#9A8C80]"
-                  />
-                  <input
-                    ref={searchInputRef}
-                    type="search"
-                    value={menuQuery}
-                    onChange={(event) => {
-                      setMenuQuery(event.target.value)
-                      setSearchFocused(true)
-                    }}
-                    onFocus={() => setSearchFocused(true)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Escape') {
-                        setMenuQuery('')
-                        setSearchFocused(false)
-                        event.currentTarget.blur()
-                      }
-                    }}
-                    placeholder={tx('মেনু খুঁজুন…', 'Search menu…')}
-                    aria-label={tx('অ্যাডমিন মেনু খুঁজুন', 'Search admin menu')}
-                    aria-expanded={searchFocused && Boolean(query)}
-                    aria-controls="admin-search-results"
-                    autoComplete="off"
-                    className="w-full rounded-xl border border-[#EADFD2] bg-white py-2 pl-9 pr-9 text-[13px] text-[#222831] placeholder:text-[#A99B8E] shadow-[0_1px_2px_rgba(34,40,49,0.04)] transition focus:border-[#F48721] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C0560A]/15"
-                  />
-                  {menuQuery ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMenuQuery('')
-                        searchInputRef.current?.focus()
-                      }}
-                      aria-label={tx('সার্চ মুছুন', 'Clear search')}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#8A7C6F] transition hover:bg-[#FFF3E7] hover:text-[#222831]"
-                    >
-                      <X size={13} />
-                    </button>
-                  ) : (
-                    <kbd className="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded-md border border-[#EADFD2] bg-[#FFF8F1] px-1.5 py-0.5 font-sans text-[10px] font-semibold text-[#9A8C80] sm:block">
-                      /
-                    </kbd>
-                  )}
-                </div>
-
-                {searchFocused && query && (
-                  <div
-                    id="admin-search-results"
-                    onMouseDown={(event) => event.preventDefault()}
-                    className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-[#EFE3D6] bg-white p-1.5 shadow-[0_24px_50px_-20px_rgba(34,40,49,0.28)] lg:left-auto lg:right-0 lg:w-80"
-                  >
-                    {searchResults.length > 0 ? (
-                      <ul className="admin-scroll-warm max-h-80 overflow-y-auto">
-                        {searchResults.map((item) => {
-                          const Icon = item.icon
-                          return (
-                            <li key={item.path}>
-                              <Link
-                                to={item.path}
-                                onClick={() => {
-                                  setMenuQuery('')
-                                  setSearchFocused(false)
-                                  searchInputRef.current?.blur()
-                                }}
-                                className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13px] text-[#3F4650] transition hover:bg-[#FFF4E9] hover:text-[#222831]"
-                              >
-                                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FFF4E8] text-[#C0560A] ring-1 ring-inset ring-[#F6E4D0]">
-                                  <Icon size={14} />
-                                </span>
-                                <span className="min-w-0 flex-1 truncate">
-                                  {isEn ? item.en : item.label}
-                                </span>
-                                {item.groupLabel ? (
-                                  <span className="shrink-0 text-[10px] text-[#9A8C80]">
-                                    {item.groupLabel}
-                                  </span>
-                                ) : null}
-                              </Link>
-                            </li>
-                          )
-                        })}
-                      </ul>
-                    ) : (
-                      <p className="px-3 py-3 text-[12.5px] text-[#7A7067]">
-                        {isEn
-                          ? `No page named “${menuQuery.trim()}”.`
-                          : `“${menuQuery.trim()}” নামে কোনো পেজ নেই।`}
-                      </p>
-                    )}
-                  </div>
-                )}
-              </form>
-
-              <div className="order-2 flex shrink-0 items-center justify-end gap-1.5 sm:gap-2 lg:order-3">
+              <div className="flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
                 {staged.length > 0 && (
                   <button
                     type="button"

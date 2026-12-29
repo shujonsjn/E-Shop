@@ -899,23 +899,9 @@ const AdminDashboard = () => {
 
   return (
     <div className="mx-auto max-w-[1500px]">
-      {/* Overview + shared date filter */}
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <p className="text-[11.5px] font-semibold text-[#F48721]">
-            {tx('ওভারভিউ', 'Overview')}
-          </p>
-          <h2 className="mt-1 text-xl font-bold tracking-tight text-[#222831] sm:text-2xl">
-            {tx('স্টোর ওভারভিউ', 'Store overview')}
-          </h2>
-          <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#7A7067] sm:text-[13px]">
-            {tx(
-              'নির্বাচিত সময়ের বিক্রয়, অর্ডার ও গ্রাহকদের সারসংক্ষেপ এক নজরে দেখুন।',
-              'Sales, orders and customers for the selected period at a glance.'
-            )}
-          </p>
-        </div>
-        <AdminDateFilter value={dateRange} onChange={setDateRange} brand className="sm:justify-end" />
+      {/* Shared date filter */}
+      <div className="mb-4 flex items-center justify-end">
+        <AdminDateFilter value={dateRange} onChange={setDateRange} brand />
       </div>
 
       {/* Reference-style KPI row */}

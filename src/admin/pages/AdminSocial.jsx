@@ -47,7 +47,7 @@ const COPY = {
   bn: {
     title: 'ফেসবুক পেজ অটো-পোস্টিং',
     subtitle:
-      'প্রোডাক্ট, অফার ও ক্যাটাগরি থেকে পোস্ট তৈরি করে আপনার Facebook পেজে নিজে থেকে schedule করবে।',
+      'প্রোডাক্ট, অফার, ক্যাটাগরি, নতুন পণ্য, গিফট আইডিয়া ও দরকারি টিপস থেকে ভিন্ন ভিন্ন পোস্ট তৈরি করে আপনার Facebook পেজে নিজে থেকে schedule করবে।',
     testConnection: 'কানেকশন পরীক্ষা করুন',
     testing: 'পরীক্ষা হচ্ছে...',
     refresh: 'রিফ্রেশ',
@@ -137,7 +137,11 @@ const COPY = {
     kindOffer: 'অফার',
     kindProduct: 'প্রোডাক্ট',
     kindCategory: 'ক্যাটাগরি',
+    kindNew: 'নতুন পণ্য',
+    kindGift: 'গিফট আইডিয়া',
     kindTrust: 'টিপস',
+    kindGuide: 'গাইড',
+    kindEngage: 'প্রশ্ন',
     edit: 'এডিট',
     postNow: 'এখনই পোস্ট করুন',
     delete: 'মুছুন',
@@ -150,6 +154,12 @@ const COPY = {
     confirmDelete: 'পোস্টটি মুছে ফেলবেন?',
     confirmDeleteScheduled:
       'এই পোস্টটি Facebook-এর schedule থেকেও মুছে যাবে। নিশ্চিত?',
+    selectAll: 'সব সিলেক্ট করুন',
+    deleteSelected: 'সিলেক্টেড মুছুন',
+    confirmDeleteSelected: 'নির্বাচিত পোস্টগুলো মুছে ফেলা হবে। নিশ্চিত?',
+    confirmDeleteSelectedOnFb:
+      'নির্বাচিত পোস্টগুলো Facebook-এর schedule থেকেও মুছে ফেলা হবে। নিশ্চিত?',
+    postsDeleted: 'নির্বাচিত পোস্টগুলো মুছে ফেলা হয়েছে।',
     confirmRemoveHistory:
       'শুধু এই তালিকা থেকে মুছে যাবে; Facebook পেজের পোস্ট থাকবে। নিশ্চিত?',
     postNowSuccess: 'Facebook পেজে পোস্ট হয়েছে।',
@@ -163,7 +173,9 @@ const COPY = {
     editTitle: 'পোস্ট এডিট করুন',
     editSubtitle: 'ক্যাপশন, ছবি ও কখন পোস্ট হবে তা পরিবর্তন করুন।',
     captionLabel: 'ক্যাপশন',
-    imageLabel: 'ছবির URL',
+    imageLabel: 'ছবির URL (প্রতি লাইনে একটি, সর্বোচ্চ ১০টি)',
+    imageHint: 'একাধিক ছবি দিলে Facebook-এ সবগুলো একসাথে একটি পোস্টে যাবে।',
+    photosCount: 'ছবি',
     timeLabel: 'কখন পোস্ট হবে',
     timeHint:
       'কমপক্ষে ১৫ মিনিট পরে এবং সর্বোচ্চ ৩০ দিনের মধ্যে সময় দিন। এখনই পোস্ট করতে বাইরে "এখনই পোস্ট করুন" ব্যবহার করুন।',
@@ -184,7 +196,7 @@ const COPY = {
   en: {
     title: 'Facebook Page Auto-Posting',
     subtitle:
-      'Builds posts from products, offers and categories, then schedules them to your Facebook Page automatically.',
+      'Builds a varied mix of product, offer, category, new arrival, gift idea and tip posts, then schedules them to your Facebook Page automatically.',
     testConnection: 'Test connection',
     testing: 'Testing...',
     refresh: 'Refresh',
@@ -273,7 +285,11 @@ const COPY = {
     kindOffer: 'Offer',
     kindProduct: 'Product',
     kindCategory: 'Category',
+    kindNew: 'New arrival',
+    kindGift: 'Gift idea',
     kindTrust: 'Tips',
+    kindGuide: 'Guide',
+    kindEngage: 'Engagement',
     edit: 'Edit',
     postNow: 'Post now',
     delete: 'Delete',
@@ -286,6 +302,12 @@ const COPY = {
     confirmDelete: 'Delete this post?',
     confirmDeleteScheduled:
       'This will also remove the scheduled post from Facebook. Continue?',
+    selectAll: 'Select all',
+    deleteSelected: 'Delete selected',
+    confirmDeleteSelected: 'The selected posts will be deleted. Continue?',
+    confirmDeleteSelectedOnFb:
+      'The selected posts will also be removed from the Facebook schedule. Continue?',
+    postsDeleted: 'Selected posts deleted.',
     confirmRemoveHistory:
       'This only removes it from this list; the Facebook post will stay. Continue?',
     postNowSuccess: 'Published on the Facebook Page.',
@@ -295,9 +317,11 @@ const COPY = {
     postUpdatedLocal: 'Post updated (not scheduled on Facebook yet).',
     updatedButNotScheduled: 'Post saved, but could not be scheduled on Facebook',
     editTitle: 'Edit post',
-    editSubtitle: 'Change the caption, image and scheduled time.',
+    editSubtitle: 'Change the caption, images and scheduled time.',
     captionLabel: 'Caption',
-    imageLabel: 'Image URL',
+    imageLabel: 'Image URLs (one per line, up to 10)',
+    imageHint: 'With multiple images, Facebook publishes them together as one post.',
+    photosCount: 'images',
     timeLabel: 'Scheduled time',
     timeHint:
       'Pick a time at least 15 minutes and at most 30 days from now. Use "Post now" outside to publish immediately.',
@@ -434,6 +458,9 @@ const PostCard = ({
   onEdit,
   onPostNow,
   onDelete,
+  selectable = false,
+  selected = false,
+  onToggleSelect,
 }) => {
   const isPosted = post.status === 'posted'
   const isFailed = post.status === 'failed'
@@ -460,21 +487,43 @@ const PostCard = ({
       offer: text.kindOffer,
       product: text.kindProduct,
       category: text.kindCategory,
+      new: text.kindNew,
+      gift: text.kindGift,
       trust: text.kindTrust,
+      guide: text.kindGuide,
+      engage: text.kindEngage,
     }[post.kind] || post.kind
 
   const when = isPosted
     ? post.postedAt || post.scheduledAt
     : post.scheduledAt
   const posting = busy === `post-${post.id}`
+  const postImages =
+    Array.isArray(post.imageUrls) && post.imageUrls.length
+      ? post.imageUrls
+      : post.imageUrl
+        ? [post.imageUrl]
+        : []
 
   return (
     <article className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-sm sm:p-4">
       <div className="flex flex-col gap-3 sm:flex-row">
-        <div className="h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
-          {post.imageUrl ? (
+        {selectable ? (
+          <label className="flex shrink-0 cursor-pointer items-start pt-1">
+            <input
+              type="checkbox"
+              checked={selected}
+              onChange={() => onToggleSelect?.(post.id)}
+              disabled={Boolean(busy)}
+              aria-label={post.productName || post.id}
+              className="h-4 w-4 rounded border-gray-300 accent-[#EF4A23]"
+            />
+          </label>
+        ) : null}
+        <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50">
+          {postImages[0] ? (
             <img
-              src={post.imageUrl}
+              src={postImages[0]}
               alt=""
               loading="lazy"
               className="h-full w-full object-cover"
@@ -485,6 +534,16 @@ const PostCard = ({
               <ImageIcon size={24} />
             </div>
           )}
+          {postImages.length > 1 ? (
+            <span
+              className="absolute bottom-1 right-1 inline-flex items-center gap-1 rounded-full bg-black/70 px-1.5 py-0.5 text-[10px] font-semibold text-white"
+              title={`${formatNumber(postImages.length, isEn)} ${text.photosCount}`}
+              data-no-i18n
+            >
+              <ImageIcon size={10} />
+              {formatNumber(postImages.length, isEn)}
+            </span>
+          ) : null}
         </div>
 
         <div className="min-w-0 flex-1">
@@ -623,10 +682,11 @@ const AdminSocial = () => {
   const [busy, setBusy] = useState('')
   const [tab, setTab] = useState('scheduled')
   const [draft, setDraft] = useState({ ...DEFAULT_SOCIAL_SETTINGS })
+  const [selectedIds, setSelectedIds] = useState([])
   const [editing, setEditing] = useState(null)
   const [editForm, setEditForm] = useState({
     caption: '',
-    imageUrl: '',
+    imageUrls: '',
     scheduledAt: '',
   })
   const [pageInfo, setPageInfo] = useState(null)
@@ -700,6 +760,30 @@ const AdminSocial = () => {
       return bTime - aTime
     })
   }, [posts, tab])
+
+  const scheduledPosts = useMemo(
+    () => posts.filter((post) => post.status === 'scheduled'),
+    [posts]
+  )
+  const selectedScheduledIds = useMemo(() => {
+    const scheduledIds = new Set(scheduledPosts.map((post) => post.id))
+    return selectedIds.filter((id) => scheduledIds.has(id))
+  }, [selectedIds, scheduledPosts])
+  const allScheduledSelected =
+    scheduledPosts.length > 0 &&
+    selectedScheduledIds.length === scheduledPosts.length
+
+  const toggleSelectPost = (id) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    )
+  }
+
+  const toggleSelectAll = () => {
+    setSelectedIds(
+      allScheduledSelected ? [] : scheduledPosts.map((post) => post.id)
+    )
+  }
 
   const handleTest = async () => {
     setBusy('test')
@@ -809,10 +893,16 @@ const AdminSocial = () => {
   }
 
   const openEdit = (post) => {
+    const images =
+      Array.isArray(post.imageUrls) && post.imageUrls.length
+        ? post.imageUrls
+        : post.imageUrl
+          ? [post.imageUrl]
+          : []
     setEditing(post)
     setEditForm({
       caption: post.caption || '',
-      imageUrl: post.imageUrl || '',
+      imageUrls: images.join('\n'),
       scheduledAt: toInputValue(post.scheduledAt),
     })
   }
@@ -837,12 +927,21 @@ const AdminSocial = () => {
       toast.error(text.timeMax)
       return
     }
+    const imageUrls = [
+      ...new Set(
+        editForm.imageUrls
+          .split(/[\r\n,]+/)
+          .map((value) => value.trim())
+          .filter(Boolean)
+      ),
+    ]
     setBusy('edit')
     try {
       const res = await socialAction('update-post', {
         id: editing.id,
         caption: editForm.caption.trim(),
-        imageUrl: editForm.imageUrl.trim(),
+        imageUrl: imageUrls[0] || '',
+        imageUrls,
         scheduledAt: iso,
       })
       applyResponse(res)
@@ -898,9 +997,63 @@ const AdminSocial = () => {
     try {
       const res = await socialAction('delete-post', { id: post.id })
       applyResponse(res)
+      setSelectedIds((prev) => prev.filter((item) => item !== post.id))
       toast.success(text.postDeleted)
     } catch (error) {
-      toast.error(error?.message || text.actionError)
+      toast.error(error?.message || text.actionError, { duration: 8000 })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const handleDeleteSelected = async () => {
+    const ids = selectedScheduledIds
+    if (!ids.length) return
+    const idSet = new Set(ids)
+    const hasOnFb = scheduledPosts.some(
+      (post) => idSet.has(post.id) && post.fbPostId
+    )
+    const confirmText = hasOnFb
+      ? text.confirmDeleteSelectedOnFb
+      : text.confirmDeleteSelected
+    if (
+      !window.confirm(`${confirmText} (${formatNumber(ids.length, isEn)})`)
+    ) {
+      return
+    }
+    setBusy('delete-selected')
+    try {
+      const res = await socialAction('delete-posts', { ids })
+      applyResponse(res)
+      setSelectedIds([])
+      const result = res.result || {}
+      const failed = Array.isArray(result.failed) ? result.failed : []
+      const deleted = Number(result.deleted) || 0
+      if (failed.length > 0) {
+        const first = failed[0]?.message || text.actionError
+        toast.error(
+          isEn
+            ? `Deleted ${formatNumber(deleted, true)}, could not delete ${formatNumber(
+                failed.length,
+                true
+              )}: ${first}`
+            : `${formatNumber(deleted, false)}টি মুছেছে, ${formatNumber(
+                failed.length,
+                false
+              )}টি মোছা যায়নি: ${first}`,
+          { duration: 8000 }
+        )
+      } else if (deleted > 0) {
+        toast.success(
+          isEn
+            ? `${formatNumber(deleted, true)} selected post(s) deleted.`
+            : `${formatNumber(deleted, false)}টি নির্বাচিত পোস্ট মুছে ফেলা হয়েছে।`
+        )
+      } else {
+        toast(text.postsDeleted, { icon: 'ℹ️' })
+      }
+    } catch (error) {
+      toast.error(error?.message || text.actionError, { duration: 8000 })
     } finally {
       setBusy('')
     }
@@ -1362,6 +1515,36 @@ const AdminSocial = () => {
                 )
               })}
             </div>
+            {tab === 'scheduled' && visiblePosts.length > 0 ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={allScheduledSelected}
+                    onChange={toggleSelectAll}
+                    disabled={Boolean(busy)}
+                    className="h-4 w-4 rounded border-gray-300 accent-[#EF4A23]"
+                  />
+                  {text.selectAll}
+                </label>
+                {selectedScheduledIds.length > 0 ? (
+                  <button
+                    type="button"
+                    onClick={handleDeleteSelected}
+                    disabled={Boolean(busy)}
+                    className={SMALL_DANGER}
+                  >
+                    {busy === 'delete-selected' ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={13} />
+                    )}
+                    {text.deleteSelected} (
+                    {formatNumber(selectedScheduledIds.length, isEn)})
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
           </div>
           <div className="space-y-3 p-4 sm:p-5">
             {visiblePosts.length > 0 ? (
@@ -1376,6 +1559,9 @@ const AdminSocial = () => {
                   onEdit={openEdit}
                   onPostNow={handlePostNow}
                   onDelete={handleDelete}
+                  selectable={tab === 'scheduled'}
+                  selected={selectedScheduledIds.includes(post.id)}
+                  onToggleSelect={toggleSelectPost}
                 />
               ))
             ) : (
@@ -1469,27 +1655,49 @@ const AdminSocial = () => {
             <label className={ADMIN_LABEL_CLASS} htmlFor="social-edit-image">
               {text.imageLabel}
             </label>
-            <input
+            <textarea
               id="social-edit-image"
-              type="url"
-              value={editForm.imageUrl}
+              rows={3}
+              value={editForm.imageUrls}
               onChange={(event) =>
                 setEditForm((prev) => ({
                   ...prev,
-                  imageUrl: event.target.value,
+                  imageUrls: event.target.value,
                 }))
               }
-              placeholder="https://..."
+              placeholder={'https://...\nhttps://...'}
               className={ADMIN_INPUT_CLASS}
             />
-            {editForm.imageUrl ? (
-              <div className="mt-2 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 p-2">
-                <img
-                  src={editForm.imageUrl}
-                  alt={text.preview}
-                  className="mx-auto max-h-48 rounded object-contain"
-                  data-no-i18n
-                />
+            <p className="mt-1.5 text-xs leading-relaxed text-gray-500">
+              {text.imageHint}
+            </p>
+            {editForm.imageUrls
+              .split(/[\r\n,]+/)
+              .map((value) => value.trim())
+              .filter(Boolean).length ? (
+              <div className="mt-2 grid grid-cols-3 gap-2 rounded-lg border border-gray-200 bg-gray-50 p-2 sm:grid-cols-4">
+                {[
+                  ...new Set(
+                    editForm.imageUrls
+                      .split(/[\r\n,]+/)
+                      .map((value) => value.trim())
+                      .filter(Boolean)
+                  ),
+                ]
+                  .slice(0, 10)
+                  .map((url, index) => (
+                    <div
+                      key={`${url}-${index}`}
+                      className="overflow-hidden rounded border border-gray-200 bg-white"
+                    >
+                      <img
+                        src={url}
+                        alt={`${text.preview} ${index + 1}`}
+                        className="h-20 w-full object-cover"
+                        data-no-i18n
+                      />
+                    </div>
+                  ))}
               </div>
             ) : null}
           </div>

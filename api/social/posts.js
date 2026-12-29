@@ -10,6 +10,7 @@ import {
 } from '../_lib/resellerhub.js'
 import {
   deleteSocialPost,
+  deleteSocialPosts,
   generateSocialPosts,
   loadSocialStateForClient,
   publishSocialPostNow,
@@ -28,6 +29,7 @@ const ACTIONS = {
   'sync-schedule': syncSocialSchedule,
   'update-post': updateSocialPost,
   'delete-post': deleteSocialPost,
+  'delete-posts': deleteSocialPosts,
   'post-now': publishSocialPostNow,
 }
 

@@ -30,6 +30,8 @@ const MAX_LEAD_MS = 30 * 24 * 60 * 60 * 1000
 const LOCK_TTL_MS = 3 * 60 * 1000
 const MAX_CAPTION_LENGTH = 5000
 const MAX_IMAGE_URL_LENGTH = 2000
+const MAX_POST_IMAGES = 10
+const MAX_SYNC_GRAPH_CALLS = 36
 const MAX_POSTS = 250
 const HISTORY_DAYS = 90
 
@@ -300,12 +302,33 @@ const graphPageRequest = async (path, options = {}) => {
 
 const isHttpUrl = (value) => /^https?:\/\/\S+$/i.test(String(value || '').trim())
 
+const normalizeImageUrls = (values) => {
+  const source = Array.isArray(values) ? values : [values]
+  const seen = new Set()
+  const out = []
+  source.forEach((candidate) => {
+    const value = String(candidate || '').trim()
+    if (!value || value.length > MAX_IMAGE_URL_LENGTH) return
+    if (!isHttpUrl(value) || seen.has(value)) return
+    seen.add(value)
+    out.push(value)
+  })
+  return out.slice(0, MAX_POST_IMAGES)
+}
+
+const postImageUrls = (post) =>
+  normalizeImageUrls([
+    ...(Array.isArray(post?.imageUrls) ? post.imageUrls : []),
+    post?.imageUrl,
+  ])
+
 const normalizePost = (post, index = 0) => {
   const raw = post && typeof post === 'object' ? post : {}
   const nowIso = new Date().toISOString()
   const allowedStatus = ['scheduled', 'posted', 'failed']
   const status = allowedStatus.includes(raw.status) ? raw.status : 'scheduled'
   const scheduledTime = new Date(raw.scheduledAt || 0).getTime()
+  const imageUrls = postImageUrls(raw)
   return {
     id: String(raw.id || `sp_${index}`),
     kind: String(raw.kind || 'product'),
@@ -314,7 +337,8 @@ const normalizePost = (post, index = 0) => {
       ? new Date(scheduledTime).toISOString()
       : nowIso,
     caption: String(raw.caption || ''),
-    imageUrl: String(raw.imageUrl || ''),
+    imageUrl: imageUrls[0] || '',
+    imageUrls,
     link: String(raw.link || ''),
     productId: String(raw.productId || ''),
     productName: String(raw.productName || ''),
@@ -324,6 +348,9 @@ const normalizePost = (post, index = 0) => {
     error: String(raw.error || ''),
     fbPostId: String(raw.fbPostId || ''),
     fbPhotoId: String(raw.fbPhotoId || ''),
+    fbPhotoIds: Array.isArray(raw.fbPhotoIds)
+      ? raw.fbPhotoIds.map((value) => String(value || '')).filter(Boolean)
+      : [],
     fbScheduledAt: String(raw.fbScheduledAt || ''),
     lastAttemptAt: String(raw.lastAttemptAt || ''),
     postedAt: String(raw.postedAt || ''),
@@ -690,6 +717,83 @@ const scheduleWindowError = (post, nowMs) => {
   return ''
 }
 
+const uploadUnpublishedPhoto = async (config, url) => {
+  const result = await graphPageRequest(
+    `${encodeURIComponent(config.pageId)}/photos`,
+    {
+      method: 'POST',
+      params: { url, published: 'false' },
+    }
+  )
+  if (!result.ok) return result
+  const id = String(result.data?.id || '')
+  if (!id) {
+    return fail('Facebook থেকে ছবির আইডি পাওয়া যায়নি।', 'meta_error', 502)
+  }
+  return { ok: true, id }
+}
+
+const deleteUploadedPhotos = async (ids) => {
+  for (const id of ids) {
+    if (!id) continue
+    try {
+      await graphPageRequest(encodeURIComponent(String(id)), {
+        method: 'DELETE',
+      })
+    } catch {
+      /* best-effort cleanup of an unfinished post */
+    }
+  }
+}
+
+// Uploads every image of a multi-photo post as an unpublished Page photo and
+// returns their ids. On any failure the already-uploaded photos are removed so
+// nothing half-built stays attached to the Page.
+const uploadPostPhotos = async (config, images) => {
+  const uploaded = []
+  for (let i = 0; i < images.length; i += 1) {
+    const up = await uploadUnpublishedPhoto(config, images[i])
+    if (!up.ok) {
+      await deleteUploadedPhotos(uploaded)
+      return {
+        ...up,
+        message: `ছবি ${i + 1}/${images.length} আপলোড করা যায়নি: ${
+          up.message || 'Facebook error'
+        }`,
+      }
+    }
+    uploaded.push(up.id)
+  }
+  return { ok: true, ids: uploaded }
+}
+
+const attachedMediaParams = (photoIds) => {
+  const params = {}
+  photoIds.forEach((id, index) => {
+    params[`attached_media[${index}]`] = JSON.stringify({ media_fbid: id })
+  })
+  return params
+}
+
+const finishFacebookPost = async (result, uploadedIds, rawData) => {
+  if (!result.ok) {
+    if (uploadedIds.length) await deleteUploadedPhotos(uploadedIds)
+    return result
+  }
+  const data = result.data || rawData || {}
+  const fbPostId = String(data.post_id || data.id || '')
+  if (!fbPostId) {
+    if (uploadedIds.length) await deleteUploadedPhotos(uploadedIds)
+    return fail('Facebook থেকে পোস্ট আইডি পাওয়া যায়নি।', 'meta_error', 502)
+  }
+  return {
+    ok: true,
+    fbPostId,
+    fbPhotoId: uploadedIds[0] || (data.post_id && data.id ? String(data.id) : ''),
+    fbPhotoIds: uploadedIds,
+  }
+}
+
 const schedulePostOnFacebook = async (post) => {
   const config = getMetaConfig()
   if (!config.configured) return fail('Facebook connection missing.', 'not_configured', 503)
@@ -699,73 +803,81 @@ const schedulePostOnFacebook = async (post) => {
     scheduled_publish_time: whenSeconds,
     unpublished_content_type: 'SCHEDULED',
   }
-  let result
-  if (isHttpUrl(post.imageUrl)) {
-    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+  const images = postImageUrls(post)
+  if (images.length <= 1) {
+    let result
+    if (images.length === 1) {
+      result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+        method: 'POST',
+        params: {
+          url: images[0],
+          caption: post.caption,
+          ...params,
+        },
+      })
+    } else {
+      result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
+        method: 'POST',
+        params: { message: post.caption, ...params },
+      })
+    }
+    return finishFacebookPost(result, [])
+  }
+
+  const uploaded = await uploadPostPhotos(config, images)
+  if (!uploaded.ok) return uploaded
+  const result = await graphPageRequest(
+    `${encodeURIComponent(config.pageId)}/feed`,
+    {
       method: 'POST',
       params: {
-        url: post.imageUrl.trim(),
-        caption: post.caption,
+        message: post.caption,
+        ...attachedMediaParams(uploaded.ids),
         ...params,
       },
-    })
-  } else {
-    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
-      method: 'POST',
-      params: { message: post.caption, ...params },
-    })
-  }
-  if (!result.ok) return result
-  const data = result.data || {}
-  const fbPostId = String(data.post_id || data.id || '')
-  if (!fbPostId) {
-    return fail(
-      'Facebook থেকে পোস্ট আইডি পাওয়া যায়নি।',
-      'meta_error',
-      502
-    )
-  }
-  return {
-    ok: true,
-    fbPostId,
-    fbPhotoId: data.post_id && data.id ? String(data.id) : '',
-  }
+    }
+  )
+  return finishFacebookPost(result, uploaded.ids)
 }
 
 const publishPostOnFacebook = async (post) => {
   const config = getMetaConfig()
   if (!config.configured) return fail('Facebook connection missing.', 'not_configured', 503)
-  let result
-  if (isHttpUrl(post.imageUrl)) {
-    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+  const images = postImageUrls(post)
+  if (images.length <= 1) {
+    let result
+    if (images.length === 1) {
+      result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/photos`, {
+        method: 'POST',
+        params: {
+          url: images[0],
+          caption: post.caption,
+          published: 'true',
+        },
+      })
+    } else {
+      result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
+        method: 'POST',
+        params: { message: post.caption, published: 'true' },
+      })
+    }
+    return finishFacebookPost(result, [])
+  }
+
+  const uploaded = await uploadPostPhotos(config, images)
+  if (!uploaded.ok) return uploaded
+  const result = await graphPageRequest(
+    `${encodeURIComponent(config.pageId)}/feed`,
+    {
       method: 'POST',
       params: {
-        url: post.imageUrl.trim(),
-        caption: post.caption,
+        message: post.caption,
+        ...attachedMediaParams(uploaded.ids),
         published: 'true',
       },
-    })
-  } else {
-    result = await graphPageRequest(`${encodeURIComponent(config.pageId)}/feed`, {
-      method: 'POST',
-      params: { message: post.caption, published: 'true' },
-    })
-  }
-  if (!result.ok) return result
-  const data = result.data || {}
-  const fbPostId = String(data.post_id || data.id || '')
-  if (!fbPostId) {
-    return fail(
-      'Facebook থেকে পোস্ট আইডি পাওয়া যায়নি।',
-      'meta_error',
-      502
-    )
-  }
-  return {
-    ok: true,
-    fbPostId,
-    fbPhotoId: data.post_id && data.id ? String(data.id) : '',
-  }
+    }
+  )
+  return finishFacebookPost(result, uploaded.ids)
 }
 
 const deleteFacebookPost = async (fbPostId) => {
@@ -783,6 +895,26 @@ const deleteFacebookPost = async (fbPostId) => {
   }
   return result
 }
+
+const RATE_LIMIT_MESSAGE =
+  'Facebook-এর API রেট লিমিটে পৌঁছেছে (#4)। কিছুক্ষণ (সাধারণত ৩০–৬০ মিনিট) অপেক্ষা করে আবার চেষ্টা করুন।'
+
+const isRateLimitResult = (result) =>
+  Boolean(
+    result &&
+      !result.ok &&
+      (result.graphCode === 4 ||
+        result.graphCode === 17 ||
+        result.graphCode === 32 ||
+        result.graphCode === 613 ||
+        result.httpStatus === 429 ||
+        /rate limit|too many calls|request limit/i.test(
+          String(result.message || '')
+        ))
+  )
+
+const facebookRateLimitFail = () =>
+  fail(RATE_LIMIT_MESSAGE, 'rate_limited', 429)
 
 const mapLimit = async (items, concurrency, worker) => {
   const results = new Array(items.length)
@@ -820,7 +952,7 @@ const syncPendingPosts = async (
   }
 
   const nowMs = now.getTime()
-  const candidates = reconciled.posts
+  const queued = reconciled.posts
     .filter((post) => post.status === 'scheduled' && !post.fbPostId)
     .sort(
       (a, b) =>
@@ -828,8 +960,26 @@ const syncPendingPosts = async (
     )
     .slice(0, limit)
 
+  // Multi-photo posts need one upload call per image plus one feed call. Cap
+  // the Graph API calls per run so a full week of queued posts does not trip
+  // Facebook's app-level rate limit; remaining posts stay pending for the next
+  // run (daily cron or "Sync all").
+  let callBudget = MAX_SYNC_GRAPH_CALLS
+  const candidates = []
+  for (const post of queued) {
+    const images = postImageUrls(post)
+    const cost = images.length <= 1 ? 1 : images.length + 1
+    if (candidates.length > 0 && cost > callBudget) break
+    candidates.push(post)
+    callBudget -= cost
+  }
+  const hasMultiImage = candidates.some((post) => postImageUrls(post).length > 1)
+  const workerConcurrency = hasMultiImage
+    ? Math.min(2, concurrency)
+    : concurrency
+
   let stop = false
-  const results = await mapLimit(candidates, concurrency, async (post) => {
+  const results = await mapLimit(candidates, workerConcurrency, async (post) => {
     if (stop) return null
     const windowError = scheduleWindowError(post, nowMs)
     if (windowError) {
@@ -842,9 +992,10 @@ const syncPendingPosts = async (
         type: 'ok',
         fbPostId: response.fbPostId,
         fbPhotoId: response.fbPhotoId,
+        fbPhotoIds: response.fbPhotoIds || [],
       }
     }
-    if (response.permanent) stop = true
+    if (response.permanent || isRateLimitResult(response)) stop = true
     return {
       id: post.id,
       type: 'fail',
@@ -867,6 +1018,7 @@ const syncPendingPosts = async (
         status: 'scheduled',
         fbPostId: outcome.fbPostId,
         fbPhotoId: outcome.fbPhotoId || '',
+        fbPhotoIds: outcome.fbPhotoIds || [],
         fbScheduledAt: nowIso,
         attempts: post.attempts + 1,
         lastAttemptAt: nowIso,
@@ -948,13 +1100,33 @@ export const updateSocialPost = async (payload = {}) => {
     )
   }
 
-  const imageUrl = String(payload.imageUrl || '').trim()
-  if (imageUrl && !isHttpUrl(imageUrl)) {
-    return fail('ছবির URL অবশ্যই http:// বা https:// দিয়ে শুরু হতে হবে।', 'invalid_image', 400)
+  const rawImageInputs = [
+    ...(Array.isArray(payload.imageUrls)
+      ? payload.imageUrls
+      : typeof payload.imageUrls === 'string'
+        ? payload.imageUrls.split(/[\r\n,]+/)
+        : []),
+    payload.imageUrl,
+  ]
+    .map((value) => String(value || '').trim())
+    .filter(Boolean)
+  if (rawImageInputs.length > MAX_POST_IMAGES) {
+    return fail(
+      `সর্বোচ্চ ${MAX_POST_IMAGES}টি ছবি দেওয়া যাবে।`,
+      'invalid_image',
+      400
+    )
   }
-  if (imageUrl.length > MAX_IMAGE_URL_LENGTH) {
-    return fail('ছবির URL অনেক বড়।', 'invalid_image', 400)
+  for (const value of rawImageInputs) {
+    if (!isHttpUrl(value)) {
+      return fail('ছবির URL অবশ্যই http:// বা https:// দিয়ে শুরু হতে হবে।', 'invalid_image', 400)
+    }
+    if (value.length > MAX_IMAGE_URL_LENGTH) {
+      return fail('ছবির URL অনেক বড়।', 'invalid_image', 400)
+    }
   }
+  const imageUrls = normalizeImageUrls(rawImageInputs)
+  const imageUrl = imageUrls[0] || ''
 
   const when = new Date(payload.scheduledAt || '').getTime()
   if (!Number.isFinite(when)) {
@@ -1007,10 +1179,12 @@ export const updateSocialPost = async (payload = {}) => {
       ...existing,
       caption,
       imageUrl,
+      imageUrls,
       scheduledAt: new Date(when).toISOString(),
       status: 'scheduled',
       fbPostId: '',
       fbPhotoId: '',
+      fbPhotoIds: [],
       fbScheduledAt: '',
       postedAt: '',
       publishedVia: '',
@@ -1027,6 +1201,7 @@ export const updateSocialPost = async (payload = {}) => {
           ...updated,
           fbPostId: response.fbPostId,
           fbPhotoId: response.fbPhotoId || '',
+          fbPhotoIds: response.fbPhotoIds || [],
           fbScheduledAt: nowIso,
           attempts: 1,
           lastAttemptAt: nowIso,
@@ -1079,6 +1254,7 @@ export const deleteSocialPost = async (payload = {}) => {
       }
       const removed = await deleteFacebookPost(post.fbPostId)
       if (!removed.ok) {
+        if (isRateLimitResult(removed)) return facebookRateLimitFail()
         return fail(
           `Facebook থেকে schedule মুছতে সমস্যা হয়েছে: ${removed.message}`,
           'meta_error',
@@ -1095,6 +1271,92 @@ export const deleteSocialPost = async (payload = {}) => {
         posts: reconciled.posts.filter((item) => item.id !== id),
       },
       result: { ok: true, removedFromFacebook },
+    }
+  })
+}
+
+export const deleteSocialPosts = async (payload = {}) => {
+  const rawIds = Array.isArray(payload.ids) ? payload.ids : []
+  const ids = [
+    ...new Set(
+      rawIds
+        .map((value) => String(value || '').trim())
+        .filter(Boolean)
+    ),
+  ].slice(0, 60)
+  if (!ids.length) {
+    return fail('কোনো পোস্ট সিলেক্ট করা হয়নি।', 'invalid_request', 400)
+  }
+  const config = getMetaConfig()
+
+  return withSocialLock(async (state) => {
+    const reconciled = reconcileState(state).state
+    const idSet = new Set(ids)
+    const targets = reconciled.posts.filter((post) => idSet.has(post.id))
+    if (!targets.length) {
+      return fail('নির্বাচিত পোস্টগুলো পাওয়া যায়নি।', 'not_found', 404)
+    }
+
+    const scheduledOnFb = targets.filter(
+      (post) => post.status === 'scheduled' && post.fbPostId
+    )
+    if (scheduledOnFb.length > 0 && !config.configured) {
+      return fail(
+        'Facebook connection ছাড়া schedule করা পোস্ট মুছলে সেগুলো Facebook-এ পোস্ট হয়ে যেতে পারে। আগে টোকেন ঠিক করুন।',
+        'not_configured',
+        503
+      )
+    }
+
+    const removedFromFacebookIds = new Set()
+    const failures = []
+    let rateLimited = false
+    // One Graph API call at a time so a large batch does not trip Facebook's
+    // app-level rate limit; stop calling Facebook as soon as it does.
+    for (const post of scheduledOnFb) {
+      if (rateLimited) {
+        failures.push({ id: post.id, message: RATE_LIMIT_MESSAGE })
+        continue
+      }
+      const removed = await deleteFacebookPost(post.fbPostId)
+      if (removed.ok) {
+        removedFromFacebookIds.add(post.id)
+        continue
+      }
+      if (isRateLimitResult(removed)) {
+        rateLimited = true
+        failures.push({ id: post.id, message: RATE_LIMIT_MESSAGE })
+        continue
+      }
+      failures.push({
+        id: post.id,
+        message:
+          removed.message || 'Facebook থেকে schedule মুছতে সমস্যা হয়েছে।',
+      })
+    }
+
+    const removedIds = new Set(removedFromFacebookIds)
+    targets.forEach((post) => {
+      if (post.status === 'scheduled' && post.fbPostId) return
+      removedIds.add(post.id)
+    })
+
+    if (rateLimited && removedIds.size === 0) {
+      return facebookRateLimitFail()
+    }
+
+    return {
+      ok: true,
+      state: {
+        ...reconciled,
+        posts: reconciled.posts.filter((post) => !removedIds.has(post.id)),
+      },
+      result: {
+        ok: true,
+        deleted: removedIds.size,
+        removedFromFacebook: removedFromFacebookIds.size,
+        failed: failures,
+      },
     }
   })
 }
@@ -1130,7 +1392,13 @@ export const publishSocialPostNow = async (payload = {}) => {
           502
         )
       }
-      base = { ...base, fbPostId: '', fbPhotoId: '', fbScheduledAt: '' }
+      base = {
+        ...base,
+        fbPostId: '',
+        fbPhotoId: '',
+        fbPhotoIds: [],
+        fbScheduledAt: '',
+      }
       reconciled.posts = reconciled.posts.map((post, i) =>
         i === index ? base : post
       )
@@ -1146,6 +1414,7 @@ export const publishSocialPostNow = async (payload = {}) => {
         postedAt: nowIso,
         fbPostId: response.fbPostId,
         fbPhotoId: response.fbPhotoId || '',
+        fbPhotoIds: response.fbPhotoIds || [],
         publishedVia: 'api',
         attempts: base.attempts + 1,
         lastAttemptAt: nowIso,
