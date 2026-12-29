@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock, Bell } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, UserRound, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock, Bell } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -85,6 +85,7 @@ const menuGroups = [
       { path: '/admin/delivery', icon: Truck, label: 'ডেলিভারি', en: 'Delivery', keywords: 'delivery shipping charge area' },
       { path: '/admin/payments', icon: CreditCard, label: 'পেমেন্ট', en: 'Payment', keywords: 'payment method bkash nagad' },
       { path: '/admin/staff', icon: UserCog, label: 'স্টাফ', en: 'Staff', keywords: 'staff team employee access' },
+      { path: '/admin/profile', icon: UserRound, label: 'অ্যাডমিন প্রোফাইল', en: 'Admin Profile', keywords: 'admin profile password name photo avatar account' },
     ],
   },
 ]
@@ -561,7 +562,12 @@ const AdminShell = () => {
               Admin Dashboard
             </p>
 
-            <div className="mt-4 flex items-center gap-3 rounded-2xl border border-[#F3E6D8] bg-gradient-to-br from-[#FFF8F1] to-white p-2.5 shadow-[0_10px_24px_-22px_rgba(192,86,10,0.35)]">
+            <Link
+              to="/admin/profile"
+              onClick={() => setNavOpen(false)}
+              title={tx('অ্যাডমিন প্রোফাইল', 'Admin Profile')}
+              className="mt-4 flex items-center gap-3 rounded-2xl border border-[#F3E6D8] bg-gradient-to-br from-[#FFF8F1] to-white p-2.5 shadow-[0_10px_24px_-22px_rgba(192,86,10,0.35)] transition hover:border-[#F48721]/45"
+            >
               {avatarSrc ? (
                 <SafeImage
                   src={avatarSrc}
@@ -586,7 +592,7 @@ const AdminShell = () => {
                   {tx('অ্যাডমিন প্যানেল', 'Admin Panel')}
                 </p>
               </div>
-            </div>
+            </Link>
           </div>
 
           <nav className="admin-scroll-warm flex-1 space-y-4 overflow-y-auto px-3 pb-3">
@@ -898,9 +904,10 @@ const AdminShell = () => {
                   <span className="hidden xl:inline">{tx('সাইট দেখুন', 'View site')}</span>
                 </a>
 
-                <div
-                  className="flex items-center gap-2 pl-0.5"
-                  title={displayName}
+                <Link
+                  to="/admin/profile"
+                  className="flex items-center gap-2 rounded-xl py-1 pl-0.5 pr-1 transition hover:bg-[#FFF3E7]"
+                  title={tx('অ্যাডমিন প্রোফাইল এডিট করুন', 'Edit admin profile')}
                   data-no-i18n
                 >
                   {avatarSrc ? (
@@ -926,7 +933,7 @@ const AdminShell = () => {
                       {tx('অ্যাডমিন', 'Admin')}
                     </span>
                   </span>
-                </div>
+                </Link>
               </div>
             </div>
           </header>

@@ -765,6 +765,128 @@ export const AuthProvider = ({ children }) => {
     return true
   }
 
+  // Admin account details live in Supabase Auth metadata; keep the local user
+  // object in sync so the sidebar updates immediately without a re-login.
+  const updateAdminProfile = async ({ name, photo } = {}) => {
+    if (!user) return false
+    const cleanName = String(name ?? user.name ?? '').trim()
+    if (!cleanName) {
+      toast.error(tr('Enter your name', 'আপনার নাম দিন'))
+      return false
+    }
+    const cleanPhoto = String(photo ?? '').trim()
+
+    if (!isSupabaseConfigured) {
+      setUser((prev) => ({
+        ...(prev || {}),
+        name: cleanName,
+        photo: cleanPhoto,
+        avatar: cleanPhoto,
+      }))
+      toast.success(tr('Admin profile updated', 'অ্যাডমিন প্রোফাইল আপডেট হয়েছে'))
+      return true
+    }
+
+    try {
+      const supabase = await getSupabase()
+      if (!supabase) {
+        toast.error(
+          tr('Could not connect to the server. Please try again.', 'সার্ভারে সংযোগ করা যায়নি। আবার চেষ্টা করুন।')
+        )
+        return false
+      }
+      const { data, error } = await supabase.auth.updateUser({
+        data: { name: cleanName, avatar_url: cleanPhoto },
+      })
+      if (error) {
+        toast.error(
+          tr(
+            'Could not update the admin profile. Please try again.',
+            'অ্যাডমিন প্রোফাইল আপডেট করা যায়নি। আবার চেষ্টা করুন।'
+          )
+        )
+        return false
+      }
+      const meta = data?.user?.user_metadata || {}
+      const nextName = meta.name || cleanName
+      const nextPhoto = meta.avatar_url || cleanPhoto
+      setUser((prev) => ({
+        ...(prev || {}),
+        name: nextName,
+        photo: nextPhoto,
+        avatar: nextPhoto,
+      }))
+      toast.success(tr('Admin profile updated', 'অ্যাডমিন প্রোফাইল আপডেট হয়েছে'))
+      return true
+    } catch {
+      toast.error(
+        tr(
+          'Could not update the admin profile. Please try again.',
+          'অ্যাডমিন প্রোফাইল আপডেট করা যায়নি। আবার চেষ্টা করুন।'
+        )
+      )
+      return false
+    }
+  }
+
+  const changeAdminPassword = async ({ currentPassword, newPassword } = {}) => {
+    if (!user) return false
+    if (!isSupabaseConfigured) {
+      toast.error(
+        tr(
+          'Password change needs the cloud connection.',
+          'পাসওয়ার্ড বদলাতে ক্লাউড সংযোগ দরকার।'
+        )
+      )
+      return false
+    }
+    const current = String(currentPassword || '')
+    const next = String(newPassword || '')
+    if (!current) {
+      toast.error(tr('Enter your current password', 'বর্তমান পাসওয়ার্ড দিন'))
+      return false
+    }
+    if (next.length < 6) {
+      toast.error(
+        tr('Password must be at least 6 characters', 'পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে')
+      )
+      return false
+    }
+    try {
+      const supabase = await getSupabase()
+      if (!supabase || !user.email) {
+        toast.error(
+          tr('Could not connect to the server. Please try again.', 'সার্ভারে সংযোগ করা যায়নি। আবার চেষ্টা করুন।')
+        )
+        return false
+      }
+      // Confirm the current password before replacing it, so someone who walks
+      // up to an unlocked admin screen cannot lock the owner out.
+      const { error: verifyError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: current,
+      })
+      if (verifyError) {
+        toast.error(tr('Current password is incorrect', 'বর্তমান পাসওয়ার্ড সঠিক নয়'))
+        return false
+      }
+      const { error } = await supabase.auth.updateUser({ password: next })
+      if (error) {
+        toast.error(
+          tr('Could not change the password. Please try again.', 'পাসওয়ার্ড বদলানো যায়নি। আবার চেষ্টা করুন।')
+        )
+        return false
+      }
+      toast.success(tr('Password updated', 'পাসওয়ার্ড আপডেট হয়েছে'))
+      return true
+    } catch {
+      toast.error(
+        tr('Could not change the password. Please try again.', 'পাসওয়ার্ড বদলানো যায়নি। আবার চেষ্টা করুন।')
+      )
+      return false
+    }
+  }
+
   const placeOrder = async (orderData) => {
     const newOrder = {
       id: Date.now(),
@@ -991,6 +1113,8 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         updateProfile,
+        updateAdminProfile,
+        changeAdminPassword,
         placeOrder,
         markSupplierOrder,
         updateOrderStatus,
