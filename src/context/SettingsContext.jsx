@@ -7,6 +7,7 @@ import {
   DEFAULT_CONFIRM_CALL,
   normalizeConfirmCallSettings,
 } from '../../shared/confirm-call.js'
+import { PROMO_FIT_DEFAULT, normalizePromoFit } from '../../shared/promo-fit.js'
 
 const SettingsContext = createContext()
 
@@ -95,6 +96,8 @@ const defaultSettings = {
     promoBanners: defaultPromoBanners,
     // Height (in px) of the promo banner images on the home page.
     promoHeight: 240,
+    // How promo banners fill their slot: auto | cover | contain | blur.
+    promoFit: PROMO_FIT_DEFAULT,
     footerAbout:
       'Your trusted online superstore in Bangladesh — kitchen and home appliances, televisions, air conditioners, refrigerators, lifestyle products and showpieces, delivered to your door.',
     footerAbout_bn:
@@ -224,6 +227,7 @@ const LEGACY_COPY = {
 const mergeSavedSettings = (parsed) => {
   const merged = JSON.parse(JSON.stringify({ ...defaultSettings, ...parsed }))
   merged.siteContent = JSON.parse(JSON.stringify({ ...defaultSettings.siteContent, ...(parsed.siteContent || {}) }))
+  merged.siteContent.promoFit = normalizePromoFit(merged.siteContent.promoFit)
   merged.paymentMethods = { ...defaultSettings.paymentMethods, ...(parsed.paymentMethods || {}) }
   merged.pageBanners = { ...defaultSettings.pageBanners, ...(parsed.pageBanners || {}) }
   merged.productFlags = normalizeProductFlags(parsed.productFlags)
@@ -320,6 +324,7 @@ const mergeSavedSettings = (parsed) => {
         )
       }
       if (!Number(next.height)) next.height = Number(merged.siteContent.promoHeight) || 240
+      next.fit = normalizePromoFit(next.fit ?? merged.siteContent.promoFit)
       return next
     }
     return item

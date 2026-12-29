@@ -18,6 +18,7 @@ import {
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import ImageUpload from '../../components/admin/ImageUpload'
+import PromoFitControl from '../../components/admin/PromoFitControl'
 import PromoHeightControl from '../../components/admin/PromoHeightControl'
 import {
   ADMIN_BTN_PRIMARY,
@@ -32,6 +33,7 @@ import {
 } from '../../components/admin/AdminUI'
 import { getMergedCategories } from '../../utils/mergeCategories'
 import { getFlashSaleStatus } from '../../utils/flashSale'
+import { PROMO_FIT_DEFAULT, normalizePromoFit } from '../../../shared/promo-fit.js'
 
 const sectionTypes = {
   hero: 'হিরো স্লাইডার + সাইড ব্যানার',
@@ -309,6 +311,11 @@ const AdminHomeLayout = () => {
   const promoItemHeight = promoItemIsLegacy
     ? Number(settings.siteContent?.promoHeight) || 240
     : Number(promoItem?.height) || Number(settings.siteContent?.promoHeight) || 240
+  const promoItemFit = normalizePromoFit(
+    promoItemIsLegacy
+      ? settings.siteContent?.promoFit
+      : promoItem?.fit ?? settings.siteContent?.promoFit ?? PROMO_FIT_DEFAULT
+  )
 
   const promoCountFor = (item) =>
     item.id === 'promo'
@@ -358,6 +365,15 @@ const AdminHomeLayout = () => {
     }
   }
 
+  const setPromoItemFit = (val) => {
+    const fit = normalizePromoFit(val)
+    if (promoItemIsLegacy) {
+      updateSiteContent({ promoFit: fit })
+    } else {
+      updateHomeSection(promoItemId, { fit })
+    }
+  }
+
   const addPromoSectionAfter = (item) => {
     const isLegacy = item.id === 'promo'
     const source = isLegacy
@@ -368,12 +384,18 @@ const AdminHomeLayout = () => {
     const height = isLegacy
       ? Number(settings.siteContent?.promoHeight) || 240
       : Number(item.height) || Number(settings.siteContent?.promoHeight) || 240
+    const fit = normalizePromoFit(
+      isLegacy
+        ? settings.siteContent?.promoFit
+        : item.fit ?? settings.siteContent?.promoFit ?? PROMO_FIT_DEFAULT
+    )
     const idx = layout.findIndex((x) => x.id === item.id)
     addHomeSection(
       {
         type: 'promo',
         banners: source.map((banner) => ({ ...banner, id: Date.now() + Math.random() })),
         height,
+        fit,
       },
       idx + 1
     )
@@ -519,6 +541,7 @@ const AdminHomeLayout = () => {
           type: 'promo',
           banners: [],
           height: Number(settings.siteContent?.promoHeight) || 240,
+          fit: normalizePromoFit(settings.siteContent?.promoFit),
         },
         insertIndex
       )
@@ -835,7 +858,7 @@ const AdminHomeLayout = () => {
         onClose={() => setPromoItemId(null)}
         icon={Edit2}
         title="প্রমো ব্যানার"
-        subtitle="এই সেকশনের ব্যানার ও উচ্চতা আলাদাভাবে সেট করুন"
+        subtitle="এই সেকশনের ব্যানার, ফিট ও উচ্চতা আলাদাভাবে সেট করুন"
         maxWidth="max-w-2xl"
         footer={
           <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -857,13 +880,15 @@ const AdminHomeLayout = () => {
         }
       >
         <div className="space-y-4">
+          <PromoFitControl value={promoItemFit} onChange={setPromoItemFit} />
           <PromoHeightControl
             value={promoItemHeight}
             onChange={setPromoItemHeight}
+            disabled={promoItemFit === 'auto'}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-gray-500">
-              ছবি ১২০০ × ৪৮০ সাইজে অটো রিসাইজ হয়ে সেভ হবে।
+              ছবি সর্বোচ্চ ১৬০০ px চওড়া পর্যন্ত, অনুপাত ঠিক রেখে অটো রিসাইজ হয়ে সেভ হবে।
             </p>
             <button
               type="button"
@@ -888,8 +913,8 @@ const AdminHomeLayout = () => {
                     label="প্রমো ব্যানারের ছবি"
                     value={banner.image}
                     onChange={(val) => handlePromoUpdate(banner.id, { image: val })}
-                    width={1200}
-                    height={480}
+                    maxWidth={1600}
+                    maxHeight={800}
                   />
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input

@@ -18,8 +18,20 @@ export const clampPromoHeight = (value) => {
 
 // Shared height picker for the promo banner section. Saved in
 // settings.siteContent.promoHeight and applied on the storefront home page.
-const PromoHeightControl = ({ value, onChange }) => {
+// Not used by the "auto" fit mode (there the height follows the image ratio).
+const PromoHeightControl = ({ value, onChange, disabled = false }) => {
   const height = clampPromoHeight(value)
+  if (disabled) {
+    return (
+      <div className="rounded-xl border border-dashed border-gray-200 bg-gray-50/50 p-3.5">
+        <label className={`${ADMIN_LABEL_CLASS} !mb-0 text-gray-500`}>প্রমো ব্যানারের উচ্চতা</label>
+        <p className="mt-1 text-xs text-gray-500">
+          “অটো” ফিটে উচ্চতা ছবির অনুপাত অনুযায়ী নিজে ঠিক হয়, তাই উচ্চতা বদলানোর দরকার নেই।
+          ফিক্সড উচ্চতা চাইলে উপরে কভার / কনটেইন / ব্লার ফিল বেছে নিন।
+        </p>
+      </div>
+    )
+  }
   return (
     <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">

@@ -20,6 +20,7 @@ import {
 import toast from 'react-hot-toast'
 import ImageUpload from '../../components/admin/ImageUpload'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
+import PromoFitControl from '../../components/admin/PromoFitControl'
 import PromoHeightControl from '../../components/admin/PromoHeightControl'
 import {
   ADMIN_BTN_PRIMARY,
@@ -40,6 +41,7 @@ import { getStaged, hasStaged, readLocal, saveStore, stageStore } from '../../se
 import { getSupabase } from '../../lib/supabase'
 import { DEFAULT_PRODUCT_FLAGS } from '../../utils/productFlags'
 import { buildMessage, DEMO_ORDER } from '../../../shared/whatsapp-message.js'
+import { PROMO_FIT_DEFAULT, normalizePromoFit } from '../../../shared/promo-fit.js'
 
 const WHATSAPP_DEMO_MESSAGE = buildMessage(DEMO_ORDER)
 
@@ -78,7 +80,7 @@ const ImageSizeNote = () => (
       <span>• সাইট লোগো — <b>400 × 100</b> (ভেতরে ফিট)</span>
       <span>• হিরো স্লাইড — <b>1400 × 600</b> (৭:৩)</span>
       <span>• সাইড ব্যানার — <b>600 × 340</b></span>
-      <span>• প্রমো ব্যানার — <b>1200 × 480</b> (৫:২)</span>
+      <span>• প্রমো ব্যানার — <b>সর্বোচ্চ ১৬০০ px চওড়া</b> (অনুপাত ঠিক থাকে)</span>
       <span>• ক্যাটাগরি আইকন — <b>400 × 400</b> (ভেতরে ফিট)</span>
       <span>• পণ্যের ছবি — <b>800 × 800</b></span>
       <span>• ব্র্যান্ড লোগো — <b>320 × 100</b> (ভেতরে ফিট)</span>
@@ -1154,10 +1156,15 @@ const AdminSiteContent = () => {
                 </button>
               }
             />
-            <div className="mt-4">
+            <div className="mt-4 space-y-3">
+              <PromoFitControl
+                value={normalizePromoFit(settings.siteContent?.promoFit ?? PROMO_FIT_DEFAULT)}
+                onChange={(val) => updateSiteContent({ promoFit: normalizePromoFit(val) })}
+              />
               <PromoHeightControl
                 value={settings.siteContent?.promoHeight}
                 onChange={(val) => updateSiteContent({ promoHeight: val })}
+                disabled={normalizePromoFit(settings.siteContent?.promoFit ?? PROMO_FIT_DEFAULT) === 'auto'}
               />
             </div>
             {promoBanners.length === 0 ? (
@@ -1175,8 +1182,8 @@ const AdminSiteContent = () => {
                       label="প্রমো ব্যানারের ছবি"
                       value={banner.image}
                       onChange={(val) => updatePromoBanner(banner.id, { image: val })}
-                      width={1200}
-                      height={480}
+                      maxWidth={1600}
+                      maxHeight={800}
                     />
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                       <input

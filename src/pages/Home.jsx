@@ -24,6 +24,7 @@ import { getFlashSaleProducts } from '../utils/flashSale'
 import { getRecommendations } from '../services/recommendations'
 import { isDemoAsset } from '../utils/media'
 import { safeHref } from '../utils/links'
+import { normalizePromoFit } from '../../shared/promo-fit.js'
 
 const ProductRow = ({ title, subtitle, items, href, linkLabel, priority = false }) => {
   if (!items.length) return null
@@ -367,10 +368,16 @@ const Home = () => {
           section.id === 'promo'
             ? promoHeight
             : Math.min(480, Math.max(120, Math.round(Number(section.height) || promoHeight)))
+        // The original `promo` section reads the site-wide fit; extra promo
+        // sections own their fit and fall back to the site-wide value.
+        const promoFit = normalizePromoFit(
+          section.id === 'promo' ? settings.siteContent?.promoFit : section.fit ?? settings.siteContent?.promoFit
+        )
+        const fixedHeight = promoFit !== 'auto'
         return (
           <section key={section.id} className="container-gb mt-10">
             <div
-              className={`grid gap-3 ${
+              className={`grid items-start gap-3 ${
                 sectionBanners.length === 1 ? 'grid-cols-1' : 'md:grid-cols-2'
               }`}
             >
@@ -378,13 +385,28 @@ const Home = () => {
                 <Link
                   key={banner.id}
                   to={safeHref(banner.href)}
-                  style={{ height: `${sectionHeight}px` }}
-                  className="group block overflow-hidden rounded-lg bg-cream"
+                  style={fixedHeight ? { height: `${sectionHeight}px` } : undefined}
+                  className="group relative block overflow-hidden rounded-lg bg-cream"
                 >
+                  {promoFit === 'blur' && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 scale-110 bg-cover bg-center opacity-70 blur-2xl"
+                      style={{
+                        backgroundImage: `url("${String(banner.image).replace(/"/g, '%22')}")`,
+                      }}
+                    />
+                  )}
                   <SafeImage
                     src={banner.image}
                     alt={banner.alt || tx('Promotion banner', 'প্রমোশন ব্যানার')}
-                    className="h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className={
+                      promoFit === 'auto'
+                        ? 'block h-auto w-full transition-transform duration-500 ease-out group-hover:scale-[1.04]'
+                        : promoFit === 'cover'
+                          ? 'h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]'
+                          : 'relative h-full w-full object-contain transition-transform duration-500 ease-out group-hover:scale-[1.04]'
+                    }
                   />
                 </Link>
               ))}

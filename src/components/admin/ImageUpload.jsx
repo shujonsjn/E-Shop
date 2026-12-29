@@ -46,6 +46,27 @@ const renderToSize = async (source, { width, height, fit = 'cover', quality = 0.
   return out.startsWith('data:image/webp') ? out : canvas.toDataURL('image/jpeg', quality)
 }
 
+// Scales the image down to fit inside maxWidth × maxHeight while keeping its
+// original aspect ratio (no crop). Used by promo banners whose height follows
+// the image ratio in "auto" fit mode.
+const renderToFit = async (source, { maxWidth, maxHeight, quality = 0.85 } = {}) => {
+  const img = await loadImage(source)
+  const limitW = Number(maxWidth) || img.width
+  const limitH = Number(maxHeight) || img.height
+  const scale = Math.min(1, limitW / img.width, limitH / img.height)
+  const width = Math.max(1, Math.round(img.width * scale))
+  const height = Math.max(1, Math.round(img.height * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const ctx = canvas.getContext('2d')
+  ctx.imageSmoothingEnabled = true
+  ctx.imageSmoothingQuality = 'high'
+  ctx.drawImage(img, 0, 0, width, height)
+  const out = canvas.toDataURL('image/webp', quality)
+  return out.startsWith('data:image/webp') ? out : canvas.toDataURL('image/jpeg', quality)
+}
+
 export const optimizeImage = async (file, options = {}) => {
   const original = await readAsDataUrl(file)
   const isVector = file.type === 'image/svg+xml' || file.type === 'image/gif'
@@ -54,6 +75,9 @@ export const optimizeImage = async (file, options = {}) => {
   try {
     if (options.width && options.height) {
       return await renderToSize(original, options)
+    }
+    if (options.maxWidth || options.maxHeight) {
+      return await renderToFit(original, options)
     }
     const img = await loadImage(original)
     const maxSide = options.maxSide || 900
@@ -74,7 +98,9 @@ export const optimizeImage = async (file, options = {}) => {
 // Remote URLs are only rewritten when the host allows CORS; otherwise the
 // original URL is kept so the admin never loses the value they typed.
 const optimizeUrl = async (url, options = {}) => {
-  if (!options.width || !options.height) return url
+  const hasFixedSize = Boolean(options.width && options.height)
+  const hasMaxSize = Boolean(options.maxWidth || options.maxHeight)
+  if (!hasFixedSize && !hasMaxSize) return url
   if (url.startsWith('data:')) return url
   try {
     const res = await fetch(url, { mode: 'cors' })
@@ -96,6 +122,8 @@ const ImageUpload = ({
   onAddMultiple,
   width,
   height,
+  maxWidth,
+  maxHeight,
   fit = 'cover',
   className = '',
 }) => {
@@ -104,8 +132,13 @@ const ImageUpload = ({
   const [urlInput, setUrlInput] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const options = { width, height, fit }
-  const sizeLabel = width && height ? `${width} × ${height} px` : 'স্বয়ংক্রিয়'
+  const options = { width, height, maxWidth, maxHeight, fit }
+  const sizeLabel =
+    width && height
+      ? `${width} × ${height} px`
+      : maxWidth || maxHeight
+        ? `সর্বোচ্চ ${maxWidth || '—'}${maxHeight ? ` × ${maxHeight}` : ''} px`
+        : 'স্বয়ংক্রিয়'
 
   // Keep images in Supabase Storage instead of embedding base64 in settings /
   // products. Falls back to the data URL (offline, or before the media bucket
@@ -240,7 +273,11 @@ const ImageUpload = ({
 
       <p className="mt-2 text-[11px] text-gray-500">
         স্বয়ংক্রিয় সাইজ: <span className="font-semibold text-gray-700">{sizeLabel}</span>
-        {width && height ? ` (${fit === 'contain' ? 'ভেতরে ফিট, ট্রিম করা' : 'ভরাট করতে ক্রপ'})` : ''}
+        {width && height
+          ? ` (${fit === 'contain' ? 'ভেতরে ফিট, ট্রিম করা' : 'ভরাট করতে ক্রপ'})`
+          : maxWidth || maxHeight
+            ? ' (অনুপাত ঠিক রেখে)'
+            : ''}
       </p>
 
       {!multiple && value && (
