@@ -379,7 +379,7 @@ const Home = () => {
                   key={banner.id}
                   to={safeHref(banner.href)}
                   style={{ height: `${sectionHeight}px` }}
-                  className="group block overflow-hidden rounded-lg border-[0.125px] border-gray-300 bg-cream"
+                  className="group block overflow-hidden rounded-lg bg-cream"
                 >
                   <SafeImage
                     src={banner.image}
