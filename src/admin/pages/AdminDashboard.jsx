@@ -33,6 +33,7 @@ import {
   resolveDateRange,
   todayKey,
 } from '../../utils/dateRange'
+import { completedRefundTotal, flattenReturns, orderNetTotal } from '../../utils/returns'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -297,7 +298,7 @@ const buildPerformanceBuckets = (orders, period, endKey) => {
     const bucketKey = period === '12m' ? key.slice(0, 7) : key
     const index = indexByKey.get(bucketKey)
     if (index == null) return
-    buckets[index].sales += Number(order.total) || 0
+    buckets[index].sales += orderNetTotal(order)
     buckets[index].orders += 1
   })
   return buckets
@@ -763,7 +764,10 @@ const AdminDashboard = () => {
     inDateRange(order?.createdAt || order?.created_at, dateRange)
   )
   const reportPaidOrders = rangeOrders.filter((order) => order?.status !== 'Cancelled')
-  const reportSales = reportPaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  // Net sales subtract completed return/exchange refunds.
+  const reportRefunded = rangeOrders.reduce((sum, order) => sum + completedRefundTotal(order), 0)
+  const reportReturnCount = flattenReturns(rangeOrders).length
+  const reportSales = reportPaidOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
   const expenses = Array.isArray(settings?.expenses) ? settings.expenses : []
   const reportExpenseRows = expenses.filter((expense) =>
     inDateRange(expense?.date || expense?.createdAt, dateRange)
@@ -791,7 +795,7 @@ const AdminDashboard = () => {
     ? allOrders.filter((order) => inDateRange(order?.createdAt || order?.created_at, prevRange))
     : []
   const prevPaidOrders = prevOrders.filter((order) => order?.status !== 'Cancelled')
-  const prevSales = prevPaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const prevSales = prevPaidOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
   const prevCustomers = new Set(prevPaidOrders.map(customerKeyOf).filter(Boolean)).size
   const hasPrevious = Boolean(prevRange)
   const salesTrend = trendOf(reportSales, prevSales, hasPrevious)
@@ -857,6 +861,14 @@ const AdminDashboard = () => {
   }, {})
   const totalAllOrders = allOrders.length
 
+  const salesHint = [
+    `${reportPaidOrders.length} ${tx('টি বৈধ অর্ডার', 'valid orders')}`,
+    reportReturnCount > 0 ? `${reportReturnCount} ${tx('টি রিটার্ন', 'returns')}` : '',
+    reportRefunded > 0 ? `${tx('রিফান্ড', 'refunded')} ${formatTaka(reportRefunded)}` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
   const summaryItems = [
     {
       icon: ShoppingBag,
@@ -870,7 +882,7 @@ const AdminDashboard = () => {
       tile: 'bg-[#FFF5DC] text-[#A16207] ring-[#F5E0A8]',
       label: isToday ? tx('আজকের বিক্রয়', "Today's Sales") : tx('বিক্রয়', 'Sales'),
       value: <AnimatedNumber value={reportSales} prefix="৳" />,
-      hint: `${reportPaidOrders.length} ${tx('টি বৈধ অর্ডার', 'valid orders')}`,
+      hint: salesHint,
     },
     {
       icon: Receipt,
@@ -914,7 +926,11 @@ const AdminDashboard = () => {
           trend={salesTrend}
           badge={allTimeBadge}
           compareLabel={salesTrend ? tx('গত সময়ের তুলনায়', 'vs previous period') : null}
-          hint={tx('বাতিল ছাড়া', 'Excluding cancelled')}
+          hint={
+            reportRefunded > 0
+              ? `${tx('বাতিল ছাড়া', 'Excluding cancelled')} · ${tx('রিফান্ড বাদে', 'net of refunds')}`
+              : tx('বাতিল ছাড়া', 'Excluding cancelled')
+          }
           linkTo="/admin/reports"
           linkLabel={tx('রিপোর্ট দেখুন', 'View report')}
         />
@@ -1169,7 +1185,7 @@ const AdminDashboard = () => {
                       </div>
                       <div className="flex shrink-0 flex-col items-end gap-1.5">
                         <p className="text-[12.5px] font-bold text-[#222831] tabular-nums" data-no-i18n>
-                          {formatTaka(order.total)}
+                          {formatTaka(orderNetTotal(order))}
                         </p>
                         <span
                           className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold leading-none ring-1 ${meta.chip} ${meta.text}`}

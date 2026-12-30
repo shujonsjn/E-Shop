@@ -1,22 +1,28 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Check, MapPin, Package, ShoppingBag, Star, XCircle } from 'lucide-react'
+import { Check, MapPin, Package, RotateCcw, ShoppingBag, Star, XCircle } from 'lucide-react'
 import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, EmptyState, StatusBadge, formatTaka } from '../components/ui'
+import OrderReturns from '../components/OrderReturns'
+import ReturnRequestModal from '../components/ReturnRequestModal'
 import { useAuth } from '../context/AuthContext'
 import { useReview } from '../context/ReviewContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { variantLabel } from '../utils/variants'
+import { canRequestReturn, returnDaysLeft } from '../utils/returns'
 import toast from 'react-hot-toast'
 
 const reviewLink = (item) =>
   `/products/${item.slug || item.id || item.productId}?review=1#reviews`
 
 const MyOrders = () => {
-  const { user, getUserOrders, cancelOrder, refreshOrders } = useAuth()
+  const { user, getUserOrders, cancelOrder, refreshOrders, requestReturn, cancelReturnRequest } =
+    useAuth()
   const { hasUserReviewed } = useReview()
   const navigate = useNavigate()
   const { t, tx, isBn } = useLanguage()
+  const [returnOrder, setReturnOrder] = useState(null)
+  const [cancelingReturnId, setCancelingReturnId] = useState('')
 
   useEffect(() => {
     if (user) refreshOrders()
@@ -52,6 +58,23 @@ const MyOrders = () => {
     }
   }
 
+  const handleCancelReturn = async (order, ret) => {
+    if (!ret?.id) return
+    const ok = window.confirm(
+      tx('Cancel this return/exchange request?', 'এই রিটার্ন / এক্সচেঞ্জ অনুরোধটি বাতিল করবেন?')
+    )
+    if (!ok) return
+    setCancelingReturnId(String(ret.id))
+    try {
+      await cancelReturnRequest(order.id, ret.id, {
+        phone: order.shippingAddress?.phone || order.phone || '',
+        order,
+      })
+    } finally {
+      setCancelingReturnId('')
+    }
+  }
+
   return (
     <div className="container-gb py-4">
       <Breadcrumbs items={[{ label: t('common.home'), to: '/' }, { label: t('account.orders') }]} />
@@ -81,6 +104,8 @@ const MyOrders = () => {
           {orders.map((order) => {
             const canCancel = !['Shipped', 'Out for Delivery', 'Delivered', 'Cancelled'].includes(order.status)
             const canReview = String(order.status || '').toLowerCase() !== 'cancelled'
+            const canReturn = canRequestReturn(order)
+            const daysLeft = order.status === 'Delivered' ? returnDaysLeft(order) : null
             return (
               <article key={order.id} className="card overflow-hidden">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 bg-cream/70 px-4 py-2.5">
@@ -138,6 +163,12 @@ const MyOrders = () => {
                   ))}
                 </ul>
 
+                <OrderReturns
+                  order={order}
+                  cancelingId={cancelingReturnId}
+                  onCancel={(ret) => handleCancelReturn(order, ret)}
+                />
+
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 px-4 py-3">
                   <div className="text-[11px] text-ink-muted">
                     <p className="flex items-start gap-1.5">
@@ -163,6 +194,23 @@ const MyOrders = () => {
                     <p className="text-sm font-bold text-ink">
                       {t('cart.total')}: <span className="text-brand">{formatTaka(order.total)}</span>
                     </p>
+                    {canReturn && (
+                      <button
+                        type="button"
+                        onClick={() => setReturnOrder(order)}
+                        className="inline-flex items-center gap-1 rounded border border-brand/30 bg-brand-light px-2.5 py-1.5 text-[11px] font-semibold text-brand-dark transition hover:bg-brand hover:text-white"
+                      >
+                        <RotateCcw size={13} />
+                        {tx('Return / Exchange', 'রিটার্ন / এক্সচেঞ্জ')}
+                      </button>
+                    )}
+                    {!canReturn && order.status === 'Delivered' && daysLeft !== null && daysLeft >= 0 && (
+                      <span className="text-[10.5px] font-medium text-ink-muted">
+                        {daysLeft === 0
+                          ? tx('Last day for returns', 'রিটার্নের শেষ দিন')
+                          : tx(`${daysLeft} days left for returns`, `রিটার্নের জন্য ${daysLeft} দিন বাকি`)}
+                      </span>
+                    )}
                     {canCancel && (
                       <button
                         type="button"
@@ -182,6 +230,19 @@ const MyOrders = () => {
             )
           })}
         </div>
+      )}
+
+      {returnOrder && (
+        <ReturnRequestModal
+          order={returnOrder}
+          onClose={() => setReturnOrder(null)}
+          onSubmit={(payload) =>
+            requestReturn(returnOrder.id, payload, {
+              phone: returnOrder.shippingAddress?.phone || returnOrder.phone || '',
+              order: returnOrder,
+            })
+          }
+        />
       )}
     </div>
   )

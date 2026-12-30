@@ -6,14 +6,18 @@ import { normalizePhone, isValidBdPhone } from '../utils/phone'
 import { getSupabase, isSupabaseConfigured } from '../lib/supabase'
 import {
   cancelOrderRemote,
+  cancelReturnRemote,
   deleteOrderRemote,
   fetchOrders,
   insertOrder,
   notifyOrderConfirmCall,
   notifyOrderOnWhatsApp,
+  notifyReturnOnWhatsApp,
   pushOrderUpdate,
+  requestReturnRemote,
   trackOrderRemote,
 } from '../services/commerce'
+import { applyReturnPatch, buildReturnRecord, isWithinReturnWindow } from '../utils/returns'
 import { forwardOrderToResellerHub } from '../services/resellerhub'
 import { markAdminDevice } from '../services/traffic'
 import {
@@ -1016,6 +1020,201 @@ export const AuthProvider = ({ children }) => {
     return false
   }
 
+  /* ------------------------------------------------ returns & exchanges */
+
+  const returnErrorText = (code) => {
+    const messages = {
+      not_found: tr('Order not found', 'অর্ডার পাওয়া যায়নি'),
+      not_delivered: tr('Returns are available after delivery', 'ডেলিভারির পরেই রিটার্ন করা যায়'),
+      window_expired: tr(
+        'The 7-day return window has passed',
+        '৭ দিনের রিটার্ন সময়সীমা পার হয়ে গেছে'
+      ),
+      invalid_items: tr(
+        'Check the selected items and quantities',
+        'নির্বাচিত পণ্য ও পরিমাণ ঠিকভাবে দেখুন'
+      ),
+      exchange_note_required: tr(
+        'Write which item you want in exchange',
+        'এক্সচেঞ্জে কোন পণ্য চান সেটি লিখুন'
+      ),
+      locked: tr(
+        'This request can no longer be changed',
+        'এই অনুরোধটি আর পরিবর্তন করা যাবে না'
+      ),
+      unavailable: tr('Request service is unavailable', 'অনুরোধ সার্ভিস এখন পাওয়া যাচ্ছে না'),
+      failed: tr('Could not submit the request. Please try again.', 'অনুরোধ পাঠানো যায়নি। আবার চেষ্টা করুন।'),
+    }
+    return messages[code] || messages.failed
+  }
+
+  const applyOrderLocally = (order) => {
+    if (!order?.id) return
+    setOrders((prev) => {
+      const exists = prev.some((entry) => String(entry.id) === String(order.id))
+      return exists
+        ? prev.map((entry) => (String(entry.id) === String(order.id) ? order : entry))
+        : [order, ...prev]
+    })
+  }
+
+  // Customer return/exchange request. Uses the id + phone RPC so guests on the
+  // Track page can submit too; falls back to a local record when Supabase is
+  // not configured. `options.phone` lets the Track page pass the verified phone
+  // for an order that is not in this browser's local order list.
+  const requestReturn = async (orderId, payload, options = {}) => {
+    const current =
+      orders.find((order) => String(order.id) === String(orderId)) || options.order || null
+    const phone = String(
+      options.phone ||
+        current?.shippingAddress?.phone ||
+        current?.phone ||
+        current?.userPhone ||
+        ''
+    ).trim()
+    const useCloud = isSupabaseConfigured && Boolean(phone) && Boolean(orderId)
+
+    if (!useCloud) {
+      if (!current) {
+        toast.error(returnErrorText('not_found'))
+        return { ok: false, code: 'not_found' }
+      }
+      if (current.status !== 'Delivered') {
+        toast.error(returnErrorText('not_delivered'))
+        return { ok: false, code: 'not_delivered' }
+      }
+      if (!isWithinReturnWindow(current)) {
+        toast.error(returnErrorText('window_expired'))
+        return { ok: false, code: 'window_expired' }
+      }
+      const record = buildReturnRecord(current, payload, { status: 'Requested' })
+      if (!record) {
+        toast.error(returnErrorText('invalid_items'))
+        return { ok: false, code: 'invalid_items' }
+      }
+      const updated = { ...current, returns: [...(current.returns || []), record] }
+      applyOrderLocally(updated)
+      pushOrderUpdate(updated).catch(() => {})
+      toast.success(tr('Request submitted', 'অনুরোধ পাঠানো হয়েছে'))
+      return { ok: true, order: updated, returnId: record.id }
+    }
+
+    const result = await requestReturnRemote(orderId, phone, payload)
+    if (!result.ok) {
+      toast.error(returnErrorText(result.code))
+      return result
+    }
+
+    const tracked = await trackOrderRemote(orderId, phone)
+    let fresh = tracked?.order || null
+    if (!fresh && current && result.return) {
+      fresh = { ...current, returns: [...(current.returns || []), result.return] }
+    }
+    if (fresh) applyOrderLocally(fresh)
+    notifyReturnOnWhatsApp(fresh || { id: orderId }, result.returnId, phone)
+    toast.success(
+      payload?.type === 'exchange'
+        ? tr('Exchange request submitted', 'এক্সচেঞ্জ অনুরোধ পাঠানো হয়েছে')
+        : tr('Return request submitted', 'রিটার্ন অনুরোধ পাঠানো হয়েছে')
+    )
+    return { ok: true, order: fresh, returnId: result.returnId }
+  }
+
+  // Cancels a return/exchange request. Customers may only cancel while it is
+  // still `Requested` (enforced by the RPC); admins can cancel any open request.
+  const cancelReturnRequest = async (orderId, returnId, options = {}) => {
+    const current =
+      orders.find((order) => String(order.id) === String(orderId)) || options.order || null
+    const phone = String(
+      options.phone ||
+        current?.shippingAddress?.phone ||
+        current?.phone ||
+        current?.userPhone ||
+        ''
+    ).trim()
+
+    if ((user?.role === 'admin' || user?.role === 'staff') && current) {
+      const updated = applyReturnPatch(
+        current,
+        returnId,
+        { status: 'Cancelled' },
+        'Cancelled by admin'
+      )
+      applyOrderLocally(updated)
+      pushOrderUpdate(updated).catch(() => {})
+      toast.success(tr('Request cancelled', 'অনুরোধ বাতিল করা হয়েছে'))
+      return { ok: true, order: updated }
+    }
+
+    if (isSupabaseConfigured && phone) {
+      const result = await cancelReturnRemote(orderId, phone, returnId)
+      if (!result.ok) {
+        toast.error(returnErrorText(result.code))
+        return result
+      }
+      const tracked = await trackOrderRemote(orderId, phone)
+      let fresh = tracked?.order || null
+      if (!fresh && current) {
+        fresh = applyReturnPatch(
+          current,
+          returnId,
+          { status: 'Cancelled' },
+          'Cancelled by customer'
+        )
+      }
+      if (fresh) applyOrderLocally(fresh)
+      toast.success(tr('Request cancelled', 'অনুরোধ বাতিল করা হয়েছে'))
+      return { ok: true, order: fresh }
+    }
+
+    if (!current) {
+      toast.error(returnErrorText('not_found'))
+      return { ok: false, code: 'not_found' }
+    }
+    const updated = applyReturnPatch(
+      current,
+      returnId,
+      { status: 'Cancelled' },
+      'Cancelled by customer'
+    )
+    applyOrderLocally(updated)
+    pushOrderUpdate(updated).catch(() => {})
+    toast.success(tr('Request cancelled', 'অনুরোধ বাতিল করা হয়েছে'))
+    return { ok: true, order: updated }
+  }
+
+  // Admin-only: moves a return request forward (approve / receive / complete /
+  // reject). The stock trigger reacts to `inspection: 'passed'` automatically.
+  const updateReturn = (orderId, returnId, patch = {}, note = '') => {
+    const current = orders.find((order) => String(order.id) === String(orderId))
+    if (!current) return null
+    const updated = applyReturnPatch(current, returnId, patch, note)
+    applyOrderLocally(updated)
+    pushOrderUpdate(updated).catch(() => {})
+    return updated
+  }
+
+  // Admin-only: records a return/exchange agreed over phone or WhatsApp, even
+  // after the 7-day window. It starts as Approved so the admin can continue the
+  // normal receive -> inspect -> refund steps.
+  const createManualReturn = (orderId, payload = {}) => {
+    const current = orders.find((order) => String(order.id) === String(orderId))
+    if (!current) return null
+    const record = buildReturnRecord(current, payload, {
+      status: 'Approved',
+      note: payload.note || 'Manual entry (phone / WhatsApp)',
+    })
+    if (!record) {
+      toast.error(returnErrorText('invalid_items'))
+      return null
+    }
+    const updated = { ...current, returns: [...(current.returns || []), record] }
+    applyOrderLocally(updated)
+    pushOrderUpdate(updated).catch(() => {})
+    toast.success(tr('Manual return added', 'ম্যানুয়াল রিটার্ন যোগ হয়েছে'))
+    return updated
+  }
+
   // Pulls the latest status for orders saved on this device (customers have no
   // Supabase login, so the id + phone RPC is the only way to read them back).
   const refreshOrders = async () => {
@@ -1121,6 +1320,10 @@ export const AuthProvider = ({ children }) => {
         updateOrderDetails,
         cancelOrder,
         cancelOrderByPhone,
+        requestReturn,
+        cancelReturnRequest,
+        updateReturn,
+        createManualReturn,
         deleteOrder,
         refreshOrders,
         getUserOrders,

@@ -17,6 +17,7 @@ import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import { createDateRange, inDateRange } from '../../utils/dateRange'
+import { completedRefundTotal, orderNetTotal } from '../../utils/returns'
 import {
   ADMIN_BTN_PRIMARY,
   ADMIN_BTN_SECONDARY,
@@ -193,7 +194,12 @@ const AdminAccounts = () => {
   const periodInvestments = investments.filter((item) =>
     inDateRange(item?.date || item?.createdAt, dateRange)
   )
-  const totalRevenue = periodPaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  // Completed return/exchange refunds are money returned, so revenue is net.
+  const periodRefunded = periodPaidOrders.reduce(
+    (sum, order) => sum + completedRefundTotal(order),
+    0
+  )
+  const totalRevenue = periodPaidOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
   const totalExpenses = periodExpenses.reduce((sum, expense) => sum + (Number(expense.amount) || 0), 0)
   const totalInvestments = periodInvestments.reduce((sum, item) => sum + (Number(item.amount) || 0), 0)
   const netProfit = totalRevenue - totalExpenses
@@ -285,7 +291,7 @@ const AdminAccounts = () => {
 
   const filteredOrdersTotal = filteredOrders
     .filter((order) => order?.status !== 'Cancelled')
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+    .reduce((sum, order) => sum + orderNetTotal(order), 0)
 
   const filteredExpenses = useMemo(() => {
     return expenses
@@ -536,7 +542,9 @@ const AdminAccounts = () => {
           tone="green"
           label={tx('মোট আয়', 'Total Revenue')}
           value={formatMoney(totalRevenue)}
-          hint={`${tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · ${periodPaidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+          hint={`${tx('বাতিল অর্ডার বাদ দেওয়া হয়েছে', 'Cancelled orders excluded')} · ${periodPaidOrders.length}${tx('টি অর্ডার', ' orders')}${
+            periodRefunded > 0 ? ` · ${tx('রিফান্ড বাদে', 'net of refunds')}` : ''
+          }`}
         />
         <AdminStatCard
           icon={Receipt}
@@ -692,6 +700,7 @@ const AdminAccounts = () => {
                   {filteredOrders.map((order) => {
                     const narration = orderNarration(order)
                     const isCancelled = order?.status === 'Cancelled'
+                    const refunded = completedRefundTotal(order)
                     return (
                       <tr key={order.id} className={isCancelled ? 'bg-red-50/40' : 'hover:bg-gray-50/60'}>
                         <td className="px-4 py-3 align-top">
@@ -772,8 +781,13 @@ const AdminAccounts = () => {
                               isCancelled ? 'text-gray-400 line-through' : 'text-gray-900'
                             }`}
                           >
-                            {formatMoney(order.total)}
+                            {formatMoney(orderNetTotal(order))}
                           </p>
+                          {refunded > 0 ? (
+                            <p className="mt-0.5 text-xs text-amber-700">
+                              {tx('রিফান্ড', 'Refund')}: −{formatMoney(refunded)}
+                            </p>
+                          ) : null}
                         </td>
                         <td className="px-4 py-3 align-top">
                           <span

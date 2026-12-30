@@ -7,6 +7,7 @@ import {
   MapPin,
   Package,
   Phone,
+  RotateCcw,
   Search,
   Truck,
   XCircle,
@@ -14,18 +15,28 @@ import {
 import toast from 'react-hot-toast'
 import SafeImage from '../components/SafeImage'
 import { Breadcrumbs, StatusBadge, formatTaka } from '../components/ui'
+import OrderReturns from '../components/OrderReturns'
+import ReturnRequestModal from '../components/ReturnRequestModal'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
 import { useLanguage } from '../i18n/LanguageContext'
 import { trackOrderRemote } from '../services/commerce'
 import { isValidBdPhone, samePhone } from '../utils/phone'
 import { variantLabel } from '../utils/variants'
+import { canRequestReturn, returnDaysLeft } from '../utils/returns'
 
 const STEPS = ['Pending', 'Confirmed', 'Packed', 'Shipped', 'Out for Delivery', 'Delivered']
 
 const Track = () => {
   const { orderId: routeOrderId } = useParams()
-  const { getOrderById, cancelOrder, cancelOrderByPhone, user } = useAuth()
+  const {
+    getOrderById,
+    cancelOrder,
+    cancelOrderByPhone,
+    requestReturn,
+    cancelReturnRequest,
+    user,
+  } = useAuth()
   const { settings } = useSettings()
   const { t, tx, isBn } = useLanguage()
 
@@ -37,6 +48,8 @@ const Track = () => {
   // True when the order was found in the cloud with id + phone, i.e. it was
   // placed on another device and the visitor proved ownership.
   const [verifiedByPhone, setVerifiedByPhone] = useState(false)
+  const [returnOpen, setReturnOpen] = useState(false)
+  const [cancelingReturnId, setCancelingReturnId] = useState('')
 
   useEffect(() => {
     if (!routeOrderId) return
@@ -150,6 +163,43 @@ const Track = () => {
 
     // Offline / pre-migration fallback: keep the local copy consistent.
     if (cancelOrder(order.id)) setOrder((prev) => ({ ...prev, status: 'Cancelled' }))
+  }
+
+  const verifiedOwner = Boolean(
+    order &&
+      (verifiedByPhone ||
+        (user && order.userId && String(order.userId) === String(user.id)) ||
+        user?.role === 'admin')
+  )
+  const canReturn = Boolean(order && verifiedOwner && canRequestReturn(order))
+  const returnDays = order?.status === 'Delivered' ? returnDaysLeft(order) : null
+
+  const handleSubmitReturn = async (payload) => {
+    if (!order) return { ok: false }
+    const result = await requestReturn(order.id, payload, {
+      phone: order.shippingAddress?.phone || phone.trim(),
+      order,
+    })
+    if (result?.ok && result.order) setOrder(result.order)
+    return result
+  }
+
+  const handleCancelReturn = async (ret) => {
+    if (!order || !ret?.id) return
+    const ok = window.confirm(
+      tx('Cancel this return/exchange request?', 'এই রিটার্ন / এক্সচেঞ্জ অনুরোধটি বাতিল করবেন?')
+    )
+    if (!ok) return
+    setCancelingReturnId(String(ret.id))
+    try {
+      const result = await cancelReturnRequest(order.id, ret.id, {
+        phone: order.shippingAddress?.phone || phone.trim(),
+        order,
+      })
+      if (result?.ok && result.order) setOrder(result.order)
+    } finally {
+      setCancelingReturnId('')
+    }
   }
 
   const history = order?.statusHistory || []
@@ -420,6 +470,36 @@ const Track = () => {
               </ul>
             </div>
 
+            {(order.returns?.length > 0 || canReturn) && (
+            <div className="card overflow-hidden">
+              <OrderReturns
+                order={order}
+                cancelingId={cancelingReturnId}
+                onCancel={verifiedOwner ? handleCancelReturn : undefined}
+              />
+              {canReturn && (
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 px-4 py-3">
+                  <p className="text-[11.5px] text-ink-muted">
+                    {returnDays === 0
+                      ? tx('Last day to request a return or exchange.', 'রিটার্ন / এক্সচেঞ্জের শেষ দিন আজ।')
+                      : tx(
+                          `${returnDays ?? 7} days left to request a return or exchange.`,
+                          `রিটার্ন / এক্সচেঞ্জের জন্য ${returnDays ?? 7} দিন বাকি।`
+                        )}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setReturnOpen(true)}
+                    className="btn-outline border-brand/30 bg-brand-light px-3 py-1.5 text-xs font-semibold text-brand-dark hover:bg-brand hover:text-white"
+                  >
+                    <RotateCcw size={14} />
+                    {tx('Return / Exchange', 'রিটার্ন / এক্সচেঞ্জ')}
+                  </button>
+                </div>
+              )}
+            </div>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-100 bg-white px-4 py-3">
               <p className="text-[12px] text-ink-muted">
                 {t('track.needHelp')}{' '}
@@ -445,6 +525,14 @@ const Track = () => {
           </div>
         )}
       </div>
+
+      {returnOpen && order && (
+        <ReturnRequestModal
+          order={order}
+          onClose={() => setReturnOpen(false)}
+          onSubmit={handleSubmitReturn}
+        />
+      )}
     </div>
   )
 }

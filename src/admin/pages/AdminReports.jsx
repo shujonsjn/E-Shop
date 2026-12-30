@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
-import { BarChart3, TrendingUp, Users, Package, Trophy } from 'lucide-react'
+import { BarChart3, TrendingUp, Users, Package, Trophy, RotateCcw } from 'lucide-react'
 import {
   AdminEmptyState,
   AdminPageHeader,
@@ -13,6 +13,7 @@ import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import { formatTaka } from '../constants/orderStatus'
 import { useAdminLang } from '../i18n/AdminLanguage'
 import { createDateRange, inDateRange } from '../../utils/dateRange'
+import { completedRefundTotal, flattenReturns, orderNetTotal } from '../../utils/returns'
 
 const AdminReports = () => {
   const { orders } = useAuth()
@@ -22,13 +23,16 @@ const AdminReports = () => {
   const tx = (bn, en) => (isEn ? en : bn)
   const [dateRange, setDateRange] = useState(() => createDateRange('today'))
 
-  const { totalRevenue, bestSelling, topCustomers, customerCount, orderCount } = useMemo(() => {
+  const { totalRevenue, refundedTotal, returnsCount, bestSelling, topCustomers, customerCount, orderCount } = useMemo(() => {
     const rangeOrders = orders.filter((order) =>
       inDateRange(order?.createdAt || order?.created_at, dateRange)
     )
     const paidOrders = rangeOrders.filter((o) => o.status !== 'Cancelled')
     const deliveredOrders = rangeOrders.filter((o) => o.status === 'Delivered')
-    const revenue = deliveredOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0)
+    // Completed refunds are subtracted so revenue reflects money actually kept.
+    const revenue = deliveredOrders.reduce((sum, o) => sum + orderNetTotal(o), 0)
+    const refundedTotal = rangeOrders.reduce((sum, o) => sum + completedRefundTotal(o), 0)
+    const returnsCount = flattenReturns(rangeOrders).length
 
     // Best selling products
     const productSales = {}
@@ -69,6 +73,8 @@ const AdminReports = () => {
 
     return {
       totalRevenue: revenue,
+      refundedTotal,
+      returnsCount,
       bestSelling: Object.values(productSales)
         .sort((a, b) => b.quantity - a.quantity)
         .slice(0, 10),
@@ -82,10 +88,18 @@ const AdminReports = () => {
 
   const stats = [
     {
-      label: 'ডেলিভারি হওয়া আয়',
+      label: tx('ডেলিভারি হওয়া আয়', 'Delivered revenue'),
       value: formatTaka(totalRevenue),
       icon: TrendingUp,
       tone: 'green',
+      hint: tx('রিফান্ড বাদে', 'Net of refunds'),
+    },
+    {
+      label: tx('রিটার্ন / রিফান্ড', 'Returns / refunds'),
+      value: formatTaka(refundedTotal),
+      icon: RotateCcw,
+      tone: 'amber',
+      hint: `${returnsCount} ${tx('টি অনুরোধ', 'requests')}`,
     },
     {
       label: 'মোট অর্ডার',
@@ -114,13 +128,14 @@ const AdminReports = () => {
         actions={<AdminDateFilter value={dateRange} onChange={setDateRange} />}
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {stats.map((stat) => (
           <AdminStatCard
             key={stat.label}
             icon={stat.icon}
             label={stat.label}
             value={stat.value}
+            hint={stat.hint}
             tone={stat.tone}
           />
         ))}

@@ -179,12 +179,12 @@ const sendViaTelegram = async ({ message }) => {
   }
 }
 
-const sendViaCloudApi = async ({ to, message, order, data }) => {
+const sendViaCloudApi = async ({ to, message, order, data, useTemplate = true }) => {
   const token = env('WHATSAPP_CLOUD_TOKEN') || env('WHATSAPP_TOKEN')
   const phoneNumberId = env('WHATSAPP_PHONE_NUMBER_ID')
   if (!token || !phoneNumberId) return null
 
-  const template = env('WHATSAPP_TEMPLATE_NAME')
+  const template = useTemplate ? env('WHATSAPP_TEMPLATE_NAME') : ''
   const language = env('WHATSAPP_TEMPLATE_LANG') || 'bn'
 
   const payload = template
@@ -255,12 +255,12 @@ const sendViaCallMeBot = async ({ to, message }) => {
 
 // Tries every configured channel independently. The returned array only
 // contains channels that were actually configured (attempted).
-const deliverAlert = async ({ message, order, data, whatsappTo }) => {
+const deliverAlert = async ({ message, order, data, whatsappTo, useTemplate = true }) => {
   const attempts = []
   const telegram = await sendViaTelegram({ message })
   if (telegram) attempts.push({ channel: 'telegram', ...telegram })
   if (whatsappTo) {
-    const cloud = await sendViaCloudApi({ to: whatsappTo, message, order, data })
+    const cloud = await sendViaCloudApi({ to: whatsappTo, message, order, data, useTemplate })
     if (cloud) {
       attempts.push({ channel: 'whatsapp', ...cloud })
     } else {
@@ -269,6 +269,40 @@ const deliverAlert = async ({ message, order, data, whatsappTo }) => {
     }
   }
   return attempts
+}
+
+const RETURN_TYPE_TEXT = { return: 'রিটার্ন', exchange: 'এক্সচেঞ্জ' }
+const RETURN_REASON_TEXT = {
+  damaged: 'পণ্য ভাঙা / ক্ষতিগ্রস্ত',
+  wrong: 'ভুল পণ্য এসেছে',
+  change_of_mind: 'মন পরিবর্তন',
+  other: 'অন্য কারণ',
+}
+
+const buildReturnMessage = (order, ret) => {
+  const d = order.data || {}
+  const address = d.shippingAddress || {}
+  const customer = address.fullName || 'কাস্টমার'
+  const phone = address.phone || order.phone || ''
+  const items = (ret.items || [])
+    .map((item) => `• ${item.name || 'পণ্য'} × ${item.quantity}`)
+    .join('\n')
+  const lines = [
+    `🔁 নতুন ${RETURN_TYPE_TEXT[ret.type] || 'রিটার্ন'} অনুরোধ`,
+    `অর্ডার: #${order.id}`,
+    `কাস্টমার: ${customer}`,
+  ]
+  if (phone) lines.push(`ফোন: ${phone}`)
+  lines.push('', items, '', `কারণ: ${RETURN_REASON_TEXT[ret.reason] || ret.reason || '—'}`)
+  if (ret.type === 'exchange' && ret.exchangeNote) {
+    lines.push(`চেয়েছেন: ${ret.exchangeNote}`)
+  }
+  if (ret.note) lines.push(`নোট: ${ret.note}`)
+  if (Array.isArray(ret.photos) && ret.photos.length > 0) {
+    lines.push(`ছবি: ${ret.photos.length}টি`)
+  }
+  lines.push('', 'Admin → রিটার্ন পেজ থেকে দেখুন ও অনুমোদন দিন।')
+  return lines.join('\n')
 }
 
 const resultBody = (attempts, extra = {}) => {
@@ -368,6 +402,37 @@ export default async function handler(req, res) {
 
   const order = orderResult.order
   const data = order.data || {}
+
+  // Return / exchange requests share this endpoint (and reuse the verified
+  // order) to stay within the serverless function limit. They send a plain text
+  // alert instead of the new-order template and never mark the order notified.
+  if (body?.event === 'return') {
+    const returnId = String(body.returnId || '')
+    const ret = (Array.isArray(data.returns) ? data.returns : []).find(
+      (entry) => String(entry?.id || '') === returnId
+    )
+    if (!ret) {
+      return sendJson(res, 404, { ok: false, code: 'return_not_found' })
+    }
+    const to = await resolveRecipient()
+    const message = buildReturnMessage(order, ret)
+    const attempts = await deliverAlert({
+      message,
+      order,
+      data,
+      whatsappTo: to,
+      useTemplate: false,
+    })
+    if (attempts.length === 0) {
+      if (hasWhatsAppProvider() && !to) {
+        return sendJson(res, 503, { ok: false, code: 'recipient_missing' })
+      }
+      return sendJson(res, 503, { ok: false, code: 'not_configured' })
+    }
+    const result = resultBody(attempts, { event: 'return', returnId: ret.id })
+    return sendJson(res, result.status, result.body)
+  }
+
   if (data.orderNotifiedAt || data.whatsappNotifiedAt || data.telegramNotifiedAt) {
     return sendJson(res, 200, { ok: true, alreadyNotified: true })
   }

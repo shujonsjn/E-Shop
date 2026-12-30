@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Outlet, useNavigate, Link, useLocation } from 'react-router-dom'
-import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, UserRound, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock, Bell } from 'lucide-react'
+import { LayoutDashboard, Package, ShoppingBag, Users, LogOut, Star, FolderTree, Truck, Megaphone, CreditCard, Calculator, BarChart3, UserCog, UserRound, FileText, Layout, File, Globe, Cloud, CloudOff, Search, X, MessageSquare, Languages, Save, Zap, Activity, Menu, CalendarClock, Bell, RotateCcw } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useProducts } from '../../context/ProductsContext'
 import { useSettings } from '../../context/SettingsContext'
@@ -33,6 +33,7 @@ const menuGroups = [
     en: 'Sales',
     items: [
       { path: '/admin/orders', icon: ShoppingBag, label: 'অর্ডার', en: 'Orders', keywords: 'order sales invoice' },
+      { path: '/admin/returns', icon: RotateCcw, label: 'রিটার্ন', en: 'Returns', keywords: 'return exchange refund rma' },
       { path: '/admin/users', icon: Users, label: 'কাস্টমার', en: 'Customers', keywords: 'customer user buyer' },
     ],
   },

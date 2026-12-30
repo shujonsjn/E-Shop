@@ -2,12 +2,13 @@ import { useMemo, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useSettings } from '../../context/SettingsContext'
 import { useAdminLang } from '../i18n/AdminLanguage'
-import { Search, Wallet, Truck, Smartphone, Receipt, X } from 'lucide-react'
+import { Search, Wallet, Truck, Smartphone, Receipt, X, ChevronDown } from 'lucide-react'
 import toast from 'react-hot-toast'
 import AdminSaveBar from '../../components/admin/AdminSaveBar'
 import AdminDateFilter from '../../components/admin/AdminDateFilter'
 import ImageUpload from '../../components/admin/ImageUpload'
 import { createDateRange, inDateRange } from '../../utils/dateRange'
+import { completedRefundTotal, orderNetTotal } from '../../utils/returns'
 import { defaultPaymentLogo } from '../../utils/paymentLogos'
 import {
   ADMIN_INPUT_CLASS,
@@ -85,6 +86,7 @@ const AdminPayments = () => {
   const tx = (bn, en) => (isEn ? en : bn)
 
   const [activeTab, setActiveTab] = useState('collections')
+  const [expandedMethod, setExpandedMethod] = useState(null)
   const [search, setSearch] = useState('')
   const [methodFilter, setMethodFilter] = useState('all')
   const [statusFilter, setStatusFilter] = useState('all')
@@ -131,19 +133,18 @@ const AdminPayments = () => {
   )
   const paidOrders = rangeOrders.filter((order) => order?.status !== 'Cancelled')
 
-  const totalValue = paidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  // Completed return / exchange refunds reduce every collection figure.
+  const refundedTotal = paidOrders.reduce((sum, order) => sum + completedRefundTotal(order), 0)
+  const totalValue = paidOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
   const deliveredOrders = paidOrders.filter((order) => order?.status === 'Delivered')
-  const deliveredValue = deliveredOrders.reduce(
-    (sum, order) => sum + (Number(order.total) || 0),
-    0
-  )
+  const deliveredValue = deliveredOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
   const pendingValue = paidOrders
     .filter((order) => order?.status !== 'Delivered')
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+    .reduce((sum, order) => sum + orderNetTotal(order), 0)
   const prepaidOrders = paidOrders.filter(
     (order) => String(order?.paymentMethod || '').toLowerCase() !== 'cod'
   )
-  const prepaidValue = prepaidOrders.reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+  const prepaidValue = prepaidOrders.reduce((sum, order) => sum + orderNetTotal(order), 0)
 
   const statusOptions = useMemo(() => {
     const set = new Set(Object.keys(statusLabels))
@@ -200,7 +201,7 @@ const AdminPayments = () => {
 
   const filteredTotal = filteredOrders
     .filter((order) => order?.status !== 'Cancelled')
-    .reduce((sum, order) => sum + (Number(order.total) || 0), 0)
+    .reduce((sum, order) => sum + orderNetTotal(order), 0)
 
   const hasActiveFilters = Boolean(
     search.trim() ||
@@ -258,7 +259,11 @@ const AdminPayments = () => {
           tone="gray"
           label={tx('মোট অর্ডার মূল্য', 'Total order value')}
           value={formatMoney(totalValue)}
-          hint={`${tx('বাতিল অর্ডার বাদে', 'Cancelled orders excluded')} · ${paidOrders.length}${tx('টি অর্ডার', ' orders')}`}
+          hint={`${tx('বাতিল অর্ডার বাদে', 'Cancelled orders excluded')} · ${paidOrders.length}${tx('টি অর্ডার', ' orders')}${
+            refundedTotal > 0
+              ? ` · ${tx('রিফান্ড বাদে', 'net of refunds')} ${formatMoney(refundedTotal)}`
+              : ''
+          }`}
         />
         <AdminStatCard
           icon={Wallet}
@@ -420,6 +425,7 @@ const AdminPayments = () => {
                         String(order?.paymentMethod || '').toLowerCase() === 'cod'
                       const details = order?.paymentDetails || {}
                       const isCancelled = order?.status === 'Cancelled'
+                      const refunded = completedRefundTotal(order)
                       return (
                         <tr
                           key={order.id}
@@ -481,8 +487,13 @@ const AdminPayments = () => {
                                 isCancelled ? 'text-gray-400 line-through' : 'text-gray-900'
                               }`}
                             >
-                              {formatMoney(order.total)}
+                              {formatMoney(orderNetTotal(order))}
                             </p>
+                            {refunded > 0 ? (
+                              <p className="mt-0.5 text-[11px] text-amber-700">
+                                {tx('রিফান্ড', 'Refund')} −{formatMoney(refunded)}
+                              </p>
+                            ) : null}
                           </td>
                           <td className="px-4 py-3 align-top">
                             <span
@@ -526,7 +537,7 @@ const AdminPayments = () => {
       )}
 
       {activeTab === 'methods' && (
-        <div className="space-y-4">
+        <div className="space-y-2.5">
           <p className="text-sm text-gray-500">
             {tx(
               'চেকআউটে যে পেমেন্ট অপশনগুলো দেখাবে সেগুলো এখান থেকে চালু বা বন্ধ করুন। পরিবর্তন লাইভ করতে উপরের সেভ বাটনে চাপুন।',
@@ -541,21 +552,53 @@ const AdminPayments = () => {
             ).length
             const enabled = Boolean(method.enabled)
             const defaultLogo = defaultPaymentLogo(key)
+            const logo = method.logo || defaultLogo
+            const expanded = expandedMethod === key
+            const methodName = isEn
+              ? method.name || methodFallback[key]?.en || prettyKey(key)
+              : method.name_bn || method.name || methodFallback[key]?.bn || prettyKey(key)
+            const detailsId = `payment-method-details-${key}`
             return (
-              <AdminPanel key={key} padded>
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-semibold text-gray-900" data-no-i18n>
-                      {isEn
-                        ? method.name || methodFallback[key]?.en || prettyKey(key)
-                        : method.name_bn || method.name || methodFallback[key]?.bn || prettyKey(key)}
-                    </h2>
-                    <p className="mt-0.5 text-xs text-gray-500">
-                      {usedCount}
-                      {tx('টি অর্ডারে ব্যবহার হয়েছে', ' orders used this method')}
-                    </p>
-                  </div>
-                  <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-1.5">
+              <AdminPanel key={key}>
+                <div className="flex items-center gap-2 px-4 py-3">
+                  <button
+                    type="button"
+                    onClick={() => setExpandedMethod(expanded ? null : key)}
+                    aria-expanded={expanded}
+                    aria-controls={detailsId}
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EF4A23]/30"
+                  >
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white">
+                      <img
+                        src={logo}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-6 w-6 object-contain"
+                        onError={(event) => {
+                          event.currentTarget.style.visibility = 'hidden'
+                        }}
+                      />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className="block truncate text-sm font-semibold text-gray-900 sm:text-base"
+                        data-no-i18n
+                      >
+                        {methodName}
+                      </span>
+                      <span className="block truncate text-xs text-gray-500">
+                        {usedCount}
+                        {tx('টি অর্ডারে ব্যবহার হয়েছে', ' orders used this method')}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      size={18}
+                      className={`shrink-0 text-gray-400 transition-transform ${
+                        expanded ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                  <label className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 sm:px-3">
                     <input
                       type="checkbox"
                       checked={enabled}
@@ -565,84 +608,86 @@ const AdminPayments = () => {
                       }}
                       className="h-4 w-4 rounded border-gray-300 accent-[#EF4A23]"
                     />
-                    <span className="text-sm font-medium text-gray-800">
+                    <span className="text-xs font-medium text-gray-800 sm:text-sm">
                       {enabled ? tx('চালু', 'Enabled') : tx('বন্ধ', 'Disabled')}
                     </span>
                   </label>
                 </div>
-                <div className="mt-4 border-t border-gray-100 pt-4">
-                  <ImageUpload
-                    label={tx('পেমেন্ট লোগো (ঐচ্ছিক)', 'Payment logo (optional)')}
-                    value={method.logo || defaultLogo}
-                    onChange={(value) => {
-                      updatePaymentMethod(key, { logo: value || defaultLogo })
-                      notifyUpdated()
-                    }}
-                    className="max-w-lg"
-                  />
-                  <p className="mt-2 text-xs text-gray-500">
-                    {tx(
-                      'ফুটারের Payment Methods সেকশনে এই লোগোটি দেখানো হবে। লোগো মুছলে ডিফল্ট লোগো ফিরে আসবে।',
-                      'This logo is shown in the footer Payment Methods section. Clearing it restores the default logo.'
+                {expanded && (
+                  <div id={detailsId} className="border-t border-gray-100 px-4 py-4">
+                    <ImageUpload
+                      label={tx('পেমেন্ট লোগো (ঐচ্ছিক)', 'Payment logo (optional)')}
+                      value={logo}
+                      onChange={(value) => {
+                        updatePaymentMethod(key, { logo: value || defaultLogo })
+                        notifyUpdated()
+                      }}
+                      className="max-w-lg"
+                    />
+                    <p className="mt-2 text-xs text-gray-500">
+                      {tx(
+                        'ফুটারের Payment Methods সেকশনে এই লোগোটি দেখানো হবে। লোগো মুছলে ডিফল্ট লোগো ফিরে আসবে।',
+                        'This logo is shown in the footer Payment Methods section. Clearing it restores the default logo.'
+                      )}
+                    </p>
+                    {(key === 'bkash' || key === 'nagad' || key === 'rocket') && enabled && (
+                      <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
+                        <div>
+                          <label className={ADMIN_LABEL_CLASS}>
+                            {tx('অ্যাকাউন্ট নম্বর', 'Account number')}
+                          </label>
+                          <input
+                            type="text"
+                            value={method.number || ''}
+                            onChange={(event) =>
+                              updatePaymentMethod(key, { number: event.target.value })
+                            }
+                            className={ADMIN_INPUT_CLASS}
+                            placeholder="01XXXXXXXXX"
+                          />
+                        </div>
+                        <div>
+                          <label className={ADMIN_LABEL_CLASS}>
+                            {tx('নির্দেশনা (ইংরেজি)', 'Instructions (English)')}
+                          </label>
+                          <textarea
+                            value={method.instructions || ''}
+                            onChange={(event) =>
+                              updatePaymentMethod(key, { instructions: event.target.value })
+                            }
+                            className={ADMIN_INPUT_CLASS}
+                            rows={3}
+                            placeholder={tx(
+                              'ইংরেজি মোডে দেখানো নির্দেশনা',
+                              'Instructions shown in English mode'
+                            )}
+                          />
+                        </div>
+                        <div>
+                          <label className={ADMIN_LABEL_CLASS}>
+                            {tx('নির্দেশনা (বাংলা)', 'Instructions (Bangla)')}
+                          </label>
+                          <textarea
+                            value={method.instructions_bn || ''}
+                            onChange={(event) =>
+                              updatePaymentMethod(key, { instructions_bn: event.target.value })
+                            }
+                            className={ADMIN_INPUT_CLASS}
+                            rows={3}
+                            placeholder={tx(
+                              'কাস্টমারের জন্য বাংলা পেমেন্ট নির্দেশনা',
+                              'Bangla payment instructions for the customer'
+                            )}
+                          />
+                          <p className="mt-1 text-xs text-gray-500">
+                            {tx(
+                              'খালি রাখলে বাংলা মোডে ইংরেজি নির্দেশনাটাই দেখাবে।',
+                              'If empty, the English instructions are shown in Bangla mode.'
+                            )}
+                          </p>
+                        </div>
+                      </div>
                     )}
-                  </p>
-                </div>
-                {(key === 'bkash' || key === 'nagad' || key === 'rocket') && enabled && (
-                  <div className="mt-4 space-y-3 border-t border-gray-100 pt-4">
-                    <div>
-                      <label className={ADMIN_LABEL_CLASS}>
-                        {tx('অ্যাকাউন্ট নম্বর', 'Account number')}
-                      </label>
-                      <input
-                        type="text"
-                        value={method.number || ''}
-                        onChange={(event) =>
-                          updatePaymentMethod(key, { number: event.target.value })
-                        }
-                        className={ADMIN_INPUT_CLASS}
-                        placeholder="01XXXXXXXXX"
-                      />
-                    </div>
-                    <div>
-                      <label className={ADMIN_LABEL_CLASS}>
-                        {tx('নির্দেশনা (ইংরেজি)', 'Instructions (English)')}
-                      </label>
-                      <textarea
-                        value={method.instructions || ''}
-                        onChange={(event) =>
-                          updatePaymentMethod(key, { instructions: event.target.value })
-                        }
-                        className={ADMIN_INPUT_CLASS}
-                        rows={3}
-                        placeholder={tx(
-                          'ইংরেজি মোডে দেখানো নির্দেশনা',
-                          'Instructions shown in English mode'
-                        )}
-                      />
-                    </div>
-                    <div>
-                      <label className={ADMIN_LABEL_CLASS}>
-                        {tx('নির্দেশনা (বাংলা)', 'Instructions (Bangla)')}
-                      </label>
-                      <textarea
-                        value={method.instructions_bn || ''}
-                        onChange={(event) =>
-                          updatePaymentMethod(key, { instructions_bn: event.target.value })
-                        }
-                        className={ADMIN_INPUT_CLASS}
-                        rows={3}
-                        placeholder={tx(
-                          'কাস্টমারের জন্য বাংলা পেমেন্ট নির্দেশনা',
-                          'Bangla payment instructions for the customer'
-                        )}
-                      />
-                      <p className="mt-1 text-xs text-gray-500">
-                        {tx(
-                          'খালি রাখলে বাংলা মোডে ইংরেজি নির্দেশনাটাই দেখাবে।',
-                          'If empty, the English instructions are shown in Bangla mode.'
-                        )}
-                      </p>
-                    </div>
                   </div>
                 )}
               </AdminPanel>

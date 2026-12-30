@@ -44,6 +44,7 @@ const rowToOrder = (row) => ({
   id: row.id,
   status: row.status,
   createdAt: (row.data && row.data.createdAt) || row.created_at,
+  updatedAt: row.updated_at || row.data?.updatedAt || undefined,
 })
 
 /* ------------------------------------------------------------------ orders */
@@ -107,7 +108,7 @@ export const fetchOrders = async () => {
   if (!supabase) return null
   const { data, error } = await supabase
     .from('orders')
-    .select('id, status, data, created_at')
+    .select('id, status, data, created_at, updated_at')
     .order('created_at', { ascending: false })
     .limit(500)
   if (error) {
@@ -172,6 +173,66 @@ export const cancelOrderRemote = async (orderId, phone) => {
     return 'not_found'
   }
   return data || 'not_found'
+}
+
+/* -------------------------------------------------- returns & exchanges */
+
+// Customer request, verified with order id + phone inside the SECURITY DEFINER
+// RPC `request_return` (see supabase/returns.sql). The RPC enforces the 7-day
+// window, Delivered status, per-item quantities and the return record shape.
+export const requestReturnRemote = async (orderId, phone, payload) => {
+  const supabase = await getSupabase().catch(() => null)
+  if (!supabase) return { ok: false, code: 'unavailable' }
+  const id = Number(String(orderId).replace(/\D/g, ''))
+  if (!Number.isFinite(id) || id <= 0) return { ok: false, code: 'not_found' }
+  const { data, error } = await supabase.rpc('request_return', {
+    p_id: id,
+    p_phone: String(phone || ''),
+    p_payload: payload || {},
+  })
+  if (error) {
+    warn('could not request return', error)
+    return { ok: false, code: 'failed', message: error.message }
+  }
+  if (!data || data.ok !== true) return { ok: false, code: data?.code || 'failed' }
+  return { ok: true, returnId: data.returnId, return: data.return }
+}
+
+export const cancelReturnRemote = async (orderId, phone, returnId) => {
+  const supabase = await getSupabase().catch(() => null)
+  if (!supabase) return { ok: false, code: 'unavailable' }
+  const id = Number(String(orderId).replace(/\D/g, ''))
+  if (!Number.isFinite(id) || id <= 0) return { ok: false, code: 'not_found' }
+  const { data, error } = await supabase.rpc('cancel_return', {
+    p_id: id,
+    p_phone: String(phone || ''),
+    p_return_id: String(returnId || ''),
+  })
+  if (error) {
+    warn('could not cancel return', error)
+    return { ok: false, code: 'failed', message: error.message }
+  }
+  if (!data || data.ok !== true) return { ok: false, code: data?.code || 'failed' }
+  return { ok: true }
+}
+
+// Fire-and-forget admin alert for a new return / exchange request. The server
+// re-verifies the order with id + phone before sending anything.
+export const notifyReturnOnWhatsApp = (order, returnId, phone) => {
+  if (typeof window === 'undefined') return
+  const orderId = order?.id
+  const toPhone = phone || order?.shippingAddress?.phone || order?.phone || ''
+  if (!orderId || !toPhone) return
+  try {
+    fetch('/api/notify/order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId, phone: toPhone, event: 'return', returnId }),
+      keepalive: true,
+    }).catch(() => {})
+  } catch {
+    /* notifications must never break the request */
+  }
 }
 
 /* ----------------------------------------------------------------- reviews */
