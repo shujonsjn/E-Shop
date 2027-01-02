@@ -272,6 +272,76 @@ const cleanGeo = (value, max = 60) =>
     .trim()
     .slice(0, max)
 
+/* ------------------------------------------------------- bot / datacenter filter */
+
+// Crawlers, link previews and command-line clients should never count as
+// customers. The list is explicit on purpose: a generic /bot/ pattern would
+// match real phone brands (for example CUBOT) in the user agent.
+const BOT_UA_RE =
+  /(googlebot|google-inspectiontool|bingbot|bingpreview|yandexbot|baiduspider|duckduckbot|slurp|facebookexternalhit|facebot|meta-externalagent|twitterbot|linkedinbot|telegrambot|discordbot|slackbot|applebot|pinterestbot|embedly|quora link preview|outbrain|vkshare|w3c_validator|redditbot|skypeuripreview|curl\/|wget\/|python-requests|python-urllib|node-fetch|axios\/|go-http-client|headlesschrome|phantomjs|lighthouse|pagespeed|pingdom|uptimerobot|semrush|ahrefs|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|ccbot|perplexitybot|amazonbot)/i
+
+export const isBotUserAgent = () => {
+  if (typeof navigator === 'undefined') return false
+  if (navigator.webdriver) return true
+  return BOT_UA_RE.test(String(navigator.userAgent || ''))
+}
+
+// Cloud regions and CDN/crawler exit locations that produce fake "visitors"
+// from a Bangladesh-focused shop (Meta/Facebook previews from San Jose and
+// Boardman, Google/AWS bots from Santa Clara, Ashburn, etc.). Matching is
+// country + city so a real visitor in the same-named city elsewhere is kept.
+const DATACENTER_PLACES = new Set([
+  'US|san jose',
+  'US|santa clara',
+  'US|boardman',
+  'US|ashburn',
+  'US|council bluffs',
+  'US|the dalles',
+  'US|prineville',
+  'US|moses lake',
+  'US|quincy',
+  'US|boydton',
+  'US|new albany',
+  'US|gallatin',
+  'US|altoona',
+  'US|forest city',
+  'US|los lunas',
+  'US|papillion',
+  'US|henrico',
+  'US|sterling',
+  'US|manassas',
+  'US|chantilly',
+  'US|herndon',
+  'US|dublin',
+  'US|heath',
+  'US|moncks corner',
+  'US|lenoir',
+  'US|pryor',
+])
+
+const normalizePlace = (value) => {
+  try {
+    return String(value || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  } catch {
+    return String(value || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim()
+  }
+}
+
+export const isDatacenterLocation = (country, city) => {
+  const code = String(country || '').trim().toUpperCase()
+  const place = normalizePlace(city)
+  if (!code || !place) return false
+  return DATACENTER_PLACES.has(`${code}|${place}`)
+}
+
 const readGeoCache = () => {
   try {
     const raw = localStorage.getItem(GEO_KEY)
@@ -361,6 +431,7 @@ const shouldTrackCloud = () => {
   if (String(window.location.pathname || '').startsWith('/admin')) return false
   if (isAdminDevice()) return false
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return false
+  if (isBotUserAgent()) return false
   return true
 }
 
@@ -369,6 +440,7 @@ const shouldTrackLocal = () => {
   if (String(window.location.pathname || '').startsWith('/admin')) return false
   if (isAdminDevice()) return false
   if (navigator.doNotTrack === '1' || window.doNotTrack === '1') return false
+  if (isBotUserAgent()) return false
   return true
 }
 
@@ -500,6 +572,7 @@ export const trackSiteVisit = (path) => {
   const page = String(path || window.location.pathname || '/')
   if (page.startsWith('/admin')) return
   if (isAdminDevice()) return
+  if (isBotUserAgent()) return
 
   confirmNotAdmin().then((allowed) => {
     if (!allowed) return
@@ -550,6 +623,7 @@ export const trackSiteVisit = (path) => {
 export const trackProductView = (product) => {
   if (typeof window === 'undefined' || product == null || product.id == null) return
   if (isAdminDevice()) return
+  if (isBotUserAgent()) return
 
   confirmNotAdmin().then((allowed) => {
     if (!allowed) return
@@ -723,6 +797,25 @@ const fetchViewRows = async (start, end) => {
 const aggregateCloud = (rows, range, capped, error, bounds) => {
   isAdminDevice()
   const ignoredDevices = new Set(readAdminDevices())
+  // Devices seen behind a known datacenter/crawler location (including old
+  // rows recorded before this filter existed) are excluded from every metric,
+  // not only the Locations table, so visit counts stay consistent.
+  const datacenterDevices = new Set()
+  rows.forEach((row) => {
+    const parts = String(row.user_id || '').split(':')
+    if (parts[0] !== 'sv') return
+    const device = String(parts[1] || '')
+    if (!device) return
+    const country = String(parts[4] || '').toUpperCase()
+    let city = ''
+    try {
+      city = decodeURIComponent(parts[5] || '')
+    } catch {
+      city = ''
+    }
+    if (isDatacenterLocation(country, city)) datacenterDevices.add(device)
+  })
+
   const dailyMap = new Map()
   const productsMap = new Map()
   const sourcesMap = new Map()
@@ -741,20 +834,11 @@ const aggregateCloud = (rows, range, capped, error, bounds) => {
         : kind === 'su' || kind === 'pu'
           ? String(second || '')
           : ''
-    if (rowDevice && ignoredDevices.has(rowDevice)) return
+    if (rowDevice && (ignoredDevices.has(rowDevice) || datacenterDevices.has(rowDevice))) return
     const key = dayKey(row.created_at)
     if (!key) return
 
-    let day = dailyMap.get(key)
-    if (!day) {
-      day = { views: 0, visitorSet: new Set() }
-      dailyMap.set(key, day)
-    }
-
     if (kind === 'sv') {
-      siteViews += 1
-      day.views += 1
-
       const device = String(first || '')
       const sourceKey = parts[3] || 'unknown'
       const country = String(parts[4] || '').toUpperCase()
@@ -764,6 +848,15 @@ const aggregateCloud = (rows, range, capped, error, bounds) => {
       } catch {
         city = ''
       }
+      if (isDatacenterLocation(country, city)) return
+
+      let day = dailyMap.get(key)
+      if (!day) {
+        day = { views: 0, visitorSet: new Set() }
+        dailyMap.set(key, day)
+      }
+      siteViews += 1
+      day.views += 1
 
       const sourceEntry = sourcesMap.get(sourceKey) || { views: 0, visitorSet: new Set() }
       sourceEntry.views += 1
@@ -783,6 +876,12 @@ const aggregateCloud = (rows, range, capped, error, bounds) => {
         locationsMap.set(locationKey, location)
       }
       return
+    }
+
+    let day = dailyMap.get(key)
+    if (!day) {
+      day = { views: 0, visitorSet: new Set() }
+      dailyMap.set(key, day)
     }
     if (kind === 'su') {
       const device = second || first
@@ -867,6 +966,7 @@ const aggregateLocal = (range, error, bounds) => {
 
       Object.entries(day.locations || {}).forEach(([locationKey, entry]) => {
         if (!entry || !entry.country) return
+        if (isDatacenterLocation(entry.country, entry.city)) return
         const target = locationsMap.get(locationKey) || {
           country: entry.country,
           city: entry.city || '',

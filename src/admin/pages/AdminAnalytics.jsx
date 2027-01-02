@@ -455,8 +455,8 @@ const AdminAnalytics = () => {
           </div>
           <p className="mt-1 text-xs text-gray-500">
             {tx(
-              'দেশ ও শহর অনুযায়ী ভিজিট — CDN-এর IP-ভিত্তিক আনুমানিক লোকেশন, কোনো IP সংরক্ষণ করা হয় না।',
-              'Visits by country and city — approximate location from the CDN’s IP headers; no IP is stored.'
+              'দেশ ও শহর অনুযায়ী ভিজিট — CDN-এর IP-ভিত্তিক আনুমানিক লোকেশন, কোনো IP সংরক্ষণ করা হয় না। বট ও ডেটাসেন্টারের (যেমন San Jose, Boardman) ভিজিট বাদ দেওয়া হয়।',
+              'Visits by country and city — approximate location from the CDN’s IP headers; no IP is stored. Bot and datacenter traffic (e.g. San Jose, Boardman) is excluded.'
             )}
           </p>
         </div>
@@ -647,8 +647,8 @@ const AdminAnalytics = () => {
         </p>
         <p className="mt-1">
           {tx(
-            'প্রতিটি ভিজিট একটি অ্যানোনিমাস ডিভাইস আইডি দিয়ে গণনা করা হয়। একই ডিভাইস একই দিনে একবারই “ইউনিক ভিজিটর” হিসেবে গোনা হয়। সোর্স আসে রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে; লোকেশন আসে হোস্টিং CDN-এর IP-ভিত্তিক দেশ/শহর হেডার থেকে — IP কোথাও সংরক্ষণ করা হয় না। প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই ব্রাউজারে জমা হয় যাতে পরীক্ষার ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি এটি প্রথম-পক্ষের কাউন্টার।',
-            'Each visit is counted with an anonymous device ID. The same device counts once per day as a “unique visitor”. Sources come from the referrer, UTM tags and in-app browsers; location comes from the hosting CDN’s IP-based country/city headers — the IP is never stored. In production the data is stored in Supabase; on localhost it is stored only in this browser so test visits do not distort real numbers. Alongside Google Analytics, this is a first-party counter.'
+            'প্রতিটি ভিজিট একটি অ্যানোনিমাস ডিভাইস আইডি দিয়ে গণনা করা হয়। একই ডিভাইস একই দিনে একবারই “ইউনিক ভিজিটর” হিসেবে গোনা হয়। সোর্স আসে রেফারার, UTM ট্যাগ ও ইন-অ্যাপ ব্রাউজার থেকে; লোকেশন আসে হোস্টিং CDN-এর IP-ভিত্তিক দেশ/শহর হেডার থেকে — IP কোথাও সংরক্ষণ করা হয় না। পরিচিত বট/ক্রলার এবং ডেটাসেন্টার-ভিত্তিক ভিজিট গণনা থেকে বাদ দেওয়া হয়। প্রোডাকশনে ডেটা Supabase-এ জমা থাকে; লোকালহোস্টে শুধু এই ব্রাউজারে জমা হয় যাতে পরীক্ষার ভিজিট আসল সংখ্যা নষ্ট না করে। Google Analytics-এর পাশাপাশি এটি প্রথম-পক্ষের কাউন্টার।',
+            'Each visit is counted with an anonymous device ID. The same device counts once per day as a “unique visitor”. Sources come from the referrer, UTM tags and in-app browsers; location comes from the hosting CDN’s IP-based country/city headers — the IP is never stored. Known bots/crawlers and datacenter-origin visits are excluded from the counts. In production the data is stored in Supabase; on localhost it is stored only in this browser so test visits do not distort real numbers. Alongside Google Analytics, this is a first-party counter.'
           )}
         </p>
       </div>
